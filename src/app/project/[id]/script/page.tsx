@@ -18,7 +18,8 @@ import { JUDGE_META, type JudgeReport, autoApplicableRewrites, autoApplicableDes
 import { useTemplateStore } from "@/lib/stores/template-store";
 import { useSettingsStore } from "@/lib/stores/settings-store";
 import { useCharacterStore } from "@/lib/stores/project-store";
-import { resolveDefaultModelTarget, buildImageOptions, buildVideoOptions, toEditVariant } from "@/lib/gen-params";
+import { resolveDefaultModelTarget, buildImageOptions, filmVideoRequest, toEditVariant } from "@/lib/gen-params";
+import type { FilmPreview } from "@/lib/storyboard-film";
 import { useT, useLocale } from "@/lib/i18n";
 import { STAGE_LABEL_KEYS } from "@/lib/pipeline-stages";
 import { friendlyError } from "@/lib/friendly-error";
@@ -509,43 +510,29 @@ export default function ScriptPage() {
   const [overCapAck, setOverCapAck] = useState(false);
   const [aiFilmError, setAiFilmError] = useState("");
   /** dryRun preview of the film pass — the paid submit needs an explicit confirm on this exact prompt */
-  const [filmPreview, setFilmPreview] = useState<{
-    prompt: string;
-    shotCount: number;
-    seconds: number;
-    /** The model that will actually be billed — not necessarily the one in settings */
-    model: string;
-    /** Set when the pipeline had to switch away from the configured model */
-    swappedFrom?: string;
-    scriptSeconds: number;
-    modelMaxSeconds: number;
-    durationOverflow: boolean;
-    referenceImages: number;
-    referenceQuota?: { ok: boolean; count: number; limit?: number };
-    dialogueWarnings: { index: number; seconds: number; count: number; limit: number }[];
-    /** Absent when the platform publishes no price — render that as unknown, never as free */
-    estimate?: { unitUsd: number; seconds: number; minUsd: number; maxUsd: number; tierMultiplier: number };
-  } | null>(null);
+  const [filmPreview, setFilmPreview] = useState<FilmPreview | null>(null);
 
-  /** Free dryRun call — full film prompt + counts + warnings, nothing submitted, nothing billed. */
   const fetchFilmPreview = async (scriptId: string) => {
+    const settings = useSettingsStore.getState();
+    const target = await resolveDefaultModelTarget(settings.providers, settings.defaultVideoModel, settings.customModels, "video");
+    if (!target) throw new Error(t("aiFilmNeedModels"));
+    const video = filmVideoRequest(target, settings.videoParams);
     const presenter = presenterLib.find((c) => c.id === presenterParam);
     const res = await fetch(`/api/project/${id}/storyboard-film`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         scriptId,
         dryRun: true,
-        // preview the CONFIGURED model: the route resolves it the same way the paid submit does,
-        // so a forced switch shows up in the confirm card instead of only on the invoice (issue #28)
-        model: useSettingsStore.getState().defaultVideoModel,
+        spendCapUsd: settings.spendCapUsd,
+        ...video,
         // a picked presenter WILL ride as a reference sheet (generated on demand later), so the
         // preview must count its slot now — the dryRun branch only reads truthiness
-        ...(presenter && { characterSheetUrl: presenter.referenceImages?.[0] ?? "planned" }),
+        ...((presenter?.referenceImages?.[0] || presenter?.appearance?.trim()) && { characterSheetUrl: presenter.referenceImages?.[0] || "planned" }),
       }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || t("aiFilmFailed"));
-    return data as NonNullable<typeof filmPreview>;
+    return { preview: data as FilmPreview, settings, video, videoKey: target.apiKey, presenter };
   };
 
   // Phase 1 — quality + preview, all free: judge pass rewrites weak lines first, then a dryRun
@@ -566,7 +553,7 @@ export default function ScriptPage() {
       await runJudgePass(currentScript.id, setAiFilmStage);
       setAiFilmStage(t("aiFilmPreviewing"));
       setOverCapAck(false); // a fresh estimate must be acknowledged on its own merits
-      setFilmPreview(await fetchFilmPreview(currentScript.id));
+      setFilmPreview((await fetchFilmPreview(currentScript.id)).preview);
       setAiFilming(false); // hand over to the preview card; nothing has been billed yet
     } catch (err) {
       setAiFilmError(friendlyError(err, locale));
@@ -574,32 +561,26 @@ export default function ScriptPage() {
     }
   };
 
-  // Phase 2 — the confirmed spend. The confirmation is bound to the previewed prompt: a fresh
-  // dryRun must return the identical prompt (script edited in between → abort and re-preview).
+  // 第二次免费预览必须与用户确认的线路、参数、脚本和报价完全一致。
   const confirmAiFilm = async () => {
     if (!currentScript || !filmPreview || aiFilming) return;
     setAiFilming(true);
     setAiFilmError("");
     try {
       setAiFilmStage(t("aiFilmVerifying"));
-      const fresh = await fetchFilmPreview(currentScript.id);
-      if (fresh.prompt !== filmPreview.prompt) {
+      const { preview: fresh, settings: s, video, videoKey, presenter } = await fetchFilmPreview(currentScript.id);
+      if (fresh.previewKey !== filmPreview.previewKey) {
         // stale confirmation: show the new preview instead of submitting outdated content
         setFilmPreview(fresh);
+        setOverCapAck(false);
         setAiFilming(false);
         setAiFilmError(t("aiFilmPreviewChanged"));
         return;
       }
       // resolve the configured default image + video models to their providers
       setAiFilmStage(t("aiFilmResolve"));
-      const s = useSettingsStore.getState();
-      const [imgTarget, vidTarget] = await Promise.all([
-        resolveDefaultModelTarget(s.providers, s.defaultImageModel, s.customModels, "image"),
-        resolveDefaultModelTarget(s.providers, s.defaultVideoModel, s.customModels, "video"),
-      ]);
-      if (!imgTarget || !vidTarget) throw new Error(t("aiFilmNeedModels"));
-      // identity/product anchors: presenter sheet (picked at creation) + first product photo
-      const presenter = presenterLib.find((c) => c.id === presenterParam);
+      const imgTarget = await resolveDefaultModelTarget(s.providers, s.defaultImageModel, s.customModels, "image");
+      if (!imgTarget) throw new Error(t("aiFilmNeedModels"));
       let sheet = presenter?.referenceImages?.[0];
       // multi-view sheet on demand: a presenter picked at creation but never "sheeted" gets their
       // 2x2 four-view reference generated right here (one square generation, physically the same
@@ -653,19 +634,22 @@ export default function ScriptPage() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           scriptId: currentScript.id,
-          provider: vidTarget.provider,
-          // confirmed in the preview card — never re-derived here, so what was shown is what bills
-          model: filmPreview.model,
+          ...video,
+          apiKey: videoKey,
+          confirmedPreviewKey: fresh.previewKey,
           spendCapUsd: s.spendCapUsd,
           // the user ticked "spend anyway" against a cap-busting estimate
           acknowledgeOverCap: overCapAck,
-          apiKey: vidTarget.apiKey,
-          baseUrl: vidTarget.baseUrl,
           ...(sheet && { characterSheetUrl: sheet }),
-          options: buildVideoOptions(s.videoParams ? { ...s.videoParams, aspectRatio: "9:16" } : undefined),
         }),
       });
       const filmData = await filmRes.json().catch(() => ({}));
+      if (filmRes.status === 409 && filmData.code === "FILM_PREVIEW_CHANGED") {
+        // 分镜已经生成，去素材页用同一组关键帧复核报价，避免再次付生图费。
+        const params = new URLSearchParams({ filmReview: "1", presenter: presenterParam });
+        router.push(`/project/${id}/assets?${params}`);
+        return;
+      }
       if (!filmRes.ok) throw new Error(filmData.error || t("aiFilmFailed"));
       // 3) the film landed in compositions — the export page shows it
       setFilmPreview(null);
@@ -858,7 +842,7 @@ export default function ScriptPage() {
   if (filmPreview && !aiFilming) {
     const overQuota = filmPreview.referenceQuota && !filmPreview.referenceQuota.ok;
     // cap gate: a priced run above the ceiling needs an explicit tick before it can be confirmed
-    const overCap = !!filmPreview.estimate && spendCapUsd > 0 && filmPreview.estimate.maxUsd > spendCapUsd;
+    const overCap = spendCapUsd > 0 && (!filmPreview.estimate || filmPreview.estimate.maxUsd > spendCapUsd);
     return (
       <div className="min-h-screen grid-bg">
         {headerBar}
@@ -869,11 +853,13 @@ export default function ScriptPage() {
               <p className="text-sm text-muted-foreground">
                 {t("aiFilmPreviewMeta", { shots: filmPreview.shotCount, seconds: filmPreview.seconds, refs: filmPreview.referenceImages })}
               </p>
+              <p className="break-all text-xs text-muted-foreground">{filmPreview.platform} · {filmPreview.model} · {filmPreview.width} × {filmPreview.height}</p>
               {filmPreview.swappedFrom && (
                 <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-600 dark:text-amber-500">
                   {t("aiFilmModelSwap", { from: filmPreview.swappedFrom, to: filmPreview.model })}
                 </div>
               )}
+              {filmPreview.durationOverflow && <p className="text-sm text-destructive">{t("aiFilmDurationWarn", { seconds: filmPreview.scriptSeconds, max: filmPreview.modelMaxSeconds })}</p>}
               {overQuota && (
                 <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-destructive">
                   {t("aiFilmQuotaWarn", { count: filmPreview.referenceQuota!.count, limit: filmPreview.referenceQuota!.limit ?? 0 })}
@@ -919,7 +905,7 @@ export default function ScriptPage() {
                     onChange={(e) => setOverCapAck(e.target.checked)}
                     className="mt-0.5 h-4 w-4 accent-primary"
                   />
-                  <span>{t("aiFilmOverCap", { total: filmPreview.estimate!.maxUsd.toFixed(2), cap: spendCapUsd })}</span>
+                  <span>{filmPreview.estimate ? t("aiFilmOverCap", { total: filmPreview.estimate.maxUsd.toFixed(2), cap: spendCapUsd }) : t("aiFilmUnknownCap", { cap: spendCapUsd })}</span>
                 </label>
               )}
               <details className="rounded-lg border border-border/60 p-3 text-xs">
@@ -927,7 +913,7 @@ export default function ScriptPage() {
                 <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap text-muted-foreground">{filmPreview.prompt}</pre>
               </details>
               <div className="flex flex-wrap items-center gap-2">
-                <Button className="brand-gradient text-white" disabled={overQuota || (overCap && !overCapAck)} onClick={confirmAiFilm}>
+                <Button className="brand-gradient text-white" disabled={overQuota || filmPreview.durationOverflow || (overCap && !overCapAck)} onClick={confirmAiFilm}>
                   ✨ {t("aiFilmConfirm")}
                 </Button>
                 <Button variant="outline" onClick={() => { setFilmPreview(null); setAiFilmError(""); }}>
