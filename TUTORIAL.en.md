@@ -397,6 +397,17 @@ The free path needs only the LLM key. The AI path also needs an **image model** 
 
 If something's missing, clicking the AI option tells you exactly what to configure instead of failing halfway.
 
+<a id="wan-prime-relay"></a>
+
+#### Wan 3.0 Prime and third-party video gateways
+
+The full-film pass sends several storyboard keyframes together. In v0.11.1 it keeps a model ID containing `/reference-to-video`. An alias such as `wan3.0-video-prime` makes the preview switch to Seedance 2.5. Check the model on the confirmation card before starting a Wan run.
+
+- **Atlas Cloud**. Enable Atlas Cloud under Settings → Platform keys and enter your key. In Video model, choose the Wan 3.0 Prime reference-to-video variant. Reopen the film preview and look for `alibaba/wan-3.0-prime/reference-to-video`.
+- **Third-party gateways**. Ask the operator for its multi-image reference model ID, video base URL and public API docs. For an Atlas-compatible gateway, enter its URL in the Atlas Cloud custom base URL field. It must support `POST /model/generateVideo`, `GET /model/prediction/{id}` and the model’s reference-image inputs. The operator assigns model IDs. Appending a suffix yourself cannot enable the capability. For an OpenAI-compatible gateway that supports a single input image, generate each shot from its keyframe on the Assets page, then compose the shots.
+
+The preview shows a platform estimate. Check your gateway’s own rate before confirming. For help, share the public API docs and model ID in [Discussions](https://github.com/xixihhhh/clipforge/discussions) and keep your key private.
+
 ### 7.3 The full flow
 
 1. Enter your product on the workspace → pick **✨ AI-generated film**;
