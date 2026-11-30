@@ -11,8 +11,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSettingsStore } from "@/lib/stores/settings-store";
-import { mergeCustomModels, buildImageOptions, buildVideoOptions, toEditVariant } from "@/lib/gen-params";
-import { resolveFilmModel } from "@/lib/storyboard-film";
+import { mergeCustomModels, buildImageOptions, buildVideoOptions, filmVideoRequest, toEditVariant } from "@/lib/gen-params";
+import type { FilmPreview } from "@/lib/storyboard-film";
 import { useCharacterStore } from "@/lib/stores/project-store";
 import type { Shot } from "@/lib/db/schema";
 import { buildAssetRows, shouldOfferStockFill, needsImageModelWarning, nextChainKeyframe, type AssetItem, chainByDefault } from "@/lib/assets-view";
@@ -152,18 +152,25 @@ export default function AssetsPage() {
   const [isFilmGenerating, setIsFilmGenerating] = useState(false);
   const [filmNotice, setFilmNotice] = useState<{ text: string; url?: string } | null>(null);
   /** Priced dryRun awaiting confirmation — nothing has been billed while this is set */
-  const [filmPlan, setFilmPlan] = useState<{
-    model: string;
-    swappedFrom?: string;
-    seconds: number;
-    shotCount: number;
-    estimate?: { unitUsd: number; seconds: number; minUsd: number; maxUsd: number; tierMultiplier: number };
-  } | null>(null);
+  const [filmPlan, setFilmPlan] = useState<FilmPreview | null>(null);
+  const [filmCapAck, setFilmCapAck] = useState(false);
+  const filmNeedsCapAck = !!filmPlan && spendCapUsd > 0 && (!filmPlan.estimate || filmPlan.estimate.maxUsd > spendCapUsd);
   // on-camera presenter from the character library; their multi-view sheet rides the
   // grid and film passes as an identity reference so the person stops morphing
   const { characters: presenterLib } = useCharacterStore();
   const [presenterId, setPresenterId] = useState("");
   const presenterSheet = presenterLib.find((c) => c.id === presenterId)?.referenceImages?.[0];
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("filmReview") === "1") {
+      setPresenterId(url.searchParams.get("presenter") || "");
+      url.searchParams.delete("presenter");
+      url.searchParams.delete("filmReview");
+      window.history.replaceState(window.history.state, "", url);
+      setFilmNotice({ text: t("filmGridReadyReview") });
+    }
+  }, [t]);
 
   const doneCount = assets.filter((a) => a.status === "done").length;
   const isReference = Boolean(assets[0]?.referenceCut);
@@ -943,20 +950,21 @@ export default function AssetsPage() {
       const res = await fetch(`/api/project/${id}/storyboard-film`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scriptId, dryRun: true, model: videoModelTarget.model, baseUrl: videoModelTarget.baseUrl }),
+        body: JSON.stringify({ scriptId, dryRun: true, spendCapUsd, ...filmVideoRequest(videoModelTarget, videoParams), characterSheetUrl: presenterSheet }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t("filmFailed"));
+      setFilmCapAck(false);
       setFilmPlan(data);
     } catch (e) {
       setFilmNotice({ text: e instanceof Error ? e.message : t("filmFailed") });
     } finally {
       setIsFilmGenerating(false);
     }
-  }, [id, scriptId, videoModelTarget, isFilmGenerating, t]);
+  }, [id, scriptId, videoModelTarget, videoParams, presenterSheet, spendCapUsd, isFilmGenerating, t]);
 
   const runStoryboardFilm = useCallback(async () => {
-    if (!videoModelTarget || !scriptId || isFilmGenerating) return;
+    if (!videoModelTarget || !scriptId || isFilmGenerating || !filmPlan || (filmNeedsCapAck && !filmCapAck)) return;
     setIsFilmGenerating(true);
     setFilmNotice(null);
     try {
@@ -965,19 +973,19 @@ export default function AssetsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           scriptId,
-          provider: videoModelTarget.provider,
-          // whatever the confirm card just priced — never re-derived, so what was shown is what bills
-          model: resolveFilmModel(videoModelTarget.model).model,
-          spendCapUsd,
-          acknowledgeOverCap: true, // the card already required an explicit confirm on this estimate
+          ...filmVideoRequest(videoModelTarget, videoParams),
           apiKey: videoModelTarget.apiKey,
-          baseUrl: videoModelTarget.baseUrl,
-          // presenter sheet leads reference_images as the identity anchor (@Image1)
-          ...(presenterSheet && { characterSheetUrl: presenterSheet }),
-          options: buildVideoOptions(videoParams ? { ...videoParams, aspectRatio: "9:16" } : undefined),
+          confirmedPreviewKey: filmPlan.previewKey,
+          spendCapUsd,
+          acknowledgeOverCap: filmCapAck,
+          characterSheetUrl: presenterSheet,
         }),
       });
       const data = await res.json();
+      if (res.status === 409 && data.code === "FILM_PREVIEW_CHANGED") {
+        setFilmPlan(data.preview);
+        setFilmCapAck(false);
+      }
       if (!res.ok) throw new Error(data.error || t("filmFailed"));
       setFilmPlan(null);
       setFilmNotice({ text: t("filmDone"), url: data.url });
@@ -986,7 +994,7 @@ export default function AssetsPage() {
     } finally {
       setIsFilmGenerating(false);
     }
-  }, [id, scriptId, videoModelTarget, videoParams, isFilmGenerating, presenterSheet, spendCapUsd, t]);
+  }, [id, scriptId, videoModelTarget, videoParams, isFilmGenerating, presenterSheet, spendCapUsd, filmPlan, filmNeedsCapAck, filmCapAck, t]);
 
   // generate all in one click (sequential, to avoid hitting platform rate limits with concurrent requests).
   // With auto-motion on, this runs TWO passes: (1) every static keyframe, (2) keyframe-chained i2v per shot —
@@ -1341,6 +1349,7 @@ export default function AssetsPage() {
         {filmPlan && (
           <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-xs">
             <p className="font-semibold">{t("filmConfirmTitle", { shots: filmPlan.shotCount, seconds: filmPlan.seconds })}</p>
+            <p className="mt-1 break-all text-muted-foreground">{filmPlan.platform} · {filmPlan.model} · {filmPlan.width} × {filmPlan.height}</p>
             {filmPlan.swappedFrom && (
               <p className="mt-1.5 text-amber-600 dark:text-amber-500">
                 {t("filmModelSwap", { from: filmPlan.swappedFrom, to: filmPlan.model })}
@@ -1355,8 +1364,16 @@ export default function AssetsPage() {
                   })
                 : t("filmEstimateUnknown", { model: filmPlan.model })}
             </p>
+            {filmPlan.durationOverflow && <p>{t("filmDurationWarn", { seconds: filmPlan.scriptSeconds, max: filmPlan.modelMaxSeconds })}</p>}
+            {!filmPlan.referenceQuota.ok && <p>{t("filmQuotaWarn", { count: filmPlan.referenceQuota.count, max: filmPlan.referenceQuota.limit ?? 0 })}</p>}
+            {filmNeedsCapAck && (
+              <label className="mt-2 flex items-center gap-2">
+                <input type="checkbox" checked={filmCapAck} onChange={(event) => setFilmCapAck(event.target.checked)} />
+                {t("filmCapConfirm", { cap: spendCapUsd })}
+              </label>
+            )}
             <div className="mt-3 flex gap-2">
-              <Button size="sm" className="text-xs" onClick={runStoryboardFilm} disabled={isFilmGenerating}>
+              <Button size="sm" className="text-xs" onClick={runStoryboardFilm} disabled={isFilmGenerating || filmPlan.durationOverflow || !filmPlan.referenceQuota.ok || (filmNeedsCapAck && !filmCapAck)}>
                 {t("filmConfirmGo")}
               </Button>
               <Button size="sm" variant="outline" className="text-xs" onClick={() => setFilmPlan(null)} disabled={isFilmGenerating}>

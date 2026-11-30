@@ -406,7 +406,7 @@ The full-film pass sends several storyboard keyframes together. In v0.11.1 it ke
 - **Atlas Cloud**. Enable Atlas Cloud under Settings → Platform keys and enter your key. In Video model, choose the Wan 3.0 Prime reference-to-video variant. Reopen the film preview and look for `alibaba/wan-3.0-prime/reference-to-video`.
 - **Third-party gateways**. Ask the operator for its multi-image reference model ID, video base URL and public API docs. For an Atlas-compatible gateway, enter its URL in the Atlas Cloud custom base URL field. It must support `POST /model/generateVideo`, `GET /model/prediction/{id}` and the model’s reference-image inputs. The operator assigns model IDs. Appending a suffix yourself cannot enable the capability. For an OpenAI-compatible gateway that supports a single input image, generate each shot from its keyframe on the Assets page, then compose the shots.
 
-The preview shows a platform estimate. Check your gateway’s own rate before confirming. For help, share the public API docs and model ID in [Discussions](https://github.com/xixihhhh/clipforge/discussions) and keep your key private.
+From v0.11.2, check the endpoint, actual model and resolution on the preview. Estimates for the official Atlas Cloud endpoint reflect the resolution tier. Verify a custom gateway’s rate with the operator. If you set a spending cap, confirm the override after checking the rate. For help, share the public API docs and model ID in [Discussions](https://github.com/xixihhhh/clipforge/discussions) and keep your key private.
 
 ### 7.3 The full flow
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { getDataDir } from "@/lib/paths";
@@ -19,7 +20,7 @@ import {
   parseUnitUsd,
   FILM_MAX_SECONDS,
 } from "@/lib/storyboard-film";
-import { fetchAtlasCatalog, getCachedAtlasEntry } from "@/lib/providers/atlas-catalog";
+import { fetchAtlasCatalog } from "@/lib/providers/atlas-catalog";
 import { ATLAS_BASE_URL } from "@/lib/atlas-onekey";
 import { toRemoteUsableImage } from "@/lib/remote-image";
 import { probeMedia } from "@/lib/media-probe";
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return apiError(req, "无效的项目ID", "Invalid project id", 400);
     }
     const body = await req.json();
-    const { scriptId, provider: providerName, model, apiKey, baseUrl, options, characterSheetUrl, dryRun, spendCapUsd, acknowledgeOverCap } = body as {
+    const { scriptId, provider: providerName, model, apiKey, baseUrl, options, characterSheetUrl, dryRun, spendCapUsd, acknowledgeOverCap, confirmedPreviewKey } = body as {
       scriptId?: string;
       provider?: string;
       model?: string;
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       spendCapUsd?: number;
       /** Explicit go-ahead for a generation the cap would otherwise block */
       acknowledgeOverCap?: boolean;
+      confirmedPreviewKey?: string;
     };
     if (!scriptId) {
       return apiError(req, "缺少 scriptId", "Missing scriptId", 400);
@@ -107,14 +109,34 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const choice = resolveFilmModel(model);
     const fit = filmDurationFit(shots, choice.model);
 
-    if (dryRun) {
-      const prompt = buildStoryboardFilmPrompt(shots, script.characters, { characterSheet: !!characterSheetUrl });
-      const previewOpts = (options ?? {}) as { width?: number; height?: number };
-      const estimate = estimateFilmSpend(await unitPriceUsd(choice.model, baseUrl), fit.seconds, previewOpts);
-      // planned reference count: one keyframe per shot (+ the identity sheet when present) —
-      // computable before the grid pass has actually rendered the keyframes
+    if (providerName === "openai") {
+      return apiError(req, "当前 OpenAI 兼容视频接口只支持单图输入。请在素材页逐镜生成，再合成成片。",
+        "This OpenAI-compatible video adapter accepts a single input image. Generate individual shots on the Assets page and compose them there.", 400);
+    }
+    const platform = providerName || "atlas-cloud";
+    const configuredEndpoint = baseUrl?.trim() || (platform === "atlas-cloud" ? ATLAS_BASE_URL : "");
+    const url = URL.canParse(configuredEndpoint) ? new URL(configuredEndpoint) : undefined;
+    if (url) url.pathname = url.pathname.replace(/\/+$/, "");
+    const endpoint = url?.href || configuredEndpoint;
+    const opts = (options ?? {}) as { width?: number; height?: number };
+    const size = { width: opts.width ?? 720, height: opts.height ?? 1280 };
+    const prompt = buildStoryboardFilmPrompt(shots, script.characters, { characterSheet: !!characterSheetUrl });
+    const dialogueWarnings = dialogueDensityWarnings(shots);
+    const rawCap = Number(spendCapUsd);
+    const cap = Number.isFinite(rawCap) && rawCap > 0 ? rawCap : 0;
+    const checkCap = cap > 0 && acknowledgeOverCap !== true;
+    if (dryRun || confirmedPreviewKey !== undefined || checkCap) {
+      // 只有官方线路有已核验的逐秒费率和分辨率倍率，中转价格需向服务商核实。
+      const official = platform === "atlas-cloud" && endpoint === ATLAS_BASE_URL;
+      let catalogIsCurrent = true;
+      const entries = official ? await fetchAtlasCatalog(ATLAS_BASE_URL, {
+        onStatus: (status) => { catalogIsCurrent = !status.fallback; },
+      }) : [];
+      const entry = entries.find((item) => item.model === choice.model);
+      const unitUsd = catalogIsCurrent ? parseUnitUsd(entry?.priceBase) : undefined;
+      const estimate = estimateFilmSpend(unitUsd, fit.seconds, size);
       const plannedRefs = shots.length + (characterSheetUrl ? 1 : 0);
-      return NextResponse.json({
+      const preview = {
         dryRun: true,
         prompt,
         shotCount: shots.length,
@@ -126,10 +148,34 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         durationOverflow: fit.overflow,
         referenceImages: plannedRefs,
         referenceQuota: referenceQuotaCheck(plannedRefs, choice.model),
-        dialogueWarnings: dialogueDensityWarnings(shots),
-        // undefined when the platform publishes no price — the UI must say "unknown", not "free"
+        dialogueWarnings,
+        ...size,
+        platform: url?.host || platform,
         ...(estimate && { estimate }),
-      });
+      };
+      // 只返回摘要。换平台、接入点、模型、分辨率、脚本或报价后，需要重新确认。
+      const confirmation = [
+        id, scriptId, platform, endpoint, cap, preview,
+        options?.fps, options?.seed, options?.motionStrength, options?.negativePrompt,
+      ];
+      const previewKey = createHash("sha256").update(JSON.stringify(confirmation)).digest("hex");
+      const reviewed = { ...preview, previewKey };
+      if (dryRun) return NextResponse.json(reviewed);
+      if (confirmedPreviewKey !== undefined && confirmedPreviewKey !== previewKey) {
+        return NextResponse.json({
+          code: "FILM_PREVIEW_CHANGED",
+          preview: reviewed,
+          error: errText(req, "生成设置或报价已变化，请核对新预览后再生成。", "The setup or estimate changed. Review the updated preview before generating."),
+        }, { status: 409 });
+      }
+      if (checkCap && !estimate) {
+        return apiError(req, `无法核实这条线路是否低于单次上限 $${cap}。请向服务商核对价格后明确确认。`,
+          `The rate for this endpoint is unknown. Check your provider's price and confirm the $${cap} spending limit override.`, 400);
+      }
+      if (checkCap && estimate && estimate.maxUsd > cap) {
+        return apiError(req, `预估花费最高 $${estimate.maxUsd.toFixed(2)}，超过单次上限 $${cap}。请调整生成设置或明确确认本次费用。`,
+          `The estimate of up to $${estimate.maxUsd.toFixed(2)} exceeds the $${cap} per-run cap. Adjust the settings or confirm the override.`, 400);
+      }
     }
 
     // pre-spend duration gate: a script longer than the chosen model can render comes back
@@ -185,35 +231,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         400
       );
     }
-    // spend gate: refuse a run whose estimate blows the caller's cap unless they said go anyway.
-    // Runs before the submit, so an over-cap generation costs nothing (issue #28).
-    const cap = Number(spendCapUsd);
-    if (Number.isFinite(cap) && cap > 0 && !acknowledgeOverCap) {
-      // compare the HIGH end: a floor-priced estimate is exactly what hid the real bill (issue #28)
-      const capOpts = (options ?? {}) as { width?: number; height?: number };
-      const estimate = estimateFilmSpend(await unitPriceUsd(choice.model, baseUrl), fit.seconds, capOpts);
-      if (estimate && estimate.maxUsd > cap) {
-        return apiError(
-          req,
-          `预估花费最高 $${estimate.maxUsd.toFixed(2)}（${choice.model} $${estimate.unitUsd}/秒 × ${estimate.seconds} 秒；当前分辨率档实测约为基准价的 ${estimate.tierMultiplier} 倍）超过你设置的单次上限 $${cap}——请调高上限、调低分辨率、换更便宜的模型，或缩短脚本`,
-          `Estimated up to $${estimate.maxUsd.toFixed(2)} (${choice.model} at $${estimate.unitUsd}/s x ${estimate.seconds}s; this resolution tier measured about ${estimate.tierMultiplier}x the base rate) exceeds your per-run cap of $${cap} — raise the cap, lower the resolution, pick a cheaper model, or shorten the script`,
-          400
-        );
-      }
-    }
-
     const referenceImageUrls = (await Promise.all(refInputs.map(toRemoteUsableImage))).filter(
       (u): u is string => !!u
     );
 
-    const prompt = buildStoryboardFilmPrompt(shots, script.characters, { characterSheet: !!characterSheetUrl });
     const duration = fit.seconds;
-    // lip-sync guardrail (advisory, never blocks): overstuffed lines drift out of sync near the
-    // end of a segment — surfaced so the UI/CLI can suggest trimming before the paid generation
-    const dialogueWarnings = dialogueDensityWarnings(shots);
-    const provider = createProvider({ name: providerName, apiKey, baseUrl: baseUrl ?? "" });
-
-    const opts = (options ?? {}) as { width?: number; height?: number };
+    const provider = createProvider({ name: providerName, apiKey, baseUrl: configuredEndpoint });
     const videoOptions = {
       ...(options ?? {}),
       modelId: choice.model,
@@ -222,8 +245,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       referenceImageUrls,
       duration,
       // portrait 720p unless the caller asked otherwise — maps to resolution+ratio provider-side
-      width: opts.width ?? 720,
-      height: opts.height ?? 1280,
+      ...size,
       // native speech IS the feature: dialogue lives in the prompt, audio must be on
       audioEnabled: true,
     };
@@ -289,19 +311,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       { error: error instanceof Error ? error.message : errText(req, "一键整片生成失败", "Storyboard film failed") },
       { status: 500 }
     );
-  }
-}
-
-/**
- * Published per-second price for a model, or undefined when the platform doesn't publish one.
- * The catalog endpoint is public (no key needed), so the free dryRun can price a run too.
- */
-async function unitPriceUsd(modelId: string, baseUrl?: string): Promise<number | undefined> {
-  try {
-    await fetchAtlasCatalog(baseUrl?.trim() || ATLAS_BASE_URL);
-    return parseUnitUsd(getCachedAtlasEntry(modelId)?.priceBase);
-  } catch {
-    return undefined; // pricing is advisory — never block a run because the catalog was unreachable
   }
 }
 

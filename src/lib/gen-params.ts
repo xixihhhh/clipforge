@@ -186,6 +186,12 @@ export interface GenModelTarget {
   baseUrl?: string;
 }
 
+/** 两个整片入口的预览和提交共用实际选中的视频线路与画幅。 */
+export function filmVideoRequest(target: GenModelTarget, params: VideoGenParams | undefined) {
+  const { provider, model, baseUrl } = target;
+  return { provider, model, baseUrl, options: buildVideoOptions({ ...(params ?? DEFAULT_VIDEO_PARAMS), aspectRatio: "9:16" }) };
+}
+
 /**
  * Resolve the configured default model to its provider + key by asking
  * /api/ai/models (same flow the assets page uses). Returns null when nothing

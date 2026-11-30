@@ -108,6 +108,25 @@ export interface FilmSpendEstimate {
   tierMultiplier: number;
 }
 
+export interface FilmPreview {
+  previewKey: string;
+  prompt: string;
+  model: string;
+  swappedFrom?: string;
+  platform: string;
+  width: number;
+  height: number;
+  seconds: number;
+  shotCount: number;
+  scriptSeconds: number;
+  modelMaxSeconds: number;
+  durationOverflow: boolean;
+  referenceImages: number;
+  referenceQuota: ReferenceQuotaCheck;
+  dialogueWarnings: DialogueDensityWarning[];
+  estimate?: FilmSpendEstimate;
+}
+
 /**
  * Cost multiplier over the published base rate, by resolution tier.
  *
@@ -171,7 +190,10 @@ export function estimateFilmSpend(
   const round = (n: number) => Math.round(n * 10000) / 10000;
   const minUsd = round(unitUsd * seconds);
   const tierMultiplier = tierMultiplierFor(output?.width, output?.height);
-  return { unitUsd, seconds, minUsd, maxUsd: round(minUsd * tierMultiplier), tierMultiplier };
+  // 按美分向上显示上限，使确认卡上的费用与单次上限校验使用同一数值。
+  const maxTenThousandths = Math.round(unitUsd * seconds * tierMultiplier * 10000);
+  const maxUsd = Math.ceil(maxTenThousandths / 100) / 100;
+  return { unitUsd, seconds, minUsd, maxUsd, tierMultiplier };
 }
 
 /** Parse the platform's published price string into a number, tolerating absent/dirty values. */

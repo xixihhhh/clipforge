@@ -433,7 +433,7 @@ pnpm dev
 - **Atlas Cloud**。在「设置 → 平台 Key」启用 Atlas Cloud 并填写 Key，再到「视频模型」选择 **万相 3.0 Prime（参考生视频）**。重新打开整片预览，应显示 `alibaba/wan-3.0-prime/reference-to-video`。
 - **第三方中转**。先向服务商索取多参考图视频的模型 ID、视频接入地址和公开接口文档。若服务商兼容 Atlas 视频协议，在 Atlas Cloud 的「自定义接入点 baseUrl」填它提供的地址；它需要支持 `POST /model/generateVideo`、`GET /model/prediction/{id}` 及该模型的参考图参数。模型名由服务商映射，自己追加后缀无法启用能力。若中转只提供 OpenAI 兼容的单图视频接口，可在素材页逐镜图生视频，再合成。
 
-预览中的平台基准价仅供参考，中转的实际单价请以服务商报价为准。需要帮忙判断时，可把公开接口文档和模型 ID 发到 [Discussions](https://github.com/xixihhhh/clipforge/discussions)，请隐去 Key。
+自 v0.11.2 起，先核对预览中的接入点、实际模型和分辨率。官方 Atlas Cloud 的预估区间会计入分辨率档位。自定义中转请向服务商核价；设置了单次上限时，核价后可勾选继续。需要帮忙判断时，可把公开接口文档和模型 ID 发到 [Discussions](https://github.com/xixihhhh/clipforge/discussions)，请隐去 Key。
 
 ### 7.3 完整操作步骤
 

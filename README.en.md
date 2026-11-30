@@ -26,7 +26,7 @@
 
 **Reference cut editor** · Preserve source cuts, compare each reference frame to a product shot, and fork an editable A/B version. [0.11.0 guide](docs/releases/v0.11.0.md)
 
-[Reference edit workstation](docs/releases/v0.11.1.md)
+[v0.11.2 · Full-film pricing and confirmation](docs/releases/v0.11.2.md) · [Reference edit workstation](docs/releases/v0.11.1.md)
 
 ![Reference edit workstation with source and program monitors, shot timeline and inspector](docs/releases/images/v0.11.1-reference-editor.png)
 
