@@ -424,6 +424,17 @@ pnpm dev
 
 如果没配好，点 AI 成片时会直接提示「还没配好生图/视频模型」，不会白跑。
 
+<a id="wan-prime-relay"></a>
+
+#### 用万相 3.0 Prime 或视频中转
+
+「一键整片」会把多个分镜的关键帧一起交给视频模型。在 v0.11.1 中，模型 ID 含有 `/reference-to-video` 时会沿用该 ID；像 `wan3.0-video-prime` 这样的别名会让预览改为 Seedance 2.5。想用万相时，先看确认卡上的实际模型，再决定是否生成。
+
+- **Atlas Cloud**。在「设置 → 平台 Key」启用 Atlas Cloud 并填写 Key，再到「视频模型」选择 **万相 3.0 Prime（参考生视频）**。重新打开整片预览，应显示 `alibaba/wan-3.0-prime/reference-to-video`。
+- **第三方中转**。先向服务商索取多参考图视频的模型 ID、视频接入地址和公开接口文档。若服务商兼容 Atlas 视频协议，在 Atlas Cloud 的「自定义接入点 baseUrl」填它提供的地址；它需要支持 `POST /model/generateVideo`、`GET /model/prediction/{id}` 及该模型的参考图参数。模型名由服务商映射，自己追加后缀无法启用能力。若中转只提供 OpenAI 兼容的单图视频接口，可在素材页逐镜图生视频，再合成。
+
+预览中的平台基准价仅供参考，中转的实际单价请以服务商报价为准。需要帮忙判断时，可把公开接口文档和模型 ID 发到 [Discussions](https://github.com/xixihhhh/clipforge/discussions)，请隐去 Key。
+
 ### 7.3 完整操作步骤
 
 1. 工作台输入商品 → 出片方式选 **✨ AI 生成成片**；
