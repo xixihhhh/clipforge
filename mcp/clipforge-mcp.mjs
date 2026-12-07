@@ -38,6 +38,94 @@ const ASPECT_RATIOS = ["9:16", "16:9", "1:1"]; // 9:16 portrait (Douyin/Kuaishou
 const QUALITY_PRESETS = ["fast", "standard", "hd"]; // maps to real FFmpeg encoding: resolution + x264 preset + crf
 const CAPTION_PRESETS = ["standard", "bold", "minimal", "karaoke"]; // caption style presets (mirrors src/lib/caption-presets.ts)
 
+// Deterministic code-rendered e-commerce overlay card presets (v0.12.0 — zero AI text hallucination)
+const ECOMMERCE_OVERLAY_PRESETS = [
+  {
+    id: "price-drop",
+    name: "Price Drop / Anchor Slash",
+    zhName: "价格直降 / 划线锚点卡",
+    description: "Strikethrough original price → bold promo price + discount pill; positioned inside vertical platform safe zones.",
+    safeZone: "lower-left",
+    fields: ["originalPrice", "promoPrice", "currency", "badgeText", "productTitle"],
+    bestFor: ["flash-sale", "promo-hook", "price-anchor"],
+  },
+  {
+    id: "spec-bullets",
+    name: "Spec Bullets / Selling-Point Stack",
+    zhName: "核心参数 / 卖点清单卡",
+    description: "3–4 high-contrast bullet rows highlighting measurable specs (ingredients, battery, fabric, certifications) with zero garbled AI text.",
+    safeZone: "upper-mid",
+    fields: ["heading", "bullets", "highlightIndex"],
+    bestFor: ["3c-tech", "skincare-ingredients", "comparison"],
+  },
+  {
+    id: "before-after",
+    name: "Before / After Comparison Split",
+    zhName: "前后对比标签卡",
+    description: "Clean labeled Before / After split header + delta metric callout; pairs with product-fidelity shots and ad-law safe wording.",
+    safeZone: "top-split",
+    fields: ["beforeLabel", "afterLabel", "deltaText", "disclaimer"],
+    bestFor: ["home-cleaning", "beauty-texture", "workflow-speedup"],
+  },
+  {
+    id: "countdown-bar",
+    name: "Countdown / Window Progress Bar",
+    zhName: "限时进度条 / 倒计时卡",
+    description: "Deterministic stepped countdown or offer-window bar; pairs with ClipForge soft-urgency compliance checks (no fabricated scarcity).",
+    safeZone: "top-banner",
+    fields: ["label", "remainingSec", "progressPct", "accentColor"],
+    bestFor: ["live-promo", "campaign-window", "bundle-deal"],
+  },
+  {
+    id: "cta-pill",
+    name: "Bottom-Safe CTA Pill",
+    zhName: "底部安全区购买胶囊",
+    description: "High-contrast floating call-to-action pill anchored above Douyin / TikTok / Reels bottom caption & UI chrome.",
+    safeZone: "bottom-safe",
+    fields: ["ctaText", "subText", "arrow", "accentColor"],
+    bestFor: ["cart-prompt", "end-card", "dual-cta-70pct"],
+  },
+];
+const OVERLAY_PRESET_IDS = ECOMMERCE_OVERLAY_PRESETS.map((p) => p.id);
+
+// Unified cross-repo shot-manifest.json v1.0 specification (hotclip ↔ ai-short-drama-skill / Dramake ↔ clipforge)
+const SHOT_MANIFEST_V1_SPEC = {
+  schemaVersion: "1.0",
+  fileName: "shot-manifest.json",
+  interoperableRepos: [
+    "xixihhhh/hotclip",
+    "xixihhhh/ai-short-drama-skill",
+    "xixihhhh/clipforge",
+  ],
+  description:
+    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, camera plans, and code-rendered overlay cards across HotClip, Dramake, and ClipForge without local absolute paths.",
+  topLevelFields: {
+    schemaVersion: 'Literal "1.0"',
+    sourceRepo: '"hotclip" | "dramake" | "clipforge" | string',
+    projectId: "Optional source project identifier",
+    title: "Human-readable cut or episode title",
+    aspectRatio: '"9:16" | "16:9" | "1:1" | "3:4"',
+    fps: "Nominal timeline frame rate (default 30)",
+    language: 'ISO language code (e.g. "zh", "en", "ja", "ko", "es", "fr", "de")',
+    shots: "Ordered array of shot entries",
+  },
+  shotFields: {
+    shotId: "1-based integer shot index",
+    startSec: "Shot start time on the output timeline (seconds)",
+    endSec: "Shot end time on the output timeline (seconds)",
+    durationSec: "Shot duration (seconds)",
+    voiceover: "Spoken line for TTS / native-audio dialogue / captions",
+    speaker: "Optional character or presenter id for multi-voice casting",
+    visualPrompt: "Visible-action description or generation prompt",
+    cameraPreset: "Optional ClipForge camera preset id",
+    assetRef: "Relative filename or portable URI (never a host-local absolute path)",
+    audioMode: '"tts" | "native" | "source" | "silent"',
+    overlayPreset: OVERLAY_PRESET_IDS.join(" | ") + " | null",
+    overlayData: "Structured key/value fields consumed by the selected code-rendered overlay card",
+    transition: '"cut" | "fade" | "chain"',
+  },
+};
+
 /** footage resolution: default "auto" — delegates to stock-fill per shot ("video first, fall back to image" — fully key-free); image/video are explicit overrides */
 function resolveMediaType(footage) {
   return FOOTAGE_KINDS.includes(footage) ? footage : "auto";
@@ -697,6 +785,85 @@ const TOOLS = [
         theme: { type: "string", enum: ["night", "warm", "mint", "mono", "rose"], description: "卡片主题色，默认 night" },
       },
       required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_compile_variant_matrix",
+    description:
+      "1-Reference → N×M A/B 变体矩阵编译器（v0.12.0）：按 Hook × Voice × Language × CTA 组合批量生成带标签测试变体，内置预算上限（budgetCapUsd）保护。默认 dryRun=true 只返回编译计划、变体总数与预估成本/耗时，不渲染不扣费；确认后再传 dryRun=false 执行。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        scriptId: { type: "string", description: "可选脚本变体 ID；缺省使用当前选中脚本" },
+        hooks: { type: "array", items: { type: "string" }, description: "开场钩子变体列表（钩子文案或钩子类型 ID）" },
+        voices: { type: "array", items: { type: "string" }, description: "配音音色列表（来自 clipforge_list_voices）" },
+        languages: { type: "array", items: { type: "string" }, description: "目标语种列表（如 ['zh', 'en', 'fr', 'de']）" },
+        ctas: { type: "array", items: { type: "string" }, description: "片尾 / 口播 CTA 变体列表" },
+        captionPresets: { type: "array", items: { type: "string", enum: CAPTION_PRESETS }, description: "可选字幕样式变体列表" },
+        overlayPreset: { type: "string", enum: OVERLAY_PRESET_IDS, description: "可选代码渲染电商信息卡预设（见 clipforge_list_ecommerce_overlay_presets）" },
+        budgetCapUsd: { type: "number", minimum: 0, description: "本次矩阵编译的最高预算上限（USD）；超预算时在干跑/提交前拦截" },
+        maxVariants: { type: "integer", minimum: 1, maximum: 64, description: "最大编译变体数上限（防笛卡尔积过大）" },
+        dryRun: { type: "boolean", description: "默认 true：只编译矩阵并返回变体清单与预估费用，不写库不渲染；明确确认后再设 false" },
+        wait: { type: "boolean", description: "dryRun=false 时是否阻塞等待，默认 false（返回任务/批次 ID）" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_export_jianying_draft",
+    description:
+      "导出剪映专业版 / CapCut Desktop 可编辑草稿包（v0.12.0）：保留分镜时间线、独立可编辑字幕轨、分离人声/BGM 音轨与电商贴片元数据，不覆盖原成片。需先合成过视频或存在有效项目素材。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "指定要导出的成功合成 ID（不填则使用最新一次成功合成）" },
+        target: { type: "string", enum: ["jianying", "capcut"], description: "草稿格式目标：jianying（剪映专业版，默认）或 capcut（CapCut Desktop）" },
+        draftName: { type: "string", description: "可选草稿名称（最长 80 字符）" },
+        includeSubtitles: { type: "boolean", description: "是否导出独立可编辑字幕轨，默认 true" },
+        includeAudioStems: { type: "boolean", description: "是否导出分离的人声与 BGM 音轨，默认 true" },
+        includeOverlays: { type: "boolean", description: "是否携带电商信息卡贴片元数据，默认 true" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_probe_video_relay",
+    description:
+      "自定义视频中转站 / 聚合网关一键探测诊断（v0.12.0，解决 #59）：非破坏性探测目标网关的 /models 列表与视频任务接口形态（OpenAI 兼容 / Atlas / fal / Ark / ComfyUI 等），不提交任何计费任务，也不回显 API Key。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        baseUrl: { type: "string", description: "中转站 / 网关 Base URL（http/https，如 https://relay.example.com/v1）" },
+        apiKey: { type: "string", description: "可选 API Key（仅用于本次只读探测，不会被落盘或回显）" },
+        model: { type: "string", description: "可选待核验的视频模型 ID（检查是否存在于 /models 及对应请求体形态）" },
+        providerHint: {
+          type: "string",
+          enum: ["auto", "openai-compatible", "atlas", "fal", "volcengine", "alibaba", "comfyui"],
+          description: "可选协议提示，默认 auto 自动探测",
+        },
+      },
+      required: ["baseUrl"],
+    },
+  },
+  {
+    name: "clipforge_list_ecommerce_overlay_presets",
+    description:
+      "返回 ClipForge v0.12.0 的 5 款确定性代码渲染电商信息卡预设（price-drop / spec-bullets / before-after / countdown-bar / cta-pill）以及跨仓库统一的 shot-manifest.json v1.0 协议规范（hotclip ↔ Dramake ↔ clipforge）。纯本地元数据工具，无需网络请求，不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        presetId: {
+          type: "string",
+          enum: OVERLAY_PRESET_IDS,
+          description: "可选：只查询其中某一个预设的详情；缺省返回全部 5 款预设",
+        },
+        includeManifestSpec: {
+          type: "boolean",
+          description: "是否在返回结果中附带 shot-manifest.json v1.0 完整规范，默认 true",
+        },
+      },
     },
   },
 ];
@@ -1381,6 +1548,106 @@ async function handleCarousel(args) {
   return ok({ ok: true, projectId, count: res.count, cards: (res.cards || []).map((c) => `${BASE_URL}${c}`) });
 }
 
+// 1-Reference -> NxM Variant Matrix compiler (dry-run default true, with budget cap guard)
+async function handleCompileVariantMatrix(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const dryRun = args.dryRun !== false;
+  const body = { dryRun };
+  if (typeof args.scriptId === "string" && args.scriptId.trim()) body.scriptId = args.scriptId.trim();
+  if (Array.isArray(args.hooks) && args.hooks.length > 0) body.hooks = args.hooks.map((v) => String(v).trim()).filter(Boolean);
+  if (Array.isArray(args.voices) && args.voices.length > 0) body.voices = args.voices.map((v) => String(v).trim()).filter(Boolean);
+  if (Array.isArray(args.languages) && args.languages.length > 0) body.languages = args.languages.map((v) => String(v).trim()).filter(Boolean);
+  if (Array.isArray(args.ctas) && args.ctas.length > 0) body.ctas = args.ctas.map((v) => String(v).trim()).filter(Boolean);
+  if (Array.isArray(args.captionPresets) && args.captionPresets.length > 0) {
+    body.captionPresets = args.captionPresets.filter((v) => CAPTION_PRESETS.includes(v));
+  }
+  if (OVERLAY_PRESET_IDS.includes(args.overlayPreset)) body.overlayPreset = args.overlayPreset;
+  if (Number.isFinite(args.budgetCapUsd) && Number(args.budgetCapUsd) >= 0) body.budgetCapUsd = Number(args.budgetCapUsd);
+  if (Number.isInteger(args.maxVariants) && Number(args.maxVariants) >= 1) body.maxVariants = Number(args.maxVariants);
+  if (typeof args.wait === "boolean") body.wait = args.wait;
+  if (LLM.baseUrl && LLM.apiKey && LLM.model) body.llmConfig = LLM;
+
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/variant-matrix`, { method: "POST", body });
+  return ok({
+    ok: res.ok !== false,
+    projectId,
+    dryRun,
+    ...res,
+    next: dryRun
+      ? "当前为 dryRun 预演，未渲染未扣费。确认变体数量与预算上限后，传 dryRun: false 正式执行。"
+      : "变体矩阵已提交执行；可用 clipforge_get_video 或任务中心查看每条变体产出。",
+  });
+}
+
+// Editable Jianying Pro / CapCut Desktop draft export
+async function handleExportJianyingDraft(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const target = args.target === "capcut" ? "capcut" : "jianying";
+  const body = { target };
+  if (typeof args.compositionId === "string" && args.compositionId.trim()) {
+    if (!/^[a-zA-Z0-9-]+$/.test(args.compositionId.trim())) throw new Error("无效的成片版本 ID");
+    body.compositionId = args.compositionId.trim();
+  }
+  if (typeof args.draftName === "string" && args.draftName.trim()) body.draftName = args.draftName.trim().slice(0, 80);
+  if (typeof args.includeSubtitles === "boolean") body.includeSubtitles = args.includeSubtitles;
+  if (typeof args.includeAudioStems === "boolean") body.includeAudioStems = args.includeAudioStems;
+  if (typeof args.includeOverlays === "boolean") body.includeOverlays = args.includeOverlays;
+
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/export-jianying`, { method: "POST", body });
+  const rawUrl = res.downloadUrl || res.url || null;
+  const downloadUrl = rawUrl ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `${BASE_URL}${rawUrl}`) : null;
+  return ok({
+    ok: res.ok !== false,
+    projectId,
+    target,
+    ...res,
+    ...(downloadUrl ? { downloadUrl } : {}),
+    next:
+      target === "capcut"
+        ? "下载草稿包并解压到 CapCut Desktop 草稿目录即可继续二次精修（保留时间线、可编辑字幕轨与音轨）。"
+        : "下载草稿包并解压到剪映专业版草稿目录即可继续二次精修（保留时间线、可编辑字幕轨与音轨）。",
+  });
+}
+
+// Non-destructive custom video relay /models & endpoint-shape diagnostic (#59)
+async function handleProbeVideoRelay(args) {
+  const baseUrl = String(args.baseUrl || "").trim();
+  if (!/^https?:\/\/.+/i.test(baseUrl)) throw new Error("baseUrl 必须是合法的 http/https 网关地址");
+  const body = { baseUrl };
+  if (typeof args.apiKey === "string" && args.apiKey.trim()) body.apiKey = args.apiKey.trim();
+  if (typeof args.model === "string" && args.model.trim()) body.model = args.model.trim();
+  if (["auto", "openai-compatible", "atlas", "fal", "volcengine", "alibaba", "comfyui"].includes(args.providerHint)) {
+    body.providerHint = args.providerHint;
+  }
+
+  const res = await api("/api/settings/probe-video-relay", { method: "POST", body, timeoutMs: 30000 });
+  return ok({
+    ok: res.ok !== false,
+    baseUrl,
+    ...res,
+    note: "只读非破坏性探测（不提交任何计费视频任务、不回显 API Key）。",
+  });
+}
+
+// Local metadata tool: 5 deterministic code-rendered e-commerce overlay presets + shot-manifest.json v1.0 spec
+async function handleListEcommerceOverlayPresets(args) {
+  const presetId = typeof args.presetId === "string" && args.presetId.trim() ? args.presetId.trim() : "";
+  const presets = presetId ? ECOMMERCE_OVERLAY_PRESETS.filter((p) => p.id === presetId) : ECOMMERCE_OVERLAY_PRESETS;
+  if (presetId && presets.length === 0) {
+    throw new Error(`未知 overlay preset：${presetId}。可用预设：${OVERLAY_PRESET_IDS.join("、")}`);
+  }
+  const includeManifestSpec = args.includeManifestSpec !== false;
+  return ok({
+    ok: true,
+    version: "0.2.0",
+    count: presets.length,
+    presets,
+    ...(includeManifestSpec ? { shotManifestSpec: SHOT_MANIFEST_V1_SPEC } : {}),
+  });
+}
+
 const HANDLERS = {
   clipforge_create_video: handleCreateVideo,
   clipforge_ingest_product: handleIngestProduct,
@@ -1412,18 +1679,31 @@ const HANDLERS = {
   clipforge_transcript_edit: handleTranscriptEdit,
   clipforge_timeline_export: handleTimelineExport,
   clipforge_carousel: handleCarousel,
+  clipforge_compile_variant_matrix: handleCompileVariantMatrix,
+  clipforge_export_jianying_draft: handleExportJianyingDraft,
+  clipforge_probe_video_relay: handleProbeVideoRelay,
+  clipforge_list_ecommerce_overlay_presets: handleListEcommerceOverlayPresets,
+};
+
+// Unprefixed aliases for the v0.12.0 tools so callers referencing either short or clipforge_-prefixed names work seamlessly
+const TOOL_ALIASES = {
+  compile_variant_matrix: "clipforge_compile_variant_matrix",
+  export_jianying_draft: "clipforge_export_jianying_draft",
+  probe_video_relay: "clipforge_probe_video_relay",
+  list_ecommerce_overlay_presets: "clipforge_list_ecommerce_overlay_presets",
 };
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.1.8" },
+  { name: "clipforge", version: "0.2.0" },
   { capabilities: { tools: {} } },
 );
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
 
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
-  const handler = HANDLERS[req.params.name];
+  const resolvedName = TOOL_ALIASES[req.params.name] || req.params.name;
+  const handler = HANDLERS[resolvedName];
   if (!handler) {
     // Name the valid tools so the calling model can self-correct instead of retrying blind
     return {

@@ -4,7 +4,7 @@ import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { getDataDir } from "@/lib/paths";
 import { getDb } from "@/lib/db";
-import { scripts, assets, compositions } from "@/lib/db/schema";
+import { scripts, assets, compositions, settings } from "@/lib/db/schema";
 import { and, eq } from "drizzle-orm";
 import { createProvider } from "@/lib/providers";
 import { ProviderError } from "@/lib/providers/base";
@@ -28,6 +28,34 @@ import { recordAiTask, updateAiTask } from "@/lib/ai-tasks";
 import { apiError, errText } from "@/lib/api-error";
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|webp|bmp|gif)$/i;
+
+/** Resolve whether custom relay model passthrough is enabled (request body > env > DB setting). */
+async function resolveRelayPassthrough(
+  db: ReturnType<typeof getDb>,
+  bodyFlag: boolean | undefined
+): Promise<boolean> {
+  if (typeof bodyFlag === "boolean") return bodyFlag;
+  const envVal = (process.env.CLIPFORGE_RELAY_PASSTHROUGH ?? "").trim().toLowerCase();
+  if (envVal === "1" || envVal === "true") return true;
+  try {
+    const rows = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.key, "video_relay_passthrough"));
+    const row = Array.isArray(rows) ? rows[0] : undefined;
+    if (!row || typeof row !== "object" || !("value" in row)) return false;
+    const v = (row as { value?: unknown }).value;
+    if (typeof v === "boolean") return v;
+    if (typeof v === "number") return v === 1;
+    if (typeof v === "string") {
+      const s = v.trim().toLowerCase();
+      return s === "1" || s === "true";
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 /** A shot's usable keyframe IMAGE: an image asset's filePath, or a video asset's preserved keyframe */
 function shotKeyframe(asset: { filePath?: string | null; thumbnailPath?: string | null } | undefined): string | undefined {
@@ -55,7 +83,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return apiError(req, "无效的项目ID", "Invalid project id", 400);
     }
     const body = await req.json();
-    const { scriptId, provider: providerName, model, apiKey, baseUrl, options, characterSheetUrl, dryRun, spendCapUsd, acknowledgeOverCap, confirmedPreviewKey } = body as {
+    const { scriptId, provider: providerName, model, apiKey, baseUrl, options, characterSheetUrl, dryRun, spendCapUsd, acknowledgeOverCap, confirmedPreviewKey, allowCustomModel } = body as {
       scriptId?: string;
       provider?: string;
       model?: string;
@@ -71,6 +99,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       /** Explicit go-ahead for a generation the cap would otherwise block */
       acknowledgeOverCap?: boolean;
       confirmedPreviewKey?: string;
+      /** Keep a non-canonical custom/relay model alias verbatim instead of swapping to the fallback (issue #59) */
+      allowCustomModel?: boolean;
     };
     if (!scriptId) {
       return apiError(req, "缺少 scriptId", "Missing scriptId", 400);
@@ -105,8 +135,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     // the model that will actually be billed — resolved identically on both branches, so the
-    // preview names the same model the paid submit uses (issue #28)
-    const choice = resolveFilmModel(model);
+    // preview names the same model the paid submit uses (issue #28, #59)
+    const allowCustomPassthrough = await resolveRelayPassthrough(db, allowCustomModel);
+    const choice = resolveFilmModel(model, { allowCustomPassthrough });
     const fit = filmDurationFit(shots, choice.model);
 
     if (providerName === "openai") {
@@ -143,6 +174,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         seconds: fit.seconds,
         model: choice.model,
         ...(choice.swappedFrom && { swappedFrom: choice.swappedFrom }),
+        customPassthrough: Boolean(choice.customPassthrough),
         scriptSeconds: fit.scriptSeconds,
         modelMaxSeconds: fit.cap,
         durationOverflow: fit.overflow,
@@ -248,6 +280,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       ...size,
       // native speech IS the feature: dialogue lives in the prompt, audio must be on
       audioEnabled: true,
+      ...(choice.customPassthrough && { allowCustomPassthrough: true }),
     };
 
     // legacy single-phase path for providers without two-phase task support

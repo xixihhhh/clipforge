@@ -1,8 +1,8 @@
 {
   "name": "clipforge-mcp",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "mcpName": "io.github.xixihhhh/clipforge",
-  "description": "MCP server for ClipForge — drive the keyless AI 带货/short-video pipeline (create_video, generate_script, list_voices, get_video …) from any MCP client. Thin stdio wrapper over a running ClipForge instance; stock + Edge-TTS are keyless, only script generation needs an LLM key.",
+  "description": "MCP server for ClipForge — drive the keyless AI short-video & e-commerce pipeline (create_video, product_script, compile_variant_matrix, export_jianying_draft, probe_video_relay …) from any MCP client via `npx -y clipforge-mcp`.",
   "type": "module",
   "bin": {
     "clipforge-mcp": "clipforge-mcp.mjs"
@@ -29,7 +29,11 @@
     "ai-video",
     "text-to-video",
     "ffmpeg",
-    "clipforge"
+    "clipforge",
+    "jianying",
+    "capcut",
+    "variant-matrix",
+    "openclaw"
   ],
   "repository": {
     "type": "git",

@@ -276,6 +276,33 @@ describe("一键整片：模型解析与时长适配", () => {
     expect(resolveFilmModel("   ")).toEqual({ model: FILM_FALLBACK_MODEL });
   });
 
+  it("resolveFilmModel（issue #59）：开启 allowCustomPassthrough 时原样保留自定义中转别名，关闭或空值仍回退", () => {
+    expect(resolveFilmModel("seedance-2.5-r2v", { allowCustomPassthrough: true })).toEqual({
+      model: "seedance-2.5-r2v",
+      customPassthrough: true,
+    });
+    expect(resolveFilmModel("  wan3.0-video-prime  ", { allowCustomPassthrough: true })).toEqual({
+      model: "wan3.0-video-prime",
+      customPassthrough: true,
+    });
+    // Canonical reference-to-video models stay canonical (no passthrough flag needed)
+    expect(resolveFilmModel("alibaba/wan-3.0/reference-to-video", { allowCustomPassthrough: true })).toEqual({
+      model: "alibaba/wan-3.0/reference-to-video",
+    });
+    // Blank/missing still falls back to FILM_FALLBACK_MODEL
+    expect(resolveFilmModel("   ", { allowCustomPassthrough: true })).toEqual({
+      model: FILM_FALLBACK_MODEL,
+    });
+    expect(resolveFilmModel(null, { allowCustomPassthrough: true })).toEqual({
+      model: FILM_FALLBACK_MODEL,
+    });
+    // Explicit false matches default behavior
+    expect(resolveFilmModel("seedance-2.5-r2v", { allowCustomPassthrough: false })).toEqual({
+      model: FILM_FALLBACK_MODEL,
+      swappedFrom: "seedance-2.5-r2v",
+    });
+  });
+
   it("modelMaxSeconds：读模型自己的时长上限，未知模型返回 undefined", () => {
     expect(modelMaxSeconds("bytedance/seedance-2.5/reference-to-video")).toBe(30);
     expect(modelMaxSeconds("minimax/h3/reference-to-video")).toBe(15);

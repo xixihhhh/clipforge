@@ -1,16 +1,20 @@
 <p align="center"><img src="docs/banner.en.png" alt="ClipForge — open-source AI e-commerce short-video generator: turn one product photo into a TikTok Shop / Reels / Shorts / Douyin ad that sells" width="820"/></p>
 
+<div align="center">
+
+**[English](README.md) | [简体中文](README.zh-CN.md)**
+
+</div>
+
 # ClipForge — Open-source AI shopping-video maker ｜ One product photo, an auto-generated video that sells
 
-> **Turn one product photo into a short video that actually converts.** Upload a product image → AI extracts selling points · writes the script · **locks your product so it never gets distorted** · adds voiceover + subtitles + BGM → in tens of seconds you get a video ready to post to **TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu**. **One person, dozens of videos a day · 0-cost batch production · open-source, no watermark.**
+> **Turn one product photo into a short video that actually converts.** Upload a product image → AI extracts selling points · writes the script · **locks your product so it never gets distorted** · adds voiceover + subtitles + code-rendered e-commerce overlay cards + BGM → in tens of seconds you get a video ready to post to **TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu**, an **N×M A/B variant matrix**, or an **editable Jianying / CapCut draft**. **One person, dozens of videos a day · 0-cost batch production · open-source, no watermark.**
 >
-> <sub>📌 Formerly『**带货剪手** / daihuo-jianshou』— repo · stars · history all carried over; also does "one-sentence topic → video" for any non-commerce subject.</sub>
+> <sub>📌 Formerly 『**带货剪手** / daihuo-jianshou』— repo · stars · history all carried over; also does "one-sentence topic → video" for any non-commerce subject.</sub>
 
 <p align="center"><strong>🌐 Website: <a href="https://xixihhhh.github.io/clipforge/en.html">xixihhhh.github.io/clipforge</a></strong> — see what ClipForge can sell for you in 30 seconds</p>
 
 <p align="center"><strong>🧑‍🎓 First time here? Start with the 👉 <a href="TUTORIAL.en.md">beginner tutorial (every step spelled out)</a></strong> · <a href="TUTORIAL.md">中文教程</a><br/><sub>Install · add one key · your first free video in 3 minutes · troubleshooting table · where your data lives</sub></p>
-
-<p align="right"><strong>English</strong> · <a href="README.md">中文</a></p>
 
 <p align="center">
   <img src="https://github.com/xixihhhh/clipforge/actions/workflows/ci.yml/badge.svg" alt="CI" />
@@ -21,12 +25,22 @@
   <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-multi--model-FF6F00?style=flat-square" alt="AI Multi-Model" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.2.0-7C3AED?style=flat-square" alt="clipforge-mcp v0.2.0" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
-**Reference cut editor** · Preserve source cuts, compare each reference frame to a product shot, and fork an editable A/B version. [0.11.0 guide](docs/releases/v0.11.0.md)
+---
 
-[v0.11.2 · Full-film pricing and confirmation](docs/releases/v0.11.2.md) · [Reference edit workstation](docs/releases/v0.11.1.md)
+## 🔥 What's New in `v0.12.0`
+
+- 🔌 **Custom Video Relay Passthrough & 1-Click Endpoint Probe (resolves `#59`) + Resilient Free TTS**: connect any custom video relay or OpenAI-compatible proxy gateway and run a **non-destructive 1-click probe** (`POST /api/settings/probe-video-relay` / MCP `clipforge_probe_video_relay`) to verify `/models` and payload shapes before spending a cent. Free voiceover now includes **Edge TTS 403 version-rotation retry** plus **ZH/EN local TTS fallback** (**KittenTTS 2 Mini** / local fallback) and **FR/DE dubbing** (`zh/en/ja/ko/es/fr/de`).
+- 🧪 **1-Reference → N×M A/B Variant Matrix Compiler**: expand one validated video or reference cut into a labeled testing matrix across **`Hook × Voice × Language × CTA`** (`POST /api/project/:id/variant-matrix` / MCP `clipforge_compile_variant_matrix`), with **dry-run default (`dryRun: true`)** and hard **`budgetCapUsd` budget guards** so you preview counts and cost before rendering.
+- 🏷️ **5 Deterministic Code-Rendered E-Commerce Overlay Cards**: eliminate AI-garbled prices and specs with 5 safe-zone-aware programmatic cards — **`price-drop`**, **`spec-bullets`**, **`before-after`**, **`countdown-bar`**, and **`cta-pill`** (inspectable locally via `clipforge_list_ecommerce_overlay_presets`).
+- 🎬 **Omnimodal 15–30s Hero Shot + Local ComfyUI / LTX-2.5 + GPT Image 2.6 Flare**: single-call 15–30s native-audio Hero Shot mode (**Seedance 2.5 / Wan 3.0 / MiniMax H3**), **`GPT Image 2.6 Flare`** on fal.ai for high-craft product keyframes, and a **Local ComfyUI / LTX-2.5** adapter for $0-cloud-cost local video generation.
+- ✂️ **Jianying / CapCut Editable Draft Export + Cross-Repo `shot-manifest.json` v1.0 Flywheel**: export editable **Jianying Pro / CapCut Desktop** drafts (`POST /api/project/:id/export-jianying` / MCP `clipforge_export_jianying_draft`) preserving timeline cuts, separate subtitle tracks, and audio stems. Unified **`shot-manifest.json` v1.0** connects [**HotClip**](https://github.com/xixihhhh/hotclip) ↔ [**Dramake** (`ai-short-drama-skill`)](https://github.com/xixihhhh/ai-short-drama-skill) ↔ **ClipForge** end to end.
+- 🤖 **Zero-Clone `npx -y clipforge-mcp` (`v0.2.0`) + `.clawhub` + `.claude-plugin`**: connect Claude Code, Codex, Cursor, Claude Desktop, and OpenClaw with zero repo cloning — 34 MCP tools, native [`.clawhub/manifest.json`](.clawhub/manifest.json), and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+
+> **Reference cut editor (`v0.11.x`)** · Preserve source cuts, compare each reference frame to a product shot, lock shots, and fork an editable A/B version. [v0.11.0 guide](docs/releases/v0.11.0.md) · [v0.11.1 workstation](docs/releases/v0.11.1.md) · [v0.11.2 full-film pricing](docs/releases/v0.11.2.md)
 
 ![Reference edit workstation with source and program monitors, shot timeline and inspector](docs/releases/images/v0.11.1-reference-editor.png)
 
@@ -34,24 +48,25 @@
 
 | Exclusive | In one line |
 |---|---|
-| 🚀 **Two paths to a finished video** | Render at $0 with free stock, voiceover, and local compose—or confirm the price before AI generation |
+| 🚀 **Two paths to a finished video** | Render at $0 with free stock, resilient Edge/local TTS, and local compose — or confirm the price before AI generation (or run local ComfyUI / LTX-2.5) |
 | 🧭 **Easy / Director modes** | One-tap automation for beginners; storyboard, model, cost, version, and repair controls for pros |
-| 🧬 **Cross-shot consistency** | Character, product, and previous-tail references adapt per model, with synced dialogue and ambience where supported |
+| 🧬 **Cross-shot consistency & Hero Shot** | Character, product, and previous-tail references adapt per model; 15–30s omnimodal Hero Shot syncs dialogue & ambience in one call |
+| 🏷️ **Code-rendered overlay cards** | 5 deterministic cards (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) — crisp typography, zero AI text hallucination |
 | 🔬 **Repair only the bad segment** | Keep every take; QC timestamps a precise retake, and spending needs confirmation |
-| 🎬 **Generate and edit** | Real image-to-video, then import footage to cut by text, remove silence, and burn captions |
-| 🛡️ **Protected spending** | Preview and validate before payment; recover tasks; run QC before choosing a rerender |
-| 📦 **Built to scale** | 391 templates, trend picks, viral replication, A/B variants, and batch production |
+| 🎬 **Generate, edit & hand off** | Real image-to-video, local word-level transcript editing, plus **Jianying / CapCut** draft & OTIO / EDL / CSV exports |
+| 🛡️ **Protected spending** | Dry-run variant matrix with budget cap, relay endpoint probe (`#59`), task recovery, and pre-spend confirmation |
+| 📦 **Built to scale** | 391 templates, N×M Variant Matrix (`Hook × Voice × Language × CTA`), trend picks, viral replication, and batch production |
 | 🚦 **Compliance by default** | AIGC labels, banned-ad-term scanning, and publish checks ship enabled |
-| 🤖 **Agent-ready** | Web, MCP, CLI, and Skill share the same production capabilities |
+| 🤖 **Agent-native ecosystem** | Zero-clone `npx -y clipforge-mcp` (`v0.2.0`), CLI, `.clawhub`, `.claude-plugin`, and `shot-manifest.json` v1.0 |
 
 - **[Framing and platform export](docs/platform-framing.md)**: pin a finished version, preview blur / black padding / positioned crop, then export to selected destinations. Local processing with cancellation and per-platform retry, shared by Web / CLI / MCP.
 
 <details>
 <summary><b>📖 Optional: full feature and release details</b></summary>
 
-- 📁 **Local material library (v0.9.3)**: batch-upload your images and videos, deduplicate identical content, edit names and tags, search and preview, then assign materials to shots. Fill empty shots using only the current project's library; earlier takes are retained, and uploads can be cancelled or retried.
+- 📁 **[Local material library (v0.9.3)](docs/local-materials.md)**: batch-upload your images and videos, deduplicate identical content, edit names and tags, search and preview, then assign materials to shots. Fill empty shots using only the current project's library; earlier takes are retained, and uploads can be cancelled or retried.
 
-- 🎞️ **One-tap full film**: before generation costs a cent, four narrow judges (pacing / spoken voice / freshness / structure) tear the lines per shot and produce length-preserving rewrites, applied in one click (also a standalone [script-judges skill](skills/script-judges/SKILL.md)); the **storyboard grid** paints ≤9 shots into one 3x3 image — person, outfit, room and light physically consistent — auto-cropped into per-shot keyframes; all keyframes then ride one Seedance 2.5 reference-to-video call into a complete film (≤30s) — native cuts, lines spoken verbatim, continuous audio (real-product samples below).
+- 🎞️ **One-tap full film (15–30s Hero Shot)**: before generation costs a cent, five narrow judges (pacing / spoken voice / freshness / structure / visual) tear the lines per shot and produce length-preserving rewrites, applied in one click (also a standalone [script-judges skill](skills/script-judges/SKILL.md)); the **storyboard grid** paints ≤9 shots into one 3x3 image — person, outfit, room and light physically consistent — auto-cropped into per-shot keyframes; all keyframes then ride one omnimodal reference-to-video call (**Seedance 2.5 / Wan 3.0 / MiniMax H3**) into a complete 15–30s Hero Shot — native cuts, lines spoken verbatim, continuous audio (real-product samples below).
 - 🎬 **Real moving shots**: i2v + keyframe-chained seamless transitions; 18 named camera presets per shot with Mix two-preset overlays; 8 one-click visual looks; redo any shot keeping its keyframe.
 - 🎭 **Mini-drama selling**: ten script styles across four forms with a free voice per character; six built-in ordinary-person presenters + a real-face constraint; UGC realism trio — spoken-not-written lines (hooks start mid-conversation, no punchline endings), named-light lived-in first frames, behavior beats rotating per talking shot.
 - 🧭 **Two-mode workspace**: a persistent sidebar (home/projects/products/presenters — one logo, one language toggle) with an Easy ⇄ Director switch at the bottom. Easy mode runs hands-off from the workspace: script → free stock visuals → free voice-over & compose → straight to the finished video, with a single progress card in between; Director mode reveals the storyboard, the director desk (presenter/look/motion intensity), the 3x3 grid and per-shot camera tools.
@@ -62,39 +77,36 @@
 - 🎚️ **Cut continuity & local mastering (v0.9.1)**: samples both sides of real splice points and reports time-specific, inspectable exposure, chroma, and saturation deltas, plus whole-film EBU R128 loudness. Analysis is the default and calls no model. When explicitly selected, two-pass loudness normalization or temporal deflicker creates a new master version without overwriting the source; deflicker is never enabled automatically.
 - 🧾 **Reliable edit queue and caption corrections**: name and batch-preview clips, track progress, cancel individual renders, and retry immutable saved plans after interruption. Search long transcripts with bounded sections and playback location; versioned phrase corrections flow into captions. [Details](docs/transcript-reliability.md).
 - 🧪 **Local ASR quality checks**: timestamp-capable Tiny / Base / Small weights with a repeatable local CER, timing and memory benchmark. Small is optional; the lightweight default remains. [Evaluation](docs/asr-quality.md).
-- ✂️ **Clip workbench**: find sections in transcribed footage by spoken phrase and target duration, preview source excerpts, then keep a selected or manually entered range. Undo, retimed captions, and NLE exports share the same range across the web app, CLI and MCP. Runs locally with existing transcripts; no new model needed.
-- ✂️ **Long-form text editing (v0.8.97)**: bounded-memory local transcription now handles up to two hours with cancel/resume checkpoints. Remove words to remove video, review diffs and versions, then hand editable OTIO / EDL / CSV timelines to a professional NLE. Sources and earlier transcripts remain untouched.
+- ✂️ **Clip workbench**: find sections in transcribed footage by spoken phrase and target duration, preview source excerpts, then keep a selected or manually entered range. Undo, retimed captions, and NLE exports share the same range across the web app, CLI and MCP. Runs locally with existing transcripts; no new model needed. [Guide](docs/transcript-clips.md).
+- ✂️ **Long-form text editing (v0.8.97)**: bounded-memory local transcription now handles up to two hours with cancel/resume checkpoints. Remove words to remove video, review diffs and versions, then hand editable Jianying / CapCut / OTIO / EDL / CSV timelines to a professional NLE. Sources and earlier transcripts remain untouched.
 - 🚦 **Free / AI dual path**: creation asks exactly two questions — how the visuals get made (🆓 free quick cut, $0 in ~2 min / ✨ AI-generated film, per-second cost printed right on the option) and the format (smart pick / talking presenter with your own presenter / mini drama / graphic montage). The free path runs fully hands-off; the AI path treats the free script as a text-level confirmation gate — read the voice-over, click "Generate with AI" once, and the grid-locked storyboard → one-call film (native cuts + spoken lines) runs automatically. Open-source BYOK: usage is billed by your chosen model platform; ClipForge itself stays free.
-- ⚖️ **Easy mode, full quality**: hands-off removes the operating, not the quality features. All five one-tap chains (web free quick cut / AI film / batch / CLI create / MCP create_video) automatically run the judge panel before any footage or generation money — four judges tear the lines apart and length-preserving rewrites are applied in place (the report stays visible in the editor; no LLM configured → silently skipped, never blocking the chain). On the AI path, a presenter picked without a reference sheet gets their four-view sheet generated on the spot and saved back to the library for reuse across videos; the one-tap film's timecoded prompt now carries each shot's camera move. The default LLM tier also moves up to DeepSeek V4 Pro (the old v3.2 default leaked thinking text into JSON output in field tests) — the settings model picker still lets you choose any model.
-- 🎭 **Realism kit (built to kill the "obviously AI" look)**: ① a new "real" look family — phone raw / front-cam selfie (26mm edge distortion, arm in frame) / propped static — with the camera-identity opener injected at the FRONT of the video prompt where tokens weigh most; ② voice grounding on by default — TTS narration passes a phone-mic band + AGC-style compression + light exciter chain, with a room-tone bed under the whole timeline so gaps never drop to digital silence (measured: -91dB → -58dB between sentences; native model voices are never touched); ③ three new native-feel layers: a walking strength (micro-rotation), lens halation, and a platform-transcode look (720p generational loss + CRF27 — reads like an upload that already survived one re-encode); ④ the one-tap film prompt adopts Seedance 2.5's official syntax — `{}` dialogue brackets, an up-front reference-mapping + keyframe-order declaration, the official no-captions/no-bgm negative channel, and a dialogue-density check against lip-sync drift.
-- 🪝 **Attention upgrade (how commerce videos keep people watching)**: the hook library grows from 10 to 16 patterns with six trust/social-proof types — confession, honest-flaw opener, elimination haul, cost math, comment reply, hype-confirm (ad-platform data: non-stop praise is the #1 "this is an ad" signal); the script prompt gains retention-and-conversion hard rules — product visible in the first 3 seconds (63% of top-CTR videos do), a mandatory mid-video re-hook at 40–60% for scripts over 20s, dual CTA placement (a casual first mention around 70% + a final-shot repeat with a pointing gesture), and tiered urgency (personal-experience soft urgency by default; fabricated scarcity is an ad-law violation) with the structure judge checking the mid-hook; the publish pack adds a comment-ops kit — a pinned self-Q&A plus objection reply templates (comments are the video's second landing page; seeded fake comments deliberately NOT included, with a compliance note). Field-tested with a real LLM: the rules land — the generated script drops its first CTA mention at ~70% and adopts the soft-urgency line.
-- 👤 **Presenter library · multi-view sheets**: build multiple presenter personas (name / persona / appearance / voice) in Settings and generate a front / side / back / close-up reference sheet with GPT Image in one shot — physically the same person; pick the presenter on the assets page and the storyboard grid + one-tap film anchor to the sheet (@Image1 identity reference), keeping the same face across shots and across videos.
+- ⚖️ **Easy mode, full quality**: hands-off removes the operating, not the quality features. All five one-tap chains (web free quick cut / AI film / batch / CLI create / MCP create_video) automatically run the judge panel before any footage or generation money — judges tear the lines apart and length-preserving rewrites are applied in place (the report stays visible in the editor; no LLM configured → silently skipped, never blocking the chain). On the AI path, a presenter picked without a reference sheet gets their four-view sheet generated on the spot and saved back to the library for reuse across videos; the one-tap film's timecoded prompt carries each shot's camera move.
+- 🎭 **Realism kit (built to kill the "obviously AI" look)**: ① a "real" look family — phone raw / front-cam selfie (26mm edge distortion, arm in frame) / propped static — with the camera-identity opener injected at the FRONT of the video prompt where tokens weigh most; ② voice grounding on by default — TTS narration passes a phone-mic band + AGC-style compression + light exciter chain, with a room-tone bed under the whole timeline so gaps never drop to digital silence (measured: -91dB → -58dB between sentences; native model voices are never touched); ③ three native-feel layers: walking strength (micro-rotation), lens halation, and a platform-transcode look (720p generational loss + CRF27); ④ the one-tap film prompt adopts Seedance 2.5's official syntax — `{}` dialogue brackets, an up-front reference-mapping + keyframe-order declaration, the official no-captions/no-bgm negative channel, and a dialogue-density check against lip-sync drift.
+- 🪝 **Attention upgrade (how commerce videos keep people watching)**: 16 hook patterns including six trust/social-proof types — confession, honest-flaw opener, elimination haul, cost math, comment reply, hype-confirm; retention-and-conversion hard rules (product visible in the first 3 seconds, mandatory mid-video re-hook at 40–60% for scripts over 20s, dual CTA placement at ~70% + final shot, tiered soft urgency); plus a comment-ops kit (pinned self-Q&A + objection reply templates, no fake seeded comments).
+- 👤 **Presenter library · multi-view sheets**: build multiple presenter personas (name / persona / appearance / voice) in Settings and generate a front / side / back / close-up reference sheet in one shot — physically the same person; pick the presenter on the assets page and the storyboard grid + one-tap film anchor to the sheet (@Image1 identity reference), keeping the same face across shots and across videos.
 - 🎁 **Ad templates**: 391 commerce recipes (Turntable Hero / Factory Story / Egg-Drop Proof / Sassy Granfluencer…) from 3C to travel deals, browsable across six groups; product-aware recommendations plus ✨AI-custom recipes; one click pre-fills script style + camera plan + look + caption/BGM, all still editable; recipes travel — save to "My templates", export/import JSON, pack sharing, fork via "Edit recipe".
 - 🔥 **What to post today**: live Douyin hot search (Toutiao fallback; Google Trends on the English UI), filterable by category; tap to prefill a one-sentence video or jump into viral-clone; 📅 persona picker + cron recipe = hands-free daily machine. No key, no login.
 - 🔁 **Viral replication**: ffmpeg detects the reference's real scene cuts into a rhythm skeleton, the script matches its shot count and durations; ≤15s references can one-shot replicate via Seedance reference-to-video.
-- 🧪 **Variant matrix**: same assets, hook × caption × BGM mood combos batch-rendered as labeled outputs, compared in the export history; compose-only reruns.
-- 🔁 **Server-side pipeline & breakpoint resume (v0.8.92)**: ① the free one-tap chain (judge → footage → compose) moves from browser fetches into a persistent server-side run (pipeline_runs) — closing or switching tabs no longer kills it, and reopening the project re-attaches to live progress; ② a failed or restart-interrupted run offers a "resume from breakpoint (default) / start over" single-select — finished stages never re-run; ③ batch runs persist per item per stage (batch_jobs/batch_job_items): progress and produced project/composition back-links survive refresh/crash, reopening offers "continue last batch" that skips finished items and replays the original config and anti-homogenization slots, plus a stop button; ④ everything a batch produced stays reachable through its back-links.
-- 🔔 **Global task center**: monitor pipelines, renders, cloud tasks and every active batch across projects. Idle polling discovers new work; returning to the page or opening the panel refreshes immediately. Failed refreshes retain the last known status with a retry action. Failed and interrupted runs remain visible until a newer run replaces them. Model lists reset when the endpoint or key changes, and late responses cannot overwrite the current selection list.
-- 🖼 **Works feed & posters (v0.8.92)**: ① every successful render auto-extracts its first frame as a local poster (never an expiring third-party URL), history is backfilled lazily; ② the projects page gains a Projects/Works dual view — the Works tab is a cross-project feed of finished videos with posters, variant labels, timestamps and direct download, clicking lands on that video's export page; ③ project cards gain posters (latest render's frame, product photo fallback) and a delete entrance with a text-level confirm.
-- 🔗 **Product-link library import (v0.8.92)**: paste a product URL into the library — real page fetch (SSRF-guarded) extracts name/selling points/price/images into the SAME editable form as a review gate (fix the category especially); nothing enters the library until you confirm, failures fall back to manual entry in one click, and success links straight to batch. Fix: composing now survives GIF stock footage (ffmpeg 8's gif demuxer rejects the image2-only `-loop` option; GIFs take a loop-free input path).
-- 🧑‍⚖️ **Judge panel v2 (v0.8.91)**: ① a fifth "visual judge" audits every shot for "who does what in this second" — purpose sentences ("shows product quality", "builds trust") are not frames; they get named per shot and rewritten into visible actions, written straight back into the shot description; ② every issue must quote the offending fragment and state what fails — quoteless complaints are discarded; ③ all issues and rewrites carry an adoption tier (invariant / default / taste): the five hands-off chains (web free / AI / batch / CLI / MCP) auto-apply only the first two, taste-tier stays display-only — hard defects get caught without steamrolling creative choices; ④ rewrites are fact-checked server-side: every numeric token (price, spec) of the original must survive verbatim or the rewrite is dropped; ⑤ style-specific criteria: a one-sentence formula check for reversals, action-verb + speaker-swap tests for dialogue skits.
-- 🎬 **Script & prompt discipline pack (v0.8.91)**: ① action-generability rules enter the script prompt — four un-filmable patterns banned (dual-subject precision interaction / inner psychology / negated actions / 3+ step hand chains) with a five-step rewrite ladder; ② three hard shot-design rules (one committing shot per key product action, adjacent shots must vary framing/angle/relation, shot size decided by what must be readable); ③ scene-driven camera language per style (shot-reverse-shot for dialogue, slow push-in on turns, tracking for conflict); ④ emotion iron rule: end-state words banned, always trigger → body-first → restrained face; ⑤ character appearance requires a wearable state anchor (rolled sleeve, pen in collar) and context traces; ⑥ multi-character film prompts attribute every line to its named speaker with a screen-direction convention and sheet-backdrop stripping; ⑦ keyframe prompts get a static lint (time-sequence wording warning) plus a "freeze the instant before the action" directive; ⑧ the camera vocabulary gains shot size / focal length / mood notes and three new presets (locked-on / FPV dive / close orbit walk); ⑨ look presets gain color-temperature & aperture parameters, and the real family adds dashcam / old DV / store CCTV low-credibility-medium looks.
-- 🔊 **Voice expressiveness & seams (v0.8.91)**: ① TTS carries a per-shot emotional register automatically (hook eager / pain-point troubled / CTA confident — MiniMax via its official emotion enum, OpenAI-compatible via instructions, other engines silently ignore); ② lines may carry a `[pause]` breath marker — the free Edge engine renders a real SSML break while captions/karaoke/paid TTS/native-voice paths all strip it; ③ adjacent native-audio cuts get 20ms edge micro-fades (drift-free, unlike acrossfade) and the room-tone bed now also covers native-audio-only timelines at a fainter level; ④ every generated motion clip saves its REAL last frame, and a new three-way seam mode single-select ships: Pin (default) / Continue (next shot starts from the previous clip's real tail frame — pixel-continuous) / Off; ⑤ the VolcEngine (Ark) direct connection now speaks the full official content protocol (first/last frame, ≤9 reference images, ≤3 reference videos, ≤3 reference audios, two-phase submit, real tail frame returned).
-- 💸 **Pre-spend gate & retake diagnosis (v0.8.91)**: ① the AI film path gains a free dryRun preview — the full film prompt, shot count/duration, reference count and dialogue-density flags, with money moving only after an explicit confirm; edits between preview and submit invalidate the confirmation and refresh the preview; ② reference-image quota is hard-checked before submission (e.g. Seedance caps at 9 — the classic 9 keyframes + 1 presenter sheet = 10 overflow is caught before a guaranteed-to-fail paid task); ③ six-symptom retake diagnosis (broken face / waxy skin / dead background / wrong light / blur / warped product): each retake changes exactly ONE prompt variable and says so; ④ MCP completions: `wait:false` non-blocking compose against client timeouts, a `clipforge_update_shots` surgical-edit tool, and a routing priority table in the skill.
-- 🎤 **True karaoke sync + zero freeze-frames (v0.8.90)**: ① the free Edge voiceover now enables word-boundary events — karaoke highlights follow the engine's real per-word timestamps (comma pauses, tempo changes and all) instead of an even per-character estimate, caption cards snap their flips to the nearest word edge, and thousands-grouped prices (¥1,299) or times (3:45) are never split, with closing punctuation banned from line starts; ② stock search binds to each shot's slot length (clips under 70% of the slot are filtered), moderately-short clips are slow-fitted (≤1.43x) at compose time, fallback searches try the video's topic anchor before generic filler, and shots that did receive generic filler are named in the result so you know exactly which to swap; ③ image camera moves render through a 2x supersampled zoompan then downscale — per-pixel stutter on slow pans and zoom blur both gone.
-- 🧱 **Triple reliability gate (v0.8.90)**: ① every downloaded asset (stock / AI output / BGM) is decode-validated on landing — truncated CDN streams and error pages saved as fake .mp4 are deleted on the spot with the next candidate picked automatically, and undecodable videos degrade to the product image before compose, so one rotten file can no longer void an entire single-pass render; ② TTS gains transient-failure retries (deterministic key errors fail fast) and a paid-to-free engine fallback so a shot is never silent, with degradations logged into the output's timeline sidecar; ③ reasoning-model `<think>` residue is scrubbed at every LLM parse point (known endpoints also disable thinking request-side and get JSON mode), and an unparseable reply is echoed back to the model with the error for one repair round — script generation, the judge panel, semantic footage matching and translation all benefit.
+- 🔁 **Server-side pipeline & breakpoint resume (v0.8.92)**: persistent server-side runs (`pipeline_runs` / `batch_jobs`) survive tab close or restart, offering "resume from breakpoint" without re-running completed stages.
+- 🔔 **Global task center**: monitor pipelines, renders, cloud tasks and every active batch across projects. [Task recovery & model selection](docs/task-recovery.md).
+- 🖼 **Works feed & posters (v0.8.92)**: local first-frame posters (never expiring URLs) + cross-project Works feed.
 - 🧩 **Infinite Canvas**: [canvas plugin](integrations/infinite-canvas/) — product images in, finished video back as a canvas node for further remixing.
-- 🚦 **Compliance**: explicit + implicit AIGC labeling, ad-law banned-term scan, publish-gate report — all on by default.
-- 🎚️ **Editing handoff upgrade (v0.9.5)**: adjustable BGM level and voice ducking; transcript edit plans now support JSON import, batch OTIO/EDL/CSV export, rhythm markers and an editable caption track; composition sidecars expose A1/A2/A3 audio mappings with optional dialogue/BGM WAV stems; CLI/MCP can pin platform exports to a specific composition and carry audio options through.
-- 🩹 **Fix (v0.8.94)**: Atlas Cloud one-key onboarding wrote the media gateway `/api/v1` into the script-model endpoint while chat lives on `/v1`, so every script generation 404'd and the error blamed the model name (issue #24). One-key now writes the chat gateway, existing settings are repaired on upgrade, a hand-typed media base is corrected before the request, and the key-connectivity test hits the chat gateway so a valid key no longer reads as "cannot determine".
+- 🎚️ **Editing handoff upgrade (v0.9.5)**: adjustable BGM level and voice ducking; transcript edit plans support JSON import, batch OTIO/EDL/CSV export, rhythm markers and an editable caption track; composition sidecars expose A1/A2/A3 audio mappings with optional dialogue/BGM WAV stems.
+- 💸 **Resolution spend protection (v0.9.4)**: native 1080p vs `1080p-sr` pricing verified; default resolution set to **720p**; estimated spend shown by resolution multiplier with hard per-run budget cap and script-duration guard.
 
 </details>
 
-## 🧩 More from the same author
+## 🧩 Cross-Repo Ecosystem (`shot-manifest.json` v1.0 Flywheel)
 
-- 🎭 [**Dramake**](https://github.com/xixihhhh/ai-short-drama-skill): a director-level AI short-drama Agent Skill that turns an idea, novel, or screenplay into a traceable workflow covering scripts, character bibles, storyboards, model and budget routing, voices, editing, and QA. It supports Codex, Claude Code, and WorkBuddy. Install it with `npx skills add xixihhhh/ai-short-drama-skill --skill dramake`.
+ClipForge shares the portable **`shot-manifest.json` v1.0** schema with two sister open-source projects by the same author — pick the entry point that matches your raw material:
 
-Want higher quality? Add one key: a single interface aggregates **7 platforms, 30+ curated models** (GPT Image 2 / **Seedance 2.5** / **MiniMax H3** / Kling O3 / Veo 3.1…), plus **200+ video models dynamically discovered** from the whole Atlas catalog — new models show up without upgrading the app. Self-hosted, open-source (AGPL-3.0) — your data never leaves your machine.
+| Project | Role | Handoff via `shot-manifest.json` v1.0 |
+|---|---|---|
+| ✂️ [**HotClip**](https://github.com/xixihhhh/hotclip) | AI long-video clipper (podcasts / livestreams → viral vertical clips, 100% local) | Exports highlight cuts + word timings → into ClipForge for e-commerce overlay cards, dubbing, N×M variants & Jianying drafts |
+| 🎭 [**Dramake**](https://github.com/xixihhhh/ai-short-drama-skill) | Director-level AI short-drama Agent Skill (`npx skills add xixihhhh/ai-short-drama-skill --skill dramake`) | Exports character bibles + storyboards → into ClipForge for 15–30s Hero Shot generation, voice grounding & release gating |
+| 🎬 **ClipForge** (this repo) | Product / topic / manifest → finished videos, N×M A/B variants & editable NLE drafts | Renders final MP4s, multi-platform framing, Jianying/CapCut drafts, OTIO/EDL/CSV & `shot-manifest.json` |
+
+Want higher quality? Add one key: a single interface aggregates **7 cloud platforms + custom relays + local ComfyUI/LTX-2.5**, 35+ curated models (**GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / Wan 3.0 / MiniMax H3 / Kling O3 / Veo 3.1…**), plus **200+ video models dynamically discovered** from the whole Atlas catalog — new models show up without upgrading the app. Self-hosted, open-source (AGPL-3.0) — your data never leaves your machine.
 
 ## 🎬 Sample: one product photo in, a postable video out (Seedance 2.5 field test)
 
@@ -133,11 +145,26 @@ Voices, dialogue and lip-sync are native model output, untouched; they autoplay 
 
 ## 🚀 Run it in 30 seconds
 
+**Option A — Docker (fastest self-host):**
+
 ```bash
 docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 ```
 
-Open `http://localhost:3000` — **render your first video with no key at all** (free stock + free voiceover). Local dev / desktop app / model setup: see [Quick start](#quick-start).
+Open `http://localhost:3000` — **render your first video with no key at all** (free stock + resilient Edge/local voiceover).
+
+**Option B — Desktop App (no Node / FFmpeg install needed):**
+
+Download pre-built **macOS (`.dmg`)**, **Windows (`.exe`)**, or **Linux (`.AppImage`)** installers from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases) — automatically built and published by CI on every release with FFmpeg and SQLite bundled.
+
+**Option C — Zero-Clone Agent MCP (`clipforge-mcp v0.2.0`):**
+
+```bash
+# Connect Claude Code / Codex / Cursor / OpenClaw with zero repo cloning
+npx -y clipforge-mcp
+```
+
+See [Quick start](#quick-start) for local dev and [mcp/README.md](mcp/README.md) for Claude Code, Codex, Cursor, and OpenClaw configs.
 
 > 🧑‍🎓 **Not a developer?** Don't start here — read the [**beginner tutorial**](TUTORIAL.en.md): from downloading the desktop app to your first video, every click spelled out.
 
@@ -165,19 +192,22 @@ Chinese platforms (Douyin / Kuaishou / Xiaohongshu) **silently throttle unlabele
 - **Pre-publish self-check**: ad-law risk terms / opening hook / duration sweet-spot / subtitle readability / call-to-action / e-commerce 3-act structure / AIGC-label status, each flagged ✓⚠✗ with a **concrete fix** (no fake score) — spot throttling risk before you render.
 - **Ad-law banned-term scan**: absolute-superlative wording (Ad Law art. 9, incl. price absolutes like "lowest price ever") / medical or false-efficacy claims / claims needing certification / **false urgency** ("last day", "price goes up tomorrow") are highlighted instantly with compliant rewrite hints — **never overstate**.
 - **In-video QR off-site-diversion gate**: since 2026-07 Douyin treats any in-video QR as off-site diversion (1st offense: shop window closed 7 days; 2nd: commerce rights permanently revoked) — the scan-to-buy end-card **refuses `platform=douyin` by default** (`force` overrides, private-channel distribution only), warns on other Chinese platforms, and passes clean for TikTok / Reels / Shorts.
-- **AI-commerce policy guardrail 🆕 (warn-only, nothing removed)**: the publish gate raises three Douyin-2026-07 risk warnings — ① comparison/unboxing review styles are exactly the "AI-generated review content" form Douyin forbids (styles stay fully available; prefer talking-head/drama for Douyin) ② digital-human banned categories (medical / finance / beauty-efficacy / health-efficacy / education-outcome) flagged from product text ③ AI-character "personally tested" claims edge into the fabricated-usage-results red line, with recommendation-style rewrites suggested. All warn-level for human review — no style or feature is restricted.
-- **AI + real-footage mix metering 🆕**: Douyin's recommendation weighting **favors AI+real hybrid content** (≥50% real footage earns a traffic tilt) — the assets page shows a live **duration-weighted real/AI ratio bar** plus per-shot "real / AI" chips, and the publish gate reports threshold status with add-real-footage advice; product photos / uploads / free real-shot stock all count as real. Informative only — labeled pure-AI publishing is unaffected.
+- **AI-commerce policy guardrail (warn-only, nothing removed)**: the publish gate raises three Douyin-2026-07 risk warnings — ① comparison/unboxing review styles are flagged where Douyin restricts "AI-generated review content" (styles stay fully available; prefer talking-head/drama for Douyin) ② digital-human banned categories (medical / finance / beauty-efficacy / health-efficacy / education-outcome) flagged from product text ③ AI-character "personally tested" claims edge into the fabricated-usage-results red line, with recommendation-style rewrites suggested. All warn-level for human review — no style or feature is restricted.
+- **AI + real-footage mix metering**: Douyin's recommendation weighting **favors AI+real hybrid content** (≥50% real footage earns a traffic tilt) — the assets page shows a live **duration-weighted real/AI ratio bar** plus per-shot "real / AI" chips, and the publish gate reports threshold status with add-real-footage advice; product photos / uploads / free real-shot stock all count as real. Informative only — labeled pure-AI publishing is unaffected.
 - **Product-fidelity**: image-to-image locks the product itself — you can swap background / lighting without altering the product, which is both the conversion linchpin and a guard against "not-as-advertised" compliance/returns risk.
 
 > When going overseas to TikTok / Reels / Shorts, scripts also carry the platform compliance reminder to "label AI-generated content and avoid exaggerated / unproven efficacy claims."
 
 ## 🎬 Two ways to use it (commerce-first, but any subject works)
 
-- **🛍️ Product commerce video (main use case)**: **upload a product photo, or just paste a product URL** (it auto-extracts title/price/images) → AI extracts selling points and writes several sales scripts → your original product appears with fidelity + free stock B-roll → free voiceover + subtitles + BGM → one-click export in TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu specs.
+- **🛍️ Product commerce video (main use case)**: **upload a product photo, or just paste a product URL** (auto-extracts title/price/images) → AI extracts selling points and writes several sales scripts → your original product appears with fidelity + free stock or AI B-roll → free voiceover + subtitles + code-rendered e-commerce overlay cards + BGM → one-click export to TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu or Jianying/CapCut draft.
 - **🗣️ One-sentence topic video**: works even when you're not selling — type a one-line topic, AI writes the narration → free stock auto-fills the visuals (incl. key-free real footage) → free voiceover → renders a vertical short.
-- **✅ Compliance + conversion switches**: AIGC metadata labeling + pre-publish self-check + ad-law banned-term scan, all on by default (see [Compliance-first by default](#-compliance-first-by-default-ship-to-china-without-getting-throttled) above), plus an end-card "tap the cart below" CTA — so you ship without violations and viewers buy on finish.
-- **🛒 Product-card overlay (cart feel)**: optionally overlay a product card in the lower-left — thumbnail + name + a yellow "tap below to buy →" prompt, shown for the first few seconds to reinforce conversion.
-- **📋 Copy-and-post pack**: the export page generates catchy titles + #hashtags + caption copy in one click; even without an AI key, a **key-free template version** outputs per category/platform — just copy and post.
+- **🖊️ Bring your own script**: already wrote your narration? Import it directly, split into shots, pair with your local footage or free stock, voice and compose — no AI script generation required.
+- **🌍 Multilingual dubbing (going global)**: translate a script into `en / ja / ko / es / zh / fr / de` and re-voice with matching free voices (or KittenTTS 2 Mini locally) — same visuals, localized voice and subtitles for each market.
+- **🧪 N×M Variant Matrix**: spin one validated cut into `Hook × Voice × Language × CTA` test variants with dry-run cost preview and a hard budget cap.
+- **✅ Compliance + conversion switches**: AIGC metadata labeling + pre-publish self-check + ad-law banned-term scan on by default, plus 5 deterministic e-commerce overlay cards (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) and end-card CTA.
+- **📋 Copy-and-post pack & conversion flywheel**: one-click titles, hashtags, and comment-ops Q&A templates; log real views/orders to feed winning styles and hooks back into future script generation.
+- **📝 Subtitle & NLE handoff**: export **SRT / WebVTT**, **Jianying Pro / CapCut Desktop drafts**, and **OTIO / EDL / CSV** timelines with separated WAV audio stems.
 
 <p align="center"><img src="docs/hero.en.png" alt="ClipForge workflow: product photo → AI selling points & script → product-fidelity visuals → free voiceover + subtitles → TikTok / Reels / Shorts / Douyin shopping video" width="820"/></p>
 
@@ -188,12 +218,12 @@ Using the sample "Soft Thick Facial Tissue":
 1. **Upload & name** — upload the product photo, fill in the name, pick platforms (TikTok / Reels / Shorts / Douyin).
 2. **AI writes the script (~30s)** — outputs 3 sales scripts (pain-point / scenario / comparison) with golden-3-seconds hooks, hashtags, cover copy, and engagement prompts.
 3. **Fill the visuals** — your product appears **with fidelity** + the free stock library auto-fills lifestyle B-roll (no AI key burned).
-4. **Auto-render** — auto voiceover + burned subtitles + price tag + background music, composited for real by FFmpeg.
-5. **One-click export** — toggle 9:16 / 3:4, post to your shop, and start selling.
+4. **Auto-render** — auto voiceover + burned subtitles + code-rendered `price-drop` / `cta-pill` card + background music, composited for real by FFmpeg.
+5. **One-click export** — toggle 9:16 / 3:4, compile an N×M A/B variant matrix, or export an editable Jianying / CapCut draft.
 
 > The whole thing is **fully automated, watermark-free**; before a big sale you can pick 10 products to **batch-render**, apply viral templates, and A/B multiple cuts.
 
-**Keywords**: AI shopping video · short-video ad maker · e-commerce short video · product-to-video · faceless UGC ads · TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu · AI selling-point extraction · batch rendering · viral remix · product video generator · AI voiceover · open-source self-hosted · MCP · GPT Image 2 / Seedance 2.5
+**Keywords**: AI shopping video · short-video ad maker · e-commerce short video · product-to-video · faceless UGC ads · TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu · variant matrix · Jianying / CapCut draft export · ComfyUI LTX-2.5 · GPT Image 2.6 Flare · Seedance 2.5 · Wan 3.0 · MiniMax H3 · MCP server · OpenClaw
 
 ---
 
@@ -201,59 +231,69 @@ Using the sample "Soft Thick Facial Tissue":
 
 | Pain point | Traditional way | ClipForge |
 |------|---------|---------|
-| **Scriptwriting** | Director writes for 1–2 hours | AI generates 3 scripts in 30s |
-| **Asset creation** | Shoot + retouch, 1–3 days | AI image/video, render in minutes |
-| **Video editing** | Editor, 2–4 hours | Auto compositing + transitions + subtitles + voiceover |
-| **Multi-platform** | Manually adjust ratio/subtitles | One-click export TikTok / Reels / Shorts / Douyin |
-| **Batch output** | 3–5 videos a day at most | Pick 10 products, batch in one click |
-| **Cost** | Director + shoot + edit, thousands per video | API cost, cents to a few dollars per video |
-
-> 💡 The free path (free stock + free voiceover + local compositing) **costs $0**; you're only billed (a few dollars per video) when you opt into paid AI image/video models.
+| **Scriptwriting** | Director writes for 1–2 hours | AI generates 3 scripts in 30s + 5-judge rewrite |
+| **Asset creation** | Shoot + retouch, 1–3 days | Free stock ($0), local ComfyUI/LTX-2.5, or cloud AI in minutes |
+| **Video editing** | Editor, 2–4 hours | Auto compositing + transitions + overlay cards + subtitles + voiceover |
+| **Multi-platform & NLE** | Manually adjust ratio/subtitles | One-click TikTok/Reels/Shorts/Douyin + Jianying/CapCut draft export |
+| **Batch & A/B variants** | 3–5 videos a day at most | 10-product batch + N×M `Hook × Voice × Language × CTA` matrix |
+| **Cost** | Director + shoot + edit, thousands per video | $0 on free/local path; transparent capped API spend on AI path |
 
 ### And against similar tools?
 
 | What you care about | **ClipForge** | Traditional OSS stitchers | Commercial AI video SaaS | Manual-first editors |
 |---|:---:|:---:|:---:|:---:|
 | **Product fidelity** (your real product, undistorted) | ✅ image-to-image lock | ❌ keyword-matched stock, product never appears | ⚠️ partial, model-dependent | ➖ paste it manually |
-| **Moving-shot quality** | ✅ i2v + seamless chained transitions + adjustable/redo-able camera | ❌ stills / stock clips stitched | ✅ mostly i2v | ➖ depends on your footage |
-| **Mini-drama + multi-voice cast** | ✅ ten styles, a free voice per character | ❌ single narrator | ⚠️ mostly avatar talking-heads | ❌ all manual |
+| **Moving-shot & Hero Shot quality** | ✅ i2v + chained transitions + 15–30s native-audio Hero Shot + local ComfyUI/LTX-2.5 | ❌ stills / stock clips stitched | ✅ mostly cloud i2v | ➖ depends on your footage |
+| **Mini-drama + multi-voice cast** | ✅ ten styles, free voice per character (Edge + KittenTTS 2 Mini) | ❌ single narrator | ⚠️ mostly avatar talking-heads | ❌ all manual |
+| **Code-rendered e-commerce cards & N×M matrix** | ✅ 5 deterministic cards + dry-run budget-capped matrix | ❌ | ⚠️ template-locked | ➖ manual keyframing |
 | **China-platform compliance** (AIGC label / ad-law scan / publish gate) | ✅ on by default | ❌ | ❌ (mostly overseas-focused) | ⚠️ partial labeling |
-| **Full video at $0** | ✅ key-free stock + voiceover | ✅ free paths exist | ❌ per-video / subscription | ⚠️ free base, paid pro |
-| **No watermark + data stays local** | ✅ open-source, self-hosted | ✅ | ❌ cloud upload, watermarked free tier | ❌ cloud processing |
-| **Agents / automation** (MCP · CLI · batch) | ✅ MCP + CLI + Skill + batch | ⚠️ some have APIs | ⚠️ some have APIs | ❌ |
+| **Full video at $0** | ✅ key-free stock + resilient Edge/local TTS + local ComfyUI | ✅ free paths exist | ❌ per-video / subscription | ⚠️ free base, paid pro |
+| **No watermark + local data + NLE handoff** | ✅ open-source, local + Jianying/CapCut/OTIO/EDL | ✅ | ❌ cloud upload, watermarked free tier | ❌ cloud processing |
+| **Agents / automation** (MCP · CLI · Skill · ClawHub) | ✅ `npx -y clipforge-mcp` + CLI + `.clawhub` + `.claude-plugin` | ⚠️ some have APIs | ⚠️ some have APIs | ❌ |
 
-> Based on public materials as of 2026-07; features evolve with each product's releases. ClipForge is unaffiliated with all of the above — comparison for evaluation only.
+> Based on public materials as of 2026-12; features evolve with each product's releases. ClipForge is unaffiliated with all of the above — comparison for evaluation only.
 
 ---
 
 ## ❓ FAQ
 
 **What is ClipForge?**
-ClipForge (formerly 带货剪手 / daihuo-jianshou) is an **open-source, free AI shopping-video tool**: upload one product photo and AI extracts selling points, writes a sales script, **keeps your product undistorted**, fills visuals + voiceover + subtitles, and outputs a TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu video in one click; it also does "one-sentence topic → video" for any non-commerce subject.
+ClipForge (formerly 带货剪手 / daihuo-jianshou) is an **open-source, free AI shopping-video & short-video studio**: upload one product photo (or paste a URL / topic / `shot-manifest.json`), and ClipForge writes sales scripts, **keeps your product undistorted**, adds visuals + voiceover + subtitles + code-rendered e-commerce cards, compiles N×M A/B variants, and exports finished MP4s or editable Jianying / CapCut drafts.
 
 **Is it really free? Do I need an API key?**
-The free path is **0-key**: assets from free commercial-use CC libraries (Openverse images + Wikimedia real footage), voiceover from free Microsoft Edge TTS, compositing from local FFmpeg. You only need a key for the platform you choose when you want paid AI image/video models.
+The free path is **0-key**: commercial-use CC libraries (Openverse images + Wikimedia real footage), resilient free voiceover (Microsoft Edge TTS with 403 version-rotation retry + local KittenTTS 2 Mini / ZH/EN fallback), and local FFmpeg compositing. For AI video generation at $0 cloud cost, connect a **Local ComfyUI / LTX-2.5** instance; for cloud AI models, bring your own key or any custom video relay (verified with 1-click probe).
 
-**Can it make commerce / e-commerce shorts?**
-Yes. Upload a product photo and AI analyzes selling points, writes multiple sales scripts, **keeps the product undistorted**, and exports TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu specs in one click.
+**Can I use my own third-party video relay / proxy API?**
+Yes (`v0.12.0`, `#59`). Enter your relay Base URL in Settings and run **1-Click Relay Probe** (`POST /api/settings/probe-video-relay` or MCP `clipforge_probe_video_relay`) to non-destructively verify `/models` and endpoint payload shapes before spending.
 
 **Is there a watermark? Can I use it commercially?**
-No watermark. Self-hosted + open-source (AGPL-3.0); output is clean and commercially usable (third-party assets follow their own licenses; exports can include attribution credits).
+No watermark. Self-hosted + open-source (AGPL-3.0); output is clean and commercially usable (third-party assets follow their own licenses; exports include attribution credits).
 
-**How is it different from CapCut / commercial AI video SaaS?**
-ClipForge is **open-source, runs locally, no watermark, zero-cost on the free path, and your data never leaves your machine**; commercial SaaS usually charges per video, watermarks output, and requires uploading assets to the cloud.
+**Can I continue editing in Jianying Pro / CapCut / Premiere / DaVinci?**
+Yes. Export an editable **Jianying Pro / CapCut Desktop draft** (`clipforge_export_jianying_draft`) or **OTIO / EDL / CSV** timeline with rhythm markers, editable subtitle tracks, and separated voice/BGM WAV stems.
 
 **I've never used anything like this — is there a hand-holding guide?**
-Yes: [**TUTORIAL.en.md**](TUTORIAL.en.md) ([中文](TUTORIAL.md)) — three install options, three ways to add a key, your first free video in 3 minutes, what the AI path costs before you spend, Director mode page by page, a troubleshooting table, and where your data lives.
-
-**Can I use it if I can't write scripts or edit?**
-Yes. The whole flow is automatic — AI writes the script, fills visuals, adds voiceover, burns subtitles, adds transitions. **No on-camera presence, no shooting, no editing.**
+Yes: [**TUTORIAL.en.md**](TUTORIAL.en.md) ([中文](TUTORIAL.md)) — desktop installer downloads, key setup, your first free video in 3 minutes, AI pricing before you spend, Director mode page by page, troubleshooting table, and data backups.
 
 **Which platforms and languages are supported?**
-One-click fit for TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4); the UI and docs support **中文 / English**, auto-switching by system language.
+One-click fit for TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4) / WeChat Channels; free TTS & dubbing cover **`zh / en / ja / ko / es / fr / de`** (plus local **KittenTTS 2 Mini**); the UI and docs support **English / 简体中文**.
 
-**Can an AI assistant (Claude / Cursor) generate videos directly?**
-Yes. ClipForge ships an **MCP Server** (`clipforge_product_script` turns a product link straight into a sales script — see [mcp/README.md](mcp/README.md)) plus an **agent Skill** ([skills/clipforge-video](skills/clipforge-video/SKILL.md)) that teaches an assistant the whole pipeline. Install any way you like: `npx skills add xixihhhh/clipforge`; or `/plugin marketplace add xixihhhh/clipforge` in Claude Code for skill + MCP in one; or paste the Setup prompt from [skills/README](skills/README.md) to your agent and it installs itself.
+**Can an AI assistant (Claude Code / Codex / Cursor / OpenClaw) generate videos directly?**
+Yes. Run zero-clone **`npx -y clipforge-mcp`** (`v0.2.0`, 34 MCP tools — see [mcp/README.md](mcp/README.md)), install the agent skills via `npx skills add xixihhhh/clipforge` (OpenClaw / ClawHub ready via [`.clawhub/manifest.json`](.clawhub/manifest.json)), or install the Claude Code plugin via `/plugin marketplace add xixihhhh/clipforge`.
+
+**Can I run it from the command line or automate daily posting?**
+Yes. ClipForge ships a full CLI (`node bin/clipforge.mjs --help`):
+
+```bash
+node bin/clipforge.mjs trends                                            # Fetch trending topics (--geo US / JP / GB)
+node bin/clipforge.mjs create --topic "Pour-over coffee in 3 steps" --quality hd --bgm --bgm-volume 24
+node bin/clipforge.mjs product --url "https://..." --compose --bgm       # Product URL -> finished shopping video
+node bin/clipforge.mjs import --project <id> --file my-script.txt        # Bring your own script
+node bin/clipforge.mjs dub --project <id> --lang fr                      # Dub to en/ja/ko/es/zh/fr/de
+node bin/clipforge.mjs qc --project <id>                                 # Automated video QC
+node bin/clipforge.mjs gate --project <id> --strict                      # CI-ready release gate (exit code 2 on block)
+node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.json --format otio --out edit.otio
+```
 
 ---
 
@@ -263,104 +303,89 @@ Yes. ClipForge ships an **MCP Server** (`clipforge_product_script` turns a produ
 
 - **5 deep category templates**: beauty & skincare / food & snacks / home & daily / fashion & apparel / digital & 3C
 - **10 script styles (four forms)**: drama (mini-drama / plot twist / street interview / storyline) · product (unboxing / product POV / comparison) · talking-head (persona pitch / pain-point) · scene (scenario); dialogue styles auto-cast characters with distinct free voices
-- **Built-in ordinary-person presenters + real-face constraint**: six presenter presets (girl-next-door / commuter / tech bro / honest uncle…) whose looks bake in real-skin, subtly-asymmetric ordinary features; any shot with a cast character automatically appends an anti-influencer-face realism constraint to image and i2v prompts — the demo videos on the website are raw output of this mechanism
-- **Golden-3-seconds library**: visual shock / suspense question / sharp contrast / benefit promise / emotional resonance
-- **Platform SEO**: auto-generates hashtags, cover copy, engagement prompts tuned to TikTok / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu algorithms
-- **Precise targeting**: set the target audience, price range, and platforms — the script matches automatically
+- **Built-in ordinary-person presenters + real-face constraint**: six presenter presets (girl-next-door / commuter / tech bro / honest uncle…) whose looks bake in real-skin, subtly-asymmetric ordinary features; any shot with a cast character automatically appends an anti-influencer-face realism constraint
+- **16-pattern hook library + 5-judge panel**: golden-3-seconds hooks (incl. confession, honest-flaw, cost-math, comment-reply) audited by 5 narrow judges (pacing / spoken voice / freshness / structure / visual) before generation spend
+- **Platform SEO**: auto-generates titles, hashtags, cover copy, comment-ops Q&A, and engagement prompts tuned to TikTok / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu
 
-### 2. AI asset generation (multi-model aggregation)
+### 2. AI asset generation (multi-model aggregation + Custom Relay + Local ComfyUI)
 
-> 🎬 **Image-to-video is the quality path**: with a video model configured, each generated image is **automatically turned into a real moving shot via image-to-video** (the product photo is the first frame, so it stays faithful), replacing the "still + fake pan" look. The quality machinery is built in: a **motion-prompt engine** (script camera language + per-shot-type moves + product-fidelity and stability constraints — verified in real A/B calls: the unconstrained prompt grew a hand and pushed the product out of frame, the motion prompt kept it locked); **keyframe chaining** (each clip's last frame is pinned to the next shot's keyframe so transitions are generated inside the clip and hard cuts become seamless, with the composer speed-fitting moderately-long clips so chained endings survive); **three camera-intensity tiers** (soft / mid / bold, one click — the same keyframe can feel restrained or punchy); **per-shot motion redo** (keep the keyframe, re-run only the motion, never throw away the batch); a **named camera-preset library** (18 commerce-tuned named moves — crash push-in, slow orbit, turntable, macro glide, whip pan, dolly zoom… — pickable and editable per shot on the assets page, with per-shot-type recommendations, inline free-text editing, instant persistence into the script, and the same vocabulary injected into the script LLM so first drafts already read like camera direction; plus **Mix two-preset overlays** — compound paths like orbit + push-in in one click, with conflicting combinations auto-excluded, two moves max); a **visual-look panel** (8 lighting/palette presets — clean daylight, warm lifestyle, studio product, appetizing warm… — applied globally in one click, unifying keyframe lighting and pinning it through the i2v pass so it doesn't drift); and an **i2v prompt-engineering pack** (explicit single-take declaration against mid-clip cuts, an ambience-only sound line against gibberish speech, and a lint for self-contradictory camera directions). Toggle it off anytime; it falls back to the still on failure, and to the 0-cost keyless stitching path with no video model at all.
+> 🎬 **Image-to-video & Omnimodal 15–30s Hero Shot**: turn keyframes into real moving shots via i2v + chained first/last frames + 18 named camera presets (with Mix overlays) + 8 visual looks, OR generate a complete **15–30s native-audio Hero Shot** in a single call with **Seedance 2.5 / Wan 3.0 / MiniMax H3**.
 >
-> 💰 **Paid-task safety**: every cloud video task is **persisted with its provider task ID the moment it is accepted** — a poll timeout, network drop, or restart can no longer lose a task you already paid for (the assets page offers "resume query", preventing duplicate billing); task-creating requests are **never auto-retried**; image-to-video requests are **validated and mapped to a true i2v model**, so "add motion" can never be billed as text-to-video; image sizes are **auto-adapted to each model's protocol** (exact aspect ratios), eliminating "invalid size but already billed" failures.
+> 🔌 **Custom Video Relay Passthrough (`#59`)**: plug in any OpenAI-compatible or aggregator video relay with 1-click non-destructive endpoint probing (`/models` + request shape diagnostic).
+>
+> 💰 **Paid-task safety**: every cloud video task is persisted the moment it is accepted; task-creating calls never auto-retry; resolution multipliers (default 720p) and budget caps gate every paid run.
 
-One interface aggregates 7 image/video platforms + OpenRouter LLMs and 30+ curated models, plus **200+ dynamically discovered video models** on Atlas (the live model catalog is fetched at runtime and request params are derived from each model's published schema — every new model the platform ships appears in the picker without an app upgrade):
+One interface aggregates **7 cloud platforms + Custom Video Relays + Local ComfyUI / LTX-2.5**, 35+ curated models, plus **200+ dynamically discovered video models** on Atlas:
 
 | Platform | Image models | Video models | Highlights |
 |------|---------|---------|------|
-| **[Atlas Cloud](https://www.atlascloud.ai?ref=JPM683)** ⭐ recommended | **GPT Image 2**, Seedream 5.0, Nano Banana 2 | **Seedance 2.5** (4-30s · native speech), Seedance 2.0, **MiniMax H3** (Hailuo 3.0 · 2K · native stereo), Kling O3, Veo 3.1, Wan 2.7, Hailuo 2.3, Vidu Q3 + 200+ discovered live | One key for LLM + image + video; widest models, best price |
-| **fal.ai** | **GPT Image 2** (+edit), FLUX.1/2 Pro, Recraft V4, Seedream V5 Edit | Kling 3.0 Pro, Veo 3, Hailuo 2.3, Luma Ray 2, Vidu Q2 | Broad model set, incl. OpenAI image gen & product-fidelity edit |
-| **Replicate** | FLUX 1.1 Pro/Kontext, Imagen 4, Seedream 4 | Kling v2.1, Seedance 1 Pro, Hailuo 02, Veo 3 Fast | Largest model library, unified predictions API |
-| **Volcengine (Ark)** | Seedream 5.0/4.0 | Seedance 2.0/1.0 Pro (native audio) | ByteDance flagship models, cinematic quality, fast |
+| **[Atlas Cloud](https://www.atlascloud.ai?ref=JPM683)** ⭐ recommended | **GPT Image 2**, Seedream 5.0, Nano Banana 2 | **Seedance 2.5** (4–30s · native speech), **Wan 3.0 / 3.0 Prime** (2–30s · $0.04/s), **MiniMax H3 / H3 Max** (2K · native stereo), Kling O3, Veo 3.1, Wan 2.7, Hailuo 2.3, Vidu Q3 + 200+ discovered live | One key for LLM + image + video; widest catalog, best pricing |
+| **fal.ai** | **GPT Image 2.6 Flare** 🆕, **GPT Image 2** (+edit), FLUX.2 Pro, Recraft V4 Pro, Seedream V5 Edit | Kling 3.0 Pro, Veo 3.1, Hailuo 2.3, Luma Ray 2, Vidu Q2 | Flagship image editing (`GPT Image 2.6 Flare`) & product-fidelity edits |
+| **Local ComfyUI / LTX-2.5** 🆕 | Local workflow / Flux / SDXL | **LTX-2.5** (local T2V / I2V) | 100% local GPU generation, $0 cloud API fees, data stays on-prem |
+| **Custom Video Relay** 🆕 (`#59`) | Relay-exposed image models | Any relay-exposed video model | Passthrough adapter + 1-click `/models` & endpoint-shape probe |
+| **Replicate** | FLUX 1.1 Pro/Kontext, Imagen 4, Seedream 4 | Kling v2.1, Seedance 1 Pro, Hailuo 02, Veo 3 Fast | Broad predictions API model library |
+| **Volcengine (Ark)** | Seedream 5.0/4.0 | Seedance 2.0/1.5 Pro (native audio) | ByteDance official protocol (≤9 ref images, real tail frame) |
 | **Alibaba Bailian** | Tongyi Wanxiang | Wanxiang 2.6/2.5/2.2/2.1 | Strong product image-to-video |
-| **SiliconFlow** | Kolors, Qwen-Image | - | Cost-effective, China-made |
-| **OpenAI** | **gpt-image-2** (any resolution + image edit), gpt-image-1.5 | - | 2026 flagship image model, strong text rendering, native 9:16, product-fidelity edit |
+| **SiliconFlow** | Kolors, Qwen-Image | - | Cost-effective domestic image models |
+| **OpenAI** | **gpt-image-2** (any resolution + edit), gpt-image-1.5 | - | Official flagship image model, crisp text & 9:16 native |
 
-> **LLM (script generation)** uses the OpenAI-compatible protocol, with built-in presets for Atlas Cloud / **OpenRouter** (400+ models) / DeepSeek / Kimi / Zhipu / Doubao / OpenAI.
+> **LLM (script generation)** uses any OpenAI-compatible endpoint with built-in presets for Atlas Cloud / **OpenRouter** (400+ models) / DeepSeek / Kimi / Zhipu / Doubao / OpenAI, plus **Ollama** (offline, keyless) and **Pollinations** (`gen.pollinations.ai/v1`).
 
-### 3. Multi-source free asset engine 🆕 (not just AI generation)
+### 3. Multi-source free asset engine (not just AI generation)
 
-One English search term pulls video/image/music from multiple **free commercial-use** asset sites, auto-downloading, storing, and keeping compliance attribution — so you can fill every shot even without a product photo and without burning AI credits:
+One English search term pulls commercial-use video/image/music from multiple free libraries with attribution preserved:
 
 | Source | Key-free | Media | Notes |
 |--------|:---:|------|------|
-| **Openverse** | ✅ | image / music / SFX | Maintained by WordPress, CC-licensed, **zero-config** (best for beginners) |
-| **Wikimedia Commons** | ✅ | image / **video** / audio | CC/public-domain, the **only key-free video source** (takes ≤720p webm, transcoded) + free BGM source, direct-downloadable |
-| **Pixabay** | free key | video / image | Main real-footage B-roll supplement |
-| **Pexels** | free key | video / image | High-quality, commercial-use |
-| **Coverr** 🆕 | free key | video | Curated real footage with less "stocky" feel (2000 req/h); attribution flows into the credits manifest automatically |
-| **Jamendo** 🆕 | free key | music BGM | Huge CC music library, **hard-filtered to pure CC-BY** (NC/ND/SA all excluded — syncing music into video is an adaptation, so this is the commerce-safe subset) |
-| **Freesound** 🆕 | free key | SFX | 500k+ sound effects (unboxing rustles / clicks / ambience), hard-filtered to CC0/CC-BY, 128kbps HQ preview direct links |
-| **Local pool** | ✅ | video / image | Upload your own B-roll; auto-fill prefers **your** footage first, free stock fills the gaps |
+| **Openverse** | ✅ | image / music / SFX | WordPress-maintained, CC-licensed, **zero-config** |
+| **Wikimedia Commons** | ✅ | image / **video** / audio | CC/public-domain, **key-free real-footage video B-roll** + free BGM |
+| **Pixabay** | free key | video / image | Real-footage B-roll supplement |
+| **Pexels** | free key | video / image | High-quality commercial-use |
+| **Coverr** | free key | video | Curated cinematic real footage (2000 req/h) |
+| **Jamendo** | free key | music BGM | Hard-filtered to pure commercial-safe CC-BY |
+| **Freesound** | free key | SFX | 500k+ sound effects, hard-filtered CC0/CC-BY |
+| **Local pool** | ✅ | video / image | Upload your own B-roll; auto-fill prefers **your** footage first |
 
-- Unified `/api/stock/search`: `source` for a single source or `all` for **aggregated search** (prefers the requested media type, key-free sources, and portrait orientation)
-- **Key-free real-footage B-roll** via Wikimedia Commons — fill shots with motion video **without any key** (`footage:"auto"` does "video first, image if missing" per shot)
-- **Free background music**: optionally add a CC track at compositing time (with a Jamendo key it searches a real music library by mood; key-free falls back to Wikimedia Commons audio), mixed under the narration and auto-ducked
-- Stores the source page / author / license for compliance (CC sources come with ready attribution); exports can generate credits; English search terms recall better
-- **Always has a fallback**: if a term returns nothing, it retries with broader fallback terms, so even niche topics never leave a shot blank
-- **Per-shot auto-fill** `/api/project/[id]/stock-fill`: after each shot produces an English search term, it pulls visuals from the free libraries shot by shot. The assets page has a one-click **"Auto-fill visuals (free stock)"**: always available for topic videos; for commerce projects it also fills B-roll (hooks, social proof) when no image model is configured, and **automatically skips product-image shots** (protecting product fidelity) — so even users without an AI key can ship.
-- Plus **NASA imagery / Internet Archive** — two key-free public-domain archive sources (documentary/science topics, opt-in, excluded from default aggregation)
-- Great API-less free sites (Mixkit / Videezy / Mazwai etc.) work via the "manual download → local pool" route: drop files into the project pool and they join auto-fill (verify each site's license per clip)
+Plus opt-in public-domain archives **NASA imagery** and **Internet Archive** for documentary/science topics.
 
-### 3b. One-sentence topic video 🆕 (no product, zero barrier)
+### 3b. One-sentence topic video (no product, zero barrier)
 
-You don't need to be selling: type a one-line topic (e.g. "how to brew a pour-over coffee at home") on the home page and it runs end-to-end:
+Type any one-line topic on the home page (5 narration styles: knowledge / emotional story / lifestyle / motivational / travel) → script → keyless stock fill → resilient free TTS + burned captions → vertical MP4.
 
-1. **Write the script** `/api/topic/script`: a de-commercialized narration engine, 5 styles (knowledge / emotional story / lifestyle / motivational / travel scenery), each shot producing an English search term
-2. **Auto-fill visuals** `/api/project/[id]/stock-fill`: pulls visuals shot-by-shot from the free libraries (Openverse, key-free), with the "always has a fallback." The assets page offers one-click **"Auto-fill visuals (free stock)"** — **no image key needed** to give every shot real footage
-3. **Composite** `/api/project/[id]/compose`: FFmpeg adds motion + burned subtitles + **free AI voiceover** (Microsoft Edge keyless TTS, no key) into a vertical short with sound
-
-New projects are tagged `contentType=topic` and share the second half of the commerce pipeline; truly "type one sentence → get a video."
-
-### 4. Four video modes
+### 4. Four video modes + Omnimodal Hero Shot
 
 | Mode | Best for | Strategy | Realism |
 |------|---------|------|--------|
+| **Omnimodal 15–30s Hero Shot** 🆕 | Flagship UGC / presenter commercials | Single-call **Seedance 2.5 / Wan 3.0 / MiniMax H3** with synced speech, lip-sync & cuts | Flagship |
 | **Product close-up** | High-ticket items | Product image + motion FX, no AI face anywhere | Highest |
-| **Image montage** | FMCG / daily goods | Fast-paced product images + text cards + transitions | High |
+| **Image montage** | FMCG / daily goods | Fast-paced product images + code-rendered overlay cards + transitions | High |
 | **Scene demo** | Skincare / kitchen / fitness | AI-generated usage scenes (hands/back, avoiding fake faces) | Mid-high |
-| **On-camera presenter** | IP accounts | Character system + user-uploaded real footage | Depends on footage |
+| **On-camera presenter** | IP accounts | Presenter 4-view reference sheet + user-uploaded real footage | Depends on footage |
 
-### 5. Video compositing engine
+### 5. Video compositing, Overlay Cards & Audio Engine
 
-- **Professional FFmpeg pipeline**: H.264 High Profile, faststart, 256k AAC — real output
-- **Burned subtitles**: auto-detects a CJK font (a full CJK subtitle font is bundled so zh/ja/ko render consistently on every OS); two viral subtitle styles — **① rapid short-card flashes** (**cards break at punctuation into natural phrases** — never mid-word; punctuation-pause-weighted timing follows the voice; only punctuation-free lines fall back to even char/word splits); **② karaoke per-character highlight** (sentence stays on screen, each character lights up as the voiceover "sings" past it, libass-rendered, aligned to TTS timing with no ASR). CJK by character, English by word — built for "80% watch on mute" retention
-- **Caption style presets**: four one-click looks — **Standard boxed** (white on a translucent box) / **Bold punch** (big type, heavy outline, no box — the high-retention creator look) / **Minimal** (small, thin stroke, clean documentary feel) / **Karaoke**; selectable everywhere (video page, CLI `--caption`, MCP `captionPreset`), guarded by a pixel-level real-render regression test
-- **Style packs**: apply a whole finished-video look in one click (caption preset / BGM mood / ducking / quality / CTA / product card) — 4 built-in packs (Commerce Punch / Karaoke Viral / Clean Documentary / Standard) plus **import/export of JSON pack files** for team sharing; packs are **purely declarative data** (whitelist-validated, nothing executable) — the novice-safe way to "install an external skill"
-- **Contact sheet**: the whole finished video condensed into one PNG — an evenly-sampled filmstrip plus the audio waveform — so black frames, caption collisions, audio spikes and dead-air endings show at a glance; agents can call it via MCP and *look* at the image to self-check a render before delivering (export page / CLI `clipforge sheet` / MCP `clipforge_contact_sheet`)
-- **Smart transitions**: AI first/last-frame (Seedance 2.0 / Vidu) / AI reference (Kling) / crossfade / hard cut
-- **Ken Burns motion**: slow push / pan / depth drift — makes a static product image feel alive without altering the product
-- **Dual voiceover**: paid OpenAI-compatible TTS (more controllable), or **free Edge keyless TTS** (no key, multilingual voices with preview) as a zero-config fallback, generating per-shot narration and aligning subtitles to its timing; **narration is never cut mid-sentence** — text-based duration estimate backs up a failed probe, a natural breathing gap sits between segments, and fades only ever consume tail silence
-- **Mixed-source normalization**: unifies pixel format / SAR / frame rate across sources so xfade/concat don't fail on mismatches
-- **Smart audio**: audio-capable models output narrated video directly; BGM is auto-mixed and ducked
-- **Optional motion elements** (opt-in): [remotion/](remotion/README.md) renders animated title cards / per-character kinetic captions — the smooth motion FFmpeg can't do; not part of the base install (`npm run render:element`)
+- **Professional FFmpeg pipeline**: H.264 High Profile, faststart, 256k AAC, shell-free `execFile` + `-filter_complex_script` execution (safe across Windows/macOS/Linux and special characters)
+- **5 Deterministic Code-Rendered E-Commerce Overlay Cards 🆕**: **`price-drop`**, **`spec-bullets`**, **`before-after`**, **`countdown-bar`**, **`cta-pill`** — programmatic high-contrast layout inside platform safe zones with zero AI spelling bugs
+- **Burned subtitles & 4 presets**: Standard boxed / Bold punch / Minimal / true word-boundary **Karaoke** (`libass`), with bundled CJK font coverage across `zh/ja/ko/en/es/fr/de`
+- **Resilient Multilingual Voiceover 🆕**: **Edge TTS** (`zh/en/ja/ko/es/fr/de`) now features **403 version-rotation retry** + **ZH/EN local TTS fallback** (**KittenTTS 2 Mini** in [`integrations/kitten-tts/`](integrations/kitten-tts/) or OS fallback) + paid OpenAI/MiniMax TTS with per-shot emotional register and `[pause]` breath markers; default voice grounding eliminates digital dead air
+- **Style packs & Contact sheet**: 4 built-in declarative JSON style packs + splice-aware filmstrip & waveform contact sheet for instant visual QA
+- **NLE & Cross-Repo Export 🆕**: editable **Jianying Pro / CapCut Desktop drafts**, **OTIO / EDL / CSV** timelines with rhythm markers & editable subtitle tracks, A1/A2/A3 audio sidecars + WAV stems, and portable **`shot-manifest.json` v1.0**
+- **Optional motion elements (opt-in)**: [`remotion/`](remotion/README.md) renders smooth kinetic elements (`npm run render:element`)
 
 ### 6. E-commerce efficiency tools
 
 | Feature | Notes |
 |------|------|
-| **Product library** | Enter product info once, generate many video styles repeatedly |
-| **Batch rendering** | Before a big sale, pick multiple products and **batch-render everything in one click** — script → visuals → compositing runs fully automatically (0-key on the free path), built for 2026's "mass variants + A/B" playbook |
-| **Viral templates** | Save data-proven scripts as templates, apply to new products in one click |
-| **Viral remix** | Paste a competitor's viral video link, AI extracts the script logic, re-shoot with your product |
-| **Brand settings** | Logo watermark / brand color / consistent end-card across all videos |
-| **Character management** | Reuse on-camera characters across projects, AI keeps appearance consistent |
-| **Multi-platform export** | One video auto-fits TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4) |
-| **A/B variants** | The export page re-renders the same video into **different subtitle styles + BGM variants** (karaoke/short-card × upbeat/energetic) and downloads each, so you can test which converts (all key-free) |
+| **Product library** | Enter or URL-ingest product info once, generate unlimited campaigns |
+| **1-Reference → N×M Variant Matrix** 🆕 | Compile `Hook × Voice × Language × CTA` matrices with dry-run preview & `budgetCapUsd` guard |
+| **Batch rendering** | Pick 10+ products and batch-render end-to-end with anti-homogenization scheduling & breakpoint resume |
+| **391 Ad templates & Viral remix** | Proven commerce recipes + real FFmpeg cut-skeleton replication |
+| **Brand & Presenter library** | Persistent logo/colors/end-card + 4-view presenter sheets for cross-video face consistency |
+| **Multi-platform framing & export** | Pin a composition, preview `blur` / `fit` / positioned `crop`, export under platform bitrate caps |
 
 ### 7. Platform SEO
 
-Scripts auto-adapt to platform algorithms; every video outputs a full SEO pack:
+Scripts auto-adapt to platform algorithms; every video outputs a full SEO & comment-ops pack:
 
 ```json
 {
@@ -372,24 +397,39 @@ Scripts auto-adapt to platform algorithms; every video outputs a full SEO pack:
 }
 ```
 
-- **TikTok / Douyin**: strong hook in the first 3s, an info high-point every 5s, price anchor, cart prompt
+- **TikTok / Douyin**: strong hook in the first 3s, mid-video re-hook at 40–60%, price anchor, dual CTA (70% + end)
 - **Kuaishou**: down-to-earth scenes, value-for-money core, casual community tone
-- **Xiaohongshu (RED)**: polished tutorial feel, "save first" prompt, keyword-optimized titles
+- **Xiaohongshu (RED)**: polished tutorial feel, "save first" prompt, keyword-optimized titles & 3:4 image-card carousels
 
 ---
 
 ## Quick start
 
-### 🐳 Self-host with Docker (fastest — no Node / FFmpeg needed)
+### 🖥️ Desktop App (easiest — macOS / Windows / Linux)
+
+Download the pre-built installer from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases) — **`.dmg` (macOS Apple Silicon)**, **`.exe` (Windows x64)**, or **`.AppImage` (Linux x64)** — automatically built and published on every release with FFmpeg & SQLite bundled. No Node.js install required.
+
+### 🐳 Self-host with Docker (fastest server install)
 
 ```bash
 docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
-# Open http://localhost:3000 — make videos keyless (free stock + Edge TTS)
+# Open http://localhost:3000 — make videos keyless (free stock + Edge/local TTS)
 ```
 
-The image bundles ffmpeg and the CJK subtitle font; your data (projects / product images / renders) persists in the `clipforge-data` volume. To enable AI image/video or paid TTS, open **Settings** and add the relevant provider key. Image: `ghcr.io/xixihhhh/clipforge` (see the repo **Packages**), auto-built and smoke-tested on every Release.
+The image bundles FFmpeg and CJK subtitle fonts; projects, product images, and renders persist in `clipforge-data`. Auto-built and smoke-tested on every release at `ghcr.io/xixihhhh/clipforge`.
 
-### Local development
+### 🤖 Zero-Clone MCP for AI Agents
+
+```bash
+# Claude Code / Codex / Cursor / Claude Desktop / OpenClaw
+npx -y clipforge-mcp
+```
+
+Or install Skills + MCP together:
+- **Agentskills / OpenClaw (`.clawhub/manifest.json`)**: `npx skills add xixihhhh/clipforge`
+- **Claude Code Plugin (`.claude-plugin/marketplace.json`)**: `/plugin marketplace add xixihhhh/clipforge` then `/plugin install clipforge@clipforge`
+
+### 💻 Local development
 
 > This project uses **pnpm** (declared in `packageManager`). Don't use `npm install` — pnpm's symlink layout makes npm error. No pnpm? Run `corepack enable` or `npm i -g pnpm`.
 
@@ -408,45 +448,46 @@ pnpm dev
 open http://localhost:3000
 ```
 
-> Every push / PR runs `lint → test → build` via **GitHub Actions** (see `.github/workflows/ci.yml`); it merges only when green.
+> Every push / PR runs `lint → test → build` via **GitHub Actions** (`.github/workflows/ci.yml`), and every `v*` tag builds and publishes macOS `.dmg`, Windows `.exe`, Linux `.AppImage`, Docker images, Skill zips, and `clipforge-mcp-*.tgz` (`.github/workflows/release.yml`).
 
 ### First-time setup
 
-1. Click **Settings** (top-right) and configure at least one AI platform's API key (we recommend **[Atlas Cloud](https://www.atlascloud.ai?ref=JPM683)** — one key for LLM + image + video)
-2. Configure the LLM (needed for script generation; any OpenAI-compatible endpoint works)
-3. In "Defaults," pick your default image / video models (e.g. GPT Image 2, Seedance 2.5)
-4. (Optional) Add a character under "On-camera" and brand visuals under "Brand"
+1. Click **Settings** (top-right) and configure at least one AI platform's API key (we recommend **[Atlas Cloud](https://www.atlascloud.ai?ref=JPM683)** — one key for LLM + image + video), a **Custom Video Relay** (click **Probe** to verify), or **Local ComfyUI / LTX-2.5**
+2. Configure the LLM (needed for script generation; any OpenAI-compatible endpoint or local Ollama works)
+3. In "Defaults," pick your default image / video models (e.g. GPT Image 2 / GPT Image 2.6 Flare, Seedance 2.5 / Wan 3.0)
+4. (Optional) Add presenters under "On-camera" and brand visuals under "Brand"
 5. Back on the home page, click **New project** to start
 
-> Compositing needs local **FFmpeg** (install it yourself: `brew install ffmpeg` / `apt install ffmpeg`).
+> Local dev compositing needs **FFmpeg** (`brew install ffmpeg` / `apt install ffmpeg`). Desktop & Docker builds bundle FFmpeg automatically.
 
 ---
 
 ## Tech architecture
 
 ```
-┌─────────────────────────────────────────────────┐
-│  Frontend (Next.js 16 + React 19 + Tailwind 4)  │
-│  Pages: Home/Topic/Products/Batch/New/Script/Assets/Compose/Export/Settings │
-└──────────────────┬──────────────────────────────┘
-                   │
-┌──────────────────▼──────────────────────────────┐
-│  API layer (Next.js Route Handlers)             │
-│  /api/llm/script  /api/ai/image  /api/ai/video  │
-└──────────────────┬──────────────────────────────┘
-                   │
-┌──────────────────▼──────────────────────────────┐
-│  Business logic                                  │
-│  Script engine (prompt + templates + SEO)        │
-│  AI provider abstraction (7 platforms, 30+ models)│
-│  Multi-source asset engine (Openverse/Pixabay/Pexels)│
-│  Video compositing (FFmpeg + transitions + motion + mix)│
-└──────────────────┬──────────────────────────────┘
-                   │
-┌──────────────────▼──────────────────────────────┐
-│  Data layer                                      │
-│  SQLite + Drizzle ORM / Zustand (frontend persist)│
-└─────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│  Frontend (Next.js 16 + React 19 + Tailwind CSS 4)       │
+│  Studio / Reference Editor / Products / Batch / Settings │
+└──────────────────────────┬───────────────────────────────┘
+                           │
+┌──────────────────────────▼───────────────────────────────┐
+│  API & Agent Layer (Route Handlers + clipforge-mcp v0.2) │
+│  /api/llm/script · /api/ai/* · /api/project/*/variant-   │
+│  matrix · /export-jianying · /settings/probe-video-relay │
+└──────────────────────────┬───────────────────────────────┘
+                           │
+┌──────────────────────────▼───────────────────────────────┐
+│  Business Logic                                          │
+│  Script Engine (5-Judge Panel + 16 Hooks + SEO)          │
+│  AI Provider Layer (7 Clouds + Custom Relay + ComfyUI)   │
+│  Multi-Source Stock Engine (Openverse/Wikimedia/Pexels)  │
+│  FFmpeg Composer + 5 Code Overlay Cards + Jianying Draft │
+└──────────────────────────┬───────────────────────────────┘
+                           │
+┌──────────────────────────▼───────────────────────────────┐
+│  Data Layer                                              │
+│  SQLite + Drizzle ORM / Zustand / shot-manifest.json v1  │
+└──────────────────────────────────────────────────────────┘
 ```
 
 | Layer | Tech |
@@ -455,13 +496,15 @@ open http://localhost:3000
 | **Language** | TypeScript 5 (strict mode) |
 | **Styling** | Tailwind CSS 4 + shadcn/ui |
 | **State** | Zustand (localStorage persist) |
-| **Database** | SQLite + Drizzle ORM (auto-migrates on start, runs even with no tables) |
-| **Compositing** | FFmpeg (fluent-ffmpeg) |
-| **AI integration** | OpenAI SDK (LLM) + 7-platform image/video providers |
-| **Asset engine** | Multi-source licensed assets (Openverse key-free / Pixabay / Pexels), registry-style aggregated search |
-| **Testing** | Vitest + Playwright (E2E) |
-| **CI/CD** | GitHub Actions (lint + test + build) |
-| **Desktop packaging** | Electron + electron-builder (Win/Mac; packaged app verified to launch with working DB routes) |
+| **Database** | SQLite + Drizzle ORM (auto-migrates on start, runs out of the box) |
+| **Compositing & NLE** | FFmpeg (fluent-ffmpeg) + programmatic overlay cards + Jianying/CapCut/OTIO/EDL/CSV exporters |
+| **AI integration** | OpenAI SDK (LLM) + 7 cloud providers + Custom Video Relay passthrough + Local ComfyUI / LTX-2.5 |
+| **Voiceover** | Resilient Edge TTS (403 version-rotation retry, `zh/en/ja/ko/es/fr/de`) + KittenTTS 2 Mini / ZH/EN local fallback + OpenAI/MiniMax TTS |
+| **Asset engine** | Multi-source licensed assets (Openverse / Wikimedia / Pixabay / Pexels / Coverr / Jamendo / Freesound / NASA / Archive) |
+| **Agent ecosystem** | `clipforge-mcp v0.2.0` (`npx -y clipforge-mcp`) + CLI + `.clawhub/manifest.json` + `.claude-plugin/marketplace.json` |
+| **Testing** | Vitest (**1,400+ passing tests**) + Playwright (E2E) |
+| **CI/CD** | GitHub Actions (`ci.yml`: lint + test + build; `release.yml`: macOS `.dmg` + Windows `.exe` + Linux `.AppImage` + MCP tarball + Skill zips; `docker-publish.yml`: GHCR) |
+| **Desktop packaging** | Electron + electron-builder — automated CI builds & publishes macOS `.dmg`, Windows `.exe`, and Linux `.AppImage` on every release |
 | **Icons** | react-icons (Lucide) |
 
 ---
@@ -469,49 +512,58 @@ open http://localhost:3000
 ## Project structure
 
 ```
-src/
-├── app/                              # Page routes
-│   ├── page.tsx                      # Home (project list + quick entries)
-│   ├── products/                     # Product library
-│   ├── batch/                        # Batch rendering
-│   ├── settings/                     # Settings (AI platform / LLM / character / brand)
-│   ├── project/
-│   │   ├── new/                      # New project (form + video mode + character + template)
-│   │   ├── clone/                    # Viral remix
-│   │   └── [id]/
-│   │       ├── script/               # Script editor (3 variants + save as template)
-│   │       ├── assets/               # Asset generation (per-shot + batch)
-│   │       ├── video/                # Compositing (transitions + voiceover + BGM + subtitles)
-│   │       └── export/               # Export (multi-platform + A/B + download)
-│   └── api/                          # API routes
-│
-├── lib/
-│   ├── providers/                    # AI provider abstraction (7 platforms) + multi-source asset engine
-│   ├── script-engine/                # Script engine (prompt + templates + SEO)
-│   ├── video-composer/               # FFmpeg compositing engine
-│   ├── paths.ts ffmpeg-path.ts       # Injectable paths (for Electron packaging)
-│   ├── stores/                       # Zustand state
-│   └── db/                           # SQLite + Drizzle (migrate on start)
-│
-├── electron/                         # Electron main process + packaging hooks
-└── components/ui/                    # shadcn/ui component library
+clipforge/
+├── src/
+│   ├── app/                          # Next.js App Router pages & API routes
+│   │   ├── page.tsx                  # Home (Easy / Director workspace + quick entries)
+│   │   ├── products/                 # Product library (manual & URL ingest)
+│   │   ├── batch/                    # Batch rendering & variant matrix
+│   │   ├── settings/                 # Settings (AI platforms / custom relay probe / LLM / presenters / brand)
+│   │   ├── project/
+│   │   │   ├── new/                  # New project (form + video mode + presenter + template)
+│   │   │   ├── clone/                # Viral remix & reference cut editor
+│   │   │   └── [id]/
+│   │   │       ├── script/           # Script editor (5-judge panel + variants + templates)
+│   │   │       ├── assets/           # Asset generation (Hero Shot / per-shot / storyboard grid / local library)
+│   │   │       ├── video/            # Compositing (overlay cards + captions + TTS + BGM + transitions)
+│   │   │       └── export/           # Export (multi-platform framing + N×M variants + Jianying/CapCut draft)
+│   │   └── api/                      # Route handlers (incl. variant-matrix, export-jianying, probe-video-relay)
+│   ├── lib/
+│   │   ├── providers/                # 7 cloud providers + custom video relay + local ComfyUI/LTX-2.5 + stock engine
+│   │   ├── script-engine/            # Script engine (5-judge panel + templates + FR/DE/multilingual dubbing + SEO)
+│   │   ├── video-composer/           # FFmpeg compositing, overlay cards, QC, mastering & NLE draft exporters
+│   │   ├── paths.ts ffmpeg-path.ts   # Injectable paths (for Electron & Docker packaging)
+│   │   ├── stores/                   # Zustand state
+│   │   └── db/                       # SQLite + Drizzle (auto-migrate on start)
+│   └── components/ui/                # shadcn/ui component library
+├── electron/                         # Electron main process + CI desktop packaging (.dmg / .exe / .AppImage)
+├── mcp/                              # clipforge-mcp v0.2.0 zero-clone stdio MCP server (34 tools)
+├── skills/                           # Agent skills (clipforge-video v0.12.0 + script-judges)
+├── integrations/                     # KittenTTS 2 Mini local TTS adapter + Infinite Canvas plugin
+├── .clawhub/manifest.json            # OpenClaw / ClawHub ecosystem manifest
+└── .claude-plugin/marketplace.json   # Claude Code plugin marketplace manifest
 ```
 
 ---
 
-## Supported AI models (confirmed against official docs, 2026.08)
+## Supported AI models (confirmed against official docs, 2026.12)
 
 ### Video generation
 
 | Model | Platform | Audio | Mode | Notes |
 |------|------|------|------|------|
-| **Seedance 2.5** ⭐ | Atlas Cloud | Native | T2V / I2V / ref / first-last | ByteDance flagship, native audio & speech, 4–30s, default for one-tap full film |
+| **Seedance 2.5** ⭐ | Atlas Cloud | Native | T2V / I2V / ref / first-last | ByteDance flagship, native audio & speech, 4–30s, default for **Omnimodal 15–30s Hero Shot** ($0.134/s) |
+| **Wan 3.0** 🆕 | Atlas Cloud | Native | T2V / I2V / ref | Cost-saver for **Omnimodal 15–30s Hero Shot**: ~$0.04/s (~1/3 of Seedance 2.5), 2–30s, native 1080p, audio included |
+| **Wan 3.0 Prime** 🆕 | Atlas Cloud | Native | T2V / I2V / ref | Higher-fidelity Wan 3.0 tier, ~$0.061/s, 2–30s |
+| **MiniMax H3** ⭐ | Atlas Cloud | Native stereo | T2V / I2V / ref / first-last | Hailuo 3.0 omni-modal, 2K, 4–15s, mixed image/video/audio refs for **Hero Shot** (from ~$0.038/s) |
+| **MiniMax H3 Max** | Atlas Cloud | - | T2V / I2V | Economical per-shot motion (~$0.048/s, 5–15s, up to 768p) |
+| **Local ComfyUI / LTX-2.5** 🆕 | Local GPU (Self-hosted) | Optional | T2V / I2V | Zero cloud API fees; connect your local ComfyUI workflow for private, unlimited video generation |
+| **Custom Video Relay** 🆕 | Any Relay (`#59`) | Model-dependent | Passthrough | OpenAI-compatible / aggregator relays verified via 1-click `/models` & endpoint probe |
 | **Seedance 2.0** | Atlas Cloud | Native | T2V / I2V / ref / first-last | Native audio, 4–15s, up to 1440p |
-| **MiniMax H3** 🆕 | Atlas Cloud | Native stereo | T2V / I2V / ref / first-last | Hailuo 3.0 omni-modal (launched 2026-07-31), 2K, 4–15s, mixed image/video/audio references |
-| **Kling O3** 🆕 | Atlas Cloud | Native | T2V / I2V / ref / first-last | Kuaishou omni-modal MVL, multi-shot narrative, 3–15s |
-| **Veo 3.1** 🆕 | Atlas Cloud / fal.ai | Native | T2V / I2V / first-last | Google flagship, 4/6/8s, up to 4K |
-| **Wan 2.7** 🆕 | Atlas Cloud | Native | T2V / I2V / ref / first-last | Multi-shot narrative + AV sync, voice-clone references |
-| **Seedance 2.0 Mini** 🆕 | Atlas Cloud | Native | T2V / I2V / ref / first-last | Lightweight & economical for high-volume output |
+| **Kling O3** | Atlas Cloud | Native | T2V / I2V / ref / first-last | Kuaishou omni-modal MVL, multi-shot narrative, 3–15s |
+| **Veo 3.1** | Atlas Cloud / fal.ai | Native | T2V / I2V / first-last | Google flagship, 4/6/8s, up to 4K |
+| **Wan 2.7** | Atlas Cloud | Native | T2V / I2V / ref / first-last | Multi-shot narrative + AV sync, voice-clone references |
+| **Seedance 2.0 Mini** | Atlas Cloud | Native | T2V / I2V / ref / first-last | Lightweight & economical for high-volume output |
 | **Kling 3.0 Pro** | fal.ai / Atlas Cloud | Native | T2V / I2V | Kling, multi-shot + face binding |
 | **Vidu Q3 Pro** | Atlas Cloud | - | T2V / I2V / first-last | First/last-frame transitions (transition magic) |
 | **Hailuo 2.3** | Atlas Cloud / fal.ai | - | T2V / I2V | MiniMax, lifelike motion physics, 6/10s |
@@ -519,28 +571,39 @@ src/
 | **Seedance 1.5 Pro** | Volcengine / Atlas Cloud | - | T2V / I2V | ByteDance, cinematic quality |
 | **Wanxiang 2.6** | Alibaba Bailian | - | I2V | Strong product image-to-video |
 
-> The table above is the built-in curated set (with capability guards). With Atlas Cloud enabled, the settings page also **dynamically discovers 200+ video models** across the catalog (Youchuan, HappyHorse, Grok Imagine, Gemini Omni Flash… with per-request pricing shown), and request bodies are built from each model's published schema at submit time — new platform models need no app upgrade.
+> **Cost-saving tip:** Resolution matters more than switching models — 1080p bills ~4.5× the 480p base rate and 720p bills ~2×, so ClipForge defaults to **720p**. For lower-cost 15–30s Hero Shots, switch to **Wan 3.0** (~$0.04/s); for $0 cloud API spend, connect **Local ComfyUI / LTX-2.5**.
+>
+> With Atlas Cloud enabled, Settings also **dynamically discovers 200+ video models** across the catalog with per-request pricing and live schema-driven parameter building — new models appear without upgrading ClipForge.
 
 ### Image generation
 
 | Model | Platform | Notes |
 |------|------|------|
-| **GPT Image 2** ⭐ | Atlas Cloud | OpenAI's latest, any resolution, great product texture, natural-language edits (background/lighting/text) |
+| **GPT Image 2.6 Flare** 🆕 | fal.ai | Next-gen high-craft product & editorial keyframe rendering with crisp lighting and fast turnaround |
+| **GPT Image 2** ⭐ | Atlas Cloud / fal.ai / OpenAI | OpenAI flagship, any resolution, natural-language product-fidelity editing (background/lighting/text) |
 | **Nano Banana 2** | Atlas Cloud | Google, strong-consistency image editing |
 | **FLUX.2 Pro** | fal.ai | Latest-gen high-quality generation |
 | **Recraft V4 Pro** | fal.ai | Strong design styling |
 | **Seedream 5.0 Lite** | Volcengine / Atlas Cloud | ByteDance, CJK-optimized, edit to relight while locking the subject |
 | **Wanxiang** | Alibaba Bailian | Product-scene friendly |
 
+### Voiceover & Dubbing
+
+| Engine | Languages | Highlights |
+|------|------|------|
+| **Microsoft Edge TTS (Built-in, Keyless)** | `zh / en / ja / ko / es / fr / de` | Free keyless narration with word-boundary karaoke sync, `[pause]` SSML breaks, and **v0.12.0 403 version-rotation retry** |
+| **KittenTTS 2 Mini & Local ZH/EN Fallback** 🆕 | `zh / en` | Lightweight local TTS adapter ([`integrations/kitten-tts/`](integrations/kitten-tts/)) + automatic local fallback when cloud Edge TTS is unavailable |
+| **OpenAI / MiniMax / Custom TTS** | Multilingual | Optional paid voiceover with per-shot emotional register |
+
 > T2V = text-to-video, I2V = image-to-video. Audio-capable models output narrated video directly; others output silent.
-> For commerce, prefer **edit-class models** (GPT Image 2 / Seedream edit) to relight the product background while locking the subject from being altered.
+> For commerce, prefer **edit-class models** (`GPT Image 2`, `GPT Image 2.6 Flare`, `Seedream edit`) to relight the product background while locking the subject from being altered.
 
 ---
 
 ## Development
 
 ```bash
-# Run tests
+# Run tests (1,400+ passing Vitest tests)
 pnpm test
 
 # Lint
@@ -552,19 +615,19 @@ pnpm drizzle-kit generate
 # Production build (incl. .next/standalone, for Electron packaging)
 pnpm build
 
-# Package the desktop app (mac; first run lets pnpm fetch electron/ffmpeg binaries)
-pnpm pack:dir   # unpacked .app to release/ (fast, layout check)
-pnpm dist       # .dmg installer
+# Package the desktop app locally (CI also builds .dmg / .exe / .AppImage on every release)
+pnpm pack:dir   # unpacked app to release/ (fast layout check)
+pnpm dist       # platform installer (.dmg / .exe / .AppImage)
 ```
 
 ---
 
 ## Use cases
 
-- **E-commerce sellers**: Taobao / Pinduoduo / TikTok Shop / Douyin shops — quickly batch-produce product promo videos
-- **Short-video operators**: MCN agencies, creator studios — boost content output efficiency
-- **Brands**: fast multi-platform launch assets for new products
-- **Indie developers**: build an AI video SaaS on top of this project
+- **E-commerce sellers**: TikTok Shop / Taobao / Pinduoduo / Douyin shops — batch-produce product promos and N×M A/B test matrices
+- **Short-video operators**: MCN agencies, creator studios — boost output with Hero Shots, code overlay cards, and Jianying/CapCut handoff
+- **Brands**: fast multi-platform launch assets across `zh/en/ja/ko/es/fr/de`
+- **AI Agent builders & Indie developers**: wire `npx -y clipforge-mcp` and `shot-manifest.json` v1.0 into automated media pipelines
 
 ---
 
@@ -573,28 +636,16 @@ pnpm dist       # .dmg installer
 > Per-version history lives in [GitHub Releases](https://github.com/xixihhhh/clipforge/releases); usage details for each capability are in [Core features](#core-features) above.
 
 **Done**
-- ✅ **Main pipeline**: AI scripts (5 categories × ten styles in four forms + golden-3s + platform SEO) → product-faithful assets (7 platforms, 30+ models) → i2v moving shots (motion-prompt engine / named camera presets per shot / visual looks / keyframe chaining / intensity tiers / per-shot redo) → FFmpeg compositing (viral captions / free multi-voice TTS / BGM / smart transitions / style recipes / quality presets) → multi-platform export (bitrate pinned under re-compression thresholds)
-- ✅ **Zero-cost loop**: key-free asset engine (Openverse / Wikimedia real footage / NASA / local asset pool, semantic matching + cross-shot dedup + same-source continuity) + free Edge TTS (self-built keyless client) + local compositing — a full video with no API key at all; one-sentence topic videos / bring-your-own-script / dubbing for going global
-- ✅ **Publish gatekeeping**: one-click publish gate (ad-law wordlist / video QC / asset license credits, `--strict` CI-ready) + AIGC labeling (explicit badge + implicit metadata per the Chinese national standard) + product-visible-in-3s precheck + off-site QR policy guard + anti-homogenization variant engine + native-feel post-processing + contact-sheet review image
-- ✅ **Scale & growth**: batch rendering / viral templates & remix / A/B variants / data flywheel (feed real conversion numbers back into script generation) / trending topics / cover images / Xiaohongshu card decks / preview GIFs / shop-link QR with UTM tracking
-- ✅ **Integrations & distribution**: MCP Server (one-sentence video for agents) / CLI / agent Skill / Docker image / Electron desktop app (mac verified; CI-built .dmg/.exe pending) / bilingual UI / CI pipeline
+- ✅ **Main pipeline & Hero Shot**: AI scripts (5 categories × ten styles in four forms + 5-judge panel + 16 hooks + platform SEO) → product-faithful assets (`GPT Image 2`, `GPT Image 2.6 Flare`, 7 clouds + Custom Relay + Local ComfyUI/LTX-2.5) → i2v moving shots & **Omnimodal 15–30s Hero Shot** (Seedance 2.5 / Wan 3.0 / MiniMax H3) → FFmpeg compositing (4 caption presets / 5 code-rendered overlay cards / resilient Edge TTS + KittenTTS 2 Mini + FR/DE dubbing / BGM / transitions) → multi-platform framing & export
+- ✅ **Zero-cost loop**: key-free asset engine (Openverse / Wikimedia real footage / NASA / Archive / local pool) + resilient Edge TTS (403 version-rotation retry + ZH/EN local fallback) + local FFmpeg compositing + Local ComfyUI / LTX-2.5
+- ✅ **Publish gatekeeping**: one-click publish gate (ad-law wordlist / video QC / asset license credits, `--strict` CI-ready) + AIGC labeling (explicit badge + implicit metadata per GB 45438-2025) + product-visible-in-3s precheck + off-site QR policy guard + native-feel post-processing + splice-aware contact sheet
+- ✅ **Scale & growth (`v0.12.0`)**: 1-Reference → **N×M A/B Variant Matrix** (`Hook × Voice × Language × CTA`, dry-run + budget cap) / batch rendering with breakpoint resume / 391 ad templates & reference cut editor / data flywheel / trending topics / covers / Xiaohongshu card decks / preview GIFs / UTM shop QR
+- ✅ **Professional editing & NLE handoff**: local word-level transcript editing (up to 2 hours, cancel/resume), clip workbench, **Jianying Pro / CapCut Desktop editable draft export**, OTIO / EDL / CSV timelines with rhythm markers & caption tracks, A1/A2/A3 audio sidecars + WAV stems, and unified cross-repo **`shot-manifest.json` v1.0**
+- ✅ **Integrations & distribution**: zero-clone **`npx -y clipforge-mcp` (`v0.2.0`, 34 tools)** / CLI / agent Skills / **`.clawhub/manifest.json`** (OpenClaw) / **`.claude-plugin/marketplace.json`** (Claude Code) / GHCR Docker image / **automated Electron Desktop CI releases (macOS `.dmg`, Windows `.exe`, Linux `.AppImage`)** / bilingual UI / CI pipeline (`1,400+` passing Vitest tests)
 
-**Next (deepen the real editing workflow)**
-- ✅ **Local text editing**: import video, transcribe locally in the browser with Transformers.js, remove words or silence, correct captions, import/export edit-plan JSON, download OTIO / EDL / CSV timelines together, and keep the source and history untouched.
-- ✅ **Long-video clip workbench**: search the real transcript and target duration to propose clips, preview before rendering, and cancel, resume, or retry jobs through the same plan in the web UI, CLI, and MCP.
-- ✅ **Cross-platform audio control**: adjust music level, default to ducking under narration, clamp external requests to a safe range, and save the mix in shareable style packs.
-- ✅ **Rhythm markers**: transcript sentence starts are mapped into OTIO markers, EDL notes, and a CSV rhythm column, so a professional editor can align dialogue and music without another transcription pass.
-- ✅ **Editable caption track**: transcript sentences are emitted as an OTIO C1 text track and mirrored in EDL notes and a CSV caption column.
-- ✅ **Audio-track sidecar**: every composition records A1/A2/A3 mappings for dialogue, native audio, and BGM; CLI / MCP can read it through `timelineUrl`, with file names only and no local absolute paths.
-- ✅ **Editable audio stems**: pass `--audio-stems` / `audioStems: true` from CLI or MCP to add downloadable dialogue and BGM WAV stems to the sidecar; disabled by default so ordinary renders keep the same cost.
-- [ ] Multi-track timeline (dialogue / BGM / SFX / captions)
-- [ ] Digital-human lip-sync (fal.ai Lipsync) and finer region-level repairs
-
----
-
-## From the same author
-
-✂️ **[HotClip](https://github.com/xixihhhh/hotclip)** — open-source AI long-video clipper: drop in a podcast or stream VOD, AI finds the highlights and cuts publish-ready vertical clips with word-level captions, all on your own machine. **ClipForge builds short videos from a single image; HotClip clips highlights out of long videos** — the "cut long video into viral clips" item above, available today.
+**Next**
+- [ ] Multi-track visual timeline editor in-app (dialogue / BGM / SFX / overlays / captions)
+- [ ] Digital-human lip-sync (`fal.ai` Lipsync) and finer region-level repairs
 
 ---
 
@@ -606,6 +657,6 @@ Modification / redistribution (incl. SaaS) must stay open-source and keep attrib
 
 ---
 
-<sub><b>Keywords</b>: AI short-video generator · AI shopping video · one-sentence to video · text to video · faceless video generator · AI short video maker · TikTok / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu maker · AI UGC e-commerce ads · AI voiceover · free-stock auto editing · open-source / self-hosted video tool · AI script generation · MCP server · ClipForge (formerly 带货剪手 / daihuo-jianshou).</sub>
+<sub><b>Keywords</b>: AI short-video generator · AI shopping video · one-sentence to video · text to video · faceless video generator · AI short video maker · TikTok / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu maker · AI UGC e-commerce ads · N×M variant matrix · Jianying / CapCut draft export · code-rendered overlay cards · shot-manifest.json · ComfyUI LTX-2.5 · GPT Image 2.6 Flare · Seedance 2.5 · Wan 3.0 · MiniMax H3 · KittenTTS 2 Mini · open-source self-hosted video tool · MCP server · OpenClaw · ClipForge (formerly 带货剪手 / daihuo-jianshou).</sub>
 
-<sub>ClipForge is an independent open-source project, not officially affiliated with TikTok, Douyin, Kuaishou, Xiaohongshu, YouTube, Shopify, Amazon, Microsoft, OpenAI or any model provider; follow each third-party model's and asset's terms when using them.</sub>
+<sub>ClipForge is an independent open-source project, not officially affiliated with TikTok, Douyin, Kuaishou, Xiaohongshu, CapCut, Jianying, YouTube, Shopify, Amazon, Microsoft, OpenAI or any model provider; follow each third-party model's and asset's terms when using them.</sub>
