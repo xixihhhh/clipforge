@@ -1,0 +1,85 @@
+{
+  "manifestVersion": "1.0",
+  "name": "clipforge",
+  "version": "0.12.0",
+  "description": "Open-source AI short-video & e-commerce production suite: keyless script-to-video pipeline, N×M A/B variant matrix, 5 code-rendered overlay cards, 15–30s native-audio Hero Shot, custom video relay probe, Jianying/CapCut editable draft export, and cross-repo shot-manifest.json v1.0 pipeline.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://github.com/xixihhhh/clipforge",
+  "repository": "https://github.com/xixihhhh/clipforge",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "video",
+    "ai-video",
+    "short-video",
+    "ecommerce",
+    "tiktok-shop",
+    "douyin",
+    "ugc-ads",
+    "variant-matrix",
+    "jianying",
+    "capcut",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp",
+    "openclaw"
+  ],
+  "skills": [
+    {
+      "name": "clipforge-video",
+      "path": "skills/clipforge-video/SKILL.md",
+      "version": "0.12.0",
+      "emoji": "🎬",
+      "description": "End-to-end AI short-video & e-commerce video production skill covering keyless rendering, N×M variant matrix, code-rendered overlay cards, 15–30s Hero Shot, custom video relay probe, Jianying/CapCut draft export, and shot-manifest.json v1.0.",
+      "requires": {
+        "bins": ["node", "ffmpeg"]
+      }
+    },
+    {
+      "name": "script-judges",
+      "path": "skills/script-judges/SKILL.md",
+      "version": "0.8.83",
+      "emoji": "⚖️",
+      "description": "Standalone adversarial four-judge script review panel (pacing, spoken-not-written voice, freshness, structure) that rewrites short-video scripts before spending generation budget.",
+      "requires": {
+        "bins": []
+      }
+    }
+  ],
+  "mcpServers": {
+    "clipforge-mcp": {
+      "package": "clipforge-mcp",
+      "version": "0.2.0",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "clipforge-mcp"],
+      "fallbackArgs": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz",
+        "clipforge-mcp"
+      ],
+      "env": {
+        "CLIPFORGE_BASE_URL": {
+          "description": "Running ClipForge instance URL (default http://localhost:3000)",
+          "required": false
+        },
+        "CLIPFORGE_LLM_BASE_URL": {
+          "description": "OpenAI-compatible LLM base URL for script generation",
+          "required": false
+        },
+        "CLIPFORGE_LLM_API_KEY": {
+          "description": "LLM API key for script generation",
+          "required": false,
+          "secret": true
+        },
+        "CLIPFORGE_LLM_MODEL": {
+          "description": "LLM model ID (e.g. deepseek-ai/deepseek-v4-pro)",
+          "required": false
+        }
+      }
+    }
+  }
+}

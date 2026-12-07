@@ -1,12 +1,12 @@
 ---
 name: clipforge-video
-description: Create short vertical videos (TikTok / Reels / Shorts / 抖音 / 快手 / 小红书) from a topic, a product link/image, or a script you already wrote. ClipForge runs the full pipeline — script → footage → voiceover → subtitles → BGM → compose — with a free, no-API-key path (free stock + Edge TTS + local FFmpeg). Use when the user wants to turn an idea, product, or written narration into a finished short video. Pipeline-correctness rules are hard; everything creative is your call.
+description: Create short vertical videos (TikTok / Reels / Shorts / 抖音 / 快手 / 小红书) from a topic, a product link/image, a script, or a cross-repo shot-manifest.json v1.0. ClipForge runs the full pipeline — script → footage (keyless stock, cloud AI, 15–30s native-audio Hero Shot, or local ComfyUI/LTX-2.5) → voiceover (Edge TTS with 403 retry + KittenTTS 2 Mini / local fallback) → captions & 5 code-rendered e-commerce overlay cards → N×M A/B variant matrix → compose or Jianying/CapCut draft export. Pipeline-correctness rules are hard; everything creative is your call.
 license: AGPL-3.0-only
 metadata:
   {
-    "version": "0.9.11",
+    "version": "0.12.0",
     "homepage": "https://github.com/xixihhhh/clipforge",
-    "keywords": "ai-video, faceless-video, text-to-video, tiktok, reels, shorts, 抖音, 快手, 小红书, product-video, tiktok-shop, ugc, ffmpeg, edge-tts",
+    "keywords": "ai-video, faceless-video, text-to-video, tiktok, reels, shorts, 抖音, 快手, 小红书, product-video, tiktok-shop, ugc, variant-matrix, jianying, capcut, overlay-cards, shot-manifest, comfyui, ffmpeg, edge-tts, kittentts",
     "openclaw":
       {
         "emoji": "🎬",
@@ -16,11 +16,11 @@ metadata:
   }
 ---
 
-# ClipForge — AI short-video production
+# ClipForge — AI short-video production (`v0.12.0`)
 
-ClipForge produces a finished vertical short video end to end. You drive it through its **MCP tools** (preferred), its **CLI**, or its **HTTP API**. The free path needs no API keys; only AI script generation needs one LLM key.
+ClipForge produces finished vertical short videos, N×M A/B variant batches, and editable Jianying/CapCut drafts end to end. Drive it through its **MCP tools** (preferred — zero-clone via `npx -y clipforge-mcp` v0.2.0), its **CLI**, or its **HTTP API**. The free path needs no API keys; only AI script generation needs one LLM key.
 
-**Install this skill:** `npx skills add xixihhhh/clipforge` (works across 70+ agent hosts), or copy this folder into your assistant's skills directory — e.g. `cp -r skills/clipforge-video ~/.claude/skills/` (or your project's `.claude/skills/`). Claude Code can also `/plugin marketplace add xixihhhh/clipforge` to install the skill and the ClipForge MCP server together. See [../README.md](../README.md) for per-assistant paths (Claude Code / Cursor / Copilot / Windsurf).
+**Install this skill:** `npx skills add xixihhhh/clipforge` (works across 70+ agent hosts including OpenClaw / ClawHub via `.clawhub/manifest.json`), or copy this folder into your assistant's skills directory — e.g. `cp -r skills/clipforge-video ~/.claude/skills/` (or your project's `.claude/skills/`). Claude Code can also `/plugin marketplace add xixihhhh/clipforge` to install the skills and `clipforge-mcp v0.2.0` together. See [../README.md](../README.md) and [../../mcp/README.md](../../mcp/README.md) for Claude Code / Codex / Cursor / OpenClaw setup.
 
 ## Hard rules
 
@@ -37,16 +37,18 @@ These are pipeline-correctness facts — violating them produces broken output o
 9. **Transcript edits are review-first.** Inspect the media, submit the full plan with `apply: false`, show the returned diff, and wait for explicit user confirmation. Only then reuse the same stable `operationId` with `apply: true`. Never bypass revision conflicts, silently apply a plan, or overwrite the source/older versions.
 10. **Generated takes are versions, not disposable retries.** `GET /api/project/[id]/quality` returns every candidate and its latest evidence. Accepting a reviewed take makes it the real compose input; rejecting it records evidence without deleting media. Never trigger a paid regeneration or model switch merely because the automated reviewer suggested one.
 11. **Mastering starts read-only.** Run `clipforge_master` with `apply: false` after compose to inspect cut continuity and loudness without changing files or calling a model. Only use `apply: true` when the user asked for mastering or approved the named operations. Never infer `deflicker` from a hard cut: it re-encodes video and can soften temporal texture. Applied masters are new composition versions; the source remains intact.
+12. **Variant matrix starts as dry-run.** Always call `clipforge_compile_variant_matrix` with `dryRun: true` (the default) and an explicit `budgetCapUsd` first. Present the compiled variant count, matrix axes (`Hook × Voice × Language × CTA`), and cost estimate to the user before re-invoking with `dryRun: false`.
+13. **Probe custom video relays before billing.** Before routing paid video jobs to a custom third-party relay or proxy URL (`#59`), call non-destructive `clipforge_probe_video_relay` to verify `/models` and endpoint payload shape. Never echo API keys into chat, logs, or manifests.
 
 ## Prerequisites
 
-1. A running ClipForge instance: `pnpm dev` or `pnpm start` (default `http://localhost:3000`).
+1. A running ClipForge instance: Docker (`docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge`), the Electron desktop app (`.dmg` / `.exe` / `.AppImage` from GitHub Releases), or `pnpm dev` / `pnpm start` (default `http://localhost:3000`).
 2. For script generation, an OpenAI-compatible LLM (set `CLIPFORGE_LLM_BASE_URL` / `CLIPFORGE_LLM_API_KEY` / `CLIPFORGE_LLM_MODEL`). Local/free options exist: Ollama (offline, keyless) or Pollinations (free daily credit, needs a key from https://enter.pollinations.ai/keys).
-3. Footage and voiceover are free and keyless by default; optional Pexels/Pixabay keys add more stock.
+3. Footage and voiceover are free and keyless by default (Edge TTS with 403 version-rotation retry + KittenTTS 2 Mini / ZH/EN local TTS fallback; `zh/en/ja/ko/es/fr/de` voices). Optional Pexels/Pixabay keys add more stock; optional Local ComfyUI / LTX-2.5 runs video generation locally at $0 cloud cost.
 
 ## Three ways to create
 
-- **MCP tools** (in Claude Desktop / Cursor / Claude Code): `clipforge_create_video`, `clipforge_ingest_product`, `clipforge_product_script`, `clipforge_generate_script`, `clipforge_compose`, `clipforge_search_stock`, `clipforge_list_voices`, `clipforge_list_projects`, `clipforge_get_video`, `clipforge_update_shots`, `clipforge_trends`, `clipforge_import_script`, `clipforge_dub`, `clipforge_cover`, `clipforge_carousel`, `clipforge_shop_qr`, `clipforge_end_card`, `clipforge_qc`, `clipforge_master`, `clipforge_gate`, `clipforge_credits`, `clipforge_native_feel`, `clipforge_preview_gif`, `clipforge_contact_sheet`, `clipforge_export_subtitle`, `clipforge_find_clips`, `clipforge_transcript_inspect`, `clipforge_transcript_edit`, `clipforge_timeline_export`, `clipforge_export_platform`.
+- **MCP tools (`clipforge-mcp v0.2.0` — 34 tools, zero-clone via `npx -y clipforge-mcp`)** in Claude Code / Codex / Cursor / Claude Desktop / OpenClaw: `clipforge_create_video`, `clipforge_ingest_product`, `clipforge_product_script`, `clipforge_generate_script`, `clipforge_compose`, `clipforge_search_stock`, `clipforge_list_voices`, `clipforge_list_projects`, `clipforge_get_video`, `clipforge_update_shots`, `clipforge_trends`, `clipforge_import_script`, `clipforge_dub`, `clipforge_cover`, `clipforge_carousel`, `clipforge_shop_qr`, `clipforge_end_card`, `clipforge_qc`, `clipforge_master`, `clipforge_gate`, `clipforge_credits`, `clipforge_native_feel`, `clipforge_preview_gif`, `clipforge_contact_sheet`, `clipforge_export_subtitle`, `clipforge_find_clips`, `clipforge_transcript_inspect`, `clipforge_transcript_edit`, `clipforge_timeline_export`, `clipforge_export_platform`, plus **v0.12.0**: `clipforge_compile_variant_matrix`, `clipforge_export_jianying_draft`, `clipforge_probe_video_relay`, `clipforge_list_ecommerce_overlay_presets`.
 - **CLI**: `node bin/clipforge.mjs <create|product|import|compose|dub|cover|qr|endcard|export|qc|master|gate|credits|native|preview|sheet|carousel|clips|transcript|transcript-edit|timeline|list|voices|get|trends> [flags]` (`--help` for all). `master` analyzes by default; add `--apply` with an explicit operation to create a new version. `gate` exits with code 2 when blocked (fail, or warn under `--strict`) — pipe it straight into shell scripts and CI.
 - **HTTP**: `POST /api/topic/script` → `POST /api/project/[id]/stock-fill` → `POST /api/project/[id]/compose` → poll `GET /api/project/[id]/compose`.
 
@@ -98,6 +100,44 @@ Upload your own B-roll to a project's material pool; auto-fill prefers your foot
 
 ### 5. Public-domain archive footage (documentary / science topics)
 For documentary or science content, search the keyless public-domain sources explicitly: `source: "nasa"` or `source: "archive"` via `POST /api/stock/search` or `clipforge_search_stock`.
+
+### 6. 1-Reference → N×M A/B Variant Matrix (`v0.12.0`)
+Turn one validated project into a labeled testing matrix across **Hook × Voice × Language × CTA** (plus optional caption style and code-rendered overlay card), without regenerating expensive AI footage:
+- Step 1 (dry-run — required by hard rule 12): `clipforge_compile_variant_matrix { projectId, hooks: ["confession", "cost_math"], voices: ["en-US-AriaNeural", "fr-FR-DeniseNeural"], languages: ["en", "fr"], ctas: ["Tap the cart below", "Limited bundle today"], overlayPreset: "price-drop", budgetCapUsd: 2.0, dryRun: true }`
+- Step 2 (after user confirms counts & budget): call the same payload with `dryRun: false`.
+- Supports FR/DE dubbing (`clipforge_dub`) and resilient free TTS (Edge TTS 403 version-rotation retry + KittenTTS 2 Mini / ZH/EN local TTS fallback).
+
+### 7. Deterministic Code-Rendered E-Commerce Overlay Cards (`v0.12.0`)
+AI video models garble prices and spec text. Use ClipForge's 5 deterministic code-rendered overlay presets instead — crisp typography, safe-zone aware, zero AI hallucination:
+- Call `clipforge_list_ecommerce_overlay_presets` (local metadata, zero network calls) to inspect the exact fields and safe zones for:
+  - `price-drop` — strikethrough anchor price → bold promo price + discount badge
+  - `spec-bullets` — 3–4 measurable selling-point rows (ingredients, battery, specs)
+  - `before-after` — labeled comparison split with delta badge & compliance disclaimer slot
+  - `countdown-bar` — stepped urgency progress bar (paired with ad-law soft-urgency checks)
+  - `cta-pill` — bottom-safe floating CTA pill clear of Douyin/TikTok/Reels chrome
+
+### 8. Omnimodal 15–30s Native-Audio Hero Shot (`v0.12.0`)
+When a project needs a flagship talking-presenter or multi-cut commercial hero piece with synced lip-sync, dialogue, and room ambience in one shot:
+- Target omnimodal video models: **Seedance 2.5** (4–30s flagship), **Wan 3.0 / Wan 3.0 Prime** (2–30s, ~$0.04/s cost-saver), or **MiniMax H3** (4–15s, native stereo, mixed image/video/audio refs).
+- Pair with **GPT Image 2 / GPT Image 2.6 Flare** (fal.ai) for crisp product-fidelity keyframes & storyboard grids, or **Local ComfyUI / LTX-2.5** when generating video locally with zero cloud API spend.
+- Always preview the full prompt, reference count, resolution multiplier (default 720p), and cost before confirming a paid Hero Shot.
+
+### 9. Custom Video Relay Passthrough & 1-Click Probe (`v0.12.0`, `#59`)
+When the user brings a third-party video relay / OpenAI-compatible proxy gateway:
+- Run `clipforge_probe_video_relay { baseUrl: "https://relay.example.com/v1", apiKey: "...", model: "..." }` first (`POST /api/settings/probe-video-relay`).
+- Inspect the returned `/models` list and detected video endpoint shape before saving settings or submitting a paid video generation call.
+
+### 10. Jianying / CapCut Editable Draft Export (`v0.12.0`)
+When the user wants to finish polishing in **Jianying Pro** (剪映专业版) or **CapCut Desktop**:
+- Call `clipforge_export_jianying_draft { projectId, compositionId, target: "jianying" | "capcut", includeSubtitles: true, includeAudioStems: true, includeOverlays: true }` (`POST /api/project/[id]/export-jianying`).
+- Preserves the shot timeline, editable subtitle track, separated voice/BGM stems, and overlay metadata without mutating the source composition.
+
+### 11. Cross-Repo `shot-manifest.json` v1.0 Pipeline (`v0.12.0`)
+ClipForge shares the portable **`shot-manifest.json` v1.0** schema with sister repos **[HotClip](https://github.com/xixihhhh/hotclip)** (long-video highlight clipper) and **[Dramake](https://github.com/xixihhhh/ai-short-drama-skill)** (director-level AI short-drama skill):
+- Call `clipforge_list_ecommerce_overlay_presets { includeManifestSpec: true }` to fetch the full `shot-manifest.json` v1.0 field contract.
+- **HotClip → ClipForge**: take clipped long-form highlights + word timings into ClipForge for e-commerce overlay cards, dubbing, N×M variant matrix, and Jianying draft export.
+- **Dramake → ClipForge**: hand a multi-shot director storyboard (`shot-manifest.json`) into ClipForge for Hero Shot generation, voice grounding, release gate, and multi-platform framing.
+- Never embed host-local absolute paths in `shot-manifest.json`; always use portable relative `assetRef` filenames.
 
 ## Output options (compose / create flags)
 

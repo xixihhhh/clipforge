@@ -586,6 +586,8 @@ export class AtlasCloudProvider extends BaseProvider {
       if (modelId.includes('/reference-to-video')) return modelId
       const sibling = modelId.replace(/\/(?:text|image)-to-video$/, '/reference-to-video')
       if (sibling !== modelId && knows(sibling)) return sibling
+      // Custom/relay model aliases (issue #59): when explicitly opted in, keep the alias verbatim
+      if (options.allowCustomPassthrough) return modelId
       throw new ProviderError(
         `模型 ${modelId} 不支持参考生视频。请选择支持参考生视频的模型（Seedance 2.0 / MiniMax H3 / 万相 2.7 / Kling O3 系列；任务未提交，未产生费用）`,
         'MODEL_MODE_MISMATCH',

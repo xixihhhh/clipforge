@@ -1,0 +1,343 @@
+import { describe, it, expect, afterEach } from "vitest";
+import { mkdtemp, readFile, rm } from "fs/promises";
+import { tmpdir } from "os";
+import { join } from "path";
+import type { Shot } from "@/lib/db/schema";
+import {
+  exportClipForgeShotManifest,
+  importManifestToClipForgeShots,
+  parseUnifiedShotManifest,
+  SHOT_MANIFEST_SCHEMA_VERSION,
+  ShotManifestError,
+  writeClipForgeShotManifest,
+  type UnifiedShotManifest,
+} from "@/lib/shot-manifest";
+
+const tempDirs: string[] = [];
+
+afterEach(async () => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop()!;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+const SAMPLE_CLIPFORGE_SHOTS: Shot[] = [
+  {
+    shotId: 1,
+    type: "hook",
+    duration: 3,
+    description: "Unboxing wow moment",
+    camera: "push_in",
+    visualSource: "ai_generate",
+    transition: "direct_concat",
+    voiceover: "You will not believe what fits in this pouch.",
+    dubLanguage: "en",
+    prompt: "Macro slow push-in on matte sage pouch opening on sunlit wooden desk",
+  },
+  {
+    shotId: 2,
+    type: "demo",
+    duration: 4.5,
+    description: "Waterproof splash test",
+    camera: "static",
+    visualSource: "product_image",
+    transition: "ffmpeg_fade",
+    voiceover: "Splash water directly on it — stays bone dry inside.",
+    dubLanguage: "en",
+    referenceCut: {
+      start: 12.0,
+      end: 16.5,
+      locked: true,
+      segment: { path: "/uploads/ref-water-test.mp4", offset: 12.0 },
+    },
+  },
+  {
+    shotId: 3,
+    type: "cta",
+    duration: 2.5,
+    description: "CTA price card",
+    camera: "static",
+    visualSource: "product_image",
+    transition: "ffmpeg_fade",
+    voiceover: "Tap the link before the flash drop ends.",
+    dubLanguage: "en",
+  },
+];
+
+describe("shot-manifest v1.0 exporter & round-trip", () => {
+  it("exports valid UnifiedShotManifest v1.0 and round-trips back to ClipForge shots", () => {
+    const manifest = exportClipForgeShotManifest({
+      shots: SAMPLE_CLIPFORGE_SHOTS,
+      fps: 30,
+      aspectRatio: "9:16",
+      projectId: "proj-cf-01",
+      title: "Travel Pouch Ad",
+      sourceUriByShotId: { 1: "/output/shot-1.mp4", 3: "/output/shot-3.mp4" },
+      scoreByShotId: { 1: 94, 2: 88, 3: 82 },
+      voiceoverTrackUri: "/output/vo.mp3",
+      bgmTrackUri: "/output/bgm.mp3",
+    });
+
+    expect(manifest.schema_version).toBe(SHOT_MANIFEST_SCHEMA_VERSION);
+    expect(manifest.source_tool).toBe("clipforge");
+    expect(manifest.fps).toBe(30);
+    expect(manifest.aspect_ratio).toBe("9:16");
+    expect(manifest.tracks.map((t) => t.kind)).toEqual(["video", "voiceover", "bgm", "subtitle"]);
+    expect(manifest.shots).toHaveLength(3);
+
+    expect(manifest.shots[0]).toMatchObject({
+      id: "shot-001",
+      title: "Unboxing wow moment",
+      source_uri: "/output/shot-1.mp4",
+      source_in_s: 0,
+      source_out_s: 3,
+      timeline_in_s: 0,
+      timeline_out_s: 3,
+      speed: 1,
+      hook: "You will not believe what fits in this pouch.",
+      score: 94,
+    });
+    expect(manifest.shots[1]).toMatchObject({
+      source_uri: "/uploads/ref-water-test.mp4",
+      source_in_s: 12,
+      source_out_s: 16.5,
+      timeline_in_s: 3,
+      timeline_out_s: 7.5,
+    });
+
+    const parsed = parseUnifiedShotManifest(JSON.stringify(manifest));
+    expect(parsed).toEqual(manifest);
+
+    const imported = importManifestToClipForgeShots(parsed);
+    expect(imported.sourceTool).toBe("clipforge");
+    expect(imported.totalDurationSec).toBe(10);
+    expect(imported.shots).toHaveLength(3);
+    expect(imported.shots[0].type).toBe("hook");
+    expect(imported.shots[1].referenceCut?.start).toBe(12);
+    expect(imported.shots[1].referenceCut?.end).toBe(16.5);
+    expect(imported.shots[2].type).toBe("cta");
+    expect(imported.voiceovers).toHaveLength(3);
+  });
+
+  it("writes shot-manifest.json to disk and re-parses cleanly", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "clipforge-manifest-"));
+    tempDirs.push(dir);
+    const outFile = join(dir, "shot-manifest.json");
+
+    const exported = await writeClipForgeShotManifest(outFile, {
+      shots: SAMPLE_CLIPFORGE_SHOTS,
+    });
+    const raw = await readFile(outFile, "utf-8");
+    expect(parseUnifiedShotManifest(raw)).toEqual(exported);
+  });
+});
+
+describe("cross-repo import from hotclip & dramake", () => {
+  it("imports a hotclip highlight reel manifest into ClipForge shots and voiceovers", () => {
+    const hotclipSample: UnifiedShotManifest = {
+      schema_version: "1.0",
+      source_tool: "hotclip",
+      fps: 30,
+      aspect_ratio: "9:16",
+      tracks: [
+        { id: "v1", kind: "video", name: "Highlight Clips" },
+        { id: "a1", kind: "audio", name: "Source Audio", volume: 1 },
+      ],
+      shots: [
+        {
+          id: "hc-01",
+          title: "Viral Hook — Crowd Reaction",
+          source_uri: "file:///recordings/podcast-ep42.mp4",
+          source_in_s: 142.5,
+          source_out_s: 146.5,
+          timeline_in_s: 0,
+          timeline_out_s: 4,
+          speed: 1,
+          transition_in: null,
+          transition_out: "cut",
+          prompt: null,
+          hook: "Wait until you hear what the founder admits at 2:22",
+          score: 96.4,
+          subtitles: [
+            {
+              start_s: 0,
+              end_s: 4,
+              text: "We almost shut down the company two weeks before launch.",
+              speaker: "Founder",
+              language: "en",
+            },
+          ],
+        },
+        {
+          id: "hc-02",
+          title: "Key Payoff Insight",
+          source_uri: "file:///recordings/podcast-ep42.mp4",
+          source_in_s: 151.0,
+          source_out_s: 158.0,
+          timeline_in_s: 4,
+          timeline_out_s: 11,
+          speed: 1,
+          transition_in: "cut",
+          transition_out: "fade",
+          prompt: null,
+          hook: null,
+          score: 91.2,
+          subtitles: [
+            {
+              start_s: 4,
+              end_s: 7.5,
+              text: "Then one 15-second demo video brought 40,000 orders overnight.",
+              speaker: "Founder",
+              language: "en",
+            },
+            {
+              start_s: 7.5,
+              end_s: 11,
+              text: "That single hook paid for our entire year.",
+              speaker: "Founder",
+              language: "en",
+            },
+          ],
+        },
+      ],
+    };
+
+    const imported = importManifestToClipForgeShots(hotclipSample);
+    expect(imported.sourceTool).toBe("hotclip");
+    expect(imported.totalDurationSec).toBe(11);
+    expect(imported.shots).toHaveLength(2);
+    expect(imported.shots[0].type).toBe("hook");
+    expect(imported.shots[0].visualSource).toBe("user_upload");
+    expect(imported.shots[0].referenceCut).toEqual({
+      start: 142.5,
+      end: 146.5,
+      locked: true,
+      segment: { path: "file:///recordings/podcast-ep42.mp4", offset: 142.5 },
+    });
+    expect(imported.shots[0].textOverlay).toEqual({
+      text: "Wait until you hear what the founder admits at 2:22",
+      style: "title",
+    });
+    expect(imported.shots[1].duration).toBe(7);
+    expect(imported.shots[1].transition).toBe("ffmpeg_fade");
+    expect(imported.voiceovers).toHaveLength(3);
+    expect(imported.voiceovers[0].speaker).toBe("Founder");
+  });
+
+  it("imports a dramake (ai-short-drama-skill) storyboard manifest into ClipForge AI shots", () => {
+    const dramakeSample = {
+      schema_version: "1.0",
+      source_tool: "dramake",
+      fps: 24,
+      aspect_ratio: "9:16",
+      tracks: [
+        { id: "v1", kind: "video", name: "Drama Shots" },
+        { id: "vo1", kind: "voiceover", name: "Dialogue" },
+        { id: "bgm1", kind: "bgm", name: "Suspense Score", volume: 0.2 },
+      ],
+      shots: [
+        {
+          id: "ep01-s01",
+          title: "Rooftop Confrontation Hook",
+          source_uri: "",
+          source_in_s: 0,
+          source_out_s: 4,
+          timeline_in_s: 0,
+          timeline_out_s: 4,
+          speed: 1,
+          transition_in: null,
+          transition_out: "ai_start_end",
+          prompt: "Neon-lit rainy Shanghai rooftop, heroine turns around holding a golden keycard, 35mm anamorphic",
+          hook: "三年后，她带着收购协议回来了",
+          score: 93,
+          subtitles: [
+            { start_s: 0.2, end_s: 3.8, text: "这栋大楼，从今天起姓林。", speaker: "林晚", language: "zh" },
+          ],
+        },
+        {
+          id: "ep01-s02",
+          title: "Villain Shocked Reaction",
+          source_uri: "",
+          source_in_s: 0,
+          source_out_s: 3.5,
+          timeline_in_s: 4,
+          timeline_out_s: 7.5,
+          speed: 1,
+          transition_in: "ai_start_end",
+          transition_out: null,
+          prompt: "Close-up of CEO dropping champagne glass in slow motion, dramatic rim light",
+          hook: null,
+          score: 89,
+          subtitles: [
+            { start_s: 4.1, end_s: 7.4, text: "不可能，董事会怎么会通过？！", speaker: "顾总", language: "zh" },
+          ],
+        },
+      ],
+    };
+
+    const imported = importManifestToClipForgeShots(dramakeSample);
+    expect(imported.sourceTool).toBe("dramake");
+    expect(imported.fps).toBe(24);
+    expect(imported.totalDurationSec).toBe(7.5);
+    expect(imported.shots).toHaveLength(2);
+    expect(imported.shots[0].visualSource).toBe("ai_generate");
+    expect(imported.shots[0].camera).toBe("cinematic");
+    expect(imported.shots[0].transition).toBe("ai_start_end");
+    expect(imported.shots[0].prompt).toContain("Shanghai rooftop");
+    expect(imported.shots[1].type).toBe("demo");
+    expect(imported.shots[1].dubLanguage).toBe("zh");
+    expect(imported.voiceovers.map((v) => v.speaker)).toEqual(["林晚", "顾总"]);
+  });
+
+  it("rejects malformed manifests with descriptive ShotManifestError", () => {
+    expect(() => parseUnifiedShotManifest("{not-json")).toThrow(ShotManifestError);
+    expect(() =>
+      parseUnifiedShotManifest({
+        schema_version: "2.0",
+        source_tool: "hotclip",
+        fps: 30,
+        aspect_ratio: "9:16",
+        tracks: [],
+        shots: [],
+      }),
+    ).toThrow(/Unsupported schema_version/);
+    expect(() =>
+      parseUnifiedShotManifest({
+        schema_version: "1.0",
+        source_tool: "unknown-tool",
+        fps: 30,
+        aspect_ratio: "9:16",
+        tracks: [],
+        shots: [],
+      }),
+    ).toThrow(/Unsupported source_tool/);
+    expect(() =>
+      parseUnifiedShotManifest({
+        schema_version: "1.0",
+        source_tool: "hotclip",
+        fps: 30,
+        aspect_ratio: "9:16",
+        tracks: [],
+        shots: [
+          {
+            id: "bad-time",
+            title: "Bad",
+            source_uri: "",
+            source_in_s: 5,
+            source_out_s: 2,
+            timeline_in_s: 0,
+            timeline_out_s: 3,
+            speed: 1,
+            transition_in: null,
+            transition_out: null,
+            prompt: null,
+            hook: null,
+            score: null,
+            subtitles: [],
+          },
+        ],
+      }),
+    ).toThrow(/invalid source range/i);
+  });
+});

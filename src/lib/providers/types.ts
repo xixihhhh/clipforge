@@ -158,6 +158,8 @@ export interface VideoOptions {
   audioEnabled?: boolean
   /** Reference audio URLs (voice/timbre reference for audio-capable models; Ark caps at 3) */
   referenceAudioUrls?: string[]
+  /** Opt-in passthrough for non-canonical custom/relay video model aliases (issue #59) */
+  allowCustomPassthrough?: boolean
   /** Additional parameters */
   extra?: Record<string, unknown>
 }

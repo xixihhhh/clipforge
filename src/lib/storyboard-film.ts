@@ -44,6 +44,8 @@ export interface FilmModelChoice {
   model: string;
   /** The configured model this replaced, when the pipeline had to switch away from it */
   swappedFrom?: string;
+  /** True when a custom/relay model alias was kept verbatim via opt-in passthrough (issue #59) */
+  customPassthrough?: boolean;
 }
 
 /**
@@ -54,10 +56,20 @@ export interface FilmModelChoice {
  * people on a pricier model than the one sitting in their settings (issue #28). It stays a
  * swap — the pass genuinely cannot run without references — but `swappedFrom` makes it
  * reportable, so callers can show it and take consent before any money moves.
+ *
+ * When `opts?.allowCustomPassthrough` is enabled (issue #59, e.g. third-party video relays that
+ * expose non-canonical aliases without `/reference-to-video`), a non-empty configured alias is
+ * preserved verbatim and marked with `customPassthrough: true`.
  */
-export function resolveFilmModel(configured?: string | null): FilmModelChoice {
+export function resolveFilmModel(
+  configured?: string | null,
+  opts?: { allowCustomPassthrough?: boolean }
+): FilmModelChoice {
   const model = configured?.trim();
   if (model && model.includes("/reference-to-video")) return { model };
+  if (opts?.allowCustomPassthrough && model) {
+    return { model, customPassthrough: true };
+  }
   return { model: FILM_FALLBACK_MODEL, ...(model ? { swappedFrom: model } : {}) };
 }
 
@@ -113,6 +125,7 @@ export interface FilmPreview {
   prompt: string;
   model: string;
   swappedFrom?: string;
+  customPassthrough?: boolean;
   platform: string;
   width: number;
   height: number;
