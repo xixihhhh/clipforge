@@ -1,0 +1,236 @@
+// @vitest-environment node
+import { execFile, spawn } from "child_process";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { promisify } from "util";
+import { describe, expect, it } from "vitest";
+import { ECOMMERCE_OVERLAY_TYPES } from "@/lib/ecommerce-overlays";
+
+const execFileAsync = promisify(execFile);
+
+/** Spawn the real MCP stdio server, run a sequence of JSON-RPC calls, and collect responses. */
+async function callMcpServer(requests: Array<Record<string, unknown>>): Promise<Array<Record<string, unknown>>> {
+  const mcpPath = join(process.cwd(), "mcp", "clipforge-mcp.mjs");
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [mcpPath], {
+      stdio: ["pipe", "pipe", "pipe"],
+      env: { ...process.env, CLIPFORGE_BASE_URL: "http://127.0.0.1:39999" },
+    });
+
+    const responses: Array<Record<string, unknown>> = [];
+    let buffer = "";
+    const expectedIds = new Set(requests.filter((r) => r.id !== undefined).map((r) => r.id));
+
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      reject(new Error(`MCP stdio test timed out; received ${responses.length}/${expectedIds.size} responses`));
+    }, 10000);
+
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      buffer += chunk;
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        try {
+          const msg = JSON.parse(trimmed) as Record<string, unknown>;
+          if (msg.id !== undefined) responses.push(msg);
+        } catch {
+          // ignore non-JSON debug lines
+        }
+      }
+      if (responses.length >= expectedIds.size) {
+        clearTimeout(timer);
+        child.kill();
+        resolve(responses);
+      }
+    });
+
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+
+    for (const req of requests) {
+      child.stdin.write(`${JSON.stringify(req)}\n`);
+    }
+    child.stdin.end();
+  });
+}
+
+describe("MCP server, CLI review command, and docs/gallery.html integration", () => {
+  it("passes syntax checks for mcp/clipforge-mcp.mjs and bin/clipforge.mjs and documents clipforge review", async () => {
+    const mcpPath = join(process.cwd(), "mcp", "clipforge-mcp.mjs");
+    const cliPath = join(process.cwd(), "bin", "clipforge.mjs");
+    await execFileAsync(process.execPath, ["--check", mcpPath]);
+    await execFileAsync(process.execPath, ["--check", cliPath]);
+
+    const { stdout: helpOut } = await execFileAsync(process.execPath, [cliPath, "--help"]);
+    expect(helpOut).toContain("clipforge review --project <id>");
+
+    const cliSource = readFileSync(cliPath, "utf8");
+    expect(cliSource).toContain("review: cmdReview");
+  });
+
+  it("exposes all 10 overlay presets and executes the 4 new MCP tools live over stdio JSON-RPC", async () => {
+    const responses = await callMcpServer([
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2024-11-05",
+          capabilities: {},
+          clientInfo: { name: "vitest-mcp-client", version: "1.0.0" },
+        },
+      },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} },
+      {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "clipforge_list_ecommerce_overlay_presets", arguments: {} },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 4,
+        method: "tools/call",
+        params: {
+          name: "clipforge_render_viral_dna",
+          arguments: {
+            title: "Mist 15s Breakdown",
+            platform: "douyin",
+            targetEngine: "seedance-2.5",
+            shots: [
+              {
+                startSec: 0,
+                endSec: 2.5,
+                modality: "talking_avatar",
+                role: "hook",
+                visualSummary: "Host replies to comment bubble",
+                overlayPreset: "live-comment-box",
+                reversePrompt: "Medium close-up presenter in daylight",
+              },
+              {
+                startSec: 2.5,
+                endSec: 5.5,
+                modality: "product_macro",
+                role: "cta",
+                visualSummary: "Product hero slam",
+                overlayPreset: "price-drop-slam",
+                reversePrompt: "Macro bottle on clean tabletop",
+              },
+            ],
+          },
+        },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 5,
+        method: "tools/call",
+        params: {
+          name: "clipforge_beat_sync_plan",
+          arguments: {
+            bpm: 120,
+            shotDurations: [2.1, 2.9, 3.0],
+            toleranceSec: 0.25,
+            minShotDurationSec: 0.8,
+          },
+        },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 6,
+        method: "tools/call",
+        params: {
+          name: "clipforge_visual_critic_prompt",
+          arguments: {
+            platform: "douyin",
+            projectId: "proj-mcp-1",
+            originalProductPhotoUri: "/api/files/proj-mcp-1/prod.jpg",
+            renderedContactSheetUri: "/api/files/proj-mcp-1/sheet.png",
+            vlmResponse: {
+              overallScore: 60,
+              summary: "Overlay covers face and bottle label warps.",
+              defects: [
+                { code: "overlay_covers_face", severity: "high", overlayId: "ov-1", summary: "Hits face" },
+                { code: "product_label_morph", severity: "high", shotId: 2, timeSec: 4.0, summary: "Label warped" },
+              ],
+            },
+          },
+        },
+      },
+    ]);
+
+    const byId = new Map(responses.map((r) => [r.id, r]));
+
+    // 1) tools/list exposes all 4 new tools
+    const listResult = byId.get(2)?.result as { tools: Array<{ name: string }> };
+    const toolNames = listResult.tools.map((t) => t.name);
+    expect(toolNames).toContain("clipforge_export_review_page");
+    expect(toolNames).toContain("clipforge_render_viral_dna");
+    expect(toolNames).toContain("clipforge_beat_sync_plan");
+    expect(toolNames).toContain("clipforge_visual_critic_prompt");
+
+    // 2) Overlay presets metadata includes all 10 presets
+    const presetsPayload = JSON.parse(((byId.get(3)?.result as { content: Array<{ text: string }> }).content[0]).text);
+    expect(presetsPayload.count).toBe(10);
+    expect(presetsPayload.supportsForegroundDepthMatte).toBe(true);
+    expect(presetsPayload.presets.map((p: { id: string }) => p.id)).toEqual([...ECOMMERCE_OVERLAY_TYPES]);
+
+    // 3) Viral DNA renders VIDEO.md + shot-manifest v1.0 + Seedance 2.5 control plan
+    const dnaPayload = JSON.parse(((byId.get(4)?.result as { content: Array<{ text: string }> }).content[0]).text);
+    expect(dnaPayload.ok).toBe(true);
+    expect(dnaPayload.videoMd).toContain("# VIDEO.md — Mist 15s Breakdown");
+    expect(dnaPayload.shotManifest.schema_version).toBe("1.0");
+    expect(dnaPayload.controlExtractPlan.targetEngine).toBe("seedance-2.5");
+    expect(dnaPayload.controlExtractPlan.identityLeakGuards.stripOriginalRgb).toBe(true);
+
+    // 4) Beat-sync snaps durations cleanly on 120 BPM grid
+    const beatPayload = JSON.parse(((byId.get(5)?.result as { content: Array<{ text: string }> }).content[0]).text);
+    expect(beatPayload.ok).toBe(true);
+    expect(beatPayload.snappedCount).toBe(2);
+    expect(beatPayload.snappedDurations).toEqual([2, 3, 3]);
+
+    // 5) Visual critic builds prompt AND parses response into $0 reposition vs bounded repair
+    const criticPayload = JSON.parse(((byId.get(6)?.result as { content: Array<{ text: string }> }).content[0]).text);
+    expect(criticPayload.ok).toBe(true);
+    expect(criticPayload.platform).toBe("douyin");
+    expect(criticPayload.parsedAudit.autoRepositionPatches).toHaveLength(1);
+    expect(criticPayload.parsedAudit.autoRepositionPatches[0].costUsd).toBe(0);
+    expect(criticPayload.parsedAudit.repairRecommendations).toHaveLength(1);
+    expect(criticPayload.parsedAudit.repairRecommendations[0].repairPlanEndpoint).toBe("/api/project/proj-mcp-1/repair");
+  });
+
+  it("renders a complete self-contained docs/gallery.html showcasing all 10 inline SVG presets, safe zones, hooks, and snippets", () => {
+    const galleryHtml = readFileSync(join(process.cwd(), "docs", "gallery.html"), "utf8");
+    expect(galleryHtml.startsWith("<!DOCTYPE html>")).toBe(true);
+
+    // Every single one of the 10 overlay presets must be present with a real inline <svg>
+    for (const preset of ECOMMERCE_OVERLAY_TYPES) {
+      expect(galleryHtml).toContain(`data-preset="${preset}"`);
+    }
+    const svgMatches = galleryHtml.match(/<svg\b/g) ?? [];
+    expect(svgMatches.length).toBeGreaterThanOrEqual(11); // 10 presets + foreground depth matte silhouette
+
+    // Safe-zone toggles for all 5 platforms
+    for (const platform of ["douyin", "tiktok", "xiaohongshu", "reels", "shorts"]) {
+      expect(galleryHtml).toContain(`data-platform="${platform}"`);
+    }
+
+    // Hook formulas & CLI/MCP snippets
+    expect(galleryHtml).toContain("Golden 3-Second E-Commerce Hook Formulas");
+    expect(galleryHtml).toContain("clipforge review --project");
+    expect(galleryHtml).toContain("clipforge_export_review_page");
+    expect(galleryHtml).toContain("clipforge_render_viral_dna");
+    expect(galleryHtml).toContain("clipforge_beat_sync_plan");
+    expect(galleryHtml).toContain("clipforge_visual_critic_prompt");
+
+    // Self-contained (zero external CSS/JS CDN loads)
+    expect(galleryHtml).not.toMatch(/<script[^>]+src=["']https?:\/\//i);
+    expect(galleryHtml).not.toMatch(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:\/\//i);
+  });
+});

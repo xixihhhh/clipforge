@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipForge Visual Gallery — 10 Kinetic E-Commerce Overlays, Safe Zones &amp; Hook Formulas</title>
+<meta name="description" content="Interactive visual gallery of ClipForge's 10 deterministic code-rendered e-commerce SVG overlay presets, kinetic entrance motions, 3-layer foreground depth matte, Douyin/TikTok/Xiaohongshu/Reels/Shorts safe zones, hook formulas, and quick-copy CLI &amp; MCP snippets.">
+<link rel="canonical" href="https://xixihhhh.github.io/clipforge/gallery.html">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #121620;
+    --surface-2: #181e2c;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #eef2f7;
+    --dim: #98a2b3;
+    --accent: #ff5c1a;
+    --violet: #8b5cf6;
+    --emerald: #22c55e;
+    --danger: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 60%), var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 22px 64px; }
+  nav {
+    display: flex; align-items: center; gap: 14px; padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  nav .logo-badge {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), #f97316);
+    display: grid; place-items: center; font-weight: 900; color: #0c0e12; font-size: 14px;
+  }
+  nav .name { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
+  nav .name em { font-style: normal; color: var(--dim); font-weight: 600; margin-left: 8px; font-size: 13px; }
+  nav .spacer { flex: 1; }
+  nav a { color: var(--dim); text-decoration: none; font-size: 14px; font-weight: 600; }
+  nav a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    text-decoration: none; transition: border-color 0.14s ease, transform 0.14s ease;
+  }
+  .btn:hover { border-color: rgba(255, 255, 255, 0.28); }
+  .btn-primary { background: var(--accent); color: #0c0e12; border-color: var(--accent); }
+  .hero { padding: 38px 0 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #fdba74;
+    background: rgba(255, 92, 26, 0.12); border: 1px solid rgba(255, 92, 26, 0.35);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  h1 { margin: 14px 0 10px; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; letter-spacing: -0.025em; }
+  .lead { color: var(--dim); font-size: 15.5px; max-width: 780px; margin: 0; }
+  h2 { font-size: 22px; margin: 46px 0 14px; letter-spacing: -0.015em; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h2 small { font-size: 12.5px; color: var(--dim); font-weight: 600; font-family: var(--mono); }
+
+  /* Interactive Stage */
+  .stage-shell {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    margin-top: 22px;
+  }
+  @media (max-width: 900px) { .stage-shell { grid-template-columns: 1fr; } }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .phone {
+    width: 100%; max-width: 316px;
+    padding: 11px; border-radius: 34px;
+    background: linear-gradient(155deg, #242b3c, #0e1118);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .phone-notch { width: 86px; height: 15px; margin: 0 auto 9px; border-radius: 999px; background: #050608; }
+  .canvas {
+    position: relative;
+    width: 100%; aspect-ratio: 9 / 16;
+    border-radius: 22px; overflow: hidden;
+    background:
+      radial-gradient(circle at 75% 24%, rgba(255, 92, 26, 0.25), transparent 46%),
+      radial-gradient(circle at 22% 76%, rgba(56, 189, 248, 0.22), transparent 50%),
+      linear-gradient(165deg, #161c2c 0%, #0d111a 52%, #19131d 100%);
+  }
+  .canvas-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .stage-overlay-slot {
+    position: absolute;
+    left: 6%; right: 16%;
+    top: 38%;
+    z-index: 2;
+    pointer-events: none;
+    transition: top 0.22s ease;
+  }
+  .stage-overlay-slot svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.45)); }
+  .stage-overlay-slot.pos-top { top: 14%; }
+  .stage-overlay-slot.pos-center { top: 36%; }
+  .stage-overlay-slot.pos-bottom { top: 56%; }
+
+  /* Kinetic entrance CSS mirrors FFmpeg buildOverlayFiltergraph expressions */
+  @keyframes cfSlideUp {
+    0% { opacity: 0; transform: translateY(42px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cfPopIn {
+    0% { opacity: 0; transform: translateY(30px) scale(0.88); }
+    62% { opacity: 1; transform: translateY(-9px) scale(1.03); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes cfFadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  .anim-slide-up { animation: cfSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .anim-pop-in { animation: cfPopIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .anim-fade { animation: cfFadeIn 0.42s ease-out both; }
+
+  /* 3-Layer Foreground Depth Matte Presenter Silhouette */
+  .fg-matte {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    opacity: 0; transition: opacity 0.22s ease;
+  }
+  .fg-matte.active { opacity: 1; }
+  .fg-matte svg { width: 100%; height: 100%; display: block; }
+
+  /* Safe Zone Overlay */
+  .sz-overlay { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: none; }
+  .sz-overlay.visible { display: block; }
+  .sz-band {
+    position: absolute; background: rgba(239, 68, 68, 0.24);
+    border: 1px dashed rgba(248, 113, 113, 0.65);
+    font-family: var(--mono); font-size: 9px; color: #fecaca;
+    display: flex; align-items: center; justify-content: center; letter-spacing: 0.06em;
+  }
+  .sz-safe {
+    position: absolute; border: 1.5px dashed rgba(34, 197, 94, 0.88);
+  }
+  .sz-safe span {
+    position: absolute; top: 5px; left: 6px;
+    background: rgba(9, 12, 18, 0.85); color: #86efac;
+    font-family: var(--mono); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+  }
+
+  .controls-col { display: flex; flex-direction: column; gap: 16px; }
+  .ctrl-group { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .ctrl-label { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill {
+    background: #0d1018; color: var(--dim); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .pill:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
+  .pill.active { background: var(--accent); color: #0c0e12; border-color: var(--accent); }
+  pre.code {
+    margin: 0; padding: 12px 14px; border-radius: 11px;
+    background: #080a0f; border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.58; color: #dbeafe;
+    overflow-x: auto; white-space: pre-wrap;
+  }
+
+  /* 10-Preset Gallery Grid */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 16px;
+  }
+  .preset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .preset-card:hover { border-color: rgba(255, 92, 26, 0.55); transform: translateY(-2px); }
+  .preset-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255, 92, 26, 0.35); }
+  .svg-frame {
+    background: radial-gradient(circle at center, rgba(255,255,255,0.05), rgba(0,0,0,0.35));
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 136px;
+    display: grid; place-items: center;
+  }
+  .svg-frame svg { width: 100%; max-height: 150px; height: auto; display: block; }
+  .preset-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .preset-id { font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: #fdba74; }
+  .tag-new { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+  .tag-core { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.07); color: var(--dim); }
+  .preset-desc { margin: 0; font-size: 13px; color: var(--dim); }
+
+  /* Hook Formulas Grid */
+  .hook-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .hook-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 15px; padding: 15px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .hook-card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .hook-card .meta { font-family: var(--mono); font-size: 11px; color: #a78bfa; }
+  .hook-step { font-size: 12.5px; color: var(--dim); margin: 0; }
+  .hook-step b { color: var(--text); }
+
+  /* Snippets Grid */
+  .snippet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .snippet-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .snippet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 99;
+    background: var(--emerald); color: #052e16; font-weight: 800; font-size: 12.5px;
+    padding: 9px 15px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
+  }
+  .toast.show { opacity: 1; }
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--dim); font-size: 13px; text-align: center; }
+  footer a { color: #a78bfa; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <nav>
+    <div class="logo-badge">CF</div>
+    <span class="name">ClipForge<em>Visual Craft Gallery</em></span>
+    <span class="spacer"></span>
+    <a href="index.html">首页</a>
+    <a href="templates.html">391 款模板</a>
+    <a href="mcp.html">MCP 工具</a>
+    <a href="guide.html">使用手册</a>
+    <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
+  </nav>
+
+  <section class="hero">
+    <span class="kicker">Deterministic Vector Overlays · $0 Re-Render Craft</span>
+    <h1>10 Kinetic E-Commerce Overlays &amp; Safe-Zone Lab</h1>
+    <p class="lead">
+      Every card below is a real deterministic SVG emitted by ClipForge's code renderer — zero garbled AI text,
+      auto-clamped to Douyin / TikTok / Xiaohongshu / Reels / Shorts safe zones, with FFmpeg kinetic entrance
+      expressions (<code>slide-up</code> / <code>pop-in</code> / <code>fade</code>) and optional 3-layer foreground depth matte.
+    </p>
+
+    <div class="stage-shell">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="canvas" id="stage-canvas">
+            <div class="canvas-grid"></div>
+            <div class="stage-overlay-slot pos-center" id="stage-overlay-slot"></div>
+            <div class="fg-matte" id="fg-matte" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+                <defs>
+                  <linearGradient id="cf-sil-body" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#273147"/>
+                    <stop offset="100%" stop-color="#111622"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="180" cy="242" r="46" fill="#2c374f" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+                <path d="M 74 640 C 80 412, 118 320, 180 320 C 242 320, 280 412, 286 640 Z" fill="url(#cf-sil-body)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+                <text x="180" y="458" fill="rgba(255,255,255,0.58)" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">LAYER 3 · MATTED PRESENTER</text>
+              </svg>
+            </div>
+            <div class="sz-overlay visible" id="sz-overlay">
+              <div class="sz-band" id="sz-top">TOP CHROME</div>
+              <div class="sz-band" id="sz-right">ACTIONS</div>
+              <div class="sz-band" id="sz-bottom">CAPTIONS + CART</div>
+              <div class="sz-band" id="sz-left"></div>
+              <div class="sz-safe" id="sz-safe"><span id="sz-safe-label">DOUYIN SAFE</span></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-replay-motion">Replay Kinetic Entrance</button>
+      </div>
+
+      <div class="controls-col">
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>1. Platform Safe-Zone Overlay</span><span id="sz-stats">Douyin · Top 12% / Bottom 26% / Right 16%</span></div>
+          <div class="pill-row" id="platform-pills">
+            <button type="button" class="pill" data-platform="off">Off</button>
+            <button type="button" class="pill active" data-platform="douyin">Douyin 抖音</button>
+            <button type="button" class="pill" data-platform="tiktok">TikTok</button>
+            <button type="button" class="pill" data-platform="xiaohongshu">Xiaohongshu 小红书</button>
+            <button type="button" class="pill" data-platform="reels">Instagram Reels</button>
+            <button type="button" class="pill" data-platform="shorts">YouTube Shorts</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>2. Kinetic Entrance Motion &amp; 3-Layer Depth Matte</span><span>FFmpeg Filtergraph</span></div>
+          <div class="pill-row" id="motion-pills">
+            <button type="button" class="pill" data-anim="none">none (static)</button>
+            <button type="button" class="pill active" data-anim="slide-up">slide-up</button>
+            <button type="button" class="pill" data-anim="pop-in">pop-in</button>
+            <button type="button" class="pill" data-anim="fade">fade</button>
+            <button type="button" class="pill" id="btn-depth-toggle">3-Layer Depth Matte: OFF</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <span>3. Live Config &amp; CLI / MCP Snippet (<code id="active-preset-code">price-drop-slam</code>)</span>
+            <button type="button" class="btn" id="btn-copy-live">Copy Snippet</button>
+          </div>
+          <pre class="code" id="live-snippet"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>10 Deterministic E-Commerce Overlay Presets <small>Click any card to load into the 9:16 stage</small></h2>
+    <div class="preset-grid" id="preset-grid">
+
+      <!-- 1. price-drop-slam -->
+      <article class="preset-card selected" data-preset="price-drop-slam" data-pos="pos-center">
+        <div class="preset-head"><span class="preset-id">price-drop-slam</span><span class="tag-new">NEW KINETIC</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="¥999 to ¥99">
+            <defs><linearGradient id="g-slam" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0D0D12" stop-opacity="0.96"/><stop offset="100%" stop-color="#24101A" stop-opacity="0.96"/></linearGradient></defs>
+            <rect x="10" y="18" width="620" height="192" rx="26" fill="url(#g-slam)" stroke="#FF2E4D" stroke-width="4"/>
+            <path d="M 30 18 L 222 18 L 204 54 L 30 54 Z" fill="#FF2E4D"/>
+            <text x="116" y="42" fill="#FFFFFF" font-family="Inter, PingFang SC, sans-serif" font-size="20" font-weight="900" letter-spacing="1" text-anchor="middle">SLAM -90%</text>
+            <text x="606" y="44" fill="#FDE047" font-family="Inter, PingFang SC, sans-serif" font-size="18" font-weight="800" letter-spacing="1.2" text-anchor="end">DIRECT FACTORY DROP</text>
+            <text x="44" y="148" fill="#A1A1AA" font-family="Inter, PingFang SC, sans-serif" font-size="44" font-weight="800">¥999</text>
+            <line x1="36" y1="138" x2="218" y2="112" stroke="#FF2E4D" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 244 128 L 288 128 M 274 114 L 290 128 L 274 142" fill="none" stroke="#FDE047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="314" y="158" fill="#FFFFFF" font-family="Inter, PingFang SC, sans-serif" font-size="78" font-weight="900" letter-spacing="-2">¥99</text>
+            <rect x="314" y="172" width="290" height="8" rx="4" fill="#FF2E4D"/>
+          </svg>
+        </div>
+        <p class="preset-desc">Bold strike-through <code>¥999 → ¥99</code> slam card. Built for 3-layer foreground depth matte behind presenter shoulders.</p>
+      </article>
+
+      <!-- 2. live-comment-box -->
+      <article class="preset-card" data-preset="live-comment-box" data-pos="pos-top">
+        <div class="preset-head"><span class="preset-id">live-comment-box</span><span class="tag-new">NEW KINETIC</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="620" height="176" viewBox="0 0 620 176" role="img" aria-label="Reply to @mia_skincare">
+            <path d="M 28 12 H 592 Q 612 12 612 32 V 142 Q 612 162 592 162 H 66 L 34 174 L 42 162 H 28 Q 8 162 8 142 V 32 Q 8 12 28 12 Z" fill="#FFFFFF" fill-opacity="0.96" stroke="#18181B" stroke-opacity="0.12" stroke-width="2"/>
+            <circle cx="52" cy="74" r="28" fill="#FE2C55"/>
+            <text x="52" y="83" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="22" font-weight="900" text-anchor="middle">MI</text>
+            <rect x="96" y="28" width="16" height="16" rx="4" fill="#FE2C55" fill-opacity="0.16"/>
+            <path d="M 101 36 L 106 31 M 101 36 L 106 41 M 101 36 H 110" fill="none" stroke="#FE2C55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="120" y="42" fill="#71717A" font-family="Inter, sans-serif" font-size="18" font-weight="700">Reply to @mia_skincare</text>
+            <text x="592" y="42" fill="#FE2C55" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="end">@mia_skincare</text>
+            <text x="96" y="108" fill="#18181B" font-family="Inter, sans-serif" font-size="25" font-weight="800">Does this mist actually hold up</text>
+            <text x="96" y="140" fill="#18181B" font-family="Inter, sans-serif" font-size="25" font-weight="800">over full makeup for 8 hours?</text>
+          </svg>
+        </div>
+        <p class="preset-desc">Authentic UGC comment-reply bubble for 0–3s comment-reply hooks on TikTok &amp; Douyin.</p>
+      </article>
+
+      <!-- 3. ticking-checklist -->
+      <article class="preset-card" data-preset="ticking-checklist" data-pos="pos-top">
+        <div class="preset-head"><span class="preset-id">ticking-checklist</span><span class="tag-new">NEW KINETIC</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="580" height="276" viewBox="0 0 580 276" role="img" aria-label="3 REASONS IT SELLS OUT">
+            <rect x="4" y="4" width="572" height="268" rx="24" fill="#101218" fill-opacity="0.94" stroke="#22C55E" stroke-opacity="0.65" stroke-width="2.5"/>
+            <text x="28" y="48" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="25" font-weight="900">3 REASONS IT SELLS OUT</text>
+            <rect x="402" y="22" width="152" height="34" rx="17" fill="#22C55E"/>
+            <text x="478" y="45" fill="#09090B" font-family="Inter, sans-serif" font-size="16" font-weight="900" text-anchor="middle">3/3 CHECKED</text>
+            <rect x="24" y="82" width="532" height="48" rx="14" fill="#22C55E" fill-opacity="0.14" stroke="#22C55E" stroke-opacity="0.55" stroke-width="1.5"/>
+            <rect x="38" y="92" width="28" height="28" rx="8" fill="#22C55E" stroke="#22C55E" stroke-width="2.5"/>
+            <path d="M 45 106 L 50 112 L 60 100" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="80" y="114" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="23" font-weight="700">Lab-verified SPF 50+ PA++++</text>
+            <rect x="24" y="140" width="532" height="48" rx="14" fill="#22C55E" fill-opacity="0.14" stroke="#22C55E" stroke-opacity="0.55" stroke-width="1.5"/>
+            <rect x="38" y="150" width="28" height="28" rx="8" fill="#22C55E" stroke="#22C55E" stroke-width="2.5"/>
+            <path d="M 45 164 L 50 170 L 60 158" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="80" y="172" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="23" font-weight="700">Zero white cast on dark skin</text>
+            <rect x="24" y="198" width="532" height="48" rx="14" fill="#22C55E" fill-opacity="0.14" stroke="#22C55E" stroke-opacity="0.55" stroke-width="1.5"/>
+            <rect x="38" y="208" width="28" height="28" rx="8" fill="#22C55E" stroke="#22C55E" stroke-width="2.5"/>
+            <path d="M 45 222 L 50 228 L 60 216" fill="none" stroke="#09090B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="80" y="230" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="23" font-weight="700">Micro-mist airless pocket pump</text>
+          </svg>
+        </div>
+        <p class="preset-desc">3-bullet checked selling points card with completion progress pill and crisp vector checkmarks.</p>
+      </article>
+
+      <!-- 4. tactile-receipt -->
+      <article class="preset-card" data-preset="tactile-receipt" data-pos="pos-center">
+        <div class="preset-head"><span class="preset-id">tactile-receipt</span><span class="tag-new">NEW KINETIC</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="480" height="340" viewBox="0 0 480 340" role="img" aria-label="VALUE BREAKDOWN">
+            <path d="M 12 16 L 21 8 L 30 16 L 39 8 L 48 16 L 57 8 L 66 16 L 75 8 L 84 16 L 93 8 L 102 16 L 111 8 L 120 16 L 129 8 L 138 16 L 147 8 L 156 16 L 165 8 L 174 16 L 183 8 L 192 16 L 201 8 L 210 16 L 219 8 L 228 16 L 237 8 L 246 16 L 255 8 L 264 16 L 273 8 L 282 16 L 291 8 L 300 16 L 309 8 L 318 16 L 327 8 L 336 16 L 345 8 L 354 16 L 363 8 L 372 16 L 381 8 L 390 16 L 399 8 L 408 16 L 417 8 L 426 16 L 435 8 L 444 16 L 453 8 L 468 16 L 468 324 L 453 332 L 444 324 L 435 332 L 426 324 L 417 332 L 408 324 L 399 332 L 390 324 L 381 332 L 372 324 L 363 332 L 354 324 L 345 332 L 336 324 L 327 332 L 318 324 L 309 332 L 300 324 L 291 332 L 282 324 L 273 332 L 264 324 L 255 332 L 246 324 L 237 332 L 228 324 L 219 332 L 210 324 L 201 332 L 192 324 L 183 332 L 174 324 L 165 332 L 156 324 L 147 332 L 138 324 L 129 332 L 120 324 L 111 332 L 102 324 L 93 332 L 84 324 L 75 332 L 66 324 L 57 332 L 48 324 L 39 332 L 30 324 L 21 332 L 12 324 Z" fill="#FAF7F0" stroke="#D6D3D1" stroke-width="2"/>
+            <rect x="34" y="30" width="10" height="24" rx="2" fill="#EA580C"/>
+            <text x="54" y="49" fill="#18181B" font-family="ui-monospace, monospace" font-size="22" font-weight="900" letter-spacing="1.5">VALUE BREAKDOWN</text>
+            <line x1="34" y1="70" x2="446" y2="70" stroke="#A8A29E" stroke-width="2" stroke-dasharray="6 6"/>
+            <text x="38" y="112" fill="#27272A" font-family="ui-monospace, monospace" font-size="20" font-weight="600">Flagship Retail</text><text x="442" y="112" fill="#18181B" font-family="ui-monospace, monospace" font-size="20" font-weight="700" text-anchor="end">$89.00</text>
+            <text x="38" y="150" fill="#27272A" font-family="ui-monospace, monospace" font-size="20" font-weight="600">Travel Refill Kit</text><text x="442" y="150" fill="#18181B" font-family="ui-monospace, monospace" font-size="20" font-weight="700" text-anchor="end">$20.00</text>
+            <text x="38" y="188" fill="#27272A" font-family="ui-monospace, monospace" font-size="20" font-weight="600">Studio Drop Credit</text><text x="442" y="188" fill="#18181B" font-family="ui-monospace, monospace" font-size="20" font-weight="700" text-anchor="end">-$80.00</text>
+            <line x1="34" y1="242" x2="446" y2="242" stroke="#18181B" stroke-width="2.5" stroke-dasharray="8 5"/>
+            <text x="38" y="282" fill="#18181B" font-family="ui-monospace, monospace" font-size="23" font-weight="900">TODAY TOTAL</text>
+            <text x="442" y="284" fill="#EA580C" font-family="ui-monospace, monospace" font-size="30" font-weight="900" text-anchor="end">$29.00</text>
+            <text x="240" y="314" fill="#78716C" font-family="ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="middle">DIRECT FROM STUDIO · TRANSPARENT VALUE</text>
+          </svg>
+        </div>
+        <p class="preset-desc">Editorial serrated paper receipt card for transparent bundle &amp; value-stack breakdowns.</p>
+      </article>
+
+      <!-- 5. before-after-wipe -->
+      <article class="preset-card" data-preset="before-after-wipe" data-pos="pos-top">
+        <div class="preset-head"><span class="preset-id">before-after-wipe</span><span class="tag-new">NEW KINETIC</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="660" height="124" viewBox="0 0 660 124" role="img" aria-label="BEFORE / AFTER">
+            <rect x="210" y="6" width="240" height="28" rx="14" fill="#0F172A" fill-opacity="0.92" stroke="#06B6D4" stroke-width="1.5"/>
+            <text x="330" y="25" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">1-WIPE TEST</text>
+            <rect x="10" y="42" width="320" height="70" rx="18" fill="#18181B" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2"/>
+            <text x="170" y="86" fill="#E4E4E7" font-family="Inter, sans-serif" font-size="25" font-weight="800" text-anchor="middle">BEFORE</text>
+            <rect x="330" y="42" width="320" height="70" rx="18" fill="#06B6D4" fill-opacity="0.95"/>
+            <text x="490" y="86" fill="#09090B" font-family="Inter, sans-serif" font-size="25" font-weight="900" text-anchor="middle">AFTER</text>
+            <line x1="330" y1="36" x2="330" y2="118" stroke="#FFFFFF" stroke-width="4"/>
+            <circle cx="330" cy="77" r="22" fill="#FFFFFF" stroke="#09090B" stroke-width="3"/>
+            <path d="M 320 77 L 326 71 M 320 77 L 326 83 M 340 77 L 334 71 M 340 77 L 334 83" fill="none" stroke="#09090B" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="preset-desc">Split comparison badge header with central wipe handle chevrons and optional metric pill.</p>
+      </article>
+
+      <!-- 6. price-drop -->
+      <article class="preset-card" data-preset="price-drop" data-pos="pos-bottom">
+        <div class="preset-head"><span class="preset-id">price-drop</span><span class="tag-core">CORE</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="520" height="180" viewBox="0 0 520 180" role="img" aria-label="LIMITED PRICE DROP">
+            <defs><linearGradient id="g-pd" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#141418" stop-opacity="0.95"/><stop offset="100%" stop-color="#221922" stop-opacity="0.95"/></linearGradient></defs>
+            <rect x="4" y="4" width="512" height="172" rx="24" fill="url(#g-pd)" stroke="#FF3B30" stroke-width="3"/>
+            <rect x="28" y="22" width="132" height="36" rx="18" fill="#FF3B30"/>
+            <text x="94" y="46" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="20" font-weight="800" text-anchor="middle">-50%</text>
+            <text x="176" y="46" fill="#D4D4D8" font-family="Inter, sans-serif" font-size="18" font-weight="700" letter-spacing="1">LIMITED PRICE DROP</text>
+            <text x="28" y="132" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="60" font-weight="900">$49</text>
+            <text x="488" y="126" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="30" font-weight="600" text-anchor="end" text-decoration="line-through">$99</text>
+          </svg>
+        </div>
+        <p class="preset-desc">Classic anchor-slash card with auto-computed discount pill and safe-zone lower-left anchoring.</p>
+      </article>
+
+      <!-- 7. spec-bullets -->
+      <article class="preset-card" data-preset="spec-bullets" data-pos="pos-top">
+        <div class="preset-head"><span class="preset-id">spec-bullets</span><span class="tag-core">CORE</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="560" height="260" viewBox="0 0 560 260" role="img" aria-label="KEY SPECS">
+            <rect x="4" y="4" width="552" height="252" rx="24" fill="#111116" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+            <rect x="28" y="24" width="6" height="30" rx="3" fill="#22C55E"/>
+            <text x="48" y="48" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="26" font-weight="800">KEY SPECS</text>
+            <line x1="28" y1="70" x2="532" y2="70" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+            <circle cx="42" cy="104" r="12" fill="#22C55E"/><path d="M36 104 L40 109 L48 99" fill="none" stroke="#09090B" stroke-width="3" stroke-linecap="round"/><text x="68" y="112" fill="#F4F4F5" font-family="Inter, sans-serif" font-size="24" font-weight="600">4K 60fps HDR optical sensor</text>
+            <circle cx="42" cy="158" r="12" fill="#22C55E"/><path d="M36 158 L40 163 L48 153" fill="none" stroke="#09090B" stroke-width="3" stroke-linecap="round"/><text x="68" y="166" fill="#F4F4F5" font-family="Inter, sans-serif" font-size="24" font-weight="600">12-hour continuous battery</text>
+            <circle cx="42" cy="212" r="12" fill="#22C55E"/><path d="M36 212 L40 217 L48 207" fill="none" stroke="#09090B" stroke-width="3" stroke-linecap="round"/><text x="68" y="220" fill="#F4F4F5" font-family="Inter, sans-serif" font-size="24" font-weight="600">Pocket-sized 140g alloy body</text>
+          </svg>
+        </div>
+        <p class="preset-desc">High-contrast 3-bullet spec stack for 3C tech, ingredients, and side-by-side comparisons.</p>
+      </article>
+
+      <!-- 8. before-after -->
+      <article class="preset-card" data-preset="before-after" data-pos="pos-top">
+        <div class="preset-head"><span class="preset-id">before-after</span><span class="tag-core">CORE</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="560" height="96" viewBox="0 0 560 96" role="img" aria-label="BEFORE / AFTER">
+            <rect x="8" y="10" width="262" height="76" rx="38" fill="#18181B" fill-opacity="0.9" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+            <text x="139" y="57" fill="#E4E4E7" font-family="Inter, sans-serif" font-size="26" font-weight="800" text-anchor="middle">BEFORE</text>
+            <line x1="280" y1="14" x2="280" y2="82" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="290" y="10" width="262" height="76" rx="38" fill="#10B981" fill-opacity="0.95"/>
+            <text x="421" y="57" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="26" font-weight="800" text-anchor="middle">AFTER</text>
+          </svg>
+        </div>
+        <p class="preset-desc">Clean dual-pill comparison badge for skincare, home cleaning, and transformation clips.</p>
+      </article>
+
+      <!-- 9. countdown-bar -->
+      <article class="preset-card" data-preset="countdown-bar" data-pos="pos-top">
+        <div class="preset-head"><span class="preset-id">countdown-bar</span><span class="tag-core">CORE</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="640" height="112" viewBox="0 0 640 112" role="img" aria-label="OFFER WINDOW">
+            <rect x="4" y="4" width="632" height="104" rx="20" fill="#181214" fill-opacity="0.94" stroke="#F97316" stroke-width="2.5"/>
+            <text x="26" y="48" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="24" font-weight="800">CAMPAIGN WINDOW</text>
+            <rect x="452" y="18" width="164" height="44" rx="12" fill="#F97316"/>
+            <text x="534" y="48" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="24" font-weight="800" text-anchor="middle">00:15:00</text>
+            <rect x="24" y="84" width="592" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.18"/>
+            <rect x="24" y="84" width="426" height="12" rx="6" fill="#F97316"/>
+          </svg>
+        </div>
+        <p class="preset-desc">Campaign window progress bar paired with ClipForge's compliance-safe promo guidelines.</p>
+      </article>
+
+      <!-- 10. cta-pill -->
+      <article class="preset-card" data-preset="cta-pill" data-pos="pos-bottom">
+        <div class="preset-head"><span class="preset-id">cta-pill</span><span class="tag-core">CORE</span></div>
+        <div class="svg-frame">
+          <svg xmlns="http://www.w3.org/2000/svg" width="560" height="112" viewBox="0 0 560 112" role="img" aria-label="Shop Now">
+            <defs><linearGradient id="g-cta" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FE2C55"/><stop offset="100%" stop-color="#FE2C55" stop-opacity="0.86"/></linearGradient></defs>
+            <rect x="6" y="6" width="548" height="100" rx="50" fill="url(#g-cta)" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+            <text x="280" y="54" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="30" font-weight="900" text-anchor="middle">Tap TikTok Shop</text>
+            <text x="280" y="87" fill="#FFFFFF" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="18" font-weight="600" text-anchor="middle">Free Shipping · Today Only</text>
+          </svg>
+        </div>
+        <p class="preset-desc">Platform-tinted CTA pill anchored cleanly above bottom caption &amp; shopping-cart bars.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Golden 3-Second E-Commerce Hook Formulas <small>Stop (0–1s) → Prove (1–3s) → Bridge (3–7s)</small></h2>
+    <div class="hook-grid">
+      <div class="hook-card">
+        <h3><span>Comment Reply Hook</span><span class="meta">live-comment-box</span></h3>
+        <p class="hook-step"><b>0–1s Stop:</b> Pop real skeptical buyer comment bubble top-left on frame 1.</p>
+        <p class="hook-step"><b>1–3s Prove:</b> Immediate live test resolving the exact objection without cuts.</p>
+        <p class="hook-step"><b>3–7s Bridge:</b> Pan to hero product packaging + link cart pill.</p>
+      </div>
+      <div class="hook-card">
+        <h3><span>Price Anchor Slam</span><span class="meta">price-drop-slam</span></h3>
+        <p class="hook-step"><b>0–1s Stop:</b> Presenter gestures while 3-layer depth-matted <code>¥999 → ¥99</code> slams behind shoulders.</p>
+        <p class="hook-step"><b>1–3s Prove:</b> Tactile value receipt explains why direct factory price drops.</p>
+        <p class="hook-step"><b>3–7s Bridge:</b> Close-up material proof + bottom-safe CTA.</p>
+      </div>
+      <div class="hook-card">
+        <h3><span>Visual Shock / Macro</span><span class="meta">before-after-wipe</span></h3>
+        <p class="hook-step"><b>0–1s Stop:</b> Extreme macro texture, spill, or dirty-to-clean single swipe — zero logo intro.</p>
+        <p class="hook-step"><b>1–3s Prove:</b> Split wipe badge quantifies the visible delta immediately.</p>
+        <p class="hook-step"><b>3–7s Bridge:</b> Pull back to reveal tool/formula in hand.</p>
+      </div>
+      <div class="hook-card">
+        <h3><span>3-Bullet Proof Stack</span><span class="meta">ticking-checklist</span></h3>
+        <p class="hook-step"><b>0–1s Stop:</b> Bold verdict ("3 specs I checked before keeping it").</p>
+        <p class="hook-step"><b>1–3s Prove:</b> Beat-synced cuts tick 1/3 → 2/3 → 3/3 on musical downbeats.</p>
+        <p class="hook-step"><b>3–7s Bridge:</b> Transparent receipt breakdown into final CTA.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quick-Copy CLI &amp; MCP Recipes <small>Zero-friction integration with Claude Code &amp; Codex</small></h2>
+    <div class="snippet-grid">
+      <div class="snippet-card">
+        <div class="snippet-head"><span>1. Offline Phone-Frame Review Deck (CLI)</span><button type="button" class="btn copy-btn">Copy</button></div>
+        <pre class="code">clipforge review --project &lt;id&gt; --platform douyin --out review.html</pre>
+      </div>
+      <div class="snippet-card">
+        <div class="snippet-head"><span>2. Export Review Page (MCP Tool)</span><button type="button" class="btn copy-btn">Copy</button></div>
+        <pre class="code">{ "tool": "clipforge_export_review_page", "arguments": { "projectId": "&lt;id&gt;", "platform": "tiktok" } }</pre>
+      </div>
+      <div class="snippet-card">
+        <div class="snippet-head"><span>3. Forensic VIDEO.md + Control Plan (MCP)</span><button type="button" class="btn copy-btn">Copy</button></div>
+        <pre class="code">{ "tool": "clipforge_render_viral_dna", "arguments": { "title": "Mist 15s", "platform": "douyin", "targetEngine": "seedance-2.5", "shots": [...] } }</pre>
+      </div>
+      <div class="snippet-card">
+        <div class="snippet-head"><span>4. Zero-Cost BGM Beat-Sync Plan (MCP)</span><button type="button" class="btn copy-btn">Copy</button></div>
+        <pre class="code">{ "tool": "clipforge_beat_sync_plan", "arguments": { "bpm": 124, "shotDurations": [2.2, 2.8, 3.1, 2.4], "toleranceSec": 0.25 } }</pre>
+      </div>
+      <div class="snippet-card">
+        <div class="snippet-head"><span>5. Post-Compose VLM Frame Critic (MCP)</span><button type="button" class="btn copy-btn">Copy</button></div>
+        <pre class="code">{ "tool": "clipforge_visual_critic_prompt", "arguments": { "platform": "douyin", "originalProductPhotoUri": "/api/files/p1/prod.jpg", "renderedContactSheetUri": "/api/files/p1/sheet.png" } }</pre>
+      </div>
+      <div class="snippet-card">
+        <div class="snippet-head"><span>6. List All 10 Overlay Presets (MCP)</span><button type="button" class="btn copy-btn">Copy</button></div>
+        <pre class="code">{ "tool": "clipforge_list_ecommerce_overlay_presets", "arguments": { "includeManifestSpec": true } }</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ClipForge · Open Source AGPL-3.0 · <a href="index.html">Home</a> · <a href="templates.html">Templates</a> · <a href="mcp.html">MCP</a> · <a href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
+  </footer>
+</div>
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+(function () {
+  var SAFE_ZONES = {
+    douyin: { label: "DOUYIN SAFE", top: 12, bottom: 26, left: 4, right: 16, summary: "Douyin · Top 12% / Bottom 26% / Right 16%" },
+    tiktok: { label: "TIKTOK SAFE", top: 11, bottom: 24, left: 4, right: 16, summary: "TikTok · Top 11% / Bottom 24% / Right 16%" },
+    xiaohongshu: { label: "XHS 3:4 SAFE", top: 10, bottom: 20, left: 4, right: 12, summary: "Xiaohongshu · Top 10% / Bottom 20% / Right 12%" },
+    reels: { label: "REELS SAFE", top: 10, bottom: 23, left: 4, right: 15, summary: "Instagram Reels · Top 10% / Bottom 23% / Right 15%" },
+    shorts: { label: "SHORTS SAFE", top: 10, bottom: 22, left: 4, right: 15, summary: "YouTube Shorts · Top 10% / Bottom 22% / Right 15%" }
+  };
+
+  var activePreset = "price-drop-slam";
+  var activePlatform = "douyin";
+  var activeAnim = "slide-up";
+  var depthMatteOn = false;
+
+  var slot = document.getElementById("stage-overlay-slot");
+  var fgMatte = document.getElementById("fg-matte");
+  var szOverlay = document.getElementById("sz-overlay");
+  var szStats = document.getElementById("sz-stats");
+  var liveSnippet = document.getElementById("live-snippet");
+  var activeCode = document.getElementById("active-preset-code");
+  var toast = document.getElementById("toast");
+
+  function notify(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function () { toast.classList.remove("show"); }, 1500);
+  }
+
+  function updateSafeZone() {
+    document.querySelectorAll("#platform-pills .pill").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-platform") === activePlatform);
+    });
+    if (activePlatform === "off" || !SAFE_ZONES[activePlatform]) {
+      szOverlay.classList.remove("visible");
+      szStats.textContent = "Safe zone hidden";
+      return;
+    }
+    var z = SAFE_ZONES[activePlatform];
+    szOverlay.classList.add("visible");
+    szStats.textContent = z.summary;
+    document.getElementById("sz-top").style.cssText = "top:0;left:0;right:0;height:" + z.top + "%;";
+    document.getElementById("sz-bottom").style.cssText = "bottom:0;left:0;right:0;height:" + z.bottom + "%;";
+    document.getElementById("sz-right").style.cssText = "top:" + z.top + "%;bottom:" + z.bottom + "%;right:0;width:" + z.right + "%;";
+    document.getElementById("sz-left").style.cssText = "top:" + z.top + "%;bottom:" + z.bottom + "%;left:0;width:" + z.left + "%;";
+    document.getElementById("sz-safe").style.cssText = "top:" + z.top + "%;bottom:" + z.bottom + "%;left:" + z.left + "%;right:" + z.right + "%;";
+    document.getElementById("sz-safe-label").textContent = z.label;
+  }
+
+  function updateSnippet() {
+    activeCode.textContent = activePreset;
+    var plat = activePlatform === "off" ? "douyin" : activePlatform;
+    var payload = {
+      tool: "clipforge_compose",
+      arguments: {
+        projectId: "<projectId>",
+        platform: plat,
+        overlayPreset: activePreset,
+        ecommerceOverlay: {
+          spec: { type: activePreset },
+          animation: activeAnim,
+          layer: depthMatteOn ? "behind-subject" : "front"
+        }
+      }
+    };
+    if (depthMatteOn) payload.arguments.foregroundMattePath = "./presenter-matte.png";
+    liveSnippet.textContent = JSON.stringify(payload, null, 2);
+  }
+
+  function mountPreset(presetId) {
+    activePreset = presetId;
+    var card = document.querySelector('.preset-card[data-preset="' + presetId + '"]');
+    if (!card) return;
+    document.querySelectorAll(".preset-card").forEach(function (c) { c.classList.toggle("selected", c === card); });
+    var svg = card.querySelector("svg");
+    var pos = card.getAttribute("data-pos") || "pos-center";
+    slot.className = "stage-overlay-slot " + pos;
+    slot.innerHTML = svg ? svg.outerHTML : "";
+    replayMotion();
+    updateSnippet();
+  }
+
+  function replayMotion() {
+    slot.classList.remove("anim-slide-up", "anim-pop-in", "anim-fade");
+    void slot.offsetWidth;
+    if (activeAnim === "slide-up") slot.classList.add("anim-slide-up");
+    else if (activeAnim === "pop-in") slot.classList.add("anim-pop-in");
+    else if (activeAnim === "fade") slot.classList.add("anim-fade");
+  }
+
+  document.getElementById("preset-grid").addEventListener("click", function (ev) {
+    var card = ev.target.closest(".preset-card");
+    if (!card) return;
+    mountPreset(card.getAttribute("data-preset"));
+  });
+
+  document.getElementById("platform-pills").addEventListener("click", function (ev) {
+    var btn = ev.target.closest(".pill");
+    if (!btn) return;
+    activePlatform = btn.getAttribute("data-platform") || "off";
+    updateSafeZone();
+    updateSnippet();
+  });
+
+  document.getElementById("motion-pills").addEventListener("click", function (ev) {
+    var btn = ev.target.closest(".pill");
+    if (!btn) return;
+    if (btn.id === "btn-depth-toggle") {
+      depthMatteOn = !depthMatteOn;
+      btn.classList.toggle("active", depthMatteOn);
+      btn.textContent = "3-Layer Depth Matte: " + (depthMatteOn ? "ON" : "OFF");
+      fgMatte.classList.toggle("active", depthMatteOn);
+      updateSnippet();
+      return;
+    }
+    activeAnim = btn.getAttribute("data-anim") || "none";
+    document.querySelectorAll("#motion-pills .pill[data-anim]").forEach(function (p) {
+      p.classList.toggle("active", p.getAttribute("data-anim") === activeAnim);
+    });
+    replayMotion();
+    updateSnippet();
+  });
+
+  document.getElementById("btn-replay-motion").addEventListener("click", replayMotion);
+
+  document.getElementById("btn-copy-live").addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(liveSnippet.textContent || "").then(function () { notify("Snippet copied"); });
+    }
+  });
+
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var pre = btn.closest(".snippet-card").querySelector("pre.code");
+      if (pre && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.textContent || "").then(function () { notify("Command copied"); });
+      }
+    });
+  });
+
+  updateSafeZone();
+  mountPreset("price-drop-slam");
+})();
+</script>
+</body>
+</html>

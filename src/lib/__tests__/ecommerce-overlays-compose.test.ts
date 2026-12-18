@@ -170,4 +170,83 @@ describe("ecommerce-overlays composer integration", () => {
       else process.env.FFMPEG_PATH = prevFfmpeg;
     }
   });
+
+  it("executes real FFmpeg kinetic slide-up/pop-in + 3-layer foreground depth matte composition cleanly", async () => {
+    const prevDataDir = process.env.APP_DATA_DIR;
+    const prevFfmpeg = process.env.FFMPEG_PATH;
+    try {
+      process.env.APP_DATA_DIR = workDir;
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const ffmpegStatic = require("ffmpeg-static") as string | null;
+      if (ffmpegStatic) process.env.FFMPEG_PATH = ffmpegStatic;
+
+      const bgPath = join(workDir, "bg-depth.png");
+      await sharp({
+        create: { width: 720, height: 1280, channels: 3, background: { r: 22, g: 24, b: 36 } },
+      })
+        .png()
+        .toFile(bgPath);
+
+      // Synthetic RGBA foreground silhouette (presenter cutout centered with transparent backdrop)
+      const fgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+        <circle cx="360" cy="460" r="95" fill="#F5D0B5"/>
+        <path d="M 190 1280 C 200 760, 260 610, 360 610 C 460 610, 520 760, 530 1280 Z" fill="#1E293B"/>
+      </svg>`;
+      const fgMattePath = join(workDir, "presenter-fg.png");
+      await sharp(Buffer.from(fgSvg, "utf8")).png().toFile(fgMattePath);
+
+      const items = normalizeEcommerceOverlayRequests(
+        {
+          ecommerceOverlays: [
+            {
+              id: "slam-behind",
+              spec: { type: "price-drop-slam", originalPrice: "999", promoPrice: "99", currency: "¥" },
+              startSec: 0.2,
+              endSec: 1.4,
+              animation: "slide-up",
+              animationDurationSec: 0.3,
+              layer: "behind-subject",
+            },
+            {
+              id: "comment-front",
+              spec: { type: "live-comment-box", author: "@ugc_fan", comment: "Link please?" },
+              startSec: 0.1,
+              endSec: 1.2,
+              animation: "pop-in",
+              animationDurationSec: 0.25,
+              layer: "front",
+            },
+          ],
+        },
+        { productName: "Serum", productPrice: "¥99", platform: "douyin", totalDuration: 1.5 },
+      );
+
+      const { overlays } = await renderEcommerceOverlaysToFiles(items, join(workDir, "kinetic-ov"));
+      expect(overlays).toHaveLength(2);
+      expect(overlays[0].animation).toBe("slide-up");
+      expect(overlays[0].layer).toBe("behind-subject");
+      expect(overlays[1].animation).toBe("pop-in");
+      expect(overlays[1].layer).toBe("front");
+
+      const outPath = await composeVideo({
+        projectId: "proj-kinetic-depth",
+        clips: [{ type: "image", filePath: bgPath, duration: 1.5, transition: "direct_concat" }],
+        output: { resolution: "720p", aspectRatio: "9:16", videoPreset: "ultrafast", crf: 28 },
+        platform: "douyin",
+        ecommerceOverlays: overlays,
+        foregroundMattePath: fgMattePath,
+      });
+
+      expect(existsSync(outPath)).toBe(true);
+      const outStat = await stat(outPath);
+      expect(outStat.size).toBeGreaterThan(2000);
+      const bin = process.env.FFMPEG_PATH || "ffmpeg";
+      await execFileAsync(bin, ["-v", "error", "-i", outPath, "-f", "null", "-"]);
+    } finally {
+      if (prevDataDir === undefined) delete process.env.APP_DATA_DIR;
+      else process.env.APP_DATA_DIR = prevDataDir;
+      if (prevFfmpeg === undefined) delete process.env.FFMPEG_PATH;
+      else process.env.FFMPEG_PATH = prevFfmpeg;
+    }
+  });
 });

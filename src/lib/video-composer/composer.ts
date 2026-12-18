@@ -13,7 +13,10 @@ import { VOICE_GROUND_CHAIN, roomToneSource } from "./voice-ground";
 import {
   buildOverlayFiltergraph,
   type EcommerceOverlaySpec,
+  type ForegroundMatteMode,
   type OverlayAnchor,
+  type OverlayAnimationType,
+  type OverlayDepthLayer,
   type OverlayFilterItem,
 } from "@/lib/ecommerce-overlays";
 
@@ -392,7 +395,14 @@ export interface ComposeConfig {
     anchor?: OverlayAnchor;
     x?: number;
     y?: number;
+    animation?: OverlayAnimationType;
+    animationDurationSec?: number;
+    layer?: OverlayDepthLayer;
   }[];
+  /** Optional 3-layer foreground depth matte (RGBA image/video or luma mask) composited over behind-subject overlays. */
+  foregroundMattePath?: string;
+  /** How `foregroundMattePath` supplies transparency ("rgba" default or "luma-mask"). */
+  foregroundMatteMode?: ForegroundMatteMode;
   /** Optional target platform for safe-zone clamping of ecommerceOverlays (tiktok, douyin, reels, shorts, etc.) */
   platform?: string;
 }
@@ -819,7 +829,8 @@ function assembleComposeGraph(config: ComposeConfig): ComposeGraph {
     }
   }
 
-  // code-rendered e-commerce SVG overlay cards (rasterized PNGs positioned within platform safe zones)
+  // code-rendered e-commerce SVG overlay cards (rasterized PNGs positioned within platform safe zones,
+  // with optional kinetic entrance animations and 3-layer foreground depth matte compositing)
   if (config.ecommerceOverlays?.length) {
     const filterItems: OverlayFilterItem[] = config.ecommerceOverlays.map((ov, idx) => {
       const inputIdx = inputs.length;
@@ -835,14 +846,26 @@ function assembleComposeGraph(config: ComposeConfig): ComposeGraph {
         anchor: ov.anchor,
         x: ov.x,
         y: ov.y,
+        animation: ov.animation,
+        animationDurationSec: ov.animationDurationSec,
+        layer: ov.layer,
       };
     });
+    let foregroundMatteLabel: string | undefined;
+    const fgMattePath = config.foregroundMattePath?.trim();
+    if (fgMattePath) {
+      const fgIdx = inputs.length;
+      const isStillImage = /\.(?:png|webp|jpg|jpeg|bmp|tif|tiff)$/i.test(fgMattePath);
+      inputs.push({ loop: isStillImage, path: fgMattePath });
+      foregroundMatteLabel = `[${fgIdx}:v]`;
+    }
     const ovGraph = buildOverlayFiltergraph(filterItems, {
       width,
       height,
       platform: config.platform,
       baseVideoLabel: `[${currentVideoStream}]`,
       outputLabel: "[ecom_ov_out]",
+      ...(fgMattePath ? { foregroundMattePath: fgMattePath, foregroundMatteLabel, foregroundMatteMode: config.foregroundMatteMode } : {}),
     });
     if (ovGraph.filters.length > 0) {
       filterParts.push(...ovGraph.filters);
