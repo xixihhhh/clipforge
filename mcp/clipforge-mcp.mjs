@@ -90,7 +90,7 @@ const OVERLAY_PRESET_IDS = ECOMMERCE_OVERLAY_PRESETS.map((p) => p.id);
 
 // Unified cross-repo shot-manifest.json v1.0 specification (hotclip ↔ ai-short-drama-skill / Dramake ↔ clipforge)
 const SHOT_MANIFEST_V1_SPEC = {
-  schemaVersion: "1.0",
+  schema_version: "1.0",
   fileName: "shot-manifest.json",
   interoperableRepos: [
     "xixihhhh/hotclip",
@@ -98,31 +98,33 @@ const SHOT_MANIFEST_V1_SPEC = {
     "xixihhhh/clipforge",
   ],
   description:
-    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, camera plans, and code-rendered overlay cards across HotClip, Dramake, and ClipForge without local absolute paths.",
+    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, prompts, and hooks across HotClip, Dramake, and ClipForge without local absolute paths.",
   topLevelFields: {
-    schemaVersion: 'Literal "1.0"',
-    sourceRepo: '"hotclip" | "dramake" | "clipforge" | string',
-    projectId: "Optional source project identifier",
-    title: "Human-readable cut or episode title",
-    aspectRatio: '"9:16" | "16:9" | "1:1" | "3:4"',
+    schema_version: 'Literal "1.0"',
+    source_tool: '"clipforge" | "hotclip" | "dramake"',
     fps: "Nominal timeline frame rate (default 30)",
-    language: 'ISO language code (e.g. "zh", "en", "ja", "ko", "es", "fr", "de")',
+    aspect_ratio: '"9:16" | "16:9" | "1:1" | "3:4"',
+    tracks: "Array of track entries ({ id, kind: video|audio|voiceover|bgm|subtitle|overlay, name?, uri? })",
     shots: "Ordered array of shot entries",
+    project_id: "Optional source project identifier",
+    title: "Human-readable cut or episode title",
+    created_at: "Optional ISO-8601 timestamp",
   },
   shotFields: {
-    shotId: "1-based integer shot index",
-    startSec: "Shot start time on the output timeline (seconds)",
-    endSec: "Shot end time on the output timeline (seconds)",
-    durationSec: "Shot duration (seconds)",
-    voiceover: "Spoken line for TTS / native-audio dialogue / captions",
-    speaker: "Optional character or presenter id for multi-voice casting",
-    visualPrompt: "Visible-action description or generation prompt",
-    cameraPreset: "Optional ClipForge camera preset id",
-    assetRef: "Relative filename or portable URI (never a host-local absolute path)",
-    audioMode: '"tts" | "native" | "source" | "silent"',
-    overlayPreset: OVERLAY_PRESET_IDS.join(" | ") + " | null",
-    overlayData: "Structured key/value fields consumed by the selected code-rendered overlay card",
-    transition: '"cut" | "fade" | "chain"',
+    id: 'Stable shot string ID (e.g. "shot-001")',
+    title: "Shot title or visual summary",
+    source_uri: "Portable URI (/api/files/..., https://...) or empty string",
+    source_in_s: "Source clip in-point (seconds)",
+    source_out_s: "Source clip out-point (seconds)",
+    timeline_in_s: "Timeline start time (seconds)",
+    timeline_out_s: "Timeline end time (seconds)",
+    speed: "Playback speed multiplier (> 0, default 1)",
+    transition_in: '"cut" | "fade" | "ai_start_end" | "ai_reference" | null',
+    transition_out: '"cut" | "fade" | "ai_start_end" | "ai_reference" | null',
+    prompt: "Optional visual generation prompt or null",
+    hook: "Optional opening hook text or null",
+    score: "Optional viral/quality score number or null",
+    subtitles: "Array of { start_s, end_s, text, speaker?, language? }",
   },
 };
 
@@ -882,6 +884,38 @@ const TOOLS = [
           description: "是否在返回结果中附带 shot-manifest.json v1.0 完整规范，默认 true",
         },
       },
+    },
+  },
+  {
+    name: "clipforge_export_shot_manifest",
+    description:
+      "把项目的当前选中脚本分镜与关联素材导出为跨仓库统一 shot-manifest.json v1.0（支持 HotClip / Dramake / ClipForge 互通，无本机绝对路径）。只读操作，不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        scriptId: { type: "string", description: "可选脚本变体 ID；省略时使用当前选中/最新脚本" },
+        fps: { type: "number", minimum: 1, maximum: 240, description: "可选时间线帧率，默认 30" },
+        aspectRatio: { type: "string", enum: ASPECT_RATIOS, description: "可选画幅覆盖，默认取最近一次成片或 9:16" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_import_shot_manifest",
+    description:
+      "把跨仓库 shot-manifest.json v1.0（来自 HotClip、Dramake 或 ClipForge）校验并导入为项目的新选中脚本分镜，同时自动关联便携式素材 URI（/api/files/... 或 https://...）。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        manifest: {
+          type: ["object", "string"],
+          description: "符合 schema_version='1.0' 的 shot-manifest.json 对象或 JSON 字符串",
+        },
+        title: { type: "string", description: "可选导入后的脚本标题覆盖" },
+      },
+      required: ["projectId", "manifest"],
     },
   },
 ];
@@ -1681,6 +1715,43 @@ async function handleListEcommerceOverlayPresets(args) {
   });
 }
 
+// Export project script & assets as unified cross-repo shot-manifest.json v1.0
+async function handleExportShotManifest(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const query = new URLSearchParams();
+  if (typeof args.scriptId === "string" && args.scriptId.trim()) query.set("scriptId", args.scriptId.trim());
+  if (Number.isFinite(args.fps) && Number(args.fps) > 0) query.set("fps", String(Number(args.fps)));
+  if (ASPECT_RATIOS.includes(args.aspectRatio)) query.set("aspectRatio", args.aspectRatio);
+  const qs = query.toString();
+  const manifest = await api(`/api/project/${encodeURIComponent(projectId)}/shot-manifest${qs ? `?${qs}` : ""}`);
+  return ok({
+    ok: true,
+    projectId,
+    shotsCount: Array.isArray(manifest?.shots) ? manifest.shots.length : 0,
+    manifest,
+    next: "可将 manifest 保存为 shot-manifest.json，直接交给 HotClip / Dramake 或另一 ClipForge 项目通过 clipforge_import_shot_manifest 导入。",
+  });
+}
+
+// Import unified cross-repo shot-manifest.json v1.0 into project scripts & assets
+async function handleImportShotManifest(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  if (!args.manifest) throw new Error("manifest 不能为空");
+  const body = {
+    manifest: args.manifest,
+    ...(typeof args.title === "string" && args.title.trim() ? { title: args.title.trim() } : {}),
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/shot-manifest`, { method: "POST", body });
+  return ok({
+    ok: res.success !== false,
+    projectId,
+    ...res,
+    next: `已将 shot-manifest v${res.schemaVersion || "1.0"} 导入为脚本 ${res.scriptId}（${res.shotsCount ?? 0} 镜）；接下来可用 clipforge_compose 出片或用 clipforge_compile_variant_matrix 生成 A/B 变体矩阵。`,
+  });
+}
+
 const HANDLERS = {
   clipforge_create_video: handleCreateVideo,
   clipforge_ingest_product: handleIngestProduct,
@@ -1716,6 +1787,8 @@ const HANDLERS = {
   clipforge_export_jianying_draft: handleExportJianyingDraft,
   clipforge_probe_video_relay: handleProbeVideoRelay,
   clipforge_list_ecommerce_overlay_presets: handleListEcommerceOverlayPresets,
+  clipforge_export_shot_manifest: handleExportShotManifest,
+  clipforge_import_shot_manifest: handleImportShotManifest,
 };
 
 // Unprefixed aliases for the v0.12.0 tools so callers referencing either short or clipforge_-prefixed names work seamlessly
@@ -1724,6 +1797,8 @@ const TOOL_ALIASES = {
   export_jianying_draft: "clipforge_export_jianying_draft",
   probe_video_relay: "clipforge_probe_video_relay",
   list_ecommerce_overlay_presets: "clipforge_list_ecommerce_overlay_presets",
+  export_shot_manifest: "clipforge_export_shot_manifest",
+  import_shot_manifest: "clipforge_import_shot_manifest",
 };
 
 // ---- Start MCP server ----
