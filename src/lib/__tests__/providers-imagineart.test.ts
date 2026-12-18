@@ -200,6 +200,28 @@ describe("ImagineArtProvider", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("rejects audio-off outside reference mode instead of silently generating audio", async () => {
+    const { p, calls } = mockProvider();
+    await expect(
+      p.submitVideoTask({
+        modelId: "seedance-2.5",
+        mode: "text-to-video",
+        prompt: "x",
+        audioEnabled: false,
+      })
+    ).rejects.toThrow(/关闭生成音频/);
+    await expect(
+      p.submitVideoTask({
+        modelId: "seedance-2.5",
+        mode: "image-to-video",
+        prompt: "x",
+        firstFrameUrl: "https://example.com/a.png",
+        audioEnabled: false,
+      })
+    ).rejects.toThrow(/关闭生成音频/);
+    expect(calls).toHaveLength(0);
+  });
+
   it("maps failed/malformed status responses to ProviderError-shaped results", async () => {
     const failed = mockProvider({
       "/generations/gen-9/status": {

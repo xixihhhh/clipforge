@@ -263,6 +263,13 @@ export class ImagineArtProvider extends BaseProvider {
       // future edit cannot bill text-to-video for an image-conditioned request
       throw new ProviderError('该请求需要 -frames 或 -references 变体', 'UNSUPPORTED_INPUT', this.name)
     }
+    if (options.audioEnabled === false && variant !== 'references') {
+      throw new ProviderError(
+        'ImagineArt Seedance 2.5 仅在参考图/参考音频模式支持关闭生成音频，文生视频和首尾帧模式请开启音频或改用参考模式',
+        'UNSUPPORTED_INPUT',
+        this.name
+      )
+    }
     const modelId = variant ? `${family}-${variant}` : family
 
     // same convention as the Atlas adapter: native-audio models take the
