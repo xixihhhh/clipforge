@@ -176,6 +176,38 @@ export function assertLocalVideoHostAllowed(
   return { normalizedBaseUrl, hostClass };
 }
 
+const VALID_LOCAL_BACKENDS = new Set<LocalVideoBackend>([
+  "comfyui",
+  "openai-local",
+  "ltx-2.5",
+  "freevideo",
+]);
+
+/**
+ * Infer the local video backend protocol from explicit config, model ID, or baseUrl path.
+ * - Explicit `extra.backend` takes highest priority.
+ * - `comfyui/*` model IDs always route to ComfyUI; `ltx*` / `freevideo*` route to OpenAI-compatible local.
+ * - URLs ending in `/v1`, `/videos`, or `/video/generations` route to OpenAI-compatible local.
+ * - Defaults to `comfyui` otherwise.
+ */
+export function inferLocalVideoBackend(
+  baseUrl?: string,
+  extra?: Record<string, unknown>
+): LocalVideoBackend {
+  const explicit = typeof extra?.backend === "string" ? extra.backend.trim().toLowerCase() : "";
+  if (VALID_LOCAL_BACKENDS.has(explicit as LocalVideoBackend)) {
+    return explicit as LocalVideoBackend;
+  }
+  const modelId = typeof extra?.modelId === "string" ? extra.modelId.trim().toLowerCase() : "";
+  if (modelId.startsWith("comfyui/")) return "comfyui";
+  if (modelId.startsWith("ltx") || modelId.startsWith("freevideo")) return "openai-local";
+  const normalized = (baseUrl ?? "").trim().replace(/\/+$/, "").toLowerCase();
+  if (/\/v1(?:\/(?:video\/generations|videos))?$|\/(?:video\/generations|videos)$/.test(normalized)) {
+    return "openai-local";
+  }
+  return "comfyui";
+}
+
 /** Minimal built-in ComfyUI video workflow template (pluggable via `workflowTemplate`). */
 export const DEFAULT_COMFY_VIDEO_WORKFLOW: ComfyWorkflowGraph = {
   "1": {
