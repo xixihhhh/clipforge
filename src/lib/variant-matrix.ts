@@ -8,6 +8,7 @@
  * Pure functions, zero I/O — safe for headless CLI/MCP callers, API routes, and unit tests.
  */
 import type { Shot } from "@/lib/db/schema";
+import type { EcommerceOverlayType } from "@/lib/ecommerce-overlays";
 
 export const DEFAULT_MAX_VARIANTS = 24;
 export const HARD_MAX_VARIANTS = 100;
@@ -64,12 +65,20 @@ export interface VariantMatrixInput {
   languages?: VariantLanguage[];
   /** Ending CTA overlay variations (substituted into the CTA/last shot). */
   ctaOverlays?: VariantCtaInput[];
+  /** Alias for `ctaOverlays` accepted by MCP/external callers. */
+  ctas?: VariantCtaInput[];
+  /** Optional caption preset variations (e.g. standard, bold, minimal, karaoke). */
+  captionPresets?: string[];
+  /** Optional code-rendered e-commerce overlay card preset applied across variants. */
+  overlayPreset?: EcommerceOverlayType;
   /** Maximum variants to emit (default 24, hard cap 100). */
   maxVariants?: number;
   /** Estimated USD cost per rendered variant (default 0.15). */
   estimatedUnitCostUsd?: number;
   /** Optional total USD budget ceiling for the matrix run. */
   maxBudgetUsd?: number;
+  /** Alias for `maxBudgetUsd` used by MCP (`budgetCapUsd`). When both are supplied, the stricter ceiling wins. */
+  budgetCapUsd?: number;
   /**
    * How to handle an over-budget matrix:
    * - "prune" (default): flag budgetExceeded and keep only the affordable prefix of variants.
@@ -90,6 +99,8 @@ export interface VariantMatrixItem {
   voice: VariantVoiceSpec;
   language: string;
   ctaOverlay: VariantCtaSpec;
+  captionPreset?: string;
+  overlayPreset?: EcommerceOverlayType;
   shots: Shot[];
   estimatedCostUsd: number;
 }
@@ -125,6 +136,7 @@ export interface VariantMatrixSummary {
     voices: number;
     languages: number;
     ctaOverlays: number;
+    captionPresets?: number;
   };
   axisBreakdown: VariantMatrixAxisBreakdown;
 }
@@ -135,6 +147,8 @@ export interface VariantMatrixPlan {
   maxVariants: number;
   estimatedUnitCostUsd: number;
   maxBudgetUsd: number | null;
+  overlayPreset?: EcommerceOverlayType;
+  captionPresets?: string[];
   budgetExceeded: boolean;
   budgetGate: VariantBudgetGate;
   variants: VariantMatrixItem[];
@@ -385,6 +399,26 @@ function countAxisBreakdown(variants: VariantMatrixItem[]): VariantMatrixAxisBre
   return { hooks, voices, languages, ctaOverlays };
 }
 
+function normalizeCaptionPresets(raw?: string[]): string[] {
+  const cleaned: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw ?? []) {
+    if (typeof item !== "string") continue;
+    const code = item.trim().toLowerCase();
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    cleaned.push(code);
+  }
+  return cleaned;
+}
+
+function resolveEffectiveBudget(maxBudgetUsd?: number, budgetCapUsd?: number): number | null {
+  const a = resolveMaxBudget(maxBudgetUsd);
+  const b = resolveMaxBudget(budgetCapUsd);
+  if (a !== null && b !== null) return Math.min(a, b);
+  return a ?? b;
+}
+
 /**
  * Compile a deterministic N×M A/B variant matrix across hooks, voices, languages, and CTA overlays.
  */
@@ -393,15 +427,20 @@ export function compileVariantMatrix(input: VariantMatrixInput): VariantMatrixPl
   const hooks = normalizeHooks(input.hooks);
   const voices = normalizeVoices(input.voices);
   const languages = normalizeLanguages(input.languages, baseShots);
-  const ctaOverlays = normalizeCtaOverlays(input.ctaOverlays);
+  const ctaOverlays = normalizeCtaOverlays(input.ctaOverlays ?? input.ctas);
+  const explicitCaptionPresets = normalizeCaptionPresets(input.captionPresets);
+  const captionAxis: Array<string | undefined> =
+    explicitCaptionPresets.length > 0 ? explicitCaptionPresets : [undefined];
+  const overlayPreset = input.overlayPreset;
 
   const maxVariants = clampMaxVariants(input.maxVariants);
   const estimatedUnitCostUsd = resolveUnitCost(input.estimatedUnitCostUsd);
-  const maxBudgetUsd = resolveMaxBudget(input.maxBudgetUsd);
+  const maxBudgetUsd = resolveEffectiveBudget(input.maxBudgetUsd, input.budgetCapUsd);
   const budgetStrategy: BudgetGateStrategy = input.budgetStrategy === "reject" ? "reject" : "prune";
   const dryRun = input.dryRun !== false;
 
-  const cartesianTotal = hooks.length * voices.length * languages.length * ctaOverlays.length;
+  const cartesianTotal =
+    hooks.length * voices.length * languages.length * ctaOverlays.length * captionAxis.length;
 
   // Deterministically generate Cartesian product up to maxVariants
   const cappedCandidates: VariantMatrixItem[] = [];
@@ -409,28 +448,37 @@ export function compileVariantMatrix(input: VariantMatrixInput): VariantMatrixPl
     for (const voice of voices) {
       for (const language of languages) {
         for (const ctaOverlay of ctaOverlays) {
-          if (cappedCandidates.length >= maxVariants) break outer;
-          const index = cappedCandidates.length + 1;
-          const id = [
-            `v${String(index).padStart(3, "0")}`,
-            slugPart(hook.id, "hook"),
-            slugPart(voice.id, "voice"),
-            slugPart(language, "lang"),
-            slugPart(ctaOverlay.id, "cta"),
-          ].join("_");
+          for (const captionPreset of captionAxis) {
+            if (cappedCandidates.length >= maxVariants) break outer;
+            const index = cappedCandidates.length + 1;
+            const idParts = [
+              `v${String(index).padStart(3, "0")}`,
+              slugPart(hook.id, "hook"),
+              slugPart(voice.id, "voice"),
+              slugPart(language, "lang"),
+              slugPart(ctaOverlay.id, "cta"),
+            ];
+            if (captionPreset) idParts.push(slugPart(captionPreset, "cap"));
+            const id = idParts.join("_");
 
-          const label = [hook.label, voice.label, language.toUpperCase(), ctaOverlay.label].join(" × ");
-          cappedCandidates.push({
-            id,
-            index,
-            label,
-            hook: { ...hook },
-            voice: { ...voice },
-            language,
-            ctaOverlay: { ...ctaOverlay },
-            shots: cloneAndSubstituteShots(baseShots, hook, language, ctaOverlay),
-            estimatedCostUsd: estimatedUnitCostUsd,
-          });
+            const labelParts = [hook.label, voice.label, language.toUpperCase(), ctaOverlay.label];
+            if (captionPreset) labelParts.push(captionPreset);
+            const label = labelParts.join(" × ");
+
+            cappedCandidates.push({
+              id,
+              index,
+              label,
+              hook: { ...hook },
+              voice: { ...voice },
+              language,
+              ctaOverlay: { ...ctaOverlay },
+              ...(captionPreset ? { captionPreset } : {}),
+              ...(overlayPreset ? { overlayPreset } : {}),
+              shots: cloneAndSubstituteShots(baseShots, hook, language, ctaOverlay),
+              estimatedCostUsd: estimatedUnitCostUsd,
+            });
+          }
         }
       }
     }
@@ -475,6 +523,8 @@ export function compileVariantMatrix(input: VariantMatrixInput): VariantMatrixPl
     maxVariants,
     estimatedUnitCostUsd,
     maxBudgetUsd,
+    ...(overlayPreset ? { overlayPreset } : {}),
+    ...(explicitCaptionPresets.length > 0 ? { captionPresets: explicitCaptionPresets } : {}),
     budgetExceeded,
     budgetGate: {
       status: gateStatus,
@@ -500,6 +550,7 @@ export function compileVariantMatrix(input: VariantMatrixInput): VariantMatrixPl
         voices: voices.length,
         languages: languages.length,
         ctaOverlays: ctaOverlays.length,
+        ...(explicitCaptionPresets.length > 0 ? { captionPresets: explicitCaptionPresets.length } : {}),
       },
       axisBreakdown: countAxisBreakdown(variants),
     },

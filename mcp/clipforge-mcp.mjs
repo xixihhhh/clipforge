@@ -803,6 +803,8 @@ const TOOLS = [
         captionPresets: { type: "array", items: { type: "string", enum: CAPTION_PRESETS }, description: "可选字幕样式变体列表" },
         overlayPreset: { type: "string", enum: OVERLAY_PRESET_IDS, description: "可选代码渲染电商信息卡预设（见 clipforge_list_ecommerce_overlay_presets）" },
         budgetCapUsd: { type: "number", minimum: 0, description: "本次矩阵编译的最高预算上限（USD）；超预算时在干跑/提交前拦截" },
+        budgetStrategy: { type: "string", enum: ["prune", "reject"], description: "超预算策略：prune（默认，裁剪至预算内）或 reject（直接拒绝执行）" },
+        estimatedUnitCostUsd: { type: "number", minimum: 0, description: "单条变体预估费用（USD，默认 0.15）" },
         maxVariants: { type: "integer", minimum: 1, maximum: 64, description: "最大编译变体数上限（防笛卡尔积过大）" },
         dryRun: { type: "boolean", description: "默认 true：只编译矩阵并返回变体清单与预估费用，不写库不渲染；明确确认后再设 false" },
         wait: { type: "boolean", description: "dryRun=false 时是否阻塞等待，默认 false（返回任务/批次 ID）" },
@@ -1559,24 +1561,39 @@ async function handleCompileVariantMatrix(args) {
   if (Array.isArray(args.voices) && args.voices.length > 0) body.voices = args.voices.map((v) => String(v).trim()).filter(Boolean);
   if (Array.isArray(args.languages) && args.languages.length > 0) body.languages = args.languages.map((v) => String(v).trim()).filter(Boolean);
   if (Array.isArray(args.ctas) && args.ctas.length > 0) body.ctas = args.ctas.map((v) => String(v).trim()).filter(Boolean);
+  if (Array.isArray(args.ctaOverlays) && args.ctaOverlays.length > 0) body.ctaOverlays = args.ctaOverlays;
   if (Array.isArray(args.captionPresets) && args.captionPresets.length > 0) {
     body.captionPresets = args.captionPresets.filter((v) => CAPTION_PRESETS.includes(v));
   }
   if (OVERLAY_PRESET_IDS.includes(args.overlayPreset)) body.overlayPreset = args.overlayPreset;
   if (Number.isFinite(args.budgetCapUsd) && Number(args.budgetCapUsd) >= 0) body.budgetCapUsd = Number(args.budgetCapUsd);
+  if (Number.isFinite(args.maxBudgetUsd) && Number(args.maxBudgetUsd) >= 0) body.maxBudgetUsd = Number(args.maxBudgetUsd);
+  if (args.budgetStrategy === "prune" || args.budgetStrategy === "reject") body.budgetStrategy = args.budgetStrategy;
+  if (Number.isFinite(args.estimatedUnitCostUsd) && Number(args.estimatedUnitCostUsd) >= 0) {
+    body.estimatedUnitCostUsd = Number(args.estimatedUnitCostUsd);
+  }
   if (Number.isInteger(args.maxVariants) && Number(args.maxVariants) >= 1) body.maxVariants = Number(args.maxVariants);
   if (typeof args.wait === "boolean") body.wait = args.wait;
   if (LLM.baseUrl && LLM.apiKey && LLM.model) body.llmConfig = LLM;
 
   const res = await api(`/api/project/${encodeURIComponent(projectId)}/variant-matrix`, { method: "POST", body });
+  const executed = res.executed === true;
+  const queuedJobs = Array.isArray(res.queuedJobs) ? res.queuedJobs : [];
+  const mode = typeof res.mode === "string" ? res.mode : (dryRun ? "dry_run" : executed ? "queued" : "plan_only");
+  const next = dryRun
+    ? "当前为 dryRun 预演，未渲染未扣费。确认变体数量与预算上限后，传 dryRun: false 正式执行。"
+    : executed && queuedJobs.length > 0
+      ? `已实际入队 ${queuedJobs.length} 条变体合成任务（见 queuedJobs[].compositionId）；可用 clipforge_get_video 或导出页查看每条变体产出。`
+      : `仅完成变体矩阵编译（mode=${mode}，未启动任何渲染任务${res.executionNotice ? `：${res.executionNotice}` : ""}）。请先确认项目已生成素材后再执行。`;
   return ok({
-    ok: res.ok !== false,
+    ok: res.ok !== false && res.success !== false,
     projectId,
     dryRun,
+    executed,
+    mode,
+    queuedJobs,
     ...res,
-    next: dryRun
-      ? "当前为 dryRun 预演，未渲染未扣费。确认变体数量与预算上限后，传 dryRun: false 正式执行。"
-      : "变体矩阵已提交执行；可用 clipforge_get_video 或任务中心查看每条变体产出。",
+    next,
   });
 }
 

@@ -234,4 +234,98 @@ describe("POST /api/project/[id]/variant-matrix", () => {
     const res = await variantMatrixRoute(req, { params: Promise.resolve({ id: "bad!id" }) });
     expect(res.status).toBe(400);
   });
+
+  it("enforces MCP aliases budgetCapUsd & ctas plus captionPresets & overlayPreset", async () => {
+    const req = new NextRequest("http://localhost/api/project/proj-mcp/variant-matrix", {
+      method: "POST",
+      headers: { "content-type": "application/json", "accept-language": "en-US" },
+      body: JSON.stringify({
+        shots: BASE_SHOTS,
+        hooks: ["Hook 1", "Hook 2"],
+        ctas: ["Buy Now", "Save 30%"],
+        captionPresets: ["standard", "bold"],
+        overlayPreset: "price-drop",
+        estimatedUnitCostUsd: 0.5,
+        budgetCapUsd: 1.5,
+        dryRun: true,
+      }),
+    });
+
+    const res = await variantMatrixRoute(req, { params: Promise.resolve({ id: "proj-mcp" }) });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.success).toBe(true);
+    expect(data.executed).toBe(false);
+    expect(data.mode).toBe("dry_run");
+    expect(data.queuedJobs).toEqual([]);
+    // 2 hooks × 2 ctas × 2 captionPresets = 8 requested ($4.00) -> pruned to 3 ($1.50) by budgetCapUsd
+    expect(data.budgetExceeded).toBe(true);
+    expect(data.plan.maxBudgetUsd).toBe(1.5);
+    expect(data.plan.summary.cartesianTotal).toBe(8);
+    expect(data.plan.summary.totalVariants).toBe(3);
+    expect(data.plan.overlayPreset).toBe("price-drop");
+    expect(data.plan.variants[0].captionPreset).toBe("standard");
+    expect(data.plan.variants[0].overlayPreset).toBe("price-drop");
+    expect(data.plan.variants[0].ctaOverlay.text).toBe("Buy Now");
+  });
+
+  it("refuses dryRun=false over budgetCapUsd with budgetStrategy='reject'", async () => {
+    const req = new NextRequest("http://localhost/api/project/proj-mcp/variant-matrix", {
+      method: "POST",
+      headers: { "content-type": "application/json", "accept-language": "en-US" },
+      body: JSON.stringify({
+        shots: BASE_SHOTS,
+        hooks: ["Hook 1", "Hook 2"],
+        ctas: ["Buy Now", "Save 30%"],
+        estimatedUnitCostUsd: 1.0,
+        budgetCapUsd: 2.0,
+        budgetStrategy: "reject",
+        dryRun: false,
+      }),
+    });
+    const res = await variantMatrixRoute(req, { params: Promise.resolve({ id: "proj-mcp" }) });
+    expect(res.status).toBe(422);
+    const data = await res.json();
+    expect(data.executed).toBe(false);
+    expect(data.mode).toBe("refused");
+    expect(data.queuedJobs).toEqual([]);
+  });
+
+  it("reports honest plan_only (executed: false) when dryRun=false uses inline shots", async () => {
+    const req = new NextRequest("http://localhost/api/project/proj-inline/variant-matrix", {
+      method: "POST",
+      headers: { "content-type": "application/json", "accept-language": "en-US" },
+      body: JSON.stringify({
+        shots: BASE_SHOTS,
+        hooks: ["Hook 1"],
+        ctas: ["Shop Now"],
+        dryRun: false,
+      }),
+    });
+    const res = await variantMatrixRoute(req, { params: Promise.resolve({ id: "proj-inline" }) });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.success).toBe(true);
+    expect(data.dryRun).toBe(false);
+    expect(data.executed).toBe(false);
+    expect(data.mode).toBe("plan_only");
+    expect(data.queuedJobs).toEqual([]);
+    expect(data.executionNotice).toBeTruthy();
+  });
+
+  it("rejects invalid captionPresets or overlayPreset values", async () => {
+    const badCaption = new NextRequest("http://localhost/api/project/proj-1/variant-matrix", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ shots: BASE_SHOTS, captionPresets: ["nonexistent"] }),
+    });
+    expect((await variantMatrixRoute(badCaption, { params: Promise.resolve({ id: "proj-1" }) })).status).toBe(400);
+
+    const badOverlay = new NextRequest("http://localhost/api/project/proj-1/variant-matrix", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ shots: BASE_SHOTS, overlayPreset: "bad-preset" }),
+    });
+    expect((await variantMatrixRoute(badOverlay, { params: Promise.resolve({ id: "proj-1" }) })).status).toBe(400);
+  });
 });
