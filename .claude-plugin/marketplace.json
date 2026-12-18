@@ -8,13 +8,13 @@
     {
       "name": "clipforge",
       "source": "./skills",
-      "description": "AI short-video & e-commerce production: turn a topic or product link into finished vertical videos, N×M A/B variant matrices, code-rendered overlay cards, and editable Jianying/CapCut drafts — keyless by default. Installs clipforge-video + script-judges skills and clipforge-mcp v0.2.0 (34 tools incl. compile_variant_matrix, export_jianying_draft, probe_video_relay, list_ecommerce_overlay_presets). 一句话/商品链接直接出带货短视频、变体矩阵与剪映草稿。",
+      "description": "AI short-video & e-commerce production: turn a topic or product link into finished vertical videos, N×M A/B variant matrices, code-rendered overlay cards, shot-manifest.json v1.0, and editable Jianying/CapCut drafts — keyless by default. Installs clipforge-video + script-judges skills and clipforge-mcp v0.2.0 (36 tools incl. compile_variant_matrix, export_jianying_draft, probe_video_relay, list_ecommerce_overlay_presets, export_shot_manifest, import_shot_manifest). 一句话/商品链接直接出带货短视频、变体矩阵与剪映草稿。",
       "version": "0.12.0",
       "author": { "name": "xixihhhh" },
       "homepage": "https://github.com/xixihhhh/clipforge",
       "license": "AGPL-3.0-only",
       "category": "media",
-      "tags": ["video", "ai-video", "short-video", "tiktok", "douyin", "ecommerce", "variant-matrix", "jianying", "capcut", "ffmpeg", "mcp"],
+      "tags": ["video", "ai-video", "short-video", "tiktok", "douyin", "ecommerce", "variant-matrix", "jianying", "capcut", "shot-manifest", "ffmpeg", "mcp"],
       "strict": false,
       "skills": ["./clipforge-video", "./script-judges"],
       "mcpServers": {

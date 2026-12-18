@@ -1,0 +1,117 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": { "title": "Load Wan 2.2 VACE FP8 Model" },
+    "inputs": {
+      "unet_name": "wan2.2_i2v_vace_14b_fp8_e4m3fn.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Load UMT5-XXL Text Encoder (FP8)" },
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": { "title": "Load Wan Video VAE" },
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Hero Product Reference Image (Locked)" },
+    "inputs": {
+      "image": "{{IMAGE}}"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Scene / First Frame Context Image" },
+    "inputs": {
+      "image": "{{SCENE_IMAGE}}"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Positive Prompt" },
+    "inputs": {
+      "clip": ["2", 0],
+      "text": "{{PROMPT}}"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Negative Prompt" },
+    "inputs": {
+      "clip": ["2", 0],
+      "text": "{{NEGATIVE_PROMPT}}"
+    }
+  },
+  "8": {
+    "class_type": "WanVaceToVideo",
+    "_meta": { "title": "Wan 2.2 + VACE Reference-Locked Conditioning" },
+    "inputs": {
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "vae": ["3", 0],
+      "reference_image": ["4", 0],
+      "control_video": ["5", 0],
+      "width": "{{WIDTH}}",
+      "height": "{{HEIGHT}}",
+      "length": "{{FRAMES}}",
+      "batch_size": 1,
+      "strength": "{{STRENGTH}}"
+    }
+  },
+  "9": {
+    "class_type": "ModelSamplingSD3",
+    "_meta": { "title": "Wan Flow Shift" },
+    "inputs": {
+      "model": ["1", 0],
+      "shift": 5.0
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "_meta": { "title": "Wan 2.2 VACE Sampler" },
+    "inputs": {
+      "model": ["9", 0],
+      "positive": ["8", 0],
+      "negative": ["8", 1],
+      "latent_image": ["8", 2],
+      "seed": "{{SEED}}",
+      "steps": "{{STEPS}}",
+      "cfg": "{{CFG}}",
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Decode Video Frames" },
+    "inputs": {
+      "samples": ["10", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "12": {
+    "class_type": "VHS_VideoCombine",
+    "_meta": { "title": "Export MP4 Product Video" },
+    "inputs": {
+      "images": ["11", 0],
+      "frame_rate": "{{FPS}}",
+      "loop_count": 0,
+      "filename_prefix": "{{FILENAME_PREFIX}}",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "save_output": true
+    }
+  }
+}

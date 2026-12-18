@@ -38,7 +38,8 @@ const ASPECT_RATIOS = ["9:16", "16:9", "1:1"]; // 9:16 portrait (Douyin/Kuaishou
 const QUALITY_PRESETS = ["fast", "standard", "hd"]; // maps to real FFmpeg encoding: resolution + x264 preset + crf
 const CAPTION_PRESETS = ["standard", "bold", "minimal", "karaoke"]; // caption style presets (mirrors src/lib/caption-presets.ts)
 
-// Deterministic code-rendered e-commerce overlay card presets (v0.12.0 — zero AI text hallucination)
+// Deterministic code-rendered e-commerce overlay card presets (10 presets — zero AI text hallucination,
+// supporting kinetic entrance animations slide-up/pop-in/fade and optional 3-layer foreground depth matte)
 const ECOMMERCE_OVERLAY_PRESETS = [
   {
     id: "price-drop",
@@ -46,34 +47,42 @@ const ECOMMERCE_OVERLAY_PRESETS = [
     zhName: "价格直降 / 划线锚点卡",
     description: "Strikethrough original price → bold promo price + discount pill; positioned inside vertical platform safe zones.",
     safeZone: "lower-left",
-    fields: ["originalPrice", "promoPrice", "currency", "badgeText", "productTitle"],
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: true,
+    fields: ["originalPrice", "promoPrice", "currency", "discountBadge", "label"],
     bestFor: ["flash-sale", "promo-hook", "price-anchor"],
   },
   {
     id: "spec-bullets",
     name: "Spec Bullets / Selling-Point Stack",
     zhName: "核心参数 / 卖点清单卡",
-    description: "3–4 high-contrast bullet rows highlighting measurable specs (ingredients, battery, fabric, certifications) with zero garbled AI text.",
+    description: "3 high-contrast bullet rows highlighting measurable specs (ingredients, battery, fabric, certifications) with zero garbled AI text.",
     safeZone: "upper-mid",
-    fields: ["heading", "bullets", "highlightIndex"],
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: true,
+    fields: ["title", "bullets", "accentColor"],
     bestFor: ["3c-tech", "skincare-ingredients", "comparison"],
   },
   {
     id: "before-after",
     name: "Before / After Comparison Split",
     zhName: "前后对比标签卡",
-    description: "Clean labeled Before / After split header + delta metric callout; pairs with product-fidelity shots and ad-law safe wording.",
+    description: "Clean labeled Before / After dual-pill header; pairs with product-fidelity shots and ad-law safe wording.",
     safeZone: "top-split",
-    fields: ["beforeLabel", "afterLabel", "deltaText", "disclaimer"],
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: false,
+    fields: ["beforeLabel", "afterLabel", "accentColor"],
     bestFor: ["home-cleaning", "beauty-texture", "workflow-speedup"],
   },
   {
     id: "countdown-bar",
     name: "Countdown / Window Progress Bar",
     zhName: "限时进度条 / 倒计时卡",
-    description: "Deterministic stepped countdown or offer-window bar; pairs with ClipForge soft-urgency compliance checks (no fabricated scarcity).",
+    description: "Deterministic stepped offer-window bar; pairs with ClipForge compliance checks (no fabricated scarcity).",
     safeZone: "top-banner",
-    fields: ["label", "remainingSec", "progressPct", "accentColor"],
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: false,
+    fields: ["label", "timerText", "progress", "accentColor"],
     bestFor: ["live-promo", "campaign-window", "bundle-deal"],
   },
   {
@@ -82,15 +91,73 @@ const ECOMMERCE_OVERLAY_PRESETS = [
     zhName: "底部安全区购买胶囊",
     description: "High-contrast floating call-to-action pill anchored above Douyin / TikTok / Reels bottom caption & UI chrome.",
     safeZone: "bottom-safe",
-    fields: ["ctaText", "subText", "arrow", "accentColor"],
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: false,
+    fields: ["text", "subtext", "platform", "accentColor"],
     bestFor: ["cart-prompt", "end-card", "dual-cta-70pct"],
+  },
+  {
+    id: "price-drop-slam",
+    name: "Price Drop Slam Card",
+    zhName: "价格暴击 / 划线冲击卡",
+    description: "Bold strike-through ¥999 → ¥99 slam card engineered for kinetic entrance and 3-layer foreground depth matte behind presenter shoulders.",
+    safeZone: "center",
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: true,
+    fields: ["originalPrice", "promoPrice", "currency", "slamTag", "subtitle", "accentColor"],
+    bestFor: ["3-layer-depth-matte", "price-shock-hook", "factory-direct"],
+  },
+  {
+    id: "live-comment-box",
+    name: "Live UGC Comment Reply Bubble",
+    zhName: "真实评论区回复气泡",
+    description: "Authentic TikTok/Douyin comment-reply bubble ('Reply to @user') for high-retention 0–3s UGC objection-answering hooks.",
+    safeZone: "top-left",
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: false,
+    fields: ["author", "comment", "replyLabel", "avatarInitials", "platform", "accentColor"],
+    bestFor: ["ugc-reply-hook", "objection-handling", "social-proof"],
+  },
+  {
+    id: "ticking-checklist",
+    name: "Ticking 3-Bullet Checklist",
+    zhName: "三步勾选卖点清单",
+    description: "3-bullet checked selling points card with completion progress badge (e.g. 3/3 CHECKED) for rapid proof stacks.",
+    safeZone: "top-left",
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: true,
+    fields: ["title", "items", "checkedCount", "badge", "accentColor"],
+    bestFor: ["beat-synced-proof", "3-reasons-hook", "spec-verification"],
+  },
+  {
+    id: "tactile-receipt",
+    name: "Tactile Value Receipt",
+    zhName: "编辑风纸质价值小票",
+    description: "Editorial serrated paper receipt card showing itemized price/value breakdown and transparent savings.",
+    safeZone: "center",
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: true,
+    fields: ["header", "items", "totalLabel", "totalValue", "footer", "accentColor"],
+    bestFor: ["bundle-value-stack", "transparent-pricing", "de-influencing"],
+  },
+  {
+    id: "before-after-wipe",
+    name: "Before / After Split Wipe Header",
+    zhName: "前后划屏对比标尺",
+    description: "Split comparison badge header with central wipe chevrons and optional metric badge for transformation hooks.",
+    safeZone: "top-center",
+    animations: ["none", "slide-up", "pop-in", "fade"],
+    depthMatteCompatible: false,
+    fields: ["beforeLabel", "afterLabel", "splitPct", "metricBadge", "accentColor"],
+    bestFor: ["before-after-demo", "cleaning-test", "color-grade-compare"],
   },
 ];
 const OVERLAY_PRESET_IDS = ECOMMERCE_OVERLAY_PRESETS.map((p) => p.id);
+const OVERLAY_ANIMATIONS = ["none", "slide-up", "pop-in", "fade"];
 
 // Unified cross-repo shot-manifest.json v1.0 specification (hotclip ↔ ai-short-drama-skill / Dramake ↔ clipforge)
 const SHOT_MANIFEST_V1_SPEC = {
-  schemaVersion: "1.0",
+  schema_version: "1.0",
   fileName: "shot-manifest.json",
   interoperableRepos: [
     "xixihhhh/hotclip",
@@ -98,31 +165,33 @@ const SHOT_MANIFEST_V1_SPEC = {
     "xixihhhh/clipforge",
   ],
   description:
-    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, camera plans, and code-rendered overlay cards across HotClip, Dramake, and ClipForge without local absolute paths.",
+    "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, prompts, and hooks across HotClip, Dramake, and ClipForge without local absolute paths.",
   topLevelFields: {
-    schemaVersion: 'Literal "1.0"',
-    sourceRepo: '"hotclip" | "dramake" | "clipforge" | string',
-    projectId: "Optional source project identifier",
-    title: "Human-readable cut or episode title",
-    aspectRatio: '"9:16" | "16:9" | "1:1" | "3:4"',
+    schema_version: 'Literal "1.0"',
+    source_tool: '"clipforge" | "hotclip" | "dramake"',
     fps: "Nominal timeline frame rate (default 30)",
-    language: 'ISO language code (e.g. "zh", "en", "ja", "ko", "es", "fr", "de")',
+    aspect_ratio: '"9:16" | "16:9" | "1:1" | "3:4"',
+    tracks: "Array of track entries ({ id, kind: video|audio|voiceover|bgm|subtitle|overlay, name?, uri? })",
     shots: "Ordered array of shot entries",
+    project_id: "Optional source project identifier",
+    title: "Human-readable cut or episode title",
+    created_at: "Optional ISO-8601 timestamp",
   },
   shotFields: {
-    shotId: "1-based integer shot index",
-    startSec: "Shot start time on the output timeline (seconds)",
-    endSec: "Shot end time on the output timeline (seconds)",
-    durationSec: "Shot duration (seconds)",
-    voiceover: "Spoken line for TTS / native-audio dialogue / captions",
-    speaker: "Optional character or presenter id for multi-voice casting",
-    visualPrompt: "Visible-action description or generation prompt",
-    cameraPreset: "Optional ClipForge camera preset id",
-    assetRef: "Relative filename or portable URI (never a host-local absolute path)",
-    audioMode: '"tts" | "native" | "source" | "silent"',
-    overlayPreset: OVERLAY_PRESET_IDS.join(" | ") + " | null",
-    overlayData: "Structured key/value fields consumed by the selected code-rendered overlay card",
-    transition: '"cut" | "fade" | "chain"',
+    id: 'Stable shot string ID (e.g. "shot-001")',
+    title: "Shot title or visual summary",
+    source_uri: "Portable URI (/api/files/..., https://...) or empty string",
+    source_in_s: "Source clip in-point (seconds)",
+    source_out_s: "Source clip out-point (seconds)",
+    timeline_in_s: "Timeline start time (seconds)",
+    timeline_out_s: "Timeline end time (seconds)",
+    speed: "Playback speed multiplier (> 0, default 1)",
+    transition_in: '"cut" | "fade" | "ai_start_end" | "ai_reference" | null',
+    transition_out: '"cut" | "fade" | "ai_start_end" | "ai_reference" | null',
+    prompt: "Optional visual generation prompt or null",
+    hook: "Optional opening hook text or null",
+    score: "Optional viral/quality score number or null",
+    subtitles: "Array of { start_s, end_s, text, speaker?, language? }",
   },
 };
 
@@ -147,6 +216,9 @@ function composeBody(args) {
   if (args.productCard === true) body.productCard = true; // product card overlay (only applies when product image exists)
   if (args.aiDisclosure === false) body.aigcBadge = false; // opt OUT of the default-on visible AIGC badge
   if (typeof args.ctaText === "string" && args.ctaText.trim()) body.ctaText = args.ctaText.trim(); // end-card purchase CTA
+  if (OVERLAY_PRESET_IDS.includes(args.overlayPreset)) body.overlayPreset = args.overlayPreset; // code-rendered e-commerce overlay card
+  if (args.ecommerceOverlay && typeof args.ecommerceOverlay === "object") body.ecommerceOverlay = args.ecommerceOverlay;
+  if (typeof args.platform === "string" && args.platform.trim()) body.platform = args.platform.trim();
   return body;
 }
 
@@ -215,6 +287,19 @@ const OUTPUT_OPTION_PROPS = {
   ctaText: {
     type: "string",
     description: "片尾购买 CTA 文案（如「👇 点击下方小黄车下单」），不传则不加片尾 CTA",
+  },
+  overlayPreset: {
+    type: "string",
+    enum: OVERLAY_PRESET_IDS,
+    description: "可选 10 款代码渲染电商信息卡预设（price-drop / spec-bullets / before-after / countdown-bar / cta-pill / price-drop-slam / live-comment-box / ticking-checklist / tactile-receipt / before-after-wipe），支持动效与安全区防遮挡",
+  },
+  ecommerceOverlay: {
+    type: "object",
+    description: "可选自定义电商信息卡配置（如 { type: 'price-drop-slam', originalPrice: '999', promoPrice: '99', animation: 'slide-up', layer: 'behind-subject', startSec: 1, endSec: 5 }）",
+  },
+  platform: {
+    type: "string",
+    description: "可选目标平台安全区（tiktok / douyin / reels / shorts / xiaohongshu），用于电商信息卡防遮挡定位",
   },
 };
 
@@ -803,6 +888,8 @@ const TOOLS = [
         captionPresets: { type: "array", items: { type: "string", enum: CAPTION_PRESETS }, description: "可选字幕样式变体列表" },
         overlayPreset: { type: "string", enum: OVERLAY_PRESET_IDS, description: "可选代码渲染电商信息卡预设（见 clipforge_list_ecommerce_overlay_presets）" },
         budgetCapUsd: { type: "number", minimum: 0, description: "本次矩阵编译的最高预算上限（USD）；超预算时在干跑/提交前拦截" },
+        budgetStrategy: { type: "string", enum: ["prune", "reject"], description: "超预算策略：prune（默认，裁剪至预算内）或 reject（直接拒绝执行）" },
+        estimatedUnitCostUsd: { type: "number", minimum: 0, description: "单条变体预估费用（USD，默认 0.15）" },
         maxVariants: { type: "integer", minimum: 1, maximum: 64, description: "最大编译变体数上限（防笛卡尔积过大）" },
         dryRun: { type: "boolean", description: "默认 true：只编译矩阵并返回变体清单与预估费用，不写库不渲染；明确确认后再设 false" },
         wait: { type: "boolean", description: "dryRun=false 时是否阻塞等待，默认 false（返回任务/批次 ID）" },
@@ -850,20 +937,164 @@ const TOOLS = [
   {
     name: "clipforge_list_ecommerce_overlay_presets",
     description:
-      "返回 ClipForge v0.12.0 的 5 款确定性代码渲染电商信息卡预设（price-drop / spec-bullets / before-after / countdown-bar / cta-pill）以及跨仓库统一的 shot-manifest.json v1.0 协议规范（hotclip ↔ Dramake ↔ clipforge）。纯本地元数据工具，无需网络请求，不需要 LLM。",
+      "返回 ClipForge 的 10 款确定性代码渲染电商信息卡预设（含 5 款动效新卡：price-drop-slam / live-comment-box / ticking-checklist / tactile-receipt / before-after-wipe，支持 slide-up/pop-in/fade 入场动效与三层前景景深遮罩）以及跨仓库统一的 shot-manifest.json v1.0 协议规范。纯本地元数据工具，无需网络请求，不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
         presetId: {
           type: "string",
           enum: OVERLAY_PRESET_IDS,
-          description: "可选：只查询其中某一个预设的详情；缺省返回全部 5 款预设",
+          description: "可选：只查询其中某一个预设的详情；缺省返回全部 10 款预设",
         },
         includeManifestSpec: {
           type: "boolean",
           description: "是否在返回结果中附带 shot-manifest.json v1.0 完整规范，默认 true",
         },
       },
+    },
+  },
+  {
+    name: "clipforge_export_review_page",
+    description:
+      "导出自包含离线 9:16 手机框审片页（review.html）：内置抖音/TikTok/小红书/Reels/Shorts 安全区开关、QC 与 GB45438 合规徽章、分镜跳转列表与点击画面标柱生成可复制 Claude Code / clipforge-mcp 修订补丁。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "可选指定成功合成 ID，默认最新一次成片" },
+        platform: {
+          type: "string",
+          enum: ["douyin", "tiktok", "xiaohongshu", "reels", "shorts", "off"],
+          description: "默认开启的平台安全区叠加层，默认 douyin",
+        },
+        videoSrc: { type: "string", description: "可选覆盖离线 HTML 内的视频地址（如 ./final.mp4）" },
+        save: { type: "boolean", description: "是否同时把离线 review-*.html 保存到项目 uploads 目录，默认 true" },
+        includeQc: { type: "boolean", description: "是否在审片页头部附带实时 FFmpeg 视频 QC 检查结果，默认 false" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_render_viral_dna",
+    description:
+      "把结构化爆款拆解数据（含 6 类镜头模态、钩子心理学、每 10 秒切镜率/BPM、光影运镜与反推提示词）渲染为高信息密度 VIDEO.md，并同步转换为 shot-manifest.json v1.0 与可选 Seedance 2.5 / MiniMax H3 / Wan VACE 去原人物/去原品牌控制视频提取计划。纯本地零费用工具，无需网络与 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "爆款拆解标题" },
+        sourceUrl: { type: "string", description: "可选原视频链接" },
+        platform: { type: "string", description: "目标平台（douyin / tiktok / xiaohongshu / reels / shorts）" },
+        aspectRatio: { type: "string", description: "画幅，默认 9:16" },
+        fps: { type: "number", minimum: 1, maximum: 240, description: "帧率，默认 30" },
+        productCategory: { type: "string", description: "商品品类" },
+        hook: { type: "object", description: "钩子心理学分析（psychology[], hookWindowSec, visualHook, audioHook, textHook, retentionMechanism）" },
+        audioProfile: { type: "object", description: "音频与节奏画像（voiceStyle, bgmMood, bgmBpm, sfxCues）" },
+        shots: {
+          type: "array",
+          description: "分镜数组（每镜含 startSec, endSec, modality, role, visualSummary, reversePrompt, cameraLighting 等）",
+          items: { type: "object" },
+        },
+        targetEngine: {
+          type: "string",
+          enum: ["seedance-2.5", "minimax-h3", "wan-vace"],
+          description: "可选：附带生成目标视频模型的 Depth (Video Depth Anything) / OpenPose (DWPose) / Canny 控制流提取计划",
+        },
+        sourceVideoUri: { type: "string", description: "传入 targetEngine 时用于控制流提取的源视频路径/URI" },
+        brandProductImageUri: { type: "string", description: "可选：替换为我方品牌商品参考图" },
+        replacementActorImageUri: { type: "string", description: "可选：替换为我方出镜人参考图（杜绝泄露原演员脸部）" },
+      },
+      required: ["title", "shots"],
+    },
+  },
+  {
+    name: "clipforge_beat_sync_plan",
+    description:
+      "零 AI 费用 BGM 踩点自动剪辑规划器：把分镜切点/贴片入场时间或分镜时长数组吸附到最近强节拍（默认 ±0.25s 容差），严格保证最短镜头时长与单调递增时间戳。支持传入实测节拍列表或按 BPM 生成节拍网格。纯本地工具，无需网络与 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        cuts: {
+          type: "array",
+          description: "待吸附的时间点数组（秒数或 { id, timeSec, kind: 'cut'|'overlay'|'hook'|'cta', locked }）",
+          items: {},
+        },
+        shotDurations: {
+          type: "array",
+          description: "可选替代 cuts：按分镜时长数组（秒）自动计算内部切点并输出踩点后分镜时长（总时长守恒）",
+          items: { type: "number" },
+        },
+        beats: {
+          type: "array",
+          description: "节拍时间点数组（秒数或 { timeSec, strength, isDownbeat }）",
+          items: {},
+        },
+        bpm: { type: "number", minimum: 40, maximum: 240, description: "未传 beats 时可按 BPM 自动生成节拍网格" },
+        totalDurationSec: { type: "number", minimum: 0.5, description: "成片总时长（秒）" },
+        toleranceSec: { type: "number", minimum: 0.01, maximum: 2, description: "节拍吸附容差（秒，默认 0.25）" },
+        minShotDurationSec: { type: "number", minimum: 0.1, maximum: 10, description: "最短镜头保护时长（秒，默认 0.6）" },
+        minStrength: { type: "number", minimum: 0, maximum: 1, description: "最低节拍强度阈值（默认 0.2）" },
+      },
+    },
+  },
+  {
+    name: "clipforge_visual_critic_prompt",
+    description:
+      "成片后多模态 VLM 视觉质检提示词与缺陷自动修复路由器：对比 [原商品图, 成片接触表] 与平台安全区（douyin/tiktok/xiaohongshu/reels/shorts）；若传入 vlmResponse，立即把 5 类缺陷分流为 $0 坐标重排补丁（overlay_covers_face / overlay_covers_product / safe_zone_breach / caption_clipped）与有界重生成修复建议（product_label_morph → video-repair-plan）。纯本地工具，无需网络与 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        platform: {
+          type: "string",
+          enum: ["douyin", "tiktok", "xiaohongshu", "reels", "shorts"],
+          description: "目标平台安全区，默认 douyin",
+        },
+        originalProductPhotoUri: { type: "string", description: "商品原图路径或 URI（Image 1）" },
+        renderedContactSheetUri: { type: "string", description: "成片接触表路径或 URI（Image 2）" },
+        projectId: { type: "string", description: "可选项目 ID（用于生成 /api/project/<id>/repair 修复接口建议）" },
+        productName: { type: "string", description: "可选商品名称" },
+        width: { type: "number", description: "成片宽 px（缺省按平台规范）" },
+        height: { type: "number", description: "成片高 px（缺省按平台规范）" },
+        durationSec: { type: "number", description: "可选成片总时长（秒，用于计算有界修复窗）" },
+        frameTimes: { type: "array", items: { type: "number" }, description: "可选接触表各格采样时间戳（秒）" },
+        overlays: { type: "array", items: { type: "object" }, description: "可选当前贴片坐标列表（{ id, type, x, y, width, height }）" },
+        locale: { type: "string", enum: ["zh", "en"], description: "提示词语言，默认 en" },
+        vlmResponse: {
+          type: ["string", "object"],
+          description: "可选：把 VLM 返回的 JSON 文本或对象直接喂回此处，立即解析并输出 $0 自动重排补丁与有界修复建议",
+        },
+      },
+    },
+  },
+  {
+    name: "clipforge_export_shot_manifest",
+    description:
+      "把项目的当前选中脚本分镜与关联素材导出为跨仓库统一 shot-manifest.json v1.0（支持 HotClip / Dramake / ClipForge 互通，无本机绝对路径）。只读操作，不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        scriptId: { type: "string", description: "可选脚本变体 ID；省略时使用当前选中/最新脚本" },
+        fps: { type: "number", minimum: 1, maximum: 240, description: "可选时间线帧率，默认 30" },
+        aspectRatio: { type: "string", enum: ASPECT_RATIOS, description: "可选画幅覆盖，默认取最近一次成片或 9:16" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_import_shot_manifest",
+    description:
+      "把跨仓库 shot-manifest.json v1.0（来自 HotClip、Dramake 或 ClipForge）校验并导入为项目的新选中脚本分镜，同时自动关联便携式素材 URI（/api/files/... 或 https://...）。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        manifest: {
+          type: ["object", "string"],
+          description: "符合 schema_version='1.0' 的 shot-manifest.json 对象或 JSON 字符串",
+        },
+        title: { type: "string", description: "可选导入后的脚本标题覆盖" },
+      },
+      required: ["projectId", "manifest"],
     },
   },
 ];
@@ -1559,24 +1790,39 @@ async function handleCompileVariantMatrix(args) {
   if (Array.isArray(args.voices) && args.voices.length > 0) body.voices = args.voices.map((v) => String(v).trim()).filter(Boolean);
   if (Array.isArray(args.languages) && args.languages.length > 0) body.languages = args.languages.map((v) => String(v).trim()).filter(Boolean);
   if (Array.isArray(args.ctas) && args.ctas.length > 0) body.ctas = args.ctas.map((v) => String(v).trim()).filter(Boolean);
+  if (Array.isArray(args.ctaOverlays) && args.ctaOverlays.length > 0) body.ctaOverlays = args.ctaOverlays;
   if (Array.isArray(args.captionPresets) && args.captionPresets.length > 0) {
     body.captionPresets = args.captionPresets.filter((v) => CAPTION_PRESETS.includes(v));
   }
   if (OVERLAY_PRESET_IDS.includes(args.overlayPreset)) body.overlayPreset = args.overlayPreset;
   if (Number.isFinite(args.budgetCapUsd) && Number(args.budgetCapUsd) >= 0) body.budgetCapUsd = Number(args.budgetCapUsd);
+  if (Number.isFinite(args.maxBudgetUsd) && Number(args.maxBudgetUsd) >= 0) body.maxBudgetUsd = Number(args.maxBudgetUsd);
+  if (args.budgetStrategy === "prune" || args.budgetStrategy === "reject") body.budgetStrategy = args.budgetStrategy;
+  if (Number.isFinite(args.estimatedUnitCostUsd) && Number(args.estimatedUnitCostUsd) >= 0) {
+    body.estimatedUnitCostUsd = Number(args.estimatedUnitCostUsd);
+  }
   if (Number.isInteger(args.maxVariants) && Number(args.maxVariants) >= 1) body.maxVariants = Number(args.maxVariants);
   if (typeof args.wait === "boolean") body.wait = args.wait;
   if (LLM.baseUrl && LLM.apiKey && LLM.model) body.llmConfig = LLM;
 
   const res = await api(`/api/project/${encodeURIComponent(projectId)}/variant-matrix`, { method: "POST", body });
+  const executed = res.executed === true;
+  const queuedJobs = Array.isArray(res.queuedJobs) ? res.queuedJobs : [];
+  const mode = typeof res.mode === "string" ? res.mode : (dryRun ? "dry_run" : executed ? "queued" : "plan_only");
+  const next = dryRun
+    ? "当前为 dryRun 预演，未渲染未扣费。确认变体数量与预算上限后，传 dryRun: false 正式执行。"
+    : executed && queuedJobs.length > 0
+      ? `已实际入队 ${queuedJobs.length} 条变体合成任务（见 queuedJobs[].compositionId）；可用 clipforge_get_video 或导出页查看每条变体产出。`
+      : `仅完成变体矩阵编译（mode=${mode}，未启动任何渲染任务${res.executionNotice ? `：${res.executionNotice}` : ""}）。请先确认项目已生成素材后再执行。`;
   return ok({
-    ok: res.ok !== false,
+    ok: res.ok !== false && res.success !== false,
     projectId,
     dryRun,
+    executed,
+    mode,
+    queuedJobs,
     ...res,
-    next: dryRun
-      ? "当前为 dryRun 预演，未渲染未扣费。确认变体数量与预算上限后，传 dryRun: false 正式执行。"
-      : "变体矩阵已提交执行；可用 clipforge_get_video 或任务中心查看每条变体产出。",
+    next,
   });
 }
 
@@ -1631,7 +1877,7 @@ async function handleProbeVideoRelay(args) {
   });
 }
 
-// Local metadata tool: 5 deterministic code-rendered e-commerce overlay presets + shot-manifest.json v1.0 spec
+// Local metadata tool: 10 deterministic code-rendered e-commerce overlay presets + shot-manifest.json v1.0 spec
 async function handleListEcommerceOverlayPresets(args) {
   const presetId = typeof args.presetId === "string" && args.presetId.trim() ? args.presetId.trim() : "";
   const presets = presetId ? ECOMMERCE_OVERLAY_PRESETS.filter((p) => p.id === presetId) : ECOMMERCE_OVERLAY_PRESETS;
@@ -1641,10 +1887,460 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.2.0",
+    version: "0.3.0",
     count: presets.length,
+    animations: OVERLAY_ANIMATIONS,
+    supportsForegroundDepthMatte: true,
     presets,
     ...(includeManifestSpec ? { shotManifestSpec: SHOT_MANIFEST_V1_SPEC } : {}),
+  });
+}
+
+// Offline 9:16 phone-frame review.html export
+async function handleExportReviewPage(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const body = {
+    platform: typeof args.platform === "string" && args.platform.trim() ? args.platform.trim() : "douyin",
+    save: args.save !== false,
+    includeHtml: false,
+    includeQc: args.includeQc === true,
+  };
+  if (typeof args.compositionId === "string" && args.compositionId.trim()) {
+    body.compositionId = args.compositionId.trim();
+  }
+  if (typeof args.videoSrc === "string" && args.videoSrc.trim()) {
+    body.videoSrc = args.videoSrc.trim();
+  }
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/review-html`, { method: "POST", body });
+  const reviewUrl = res.reviewUrl ? `${BASE_URL}${res.reviewUrl}` : `${BASE_URL}/api/project/${encodeURIComponent(projectId)}/review-html`;
+  return ok({
+    ok: res.ok !== false,
+    projectId,
+    compositionId: res.compositionId ?? null,
+    platform: res.platform ?? body.platform,
+    reviewUrl,
+    ...(res.filePath ? { filePath: res.filePath } : {}),
+    shotCount: res.shotCount ?? 0,
+    badges: res.badges ?? [],
+    sizeBytes: res.sizeBytes ?? 0,
+    next: "在浏览器打开 reviewUrl 或本地 filePath，即可在 9:16 手机框中切换平台安全区、跳转分镜并点击画面生成可复制给 Claude Code 的修订补丁。",
+  });
+}
+
+function mcpSafeZoneForPlatform(platform, width, height) {
+  const key = String(platform || "douyin").trim().toLowerCase();
+  const ratios = {
+    douyin: { top: 0.12, bottom: 0.26, left: 0.04, right: 0.16, w: 1080, h: 1920 },
+    tiktok: { top: 0.11, bottom: 0.24, left: 0.04, right: 0.16, w: 1080, h: 1920 },
+    xiaohongshu: { top: 0.10, bottom: 0.20, left: 0.04, right: 0.12, w: 1080, h: 1440 },
+    reels: { top: 0.10, bottom: 0.23, left: 0.04, right: 0.15, w: 1080, h: 1920 },
+    shorts: { top: 0.10, bottom: 0.22, left: 0.04, right: 0.15, w: 1080, h: 1920 },
+  };
+  const cfg = ratios[key] || ratios.tiktok;
+  const w = Number.isFinite(width) && width > 0 ? Math.round(width) : cfg.w;
+  const h = Number.isFinite(height) && height > 0 ? Math.round(height) : cfg.h;
+  const left = Math.round(w * cfg.left);
+  const right = Math.round(w * cfg.right);
+  const top = Math.round(h * cfg.top);
+  const bottom = Math.round(h * cfg.bottom);
+  return {
+    platform: Object.prototype.hasOwnProperty.call(ratios, key) ? key : "tiktok",
+    dimensions: { width: w, height: h },
+    safeZone: { left, top, right, bottom, width: Math.max(0, w - left - right), height: Math.max(0, h - top - bottom) },
+  };
+}
+
+// Local zero-cost forensic VIDEO.md + shot-manifest v1.0 + optional control-video extraction plan
+async function handleRenderViralDna(args) {
+  const title = String(args.title || "").trim();
+  if (!title) throw new Error("title 不能为空");
+  if (!Array.isArray(args.shots) || args.shots.length === 0) throw new Error("shots 必须是非空数组");
+
+  const round3 = (n) => Math.round(n * 1000) / 1000;
+  const validMods = new Set(["live_action", "ai_generated", "talking_avatar", "product_macro", "code_overlay", "screen_demo"]);
+  let cursor = 0;
+  const shots = args.shots.map((raw, idx) => {
+    const startSec = Number.isFinite(raw?.startSec) && raw.startSec >= 0 ? round3(raw.startSec) : round3(cursor);
+    const endSec = Number.isFinite(raw?.endSec) && raw.endSec > startSec ? round3(raw.endSec) : round3(startSec + 2.5);
+    cursor = Math.max(cursor, endSec);
+    return {
+      shotIndex: Number.isFinite(raw?.shotIndex) && raw.shotIndex > 0 ? Math.round(raw.shotIndex) : idx + 1,
+      startSec,
+      endSec,
+      modality: validMods.has(raw?.modality) ? raw.modality : "live_action",
+      role: raw?.role || (idx === 0 ? "hook" : idx === args.shots.length - 1 ? "cta" : "demo"),
+      visualSummary: String(raw?.visualSummary || `Shot ${idx + 1}`).trim(),
+      voiceover: typeof raw?.voiceover === "string" && raw.voiceover.trim() ? raw.voiceover.trim() : undefined,
+      onScreenText: typeof raw?.onScreenText === "string" && raw.onScreenText.trim() ? raw.onScreenText.trim() : undefined,
+      cameraLighting: {
+        framing: String(raw?.cameraLighting?.framing || "medium shot"),
+        movement: String(raw?.cameraLighting?.movement || "static"),
+        lighting: String(raw?.cameraLighting?.lighting || "natural soft key"),
+      },
+      reversePrompt: String(raw?.reversePrompt || raw?.visualSummary || `Shot ${idx + 1}`).trim(),
+      overlayPreset: OVERLAY_PRESET_IDS.includes(raw?.overlayPreset) ? raw.overlayPreset : undefined,
+      beatAligned: Boolean(raw?.beatAligned),
+      transitionOut: raw?.transitionOut || "cut",
+    };
+  });
+
+  const totalDurationSec = round3(shots.reduce((m, s) => Math.max(m, s.endSec), 0));
+  const cutsPer10s = totalDurationSec > 0 ? Math.round((Math.max(1, shots.length - 1) / totalDurationSec) * 1000) / 100 : 0;
+  const avgShotSec = Math.round((totalDurationSec / shots.length) * 100) / 100;
+  const modalityBreakdown = {};
+  for (const s of shots) modalityBreakdown[s.modality] = (modalityBreakdown[s.modality] || 0) + 1;
+
+  const fps = Number.isFinite(args.fps) && args.fps > 0 && args.fps <= 240 ? Number(args.fps) : 30;
+  const aspectRatio = typeof args.aspectRatio === "string" && args.aspectRatio.trim() ? args.aspectRatio.trim() : "9:16";
+  const platform = typeof args.platform === "string" && args.platform.trim() ? args.platform.trim().toLowerCase() : "douyin";
+  const hook = args.hook && typeof args.hook === "object" ? args.hook : {};
+  const psychology = Array.isArray(hook.psychology) && hook.psychology.length > 0 ? hook.psychology : ["visual_contrast"];
+
+  const mdLines = [
+    "---",
+    "schema: clipforge-viral-dna/1.0",
+    `title: ${JSON.stringify(title)}`,
+    `platform: ${platform}`,
+    `aspect_ratio: ${aspectRatio}`,
+    `fps: ${fps}`,
+    `duration_s: ${totalDurationSec}`,
+    `shots: ${shots.length}`,
+    `cuts_per_10s: ${cutsPer10s}`,
+    "---",
+    "",
+    `# VIDEO.md — ${title}`,
+    "",
+    `## 1. Hook Psychology (0–${Number(hook.hookWindowSec) || Math.min(3, shots[0].endSec)}s)`,
+    `- **Triggers**: ${psychology.map((p) => `\`${p}\``).join(", ")}`,
+    `- **Visual Hook**: ${hook.visualHook || shots[0].visualSummary}`,
+    `- **Audio Hook**: ${hook.audioHook || shots[0].voiceover || "Rhythmic beat drop"}`,
+    "",
+    "## 2. Pacing & Modality Breakdown",
+    `- **Tempo**: ${totalDurationSec}s · ${shots.length} shots · avg ${avgShotSec}s/shot · **${cutsPer10s} cuts / 10s**`,
+    `- **Modalities**: ${Object.entries(modalityBreakdown).map(([k, v]) => `\`${k}\` ×${v}`).join(" · ")}`,
+    "",
+    "## 3. Forensic Shot Table",
+    "| # | Time (s) | Role | Modality | Camera & Lighting | Overlay | Visual / Copy |",
+    "|---|----------|------|----------|-------------------|---------|---------------|",
+    ...shots.map(
+      (s) =>
+        `| ${s.shotIndex} | ${s.startSec.toFixed(2)}–${s.endSec.toFixed(2)} | \`${s.role}\` | \`${s.modality}\` | ${s.cameraLighting.framing} / ${s.cameraLighting.movement} / ${s.cameraLighting.lighting} | ${s.overlayPreset ? `\`${s.overlayPreset}\`` : "—"} | ${s.visualSummary.replace(/\|/g, "\\|")} |`,
+    ),
+    "",
+    "## 4. Reverse-Engineered Shot Prompts",
+    ...shots.flatMap((s) => [
+      `### Shot ${String(s.shotIndex).padStart(2, "0")} (${s.startSec.toFixed(2)}s–${s.endSec.toFixed(2)}s · \`${s.modality}\`)`,
+      `> ${s.reversePrompt}`,
+      "",
+    ]),
+  ];
+
+  let mCursor = 0;
+  const manifestShots = shots.map((s, idx) => {
+    const dur = round3(Math.max(0.2, s.endSec - s.startSec));
+    const tIn = round3(mCursor);
+    const tOut = round3(mCursor + dur);
+    mCursor = tOut;
+    return {
+      id: `shot-${String(s.shotIndex).padStart(3, "0")}`,
+      title: `[${s.role}] ${s.visualSummary}`,
+      source_uri: "",
+      source_in_s: s.startSec,
+      source_out_s: s.endSec,
+      timeline_in_s: tIn,
+      timeline_out_s: tOut,
+      speed: 1,
+      transition_in: idx === 0 ? null : shots[idx - 1].transitionOut,
+      transition_out: idx === shots.length - 1 ? null : s.transitionOut,
+      prompt: s.reversePrompt,
+      hook: s.role === "hook" || idx === 0 ? s.onScreenText || s.voiceover || null : null,
+      score: s.beatAligned ? 90 : null,
+      subtitles: s.voiceover ? [{ start_s: tIn, end_s: tOut, text: s.voiceover }] : [],
+    };
+  });
+
+  const shotManifest = {
+    schema_version: "1.0",
+    source_tool: "clipforge",
+    fps,
+    aspect_ratio: aspectRatio,
+    tracks: [
+      { id: "v1", kind: "video", name: "Main Video" },
+      ...(manifestShots.some((s) => s.subtitles.length > 0) ? [{ id: "t1-sub", kind: "subtitle", name: "Subtitles" }] : []),
+    ],
+    shots: manifestShots,
+    title,
+    metadata: { viralDnaVersion: "1.0", platform, hookPsychology: psychology, cutsPer10s, modalityBreakdown },
+  };
+
+  let controlExtractPlan = null;
+  if (["seedance-2.5", "minimax-h3", "wan-vace"].includes(args.targetEngine)) {
+    const src = String(args.sourceVideoUri || "<source_video.mp4>").trim();
+    const eng = args.targetEngine;
+    const defaultSignals = eng === "wan-vace" ? ["depth", "openpose", "canny"] : eng === "minimax-h3" ? ["openpose", "depth"] : ["depth", "openpose"];
+    controlExtractPlan = {
+      version: "1.0",
+      targetEngine: eng,
+      sourceVideoUri: src,
+      fps: eng === "wan-vace" ? 16 : 24,
+      signals: defaultSignals.map((t) => ({
+        type: t,
+        extractor: t === "depth" ? "video-depth-anything" : t === "openpose" ? "dwpose" : "ffmpeg-canny",
+        outputPath: `control-streams/control_${t}.mp4`,
+      })),
+      identityLeakGuards: {
+        stripOriginalRgb: true,
+        stripBrandLogosAndWatermarks: true,
+        replaceActorWithReference: true,
+      },
+      brandProductImageUri: args.brandProductImageUri || "<brand_product_image_uri>",
+      replacementActorImageUri: args.replacementActorImageUri || "<new_brand_presenter_image_uri>",
+    };
+  }
+
+  return ok({
+    ok: true,
+    videoMd: mdLines.join("\n"),
+    pacing: { totalDurationSec, shotCount: shots.length, avgShotSec, cutsPer10s },
+    modalityBreakdown,
+    shotManifest,
+    ...(controlExtractPlan ? { controlExtractPlan } : {}),
+  });
+}
+
+// Local zero-cost BGM beat-sync cut planner
+async function handleBeatSyncPlan(args) {
+  const round3 = (n) => Math.round(n * 1000) / 1000;
+  const toleranceSec = Number.isFinite(args.toleranceSec) ? Math.max(0.01, Math.min(2, Number(args.toleranceSec))) : 0.25;
+  const minShotDurationSec = Number.isFinite(args.minShotDurationSec) ? Math.max(0.1, Math.min(10, Number(args.minShotDurationSec))) : 0.6;
+  const minStrength = Number.isFinite(args.minStrength) ? Math.max(0, Math.min(1, Number(args.minStrength))) : 0.2;
+
+  let totalDurationSec = Number.isFinite(args.totalDurationSec) && args.totalDurationSec > 0 ? round3(Number(args.totalDurationSec)) : undefined;
+  let rawCuts = Array.isArray(args.cuts) ? args.cuts : [];
+  let originalDurations = null;
+
+  if (Array.isArray(args.shotDurations) && args.shotDurations.length > 1) {
+    originalDurations = args.shotDurations.map((d) => round3(Math.max(0.1, Number(d) || 1)));
+    let acc = 0;
+    rawCuts = [];
+    for (let i = 0; i < originalDurations.length - 1; i++) {
+      acc = round3(acc + originalDurations[i]);
+      rawCuts.push({ id: `shot-${i + 1}-to-${i + 2}`, timeSec: acc, kind: "cut" });
+    }
+    totalDurationSec = round3(acc + originalDurations[originalDurations.length - 1]);
+  }
+
+  if (rawCuts.length === 0) {
+    throw new Error("请提供非空的 cuts 或至少 2 段的 shotDurations");
+  }
+
+  let beats = [];
+  if (Array.isArray(args.beats) && args.beats.length > 0) {
+    beats = args.beats
+      .map((b, idx) =>
+        typeof b === "number"
+          ? { timeSec: round3(b), strength: 0.8, isDownbeat: idx % 4 === 0 }
+          : { timeSec: round3(Number(b?.timeSec) || 0), strength: Number.isFinite(b?.strength) ? Number(b.strength) : 0.8, isDownbeat: Boolean(b?.isDownbeat) },
+      )
+      .filter((b) => b.timeSec >= 0 && b.strength >= minStrength)
+      .sort((a, b) => a.timeSec - b.timeSec);
+  } else if (Number.isFinite(args.bpm) && Number(args.bpm) >= 40) {
+    const bpm = Math.max(40, Math.min(240, Number(args.bpm)));
+    const interval = 60 / bpm;
+    const span = totalDurationSec || Math.max(...rawCuts.map((c) => (typeof c === "number" ? c : Number(c?.timeSec) || 0))) + 4;
+    for (let idx = 0, t = 0; t <= span + 1e-6 && idx < 2000; idx++, t += interval) {
+      beats.push({ timeSec: round3(t), strength: idx % 4 === 0 ? 1 : 0.72, isDownbeat: idx % 4 === 0 });
+    }
+  } else {
+    throw new Error("请提供 beats 节拍数组或 bpm（用于生成节拍网格）");
+  }
+
+  const normalized = rawCuts
+    .map((c, idx) =>
+      typeof c === "number"
+        ? { id: `cut-${idx + 1}`, timeSec: round3(Math.max(0, c)), kind: "cut", locked: false }
+        : { id: String(c?.id || `cut-${idx + 1}`), timeSec: round3(Math.max(0, Number(c?.timeSec) || 0)), kind: c?.kind || "cut", locked: Boolean(c?.locked) },
+    )
+    .sort((a, b) => a.timeSec - b.timeSec);
+
+  const cutCount = normalized.filter((i) => i.kind === "cut").length;
+  let prevCut = 0;
+  let cutRank = 0;
+  const items = normalized.map((item) => {
+    const isCut = item.kind === "cut";
+    if (item.locked || item.timeSec <= 0) {
+      if (isCut) {
+        prevCut = Math.max(prevCut, item.timeSec);
+        cutRank++;
+      }
+      return { id: item.id, kind: item.kind, originalSec: item.timeSec, snappedSec: item.timeSec, deltaSec: 0, snapped: false, reason: item.locked ? "locked" : "boundary" };
+    }
+    const minAllowed = isCut ? round3(prevCut + minShotDurationSec) : 0;
+    const remainingAfter = isCut ? Math.max(0, cutCount - 1 - cutRank) : 0;
+    const maxAllowed = isCut && totalDurationSec ? round3(totalDurationSec - (remainingAfter + 1) * minShotDurationSec) : totalDurationSec ?? Infinity;
+    const cands = beats.filter((b) => Math.abs(b.timeSec - item.timeSec) <= toleranceSec + 1e-9 && b.timeSec >= minAllowed - 1e-9 && b.timeSec <= maxAllowed + 1e-9);
+    if (cands.length > 0) {
+      cands.sort((a, b) => (Math.abs(a.timeSec - item.timeSec) - a.strength * 0.04 - (isCut && a.isDownbeat ? 0.025 : 0)) - (Math.abs(b.timeSec - item.timeSec) - b.strength * 0.04 - (isCut && b.isDownbeat ? 0.025 : 0)));
+      const best = cands[0];
+      if (isCut) {
+        prevCut = best.timeSec;
+        cutRank++;
+      }
+      return { id: item.id, kind: item.kind, originalSec: item.timeSec, snappedSec: best.timeSec, deltaSec: round3(best.timeSec - item.timeSec), snapped: true, beatTimeSec: best.timeSec, beatStrength: best.strength, reason: "snapped" };
+    }
+    let fallback = item.timeSec;
+    let reason = "no_beat_in_window";
+    if (isCut && fallback < minAllowed) {
+      fallback = maxAllowed >= minAllowed ? minAllowed : Math.max(prevCut + 0.05, fallback);
+      reason = "clamped_min_duration";
+    }
+    if (isCut) {
+      prevCut = round3(fallback);
+      cutRank++;
+    }
+    return { id: item.id, kind: item.kind, originalSec: item.timeSec, snappedSec: round3(fallback), deltaSec: round3(fallback - item.timeSec), snapped: false, reason };
+  });
+
+  let snappedDurations = null;
+  if (originalDurations && totalDurationSec) {
+    snappedDurations = [];
+    let prev = 0;
+    for (const it of items) {
+      snappedDurations.push(round3(it.snappedSec - prev));
+      prev = it.snappedSec;
+    }
+    snappedDurations.push(round3(totalDurationSec - prev));
+  }
+
+  return ok({
+    ok: true,
+    toleranceSec,
+    minShotDurationSec,
+    snappedCount: items.filter((i) => i.snapped).length,
+    totalCount: items.length,
+    items,
+    ...(snappedDurations ? { originalDurations, snappedDurations } : {}),
+  });
+}
+
+// Local multimodal VLM visual critic prompt builder & optional response parser ($0 reposition vs bounded repair)
+async function handleVisualCriticPrompt(args) {
+  const { platform, dimensions, safeZone } = mcpSafeZoneForPlatform(args.platform, Number(args.width), Number(args.height));
+  const originalUri = String(args.originalProductPhotoUri || "<original_product_photo>").trim();
+  const sheetUri = String(args.renderedContactSheetUri || "<rendered_contact_sheet>").trim();
+  const isZh = args.locale === "zh";
+
+  const systemPrompt = isZh
+    ? "你是 ClipForge 成片视觉质检官。对比 Image 1（商品原图）与 Image 2（成片接触表），仅使用 5 种缺陷码输出 JSON：overlay_covers_face, overlay_covers_product, safe_zone_breach, product_label_morph, caption_clipped。"
+    : "You are ClipForge's Post-Compose VLM Frame Critic. Compare Image 1 (originalProductPhoto) vs Image 2 (renderedContactSheet) and emit strict JSON using only these 5 defect codes: overlay_covers_face, overlay_covers_product, safe_zone_breach, product_label_morph, caption_clipped.";
+
+  const userPrompt = [
+    `Target platform: ${platform} (${dimensions.width}x${dimensions.height})`,
+    `Safe interior box: x=[${safeZone.left}..${safeZone.left + safeZone.width}], y=[${safeZone.top}..${safeZone.top + safeZone.height}] (clear top ${safeZone.top}px, bottom ${safeZone.bottom}px, right ${safeZone.right}px).`,
+    args.productName ? `Product: ${args.productName}` : "",
+    Array.isArray(args.frameTimes) && args.frameTimes.length > 0 ? `Frames: ${args.frameTimes.map((t, i) => `[${i}]=${Number(t).toFixed(2)}s`).join(", ")}` : "",
+    "Emit JSON { overallScore, summary, defects: [{ code, severity, frameIndex?, timeSec?, shotId?, overlayId?, region?, summary }] }.",
+  ].filter(Boolean).join("\n");
+
+  let parsedAudit = null;
+  if (args.vlmResponse !== undefined) {
+    let obj = null;
+    if (args.vlmResponse && typeof args.vlmResponse === "object") {
+      obj = args.vlmResponse;
+    } else if (typeof args.vlmResponse === "string") {
+      const fenced = args.vlmResponse.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidate = fenced ? fenced[1].trim() : args.vlmResponse.trim();
+      try { obj = JSON.parse(candidate); } catch { obj = null; }
+    }
+    const validCodes = new Set(["overlay_covers_face", "overlay_covers_product", "safe_zone_breach", "product_label_morph", "caption_clipped"]);
+    const defects = Array.isArray(obj?.defects) ? obj.defects.filter((d) => d && validCodes.has(d.code)) : [];
+    const autoRepositionPatches = [];
+    const repairRecommendations = [];
+    for (const d of defects) {
+      if (d.code === "product_label_morph") {
+        const t = Number.isFinite(d.timeSec) ? Number(d.timeSec) : 1.0;
+        const dur = Number.isFinite(args.durationSec) && args.durationSec > 0 ? Number(args.durationSec) : 10;
+        const start = Math.max(0, Math.round((t - 0.75) * 1000) / 1000);
+        const end = Math.min(dur, Math.round((t + 0.75) * 1000) / 1000);
+        repairRecommendations.push({
+          defectCode: "product_label_morph",
+          shotId: Number.isInteger(d.shotId) && d.shotId > 0 ? d.shotId : 1,
+          requestedScope: d.region ? "region" : "temporal",
+          window: { start, end },
+          repairPlanEndpoint: `/api/project/${args.projectId || "<projectId>"}/repair`,
+          reason: d.summary || "Product label/packaging drift requires bounded generative repair.",
+        });
+      } else {
+        autoRepositionPatches.push({
+          costUsd: 0,
+          target: d.code === "caption_clipped" ? "caption" : "overlay",
+          ...(d.overlayId ? { overlayId: d.overlayId } : {}),
+          defectCode: d.code,
+          offsetX: d.code === "safe_zone_breach" ? -Math.round(dimensions.width * 0.08) : 0,
+          offsetY: d.code === "overlay_covers_face" ? Math.round(dimensions.height * 0.22) : -Math.round(dimensions.height * 0.14),
+          recommendedAnchor: d.code === "overlay_covers_product" ? "top-left" : "bottom-left",
+          reason: d.summary || `Zero-cost layout nudge for ${d.code}`,
+        });
+      }
+    }
+    parsedAudit = {
+      verdict: defects.some((d) => d.severity === "critical" || d.code === "product_label_morph") ? "fail" : defects.length > 0 ? "warn" : "pass",
+      defectsCount: defects.length,
+      autoRepositionPatches,
+      repairRecommendations,
+    };
+  }
+
+  return ok({
+    ok: true,
+    platform,
+    dimensions,
+    safeZone,
+    images: [
+      { role: "original_product_photo", uri: originalUri },
+      { role: "rendered_contact_sheet", uri: sheetUri },
+    ],
+    systemPrompt,
+    userPrompt,
+    ...(parsedAudit ? { parsedAudit } : {}),
+  });
+}
+
+// Export project script & assets as unified cross-repo shot-manifest.json v1.0
+async function handleExportShotManifest(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const query = new URLSearchParams();
+  if (typeof args.scriptId === "string" && args.scriptId.trim()) query.set("scriptId", args.scriptId.trim());
+  if (Number.isFinite(args.fps) && Number(args.fps) > 0) query.set("fps", String(Number(args.fps)));
+  if (ASPECT_RATIOS.includes(args.aspectRatio)) query.set("aspectRatio", args.aspectRatio);
+  const qs = query.toString();
+  const manifest = await api(`/api/project/${encodeURIComponent(projectId)}/shot-manifest${qs ? `?${qs}` : ""}`);
+  return ok({
+    ok: true,
+    projectId,
+    shotsCount: Array.isArray(manifest?.shots) ? manifest.shots.length : 0,
+    manifest,
+    next: "可将 manifest 保存为 shot-manifest.json，直接交给 HotClip / Dramake 或另一 ClipForge 项目通过 clipforge_import_shot_manifest 导入。",
+  });
+}
+
+// Import unified cross-repo shot-manifest.json v1.0 into project scripts & assets
+async function handleImportShotManifest(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  if (!args.manifest) throw new Error("manifest 不能为空");
+  const body = {
+    manifest: args.manifest,
+    ...(typeof args.title === "string" && args.title.trim() ? { title: args.title.trim() } : {}),
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/shot-manifest`, { method: "POST", body });
+  return ok({
+    ok: res.success !== false,
+    projectId,
+    ...res,
+    next: `已将 shot-manifest v${res.schemaVersion || "1.0"} 导入为脚本 ${res.scriptId}（${res.shotsCount ?? 0} 镜）；接下来可用 clipforge_compose 出片或用 clipforge_compile_variant_matrix 生成 A/B 变体矩阵。`,
   });
 }
 
@@ -1683,14 +2379,26 @@ const HANDLERS = {
   clipforge_export_jianying_draft: handleExportJianyingDraft,
   clipforge_probe_video_relay: handleProbeVideoRelay,
   clipforge_list_ecommerce_overlay_presets: handleListEcommerceOverlayPresets,
+  clipforge_export_shot_manifest: handleExportShotManifest,
+  clipforge_import_shot_manifest: handleImportShotManifest,
+  clipforge_export_review_page: handleExportReviewPage,
+  clipforge_render_viral_dna: handleRenderViralDna,
+  clipforge_beat_sync_plan: handleBeatSyncPlan,
+  clipforge_visual_critic_prompt: handleVisualCriticPrompt,
 };
 
-// Unprefixed aliases for the v0.12.0 tools so callers referencing either short or clipforge_-prefixed names work seamlessly
+// Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or clipforge_-prefixed names work seamlessly
 const TOOL_ALIASES = {
   compile_variant_matrix: "clipforge_compile_variant_matrix",
   export_jianying_draft: "clipforge_export_jianying_draft",
   probe_video_relay: "clipforge_probe_video_relay",
   list_ecommerce_overlay_presets: "clipforge_list_ecommerce_overlay_presets",
+  export_shot_manifest: "clipforge_export_shot_manifest",
+  import_shot_manifest: "clipforge_import_shot_manifest",
+  export_review_page: "clipforge_export_review_page",
+  render_viral_dna: "clipforge_render_viral_dna",
+  beat_sync_plan: "clipforge_beat_sync_plan",
+  visual_critic_prompt: "clipforge_visual_critic_prompt",
 };
 
 // ---- Start MCP server ----

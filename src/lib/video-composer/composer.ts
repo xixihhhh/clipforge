@@ -10,6 +10,15 @@ import { createLimiter, type Limiter } from "@/lib/concurrency";
 import { buildAigcMetadataArgs, buildAigcMetadataArgv } from "@/lib/compliance-metadata";
 import { CAPTION_SAFE_BOTTOM_RATIO, CAPTION_SAFE_BOTTOM_RATIO_NOCARD } from "./safe-zone";
 import { VOICE_GROUND_CHAIN, roomToneSource } from "./voice-ground";
+import {
+  buildOverlayFiltergraph,
+  type EcommerceOverlaySpec,
+  type ForegroundMatteMode,
+  type OverlayAnchor,
+  type OverlayAnimationType,
+  type OverlayDepthLayer,
+  type OverlayFilterItem,
+} from "@/lib/ecommerce-overlays";
 
 /**
  * Detect an available Chinese font file path.
@@ -374,6 +383,28 @@ export interface ComposeConfig {
     name?: string;
     price?: string; // price text, e.g. "¥39.9"
   };
+  /** Code-rendered e-commerce vector overlay cards (rasterized PNG inputs composited via safe-zone-aware overlay filters) */
+  ecommerceOverlays?: {
+    id?: string;
+    imagePath: string;
+    spec?: EcommerceOverlaySpec;
+    width?: number;
+    height?: number;
+    startSec: number;
+    endSec: number;
+    anchor?: OverlayAnchor;
+    x?: number;
+    y?: number;
+    animation?: OverlayAnimationType;
+    animationDurationSec?: number;
+    layer?: OverlayDepthLayer;
+  }[];
+  /** Optional 3-layer foreground depth matte (RGBA image/video or luma mask) composited over behind-subject overlays. */
+  foregroundMattePath?: string;
+  /** How `foregroundMattePath` supplies transparency ("rgba" default or "luma-mask"). */
+  foregroundMatteMode?: ForegroundMatteMode;
+  /** Optional target platform for safe-zone clamping of ecommerceOverlays (tiktok, douyin, reels, shorts, etc.) */
+  platform?: string;
 }
 
 export interface ClipInput {
@@ -795,6 +826,50 @@ function assembleComposeGraph(config: ComposeConfig): ComposeGraph {
       draws.push(buildDrawtext({ fontFile: cf, text: "点击下方购买 →", fontSize: Math.round(width * 0.028), fontColor: "0xffd60a", x: `${tx}`, y: `${cardY + Math.round(thumb * 0.72)}`, enable: en }));
       filterParts.push(`[${currentVideoStream}]${draws.join(",")}[pcard_out]`);
       currentVideoStream = "pcard_out";
+    }
+  }
+
+  // code-rendered e-commerce SVG overlay cards (rasterized PNGs positioned within platform safe zones,
+  // with optional kinetic entrance animations and 3-layer foreground depth matte compositing)
+  if (config.ecommerceOverlays?.length) {
+    const filterItems: OverlayFilterItem[] = config.ecommerceOverlays.map((ov, idx) => {
+      const inputIdx = inputs.length;
+      inputs.push({ loop: true, path: ov.imagePath });
+      return {
+        id: ov.id || `ecom-ov-${idx + 1}`,
+        spec: ov.spec,
+        inputLabel: `[${inputIdx}:v]`,
+        width: ov.width,
+        height: ov.height,
+        startSec: ov.startSec,
+        endSec: ov.endSec,
+        anchor: ov.anchor,
+        x: ov.x,
+        y: ov.y,
+        animation: ov.animation,
+        animationDurationSec: ov.animationDurationSec,
+        layer: ov.layer,
+      };
+    });
+    let foregroundMatteLabel: string | undefined;
+    const fgMattePath = config.foregroundMattePath?.trim();
+    if (fgMattePath) {
+      const fgIdx = inputs.length;
+      const isStillImage = /\.(?:png|webp|jpg|jpeg|bmp|tif|tiff)$/i.test(fgMattePath);
+      inputs.push({ loop: isStillImage, path: fgMattePath });
+      foregroundMatteLabel = `[${fgIdx}:v]`;
+    }
+    const ovGraph = buildOverlayFiltergraph(filterItems, {
+      width,
+      height,
+      platform: config.platform,
+      baseVideoLabel: `[${currentVideoStream}]`,
+      outputLabel: "[ecom_ov_out]",
+      ...(fgMattePath ? { foregroundMattePath: fgMattePath, foregroundMatteLabel, foregroundMatteMode: config.foregroundMatteMode } : {}),
+    });
+    if (ovGraph.filters.length > 0) {
+      filterParts.push(...ovGraph.filters);
+      currentVideoStream = "ecom_ov_out";
     }
   }
 

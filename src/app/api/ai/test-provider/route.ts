@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { normalizeChatBase } from "@/lib/llm-models";
+import { assertLocalVideoHostAllowed, inferLocalVideoBackend } from "@/lib/providers/local-video";
 
 /**
  * AI 平台 Key 连通性校验（生图/生视频平台）。
@@ -63,13 +64,120 @@ function buildProbe(name: string, apiKey: string, baseUrl?: string): Probe {
 }
 
 export async function POST(req: NextRequest) {
-  let body: { name?: string; apiKey?: string; baseUrl?: string } = {};
+  let body: { name?: string; apiKey?: string; baseUrl?: string; backend?: string; allowLan?: boolean; allowRemoteHost?: boolean } = {};
   try {
     body = await req.json();
   } catch {
     /* 空 body */
   }
-  const { name, apiKey, baseUrl } = body;
+  const { name, apiKey, baseUrl, backend, allowLan, allowRemoteHost } = body;
+
+  // Local zero-API-cost video server (ComfyUI / LTX-2.5 / FreeVideo):
+  // API key is optional; baseUrl is mandatory and strictly validated against metadata/SSRF hosts.
+  if (name === "local-video") {
+    let normalizedBaseUrl: string;
+    try {
+      ({ normalizedBaseUrl } = assertLocalVideoHostAllowed(baseUrl, { allowLan, allowRemoteHost }));
+    } catch (error) {
+      return NextResponse.json(
+        { status: "invalid", message: error instanceof Error ? error.message : "无效的本地视频服务地址" },
+        { status: 400 }
+      );
+    }
+
+    const detected = inferLocalVideoBackend(normalizedBaseUrl, { backend });
+    const authHeaders: Record<string, string> = apiKey?.trim()
+      ? { Authorization: `Bearer ${apiKey.trim()}` }
+      : {};
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      if (detected === "comfyui") {
+        const res = await fetch(`${normalizedBaseUrl}/system_stats`, {
+          method: "GET",
+          headers: authHeaders,
+          redirect: "error",
+          signal: controller.signal,
+        });
+        if (res.status === 401 || res.status === 403) {
+          return NextResponse.json({ status: "invalid", message: "本地服务鉴权失败（Token 无效或无权限）", backend: "comfyui" });
+        }
+        if (res.ok) {
+          return NextResponse.json({ status: "ok", message: "ComfyUI 本地服务连接正常", backend: "comfyui" });
+        }
+        if (res.status === 404) {
+          // Server may be an OpenAI-compatible local video endpoint without /v1 suffix in baseUrl
+          const fallback = await fetch(`${normalizedBaseUrl}/v1/models`, {
+            method: "GET",
+            headers: authHeaders,
+            redirect: "error",
+            signal: controller.signal,
+          });
+          if (fallback.status === 401 || fallback.status === 403) {
+            return NextResponse.json({ status: "invalid", message: "本地服务鉴权失败（Token 无效或无权限）", backend: "openai-local" });
+          }
+          if (fallback.ok) {
+            return NextResponse.json({ status: "ok", message: "本地 OpenAI 兼容视频服务连接正常", backend: "openai-local" });
+          }
+        }
+        return NextResponse.json({
+          status: "unknown",
+          message: `无法判定（HTTP ${res.status}），请确认 ComfyUI 或本地视频服务已启动`,
+          backend: "comfyui",
+        });
+      }
+
+      if (detected === "wangp") {
+        const root = normalizedBaseUrl.replace(/\/api\/v1\/generate$|\/wangp$/, "");
+        const res = await fetch(`${root}/api/v1/health`, {
+          method: "GET",
+          headers: authHeaders,
+          redirect: "error",
+          signal: controller.signal,
+        });
+        if (res.status === 401 || res.status === 403) {
+          return NextResponse.json({ status: "invalid", message: "本地服务鉴权失败（Token 无效或无权限）", backend: "wangp" });
+        }
+        if (res.ok) {
+          return NextResponse.json({ status: "ok", message: "WanGP 本地视频服务连接正常", backend: "wangp" });
+        }
+        return NextResponse.json({
+          status: "unknown",
+          message: `无法判定（HTTP ${res.status}），请确认 WanGP 服务已启动`,
+          backend: "wangp",
+        });
+      }
+
+      const root = normalizedBaseUrl.replace(/\/v1(?:\/(?:video\/generations|videos))?$|\/(?:video\/generations|videos)$/, "");
+      const res = await fetch(`${root}/v1/models`, {
+        method: "GET",
+        headers: authHeaders,
+        redirect: "error",
+        signal: controller.signal,
+      });
+      if (res.status === 401 || res.status === 403) {
+        return NextResponse.json({ status: "invalid", message: "本地服务鉴权失败（Token 无效或无权限）", backend: "openai-local" });
+      }
+      if (res.ok) {
+        return NextResponse.json({ status: "ok", message: "本地 OpenAI 兼容视频服务连接正常", backend: "openai-local" });
+      }
+      return NextResponse.json({
+        status: "unknown",
+        message: `无法判定（HTTP ${res.status}），可直接试生成`,
+        backend: "openai-local",
+      });
+    } catch (e) {
+      const aborted = e instanceof Error && e.name === "AbortError";
+      return NextResponse.json({
+        status: "unknown",
+        message: aborted ? "连接本地服务超时，请确认服务已启动" : "无法连接本地服务，请确认地址与端口正确",
+        backend: detected,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   if (!name || !apiKey) {
     return NextResponse.json({ status: "unknown", message: "缺少平台或 Key" }, { status: 400 });
   }

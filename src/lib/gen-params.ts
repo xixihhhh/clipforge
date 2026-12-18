@@ -204,8 +204,8 @@ export async function resolveDefaultModelTarget(
   mediaType: GenMediaType
 ): Promise<GenModelTarget | null> {
   const enabled = Object.entries(providers)
-    .filter(([, p]) => p.enabled && p.apiKey)
-    .map(([name, p]) => ({ name, apiKey: p.apiKey!, baseUrl: p.baseUrl }));
+    .filter(([name, p]) => Boolean(p.enabled && (name === "local-video" ? p.baseUrl?.trim() : p.apiKey?.trim())))
+    .map(([name, p]) => ({ name, apiKey: p.apiKey ?? "", baseUrl: p.baseUrl }));
   if (enabled.length === 0 || !defaultModel) return null;
   try {
     const res = await fetch("/api/ai/models", {

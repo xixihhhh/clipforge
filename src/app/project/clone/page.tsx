@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { useSettingsStore } from "@/lib/stores/settings-store";
+import { useSettingsStore, isProviderReady } from "@/lib/stores/settings-store";
 import { mergeCustomModels, buildVideoOptions } from "@/lib/gen-params";
 import { referenceModelFor, buildReplicatePrompt, REPLICATE_MAX_REF_SEC, type ReplicateShot } from "@/lib/replicate-plan";
 import { useT } from "@/lib/i18n";
@@ -94,7 +94,7 @@ export default function ClonePage() {
   useEffect(() => {
     let cancelled = false;
     const enabled = Object.entries(providers)
-      .filter(([, p]) => p.enabled && p.apiKey)
+      .filter(([name, p]) => isProviderReady(name, p))
       .map(([name, p]) => ({ name, apiKey: p.apiKey, baseUrl: p.baseUrl }));
     if (enabled.length === 0 || !defaultVideoModel) {
       setVideoModelTarget(null);

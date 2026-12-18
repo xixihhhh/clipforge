@@ -54,13 +54,13 @@
       "version": "0.2.0",
       "transport": "stdio",
       "command": "npx",
-      "args": ["-y", "clipforge-mcp"],
-      "fallbackArgs": [
+      "args": [
         "-y",
         "--package",
         "https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz",
         "clipforge-mcp"
       ],
+      "fallbackArgs": ["-y", "clipforge-mcp"],
       "env": {
         "CLIPFORGE_BASE_URL": {
           "description": "Running ClipForge instance URL (default http://localhost:3000)",

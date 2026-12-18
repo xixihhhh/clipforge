@@ -54,7 +54,10 @@ export async function GET(
 
   const baseHeaders: Record<string, string> = {
     "Content-Type": mimeTypes[ext || ""] || "application/octet-stream",
-    "Cache-Control": "public, max-age=31536000",
+    // no-transform + identity prevent Next.js 16.4+ Route Handler compression from re-encoding
+    // byte-range streams (which would invalidate Content-Length / Content-Range and break video scrubbing).
+    "Cache-Control": "public, max-age=31536000, no-transform",
+    "Content-Encoding": "identity",
     "Accept-Ranges": "bytes",
   };
 

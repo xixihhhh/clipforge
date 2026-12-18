@@ -10,23 +10,25 @@ Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Cod
 
 ---
 
-## Zero-Clone Quick Connect (`npx -y clipforge-mcp`)
+## Zero-Clone Quick Connect (GitHub Release Tarball)
 
 Requires **Node.js ≥ 18** and a running ClipForge instance (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`).
+
+> **Note:** Until `clipforge-mcp` is published to the public npm registry, use the versioned GitHub Release tarball URL below (works immediately with zero repo cloning). Once published to npm, the shorter `npx -y clipforge-mcp` form will also work directly.
 
 ### 1. Claude Code
 
 ```bash
-# Direct zero-clone MCP install (npm)
+# Direct zero-clone MCP install (GitHub Release tarball)
 claude mcp add clipforge \
   -e CLIPFORGE_BASE_URL=http://localhost:3000 \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp
 ```
 
-Or install the **Claude Code Plugin** (bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.2.0` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.2.0` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -40,7 +42,12 @@ Add to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.clipforge]
 command = "npx"
-args = ["-y", "clipforge-mcp"]
+args = [
+  "-y",
+  "--package",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz",
+  "clipforge-mcp",
+]
 
 [mcp_servers.clipforge.env]
 CLIPFORGE_BASE_URL = "http://localhost:3000"
@@ -52,36 +59,6 @@ CLIPFORGE_LLM_MODEL = "deepseek-ai/deepseek-v4-pro"
 ### 3. Cursor & Claude Desktop
 
 Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Desktop):
-
-```json
-{
-  "mcpServers": {
-    "clipforge": {
-      "command": "npx",
-      "args": ["-y", "clipforge-mcp"],
-      "env": {
-        "CLIPFORGE_BASE_URL": "http://localhost:3000",
-        "CLIPFORGE_LLM_BASE_URL": "https://api.atlascloud.ai/v1",
-        "CLIPFORGE_LLM_API_KEY": "sk-...",
-        "CLIPFORGE_LLM_MODEL": "deepseek-ai/deepseek-v4-pro"
-      }
-    }
-  }
-}
-```
-
-### 4. OpenClaw / ClawHub
-
-ClipForge ships [`.clawhub/manifest.json`](../.clawhub/manifest.json) declaring `clipforge-video`, `script-judges`, and `clipforge-mcp` (`npx -y clipforge-mcp`):
-
-```bash
-# Install skills across 70+ agent hosts (OpenClaw, Claude Code, Codex, Cursor, Windsurf, ...)
-npx skills add xixihhhh/clipforge
-```
-
-### Fallback: GitHub Release Tarball (No npm Registry Needed)
-
-If you prefer pinning directly to the versioned GitHub Release tarball attached to `v0.12.0`:
 
 ```json
 {
@@ -105,6 +82,19 @@ If you prefer pinning directly to the versioned GitHub Release tarball attached 
 }
 ```
 
+### 4. OpenClaw / ClawHub & Universal Agent Plugins
+
+ClipForge ships [`.clawhub/manifest.json`](../.clawhub/manifest.json), [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json) declaring `clipforge-video`, `script-judges`, and `clipforge-mcp`:
+
+```bash
+# Install skills across 70+ agent hosts (OpenClaw, Claude Code, Codex, Cursor, Windsurf, Antigravity, ...)
+npx skills add xixihhhh/clipforge
+```
+
+### npm Shorthand (Once Published to npm)
+
+Once `clipforge-mcp` is published to npm, you can replace the tarball args above with the shorter form `["-y", "clipforge-mcp"]`.
+
 ### Local Clone / Dev Mode
 
 ```bash
@@ -113,18 +103,20 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.2.0` — 34 MCP Tools)
+## Tools (`v0.2.0` — 36 MCP Tools)
 
 ### New in `v0.2.0` (`ClipForge v0.12.0`)
 
 | Tool | Description | Needs LLM Key |
 |------|-------------|:---:|
-| `clipforge_compile_variant_matrix` | 1-Reference → N×M A/B Variant Matrix (`Hook × Voice × Language × CTA`) with budget cap (`budgetCapUsd`). Defaults to `dryRun: true` (preview counts + cost before rendering) | Optional |
+| `clipforge_compile_variant_matrix` | 1-Reference → N×M A/B Variant Matrix (`Hook × Voice × Language × CTA × CaptionPreset`) with budget cap (`budgetCapUsd`). Defaults to `dryRun: true`; `dryRun: false` enqueues budget-approved renders on persisted projects | Optional |
 | `clipforge_export_jianying_draft` | Export an editable **Jianying Pro / CapCut Desktop** draft package with timeline, separate subtitle track, audio stems, and overlay metadata (`POST /api/project/:id/export-jianying`) | — |
 | `clipforge_probe_video_relay` | Non-destructive 1-click diagnostic for custom video relays (`POST /api/settings/probe-video-relay`, resolves `#59`): checks `/models` & video endpoint shape without billing or echoing API keys | — |
 | `clipforge_list_ecommerce_overlay_presets` | Local metadata tool (zero network calls) returning the 5 deterministic code-rendered overlay card presets (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) + unified `shot-manifest.json` v1.0 spec | — |
+| `clipforge_export_shot_manifest` | Export a project's selected script and linked shot assets as cross-repo `shot-manifest.json` v1.0 (`GET /api/project/:id/shot-manifest`) | — |
+| `clipforge_import_shot_manifest` | Validate and import a `shot-manifest.json` v1.0 (from HotClip, Dramake, or ClipForge) into a project as a new selected script with portable asset linking (`POST /api/project/:id/shot-manifest`) | — |
 
-> Unprefixed aliases (`compile_variant_matrix`, `export_jianying_draft`, `probe_video_relay`, `list_ecommerce_overlay_presets`) are also accepted at call time.
+> Unprefixed aliases (`compile_variant_matrix`, `export_jianying_draft`, `probe_video_relay`, `list_ecommerce_overlay_presets`, `export_shot_manifest`, `import_shot_manifest`) are also accepted at call time.
 
 ### Core Production, Editing & Delivery Tools
 

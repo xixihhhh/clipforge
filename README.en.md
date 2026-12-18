@@ -38,7 +38,7 @@
 - 🏷️ **5 Deterministic Code-Rendered E-Commerce Overlay Cards**: eliminate AI-garbled prices and specs with 5 safe-zone-aware programmatic cards — **`price-drop`**, **`spec-bullets`**, **`before-after`**, **`countdown-bar`**, and **`cta-pill`** (inspectable locally via `clipforge_list_ecommerce_overlay_presets`).
 - 🎬 **Omnimodal 15–30s Hero Shot + Local ComfyUI / LTX-2.5 + GPT Image 2.6 Flare**: single-call 15–30s native-audio Hero Shot mode (**Seedance 2.5 / Wan 3.0 / MiniMax H3**), **`GPT Image 2.6 Flare`** on fal.ai for high-craft product keyframes, and a **Local ComfyUI / LTX-2.5** adapter for $0-cloud-cost local video generation.
 - ✂️ **Jianying / CapCut Editable Draft Export + Cross-Repo `shot-manifest.json` v1.0 Flywheel**: export editable **Jianying Pro / CapCut Desktop** drafts (`POST /api/project/:id/export-jianying` / MCP `clipforge_export_jianying_draft`) preserving timeline cuts, separate subtitle tracks, and audio stems. Unified **`shot-manifest.json` v1.0** connects [**HotClip**](https://github.com/xixihhhh/hotclip) ↔ [**Dramake** (`ai-short-drama-skill`)](https://github.com/xixihhhh/ai-short-drama-skill) ↔ **ClipForge** end to end.
-- 🤖 **Zero-Clone `npx -y clipforge-mcp` (`v0.2.0`) + `.clawhub` + `.claude-plugin`**: connect Claude Code, Codex, Cursor, Claude Desktop, and OpenClaw with zero repo cloning — 34 MCP tools, native [`.clawhub/manifest.json`](.clawhub/manifest.json), and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+- 🤖 **Zero-Clone `clipforge-mcp v0.2.0` + `.clawhub` + `.claude-plugin` + `.agents/plugins`**: connect Claude Code, Codex, Cursor, Claude Desktop, Antigravity, and OpenClaw with zero repo cloning via the GitHub Release tarball (`npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp`; short `npx -y clipforge-mcp` will work once published to npm) — 36 MCP tools, native [`.clawhub/manifest.json`](.clawhub/manifest.json), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json).
 
 > **Reference cut editor (`v0.11.x`)** · Preserve source cuts, compare each reference frame to a product shot, lock shots, and fork an editable A/B version. [v0.11.0 guide](docs/releases/v0.11.0.md) · [v0.11.1 workstation](docs/releases/v0.11.1.md) · [v0.11.2 full-film pricing](docs/releases/v0.11.2.md)
 
@@ -57,7 +57,7 @@
 | 🛡️ **Protected spending** | Dry-run variant matrix with budget cap, relay endpoint probe (`#59`), task recovery, and pre-spend confirmation |
 | 📦 **Built to scale** | 391 templates, N×M Variant Matrix (`Hook × Voice × Language × CTA`), trend picks, viral replication, and batch production |
 | 🚦 **Compliance by default** | AIGC labels, banned-ad-term scanning, and publish checks ship enabled |
-| 🤖 **Agent-native ecosystem** | Zero-clone `npx -y clipforge-mcp` (`v0.2.0`), CLI, `.clawhub`, `.claude-plugin`, and `shot-manifest.json` v1.0 |
+| 🤖 **Agent-native ecosystem** | Zero-clone `clipforge-mcp` (`v0.2.0` Release tarball), CLI, `.clawhub`, `.claude-plugin`, `.agents/plugins`, and `shot-manifest.json` v1.0 |
 
 - **[Framing and platform export](docs/platform-framing.md)**: pin a finished version, preview blur / black padding / positioned crop, then export to selected destinations. Local processing with cancellation and per-platform retry, shared by Web / CLI / MCP.
 
@@ -160,8 +160,9 @@ Download pre-built **macOS (`.dmg`)**, **Windows (`.exe`)**, or **Linux (`.AppIm
 **Option C — Zero-Clone Agent MCP (`clipforge-mcp v0.2.0`):**
 
 ```bash
-# Connect Claude Code / Codex / Cursor / OpenClaw with zero repo cloning
-npx -y clipforge-mcp
+# Connect Claude Code / Codex / Cursor / OpenClaw with zero repo cloning (GitHub Release tarball)
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp
+# (Shorter `npx -y clipforge-mcp` will work once published to npm)
 ```
 
 See [Quick start](#quick-start) for local dev and [mcp/README.md](mcp/README.md) for Claude Code, Codex, Cursor, and OpenClaw configs.
@@ -249,7 +250,7 @@ Using the sample "Soft Thick Facial Tissue":
 | **China-platform compliance** (AIGC label / ad-law scan / publish gate) | ✅ on by default | ❌ | ❌ (mostly overseas-focused) | ⚠️ partial labeling |
 | **Full video at $0** | ✅ key-free stock + resilient Edge/local TTS + local ComfyUI | ✅ free paths exist | ❌ per-video / subscription | ⚠️ free base, paid pro |
 | **No watermark + local data + NLE handoff** | ✅ open-source, local + Jianying/CapCut/OTIO/EDL | ✅ | ❌ cloud upload, watermarked free tier | ❌ cloud processing |
-| **Agents / automation** (MCP · CLI · Skill · ClawHub) | ✅ `npx -y clipforge-mcp` + CLI + `.clawhub` + `.claude-plugin` | ⚠️ some have APIs | ⚠️ some have APIs | ❌ |
+| **Agents / automation** (MCP · CLI · Skill · ClawHub) | ✅ `clipforge-mcp` (zero-clone tarball) + CLI + `.clawhub` + `.claude-plugin` + `.agents/plugins` | ⚠️ some have APIs | ⚠️ some have APIs | ❌ |
 
 > Based on public materials as of 2026-12; features evolve with each product's releases. ClipForge is unaffiliated with all of the above — comparison for evaluation only.
 
@@ -279,7 +280,7 @@ Yes: [**TUTORIAL.en.md**](TUTORIAL.en.md) ([中文](TUTORIAL.md)) — desktop in
 One-click fit for TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4) / WeChat Channels; free TTS & dubbing cover **`zh / en / ja / ko / es / fr / de`** (plus local **KittenTTS 2 Mini**); the UI and docs support **English / 简体中文**.
 
 **Can an AI assistant (Claude Code / Codex / Cursor / OpenClaw) generate videos directly?**
-Yes. Run zero-clone **`npx -y clipforge-mcp`** (`v0.2.0`, 34 MCP tools — see [mcp/README.md](mcp/README.md)), install the agent skills via `npx skills add xixihhhh/clipforge` (OpenClaw / ClawHub ready via [`.clawhub/manifest.json`](.clawhub/manifest.json)), or install the Claude Code plugin via `/plugin marketplace add xixihhhh/clipforge`.
+Yes. Run zero-clone **`npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp`** (`v0.2.0`, 36 MCP tools — see [mcp/README.md](mcp/README.md); `npx -y clipforge-mcp` will also work once published to npm), install the agent skills via `npx skills add xixihhhh/clipforge` (OpenClaw / ClawHub ready via [`.clawhub/manifest.json`](.clawhub/manifest.json)), or install the plugin via `/plugin marketplace add xixihhhh/clipforge` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) & [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)).
 
 **Can I run it from the command line or automate daily posting?**
 Yes. ClipForge ships a full CLI (`node bin/clipforge.mjs --help`):
@@ -421,13 +422,14 @@ The image bundles FFmpeg and CJK subtitle fonts; projects, product images, and r
 ### 🤖 Zero-Clone MCP for AI Agents
 
 ```bash
-# Claude Code / Codex / Cursor / Claude Desktop / OpenClaw
-npx -y clipforge-mcp
+# Claude Code / Codex / Cursor / Claude Desktop / OpenClaw (GitHub Release tarball — works immediately)
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp
+# Note: `npx -y clipforge-mcp` will also work once published to npm
 ```
 
 Or install Skills + MCP together:
 - **Agentskills / OpenClaw (`.clawhub/manifest.json`)**: `npx skills add xixihhhh/clipforge`
-- **Claude Code Plugin (`.claude-plugin/marketplace.json`)**: `/plugin marketplace add xixihhhh/clipforge` then `/plugin install clipforge@clipforge`
+- **Universal / Claude Code Plugin (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json`)**: `/plugin marketplace add xixihhhh/clipforge` then `/plugin install clipforge@clipforge`
 
 ### 💻 Local development
 
@@ -501,7 +503,7 @@ open http://localhost:3000
 | **AI integration** | OpenAI SDK (LLM) + 7 cloud providers + Custom Video Relay passthrough + Local ComfyUI / LTX-2.5 |
 | **Voiceover** | Resilient Edge TTS (403 version-rotation retry, `zh/en/ja/ko/es/fr/de`) + KittenTTS 2 Mini / ZH/EN local fallback + OpenAI/MiniMax TTS |
 | **Asset engine** | Multi-source licensed assets (Openverse / Wikimedia / Pixabay / Pexels / Coverr / Jamendo / Freesound / NASA / Archive) |
-| **Agent ecosystem** | `clipforge-mcp v0.2.0` (`npx -y clipforge-mcp`) + CLI + `.clawhub/manifest.json` + `.claude-plugin/marketplace.json` |
+| **Agent ecosystem** | `clipforge-mcp v0.2.0` (zero-clone Release tarball) + CLI + `.clawhub/manifest.json` + `.claude-plugin/marketplace.json` + `.agents/plugins/marketplace.json` |
 | **Testing** | Vitest (**1,400+ passing tests**) + Playwright (E2E) |
 | **CI/CD** | GitHub Actions (`ci.yml`: lint + test + build; `release.yml`: macOS `.dmg` + Windows `.exe` + Linux `.AppImage` + MCP tarball + Skill zips; `docker-publish.yml`: GHCR) |
 | **Desktop packaging** | Electron + electron-builder — automated CI builds & publishes macOS `.dmg`, Windows `.exe`, and Linux `.AppImage` on every release |
@@ -537,11 +539,12 @@ clipforge/
 │   │   └── db/                       # SQLite + Drizzle (auto-migrate on start)
 │   └── components/ui/                # shadcn/ui component library
 ├── electron/                         # Electron main process + CI desktop packaging (.dmg / .exe / .AppImage)
-├── mcp/                              # clipforge-mcp v0.2.0 zero-clone stdio MCP server (34 tools)
+├── mcp/                              # clipforge-mcp v0.2.0 zero-clone stdio MCP server (36 tools)
 ├── skills/                           # Agent skills (clipforge-video v0.12.0 + script-judges)
 ├── integrations/                     # KittenTTS 2 Mini local TTS adapter + Infinite Canvas plugin
 ├── .clawhub/manifest.json            # OpenClaw / ClawHub ecosystem manifest
-└── .claude-plugin/marketplace.json   # Claude Code plugin marketplace manifest
+├── .claude-plugin/marketplace.json   # Claude Code plugin marketplace manifest
+└── .agents/plugins/marketplace.json  # Universal cross-agent plugin marketplace manifest
 ```
 
 ---
@@ -627,7 +630,7 @@ pnpm dist       # platform installer (.dmg / .exe / .AppImage)
 - **E-commerce sellers**: TikTok Shop / Taobao / Pinduoduo / Douyin shops — batch-produce product promos and N×M A/B test matrices
 - **Short-video operators**: MCN agencies, creator studios — boost output with Hero Shots, code overlay cards, and Jianying/CapCut handoff
 - **Brands**: fast multi-platform launch assets across `zh/en/ja/ko/es/fr/de`
-- **AI Agent builders & Indie developers**: wire `npx -y clipforge-mcp` and `shot-manifest.json` v1.0 into automated media pipelines
+- **AI Agent builders & Indie developers**: wire `clipforge-mcp` (zero-clone GitHub Release tarball) and `shot-manifest.json` v1.0 into automated media pipelines
 
 ---
 
@@ -641,7 +644,7 @@ pnpm dist       # platform installer (.dmg / .exe / .AppImage)
 - ✅ **Publish gatekeeping**: one-click publish gate (ad-law wordlist / video QC / asset license credits, `--strict` CI-ready) + AIGC labeling (explicit badge + implicit metadata per GB 45438-2025) + product-visible-in-3s precheck + off-site QR policy guard + native-feel post-processing + splice-aware contact sheet
 - ✅ **Scale & growth (`v0.12.0`)**: 1-Reference → **N×M A/B Variant Matrix** (`Hook × Voice × Language × CTA`, dry-run + budget cap) / batch rendering with breakpoint resume / 391 ad templates & reference cut editor / data flywheel / trending topics / covers / Xiaohongshu card decks / preview GIFs / UTM shop QR
 - ✅ **Professional editing & NLE handoff**: local word-level transcript editing (up to 2 hours, cancel/resume), clip workbench, **Jianying Pro / CapCut Desktop editable draft export**, OTIO / EDL / CSV timelines with rhythm markers & caption tracks, A1/A2/A3 audio sidecars + WAV stems, and unified cross-repo **`shot-manifest.json` v1.0**
-- ✅ **Integrations & distribution**: zero-clone **`npx -y clipforge-mcp` (`v0.2.0`, 34 tools)** / CLI / agent Skills / **`.clawhub/manifest.json`** (OpenClaw) / **`.claude-plugin/marketplace.json`** (Claude Code) / GHCR Docker image / **automated Electron Desktop CI releases (macOS `.dmg`, Windows `.exe`, Linux `.AppImage`)** / bilingual UI / CI pipeline (`1,400+` passing Vitest tests)
+- ✅ **Integrations & distribution**: zero-clone **`clipforge-mcp v0.2.0` (36 tools via GitHub Release tarball)** / CLI / agent Skills / **`.clawhub/manifest.json`** (OpenClaw) / **`.claude-plugin/marketplace.json`** & **`.agents/plugins/marketplace.json`** / GHCR Docker image / **automated Electron Desktop CI releases (macOS `.dmg`, Windows `.exe`, Linux `.AppImage`)** / bilingual UI / CI pipeline (`1,400+` passing Vitest tests)
 
 **Next**
 - [ ] Multi-track visual timeline editor in-app (dialogue / BGM / SFX / overlays / captions)

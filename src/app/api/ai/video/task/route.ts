@@ -24,7 +24,12 @@ export async function POST(req: NextRequest) {
   if (!providerName || !taskId) {
     return apiError(req, "缺少必要参数（provider / taskId）", "Missing required parameters (provider / taskId)");
   }
-  if (!apiKey) {
+  const isLocalVideo = providerName === "local-video";
+  if (isLocalVideo) {
+    if (!baseUrl || typeof baseUrl !== "string" || !baseUrl.trim()) {
+      return apiError(req, "缺少本地视频服务地址（baseUrl）", "Missing local video server baseUrl");
+    }
+  } else if (!apiKey) {
     return apiError(req, "缺少 API Key，请先在设置中配置对应平台", "Missing API Key, please configure the corresponding platform in settings first");
   }
 
@@ -33,7 +38,19 @@ export async function POST(req: NextRequest) {
     s === "completed" ? "completed" : s === "failed" || s === "cancelled" ? "failed" : "processing";
 
   try {
-    const provider = createProvider({ name: providerName, apiKey, baseUrl });
+    const provider = createProvider({
+      name: providerName,
+      apiKey: apiKey ?? "",
+      baseUrl,
+      ...(isLocalVideo
+        ? {
+            extra: {
+              ...(body.backend ? { backend: body.backend } : {}),
+              ...(body.model ? { modelId: body.model } : {}),
+            },
+          }
+        : {}),
+    });
 
     if (body.attachReplica === true) {
       if (typeof body.projectId !== "string" || typeof taskId !== "string") return apiError(req, "无效项目或任务 ID", "Invalid project or task ID", 400);

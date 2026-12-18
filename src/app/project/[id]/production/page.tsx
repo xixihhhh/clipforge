@@ -53,7 +53,7 @@ import {
   type WorkflowStagePlan,
 } from "@/lib/production-system";
 import type { Model } from "@/lib/providers/types";
-import { useSettingsStore } from "@/lib/stores/settings-store";
+import { useSettingsStore, isProviderReady } from "@/lib/stores/settings-store";
 import type { QcReport } from "@/lib/video-composer/qc";
 import type { GenerationControlSummary } from "@/lib/video-repair-plan";
 import {
@@ -201,7 +201,7 @@ export default function ProductionPage() {
       setLoading(true);
       try {
         await Promise.all([loadOverview(), loadQuality()]);
-        const enabled = Object.entries(providers).filter(([, value]) => value.enabled && value.apiKey).map(([name, value]) => ({ name, apiKey: value.apiKey, baseUrl: value.baseUrl }));
+        const enabled = Object.entries(providers).filter(([name, value]) => isProviderReady(name, value)).map(([name, value]) => ({ name, apiKey: value.apiKey, baseUrl: value.baseUrl }));
         if (!enabled.length || cancelled) return;
         const response = await fetch("/api/ai/models", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ providers: enabled }) });
         const data = await response.json();

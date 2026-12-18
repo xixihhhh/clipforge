@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { LuUpload, LuPalette, LuZap, LuCheck, LuTriangleAlert } from "react-icons/lu";
 import { ATLAS_KEYS_URL } from "@/lib/atlas-onekey";
 import { useT } from "@/lib/i18n";
-import { useSettingsStore } from "@/lib/stores/settings-store";
+import { useSettingsStore, isProviderReady } from "@/lib/stores/settings-store";
 import { useBrandStore } from "@/lib/stores/brand-store";
 import {
   TTS_PROVIDERS,
@@ -160,6 +160,22 @@ const AI_PROVIDERS = [
     ),
     iconBg: "from-teal-600 to-green-700",
   },
+  {
+    key: "local-video",
+    name: "Local Video (ComfyUI / LTX-2.5)",
+    descKey: "providerLocalVideoDesc",
+    tipKey: "providerLocalVideoTip",
+    requiresBaseUrlOnly: true,
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <line x1="8" y1="21" x2="16" y2="21" />
+        <line x1="12" y1="17" x2="12" y2="21" />
+        <polygon points="10 7 15 10 10 13 10 7" />
+      </svg>
+    ),
+    iconBg: "from-indigo-500 to-violet-600",
+  },
 ];
 
 // Map Chinese vendor names by key to i18n display names (English users would otherwise see hard-coded Chinese like "火山引擎/阿里百炼/硅基流动").
@@ -169,6 +185,7 @@ const PROVIDER_NAME_KEYS: Record<string, string> = {
   volcengine: "providerVolcengineName",
   alibaba: "providerAlibabaName",
   siliconflow: "providerSiliconflowName",
+  "local-video": "providerLocalVideoName",
 };
 
 // password input field with show/hide toggle
@@ -303,13 +320,14 @@ export default function SettingsPage() {
   const [providerTest, setProviderTest] = useState<Record<string, { state: "idle" | "testing" | "ok" | "invalid" | "unknown"; msg?: string }>>({});
   const testProvider = async (key: string) => {
     const p = providers[key];
-    if (!p?.apiKey) return;
+    const isLocal = key === "local-video";
+    if (isLocal ? !p?.baseUrl?.trim() : !p?.apiKey) return;
     setProviderTest((s) => ({ ...s, [key]: { state: "testing" } }));
     try {
       const res = await fetch("/api/ai/test-provider", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: key, apiKey: p.apiKey, baseUrl: p.baseUrl }),
+        body: JSON.stringify({ name: key, apiKey: p.apiKey ?? "", baseUrl: p.baseUrl }),
       });
       const data = await res.json();
       setProviderTest((s) => ({ ...s, [key]: { state: data.status ?? "unknown", msg: data.message } }));
@@ -336,7 +354,7 @@ export default function SettingsPage() {
 
   // save feedback state
 
-  const enabledProviders = Object.entries(providers).filter(([, p]) => p.enabled && p.apiKey).map(([name, p]) => ({ name, apiKey: p.apiKey, baseUrl: p.baseUrl }));
+  const enabledProviders = Object.entries(providers).filter(([name, p]) => isProviderReady(name, p)).map(([name, p]) => ({ name, apiKey: p.apiKey, baseUrl: p.baseUrl }));
   const catalog = useModelCatalog(enabledProviders);
   const imageModels = catalog.models.filter((model) => model.mediaType === "image");
   const videoModels = catalog.models.filter((model) => model.mediaType === "video");
@@ -419,7 +437,7 @@ export default function SettingsPage() {
   };
 
   // compute AI provider configuration status
-  const hasAnyProvider = Object.values(providers).some(p => p.enabled && p.apiKey);
+  const hasAnyProvider = Object.entries(providers).some(([name, p]) => isProviderReady(name, p));
 
 
   return (
@@ -550,61 +568,118 @@ export default function SettingsPage() {
                         />
                       </div>
 
-                      {/* API Key input */}
-                      <div className="mt-4">
-                        <Label className="text-xs text-muted-foreground mb-1.5">
-                          API Key
-                        </Label>
-                        <PasswordInput
-                          value={provider.apiKey}
-                          onChange={(apiKey) =>
-                            setProvider(platform.key, {
-                              ...provider,
-                              apiKey,
-                            })
-                          }
-                          placeholder={t("apiKeyPlaceholder", { name: platform.name })}
-                        />
-                        {/* Key connectivity test: real auth probe ✓/✗/⚠ */}
-                        <div className="mt-2 flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs h-7"
-                            disabled={!provider.apiKey || providerTest[platform.key]?.state === "testing"}
-                            onClick={() => testProvider(platform.key)}
-                          >
-                            {providerTest[platform.key]?.state === "testing" ? t("llmTestTesting") : t("llmTestButton")}
-                          </Button>
-                          {(() => {
-                            const r = providerTest[platform.key];
-                            if (!r || r.state === "idle" || r.state === "testing") return null;
-                            const color = r.state === "ok" ? "text-emerald-500" : r.state === "invalid" ? "text-destructive" : "text-amber-500";
-                            const icon = r.state === "ok" ? "✓" : r.state === "invalid" ? "✗" : "⚠";
-                            return <span className={`text-xs ${color}`}>{icon} {r.msg}</span>;
-                          })()}
+                      {/* Credentials & endpoint inputs */}
+                      {"requiresBaseUrlOnly" in platform && platform.requiresBaseUrlOnly ? (
+                        <div className="mt-4 space-y-3">
+                          <div>
+                            <Label className="text-xs text-muted-foreground mb-1.5">
+                              {t("providerLocalVideoBaseUrlLabel")}
+                            </Label>
+                            <Input
+                              value={provider.baseUrl ?? ""}
+                              onChange={(e) =>
+                                setProvider(platform.key, {
+                                  ...provider,
+                                  baseUrl: e.target.value || undefined,
+                                })
+                              }
+                              placeholder={t("providerLocalVideoBaseUrlPlaceholder")}
+                              className="font-mono text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-muted-foreground mb-1.5">
+                              {t("providerLocalVideoApiKeyLabel")}
+                            </Label>
+                            <PasswordInput
+                              value={provider.apiKey}
+                              onChange={(apiKey) =>
+                                setProvider(platform.key, {
+                                  ...provider,
+                                  apiKey,
+                                })
+                              }
+                              placeholder={t("apiKeyPlaceholder", { name: PROVIDER_NAME_KEYS[platform.key] ? t(PROVIDER_NAME_KEYS[platform.key]) : platform.name })}
+                            />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="text-xs h-7"
+                              disabled={!provider.baseUrl?.trim() || providerTest[platform.key]?.state === "testing"}
+                              onClick={() => testProvider(platform.key)}
+                            >
+                              {providerTest[platform.key]?.state === "testing" ? t("llmTestTesting") : t("llmTestButton")}
+                            </Button>
+                            {(() => {
+                              const r = providerTest[platform.key];
+                              if (!r || r.state === "idle" || r.state === "testing") return null;
+                              const color = r.state === "ok" ? "text-emerald-500" : r.state === "invalid" ? "text-destructive" : "text-amber-500";
+                              const icon = r.state === "ok" ? "✓" : r.state === "invalid" ? "✗" : "⚠";
+                              return <span className={`text-xs ${color}`}>{icon} {r.msg}</span>;
+                            })()}
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <>
+                          {/* API Key input */}
+                          <div className="mt-4">
+                            <Label className="text-xs text-muted-foreground mb-1.5">
+                              API Key
+                            </Label>
+                            <PasswordInput
+                              value={provider.apiKey}
+                              onChange={(apiKey) =>
+                                setProvider(platform.key, {
+                                  ...provider,
+                                  apiKey,
+                                })
+                              }
+                              placeholder={t("apiKeyPlaceholder", { name: platform.name })}
+                            />
+                            {/* Key connectivity test: real auth probe ✓/✗/⚠ */}
+                            <div className="mt-2 flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-xs h-7"
+                                disabled={!provider.apiKey || providerTest[platform.key]?.state === "testing"}
+                                onClick={() => testProvider(platform.key)}
+                              >
+                                {providerTest[platform.key]?.state === "testing" ? t("llmTestTesting") : t("llmTestButton")}
+                              </Button>
+                              {(() => {
+                                const r = providerTest[platform.key];
+                                if (!r || r.state === "idle" || r.state === "testing") return null;
+                                const color = r.state === "ok" ? "text-emerald-500" : r.state === "invalid" ? "text-destructive" : "text-amber-500";
+                                const icon = r.state === "ok" ? "✓" : r.state === "invalid" ? "✗" : "⚠";
+                                return <span className={`text-xs ${color}`}>{icon} {r.msg}</span>;
+                              })()}
+                            </div>
+                          </div>
 
-                      {/* custom endpoint (proxy/self-hosted, optional) — collapsed by default so beginners are not disturbed */}
-                      <details className="mt-3">
-                        <summary className="text-xs text-muted-foreground/70 cursor-pointer list-none select-none hover:text-muted-foreground">
-                          {t("providerBaseUrlLabel")}
-                        </summary>
-                        <div className="mt-2">
-                          <Input
-                            value={provider.baseUrl ?? ""}
-                            onChange={(e) =>
-                              setProvider(platform.key, {
-                                ...provider,
-                                baseUrl: e.target.value || undefined,
-                              })
-                            }
-                            placeholder={t("providerBaseUrlPlaceholder")}
-                            className="font-mono text-xs"
-                          />
-                        </div>
-                      </details>
+                          {/* custom endpoint (proxy/self-hosted, optional) — collapsed by default so beginners are not disturbed */}
+                          <details className="mt-3">
+                            <summary className="text-xs text-muted-foreground/70 cursor-pointer list-none select-none hover:text-muted-foreground">
+                              {t("providerBaseUrlLabel")}
+                            </summary>
+                            <div className="mt-2">
+                              <Input
+                                value={provider.baseUrl ?? ""}
+                                onChange={(e) =>
+                                  setProvider(platform.key, {
+                                    ...provider,
+                                    baseUrl: e.target.value || undefined,
+                                  })
+                                }
+                                placeholder={t("providerBaseUrlPlaceholder")}
+                                className="font-mono text-xs"
+                              />
+                            </div>
+                          </details>
+                        </>
+                      )}
                     </CardContent>
                   </Card>
                 );

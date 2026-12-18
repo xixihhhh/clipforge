@@ -25,6 +25,19 @@ export interface ProviderSetting {
   baseUrl?: string;
 }
 
+/**
+ * Check whether a configured AI provider has the minimum credentials needed to run.
+ * Local zero-API-cost providers (`local-video`) require an explicit `baseUrl` instead of an API key.
+ */
+export function isProviderReady(
+  name: string,
+  setting?: { enabled?: boolean; apiKey?: string; baseUrl?: string }
+): boolean {
+  if (!setting?.enabled) return false;
+  if (name === "local-video") return Boolean(setting.baseUrl?.trim());
+  return Boolean(setting.apiKey?.trim());
+}
+
 // LLM 配置
 export interface LLMSetting {
   provider: string; // 自定义名称
@@ -170,6 +183,9 @@ export function migrateSettings(state: SettingsState): SettingsState {
   if (!isProductionProfileId(state?.activeProductionProfile)) {
     state.activeProductionProfile = "balanced";
   }
+  if (state?.providers && !state.providers["local-video"]) {
+    state.providers["local-video"] = { enabled: false, apiKey: "", baseUrl: "" };
+  }
   return state;
 }
 
@@ -184,6 +200,7 @@ export const useSettingsStore = create<SettingsState>()(
         alibaba: { enabled: false, apiKey: "" },
         siliconflow: { enabled: false, apiKey: "" },
         openai: { enabled: false, apiKey: "" },
+        "local-video": { enabled: false, apiKey: "", baseUrl: "" },
       },
       llm: {
         provider: "",

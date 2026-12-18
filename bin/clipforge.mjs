@@ -743,6 +743,88 @@ async function cmdDub(flags) {
   return { ok: true, projectId, ...res };
 }
 
+// Unified cross-repo shot-manifest.json v1.0 export / import (HotClip ↔ Dramake ↔ ClipForge)
+async function cmdShotManifest(flags) {
+  const projectId = String(flags.project || "").trim();
+  if (!projectId) throw new Error("--project 不能为空");
+
+  if (flags.import) {
+    let manifest;
+    try {
+      manifest = JSON.parse(readFileSync(String(flags.import), "utf8"));
+    } catch (error) {
+      throw new Error(`shot-manifest JSON 无法读取：${error?.message || error}`);
+    }
+    const res = await api(`/api/project/${encodeURIComponent(projectId)}/shot-manifest`, {
+      method: "POST",
+      body: {
+        manifest,
+        ...(typeof flags.title === "string" && flags.title.trim() ? { title: flags.title.trim() } : {}),
+      },
+    });
+    step(`已导入 shot-manifest v${res.schemaVersion}（${res.shotsCount} 镜 · 来源 ${res.sourceTool} · scriptId=${res.scriptId}）`);
+    return { ok: true, projectId, ...res };
+  }
+
+  const query = new URLSearchParams();
+  if (typeof flags.script === "string" && flags.script.trim()) query.set("scriptId", flags.script.trim());
+  if (Number.isFinite(Number(flags.fps)) && Number(flags.fps) > 0) query.set("fps", String(Number(flags.fps)));
+  if (ASPECT_RATIOS.includes(flags.aspect)) query.set("aspectRatio", flags.aspect);
+  const qs = query.toString();
+  const manifest = await api(`/api/project/${encodeURIComponent(projectId)}/shot-manifest${qs ? `?${qs}` : ""}`);
+  if (typeof flags.out === "string" && flags.out.trim()) {
+    const outPath = flags.out.trim();
+    writeFileSync(outPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+    step(`shot-manifest.json v1.0 已导出：${outPath}（${manifest.shots?.length ?? 0} 镜 · ${manifest.fps}fps）`);
+    return { ok: true, projectId, outputPath: outPath, shotsCount: manifest.shots?.length ?? 0, manifest };
+  }
+  step(`shot-manifest.json v1.0 已导出（${manifest.shots?.length ?? 0} 镜 · ${manifest.fps}fps）`);
+  return { ok: true, projectId, shotsCount: manifest.shots?.length ?? 0, manifest };
+}
+
+// Offline 9:16 phone-frame review.html exporter with toggleable platform safe-zone overlays & revision patch synthesizer
+async function cmdReview(flags) {
+  const projectId = String(flags.project || "").trim();
+  if (!projectId) throw new Error("--project 不能为空");
+  const outPath = typeof flags.out === "string" && flags.out.trim() ? flags.out.trim() : "";
+  const body = {
+    platform: typeof flags.platform === "string" && flags.platform.trim() ? flags.platform.trim() : "douyin",
+    save: !outPath,
+    includeHtml: Boolean(outPath),
+    includeQc: flags.qc === true,
+  };
+  if (typeof flags.composition === "string" && flags.composition.trim()) body.compositionId = flags.composition.trim();
+  if (typeof flags["video-src"] === "string" && flags["video-src"].trim()) body.videoSrc = flags["video-src"].trim();
+
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/review-html`, { method: "POST", body });
+  const reviewUrl = res.reviewUrl ? `${BASE_URL}${res.reviewUrl}` : `${BASE_URL}/api/project/${encodeURIComponent(projectId)}/review-html`;
+  if (outPath && typeof res.html === "string") {
+    writeFileSync(outPath, res.html, "utf8");
+    step(`离线手机框审片页已导出：${outPath}（${res.shotCount ?? 0} 镜 · 安全区默认 ${res.platform || body.platform}）`);
+    return {
+      ok: true,
+      projectId,
+      compositionId: res.compositionId ?? null,
+      platform: res.platform ?? body.platform,
+      outputPath: outPath,
+      reviewUrl,
+      shotCount: res.shotCount ?? 0,
+      sizeBytes: res.sizeBytes ?? 0,
+    };
+  }
+  step(`审片页已就绪：${reviewUrl}${res.filePath ? `（本地副本：${res.filePath}）` : ""}`);
+  return {
+    ok: true,
+    projectId,
+    compositionId: res.compositionId ?? null,
+    platform: res.platform ?? body.platform,
+    reviewUrl,
+    ...(res.filePath ? { filePath: res.filePath } : {}),
+    shotCount: res.shotCount ?? 0,
+    sizeBytes: res.sizeBytes ?? 0,
+  };
+}
+
 const HELP = `ClipForge CLI · 命令行一句话出片
 
 用法：
@@ -779,6 +861,12 @@ const HELP = `ClipForge CLI · 命令行一句话出片
                                 默认只预演 diff；用户确认后加 --apply，重试必须复用 operation ID
   clipforge timeline --project <id> --media <id> --plan edit-plan.json [--format otio|edl|csv --out edit.otio]
                                 导出可编辑专业时间线；素材按原文件名重链，不写本机绝对路径
+  clipforge shot-manifest --project <id> [--out shot-manifest.json] [--script <id>] [--fps 30] [--aspect 9:16]
+                                导出跨仓库 shot-manifest.json v1.0（HotClip / Dramake / ClipForge 互通）
+  clipforge shot-manifest --project <id> --import shot-manifest.json [--title "..."]
+                                导入 shot-manifest.json v1.0 为新的选中脚本分镜并关联素材
+  clipforge review --project <id> [--composition <id>] [--platform douyin|tiktok|xiaohongshu|reels|shorts] [--out review.html] [--video-src ./final.mp4] [--qc]
+                                导出离线 9:16 手机框审片页（平台安全区开关 + QC/合规徽章 + 分镜跳转 + 点击画面生成修订补丁）
   clipforge get --project <id>  查最新成片地址
   clipforge --help | --version
 
@@ -789,7 +877,7 @@ const HELP = `ClipForge CLI · 命令行一句话出片
 
 进度打印到 stderr，最终结果（含 videoUrl）打印到 stdout，便于管道取值。`;
 
-const COMMANDS = { create: cmdCreate, product: cmdProduct, import: cmdImport, dub: cmdDub, compose: cmdCompose, cover: cmdCover, qr: cmdQr, endcard: cmdEndcard, export: cmdExport, qc: cmdQc, master: cmdMaster, gate: cmdGate, credits: cmdCredits, native: cmdNative, preview: cmdPreview, sheet: cmdSheet, carousel: cmdCarousel, clips: cmdClips, transcript: cmdTranscriptInspect, "transcript-edit": cmdTranscriptEdit, timeline: cmdTimelineExport, list: cmdList, voices: cmdVoices, get: cmdGet, trends: cmdTrends };
+const COMMANDS = { create: cmdCreate, product: cmdProduct, import: cmdImport, dub: cmdDub, compose: cmdCompose, cover: cmdCover, qr: cmdQr, endcard: cmdEndcard, export: cmdExport, qc: cmdQc, master: cmdMaster, gate: cmdGate, credits: cmdCredits, native: cmdNative, preview: cmdPreview, sheet: cmdSheet, carousel: cmdCarousel, clips: cmdClips, transcript: cmdTranscriptInspect, "transcript-edit": cmdTranscriptEdit, timeline: cmdTimelineExport, "shot-manifest": cmdShotManifest, review: cmdReview, list: cmdList, voices: cmdVoices, get: cmdGet, trends: cmdTrends };
 
 async function main() {
   const { _, flags } = parseArgs(process.argv.slice(2));

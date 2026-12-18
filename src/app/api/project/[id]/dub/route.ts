@@ -1,12 +1,31 @@
 import { appendScriptVariants } from "@/lib/script-variants";
 import { NextRequest, NextResponse } from "next/server";
-import { eq, desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { scripts as scriptsTable, projects, type Shot } from "@/lib/db/schema";
 import { translateShots, defaultVoiceForLang, langName } from "@/lib/script-engine/translate";
 import { apiError, errText } from "@/lib/api-error";
+import {
+  LIPSYNC_PROVIDERS,
+  buildLipSyncPlan,
+  type LipSyncPlan,
+  type LipSyncProvider,
+  type LipSyncResolution,
+} from "@/lib/providers/lipsync";
 
 const SAFE_ID = /^[a-zA-Z0-9\-]+$/;
+const VALID_LIPSYNC_PROVIDERS = new Set<LipSyncProvider>(LIPSYNC_PROVIDERS);
+const VALID_LIPSYNC_RESOLUTIONS = new Set<LipSyncResolution>(["480p", "720p", "1080p"]);
+
+interface DubReSyncLipsOption {
+  enabled?: boolean;
+  provider?: LipSyncProvider;
+  model?: string;
+  videoUrl?: string;
+  audioUrl?: string;
+  resolution?: LipSyncResolution;
+  spendCapUsd?: number;
+}
 
 /**
  * POST /api/project/[id]/dub — Translate the currently selected script into a target language
@@ -62,11 +81,40 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const [row] = appendScriptVariants(id, [{ styleType: "custom", title, totalDuration, shots: translated }], source.id);
 
+  // Opt-in multilingual lip re-sync hook: builds a transparent zero-billing dry-run plan pointing
+  // callers to POST /api/project/[id]/lipsync after voiceover synthesis completes.
+  let lipSyncPlan: LipSyncPlan | undefined;
+  const rawReSync = body.reSyncLips;
+  const reSyncEnabled =
+    rawReSync === true ||
+    (typeof rawReSync === "object" && rawReSync !== null && (rawReSync as DubReSyncLipsOption).enabled !== false);
+  if (reSyncEnabled) {
+    const opts = (typeof rawReSync === "object" && rawReSync !== null ? rawReSync : {}) as DubReSyncLipsOption;
+    const provider: LipSyncProvider =
+      opts.provider && VALID_LIPSYNC_PROVIDERS.has(opts.provider) ? opts.provider : "comfyui";
+    const resolution: LipSyncResolution =
+      opts.resolution && VALID_LIPSYNC_RESOLUTIONS.has(opts.resolution) ? opts.resolution : "720p";
+    lipSyncPlan = buildLipSyncPlan(
+      {
+        mode: "video_redub_lipsync",
+        provider,
+        model: typeof opts.model === "string" ? opts.model : undefined,
+        videoUrl: typeof opts.videoUrl === "string" ? opts.videoUrl : project.sourceVideoUrl ?? undefined,
+        audioUrl: typeof opts.audioUrl === "string" ? opts.audioUrl : "",
+        durationSec: totalDuration,
+        resolution,
+        spendCapUsd: typeof opts.spendCapUsd === "number" ? opts.spendCapUsd : undefined,
+      },
+      { recommendedEndpoint: `/api/project/${id}/lipsync` }
+    );
+  }
+
   return NextResponse.json({
     scriptId: row.id,
     version: row.version,
     targetLang,
     shots: translated.length,
     recommendedVoice: defaultVoiceForLang(targetLang),
+    ...(lipSyncPlan ? { lipSyncPlan } : {}),
   });
 }

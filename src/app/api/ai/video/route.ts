@@ -23,12 +23,36 @@ export async function POST(req: NextRequest) {
     return apiError(req, "缺少必要参数", "Missing required parameters");
   }
 
-  if (!apiKey) {
+  const isLocalVideo = providerName === "local-video";
+  if (isLocalVideo) {
+    if (!baseUrl || typeof baseUrl !== "string" || !baseUrl.trim()) {
+      return apiError(
+        req,
+        "缺少本地视频服务地址（baseUrl），请先在设置中显式配置 ComfyUI 或 LTX-2.5 服务地址",
+        "Missing local video server baseUrl; configure your ComfyUI or LTX-2.5 URL in settings first"
+      );
+    }
+  } else if (!apiKey) {
     return apiError(req, "缺少 API Key，请先在设置中配置对应平台", "Missing API Key, please configure the corresponding platform in settings first");
   }
 
   try {
-    const provider = createProvider({ name: providerName, apiKey, baseUrl });
+    const provider = createProvider({
+      name: providerName,
+      apiKey: apiKey ?? "",
+      baseUrl,
+      ...(isLocalVideo
+        ? {
+            extra: {
+              modelId: model,
+              ...(body.backend ? { backend: body.backend } : {}),
+              ...(options?.backend ? { backend: options.backend } : {}),
+              ...(typeof body.allowLan === "boolean" ? { allowLan: body.allowLan } : {}),
+              ...(typeof body.allowRemoteHost === "boolean" ? { allowRemoteHost: body.allowRemoteHost } : {}),
+            },
+          }
+        : {}),
+    });
 
     if (body.purpose === "replicate") {
       if (!projectId || !/^[a-zA-Z0-9-]+$/.test(projectId)) return apiError(req, "复刻需要项目", "A project is required", 400);

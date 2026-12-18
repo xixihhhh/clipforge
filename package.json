@@ -7,7 +7,7 @@
   "main": "electron/main.js",
   "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=20",
+    "node": ">=20.9.0",
     "pnpm": ">=10"
   },
   "scripts": {
@@ -40,7 +40,7 @@
     "geist": "^1.7.2",
     "lucide-react": "^0.577.0",
     "motion": "^12.38.0",
-    "next": "16.2.1",
+    "next": "16.4.6",
     "openai": "^6.32.0",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
@@ -52,6 +52,9 @@
     "zustand": "^5.0.12"
   },
   "pnpm": {
+    "overrides": {
+      "sharp": ">=0.35.6"
+    },
     "onlyBuiltDependencies": [
       "better-sqlite3",
       "esbuild",
@@ -111,7 +114,7 @@
     "electron": "^42.4.1",
     "electron-builder": "^26.15.3",
     "eslint": "^9",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^29.0.1",
     "tailwindcss": "^4",
     "typescript": "^5",

@@ -39,7 +39,7 @@
 - **5 款代码渲染带货动效卡**：`price-drop` / `spec-bullets` / `before-after` / `countdown-bar` / `cta-pill` 矢量 SVG + 平台安全区 FFmpeg 叠加层，告别扩散模型糊字。
 - **15–30s 音画同步 Hero Shot 预设 + 本地零成本视频后端**：内置 Seedance 2.5 / 万相 3.0 / MiniMax H3 一镜到底预设，新增本地 **ComfyUI** 与 **LTX-2.5 / FreeVideo** 适配器。
 - **剪映 / CapCut 可编辑草稿导出 + 跨仓 `shot-manifest.json` v1.0**：直接导出含音轨、BGM 避让与字幕轨的剪映草稿，并打通 [HotClip](https://github.com/xixihhhh/hotclip) 与 [Dramake](https://github.com/xixihhhh/ai-short-drama-skill) 的三仓工作流。
-- **零克隆 `npx -y clipforge-mcp`（v0.2.0）+ `.clawhub` + `.claude-plugin`**：新增变体矩阵、剪映草稿、中转探测与动效卡工具。
+- **零克隆 `clipforge-mcp v0.2.0`（GitHub Release tarball）+ `.clawhub` + `.claude-plugin` + `.agents/plugins`**：直接通过 `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp` 零克隆接入（发布 npm 后亦可直接 `npx -y clipforge-mcp`），共 36 个 MCP 工具，新增变体矩阵、剪映草稿、中转探测、动效卡与 `shot-manifest.json` 导入/导出工具。
 
 **逐镜复刻** · 传入参考片和商品图后，可按原片切点逐镜对照、锁镜、替换商品图和复制 A/B 版本。[0.11.0 使用说明](docs/releases/v0.11.0.md)
 
@@ -642,7 +642,7 @@ pnpm dist       # 出 .dmg 安装包
 - ✅ **零成本闭环**：免 Key 素材引擎（Openverse / Wikimedia 实拍视频 / NASA / 本地素材池，语义配片 + 跨镜去重 + 同源连贯）+ 免费 Edge TTS（自研 keyless 客户端）+ 本地合成——没有任何 Key 也能出整片；一句话主题成片 / 自带脚本成片 / 配音译制出海
 - ✅ **发布把关**：发布门禁一键体检（广告法风险词 / 成片质检 QC / 素材授权 credits，`--strict` 可接 CI）+ AIGC 标识（国标显式角标 + 隐式元数据）+ 前 3 秒露商品预检 + 二维码站外导流把关 + 反同质化变体引擎 + 原生感处理 + 成片速览一张图（拼接点感知）
 - ✅ **规模化与增长**：批量出片 / 爆款模板与复刻 / A/B 变体 / 数据飞轮（回填转化数据反哺脚本生成）/ 热点选题 / 封面图 / 小红书图文卡 / 预览 GIF / 商品挂链二维码（UTM 追踪）
-- ✅ **集成与分发**：MCP Server（`clipforge-mcp v0.2.0`，agent 一句话出片）/ 命令行 CLI / Agent Skill + `.clawhub` + `.claude-plugin` / Docker 镜像 / Electron 桌面包（CI 自动构建 `.dmg` / `.exe` / `.AppImage`）/ 剪映草稿 & `shot-manifest.json` / 中英法德配音（含本地 KittenTTS 2 Mini & GPT Image 2.6 Flare）/ CI 流水线
+- ✅ **集成与分发**：MCP Server（`clipforge-mcp v0.2.0`，36 个工具，GitHub Release tarball 零克隆直连）/ 命令行 CLI / Agent Skill + `.clawhub` + `.claude-plugin` + `.agents/plugins` / Docker 镜像 / Electron 桌面包（CI 自动构建 `.dmg` / `.exe` / `.AppImage`）/ 剪映草稿 & `shot-manifest.json` / 中英法德配音（含本地 KittenTTS 2 Mini & GPT Image 2.6 Flare）/ CI 流水线
 
 **下一步（在现有真实能力上继续加深）**
 - ✅ **本地文字剪辑**：导入已有视频后用 Transformers.js 在浏览器本地转写，删词、逐段试听并选择要剪掉的停顿、调整停顿两侧保留边界、字幕校对、剪辑计划 JSON 导入/导出、批量下载 OTIO / EDL / CSV 时间线，原片和历史版本不覆盖。

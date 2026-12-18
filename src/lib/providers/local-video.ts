@@ -18,7 +18,10 @@
  * - Redirects are disabled (`redirect: "error"`) to prevent redirect-based SSRF.
  */
 
+import { existsSync, readFileSync } from "node:fs";
 import net from "node:net";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ProviderError } from "./base";
 import type {
   AIProvider,
@@ -32,7 +35,272 @@ import type {
   VideoResult,
 } from "./types";
 
-export type LocalVideoBackend = "comfyui" | "openai-local" | "ltx-2.5" | "freevideo";
+export type LocalVideoBackend = "comfyui" | "openai-local" | "ltx-2.5" | "freevideo" | "wangp";
+
+export type BuiltinComfyWorkflowId =
+  | "product-cutout-relight"
+  | "apparel-virtual-tryon"
+  | "product-swap-vace-i2v"
+  | "presenter-infinitetalk-lipsync";
+
+export interface BuiltinComfyWorkflowMeta {
+  id: BuiltinComfyWorkflowId;
+  name: string;
+  description: string;
+  file: string;
+  category: "product_photo" | "apparel_tryon" | "product_video" | "presenter_lipsync";
+  minVramGb: number;
+  requiredNodes: readonly string[];
+  placeholders: readonly string[];
+  defaultParams: Readonly<Record<string, string | number | boolean>>;
+}
+
+export const BUILTIN_COMFY_WORKFLOWS: readonly BuiltinComfyWorkflowMeta[] = [
+  {
+    id: "product-cutout-relight",
+    name: "Product Cutout & Studio Relight (BiRefNet + IC-Light)",
+    description:
+      "Clean BiRefNet product cutout combined with IC-Light directional studio relighting while preserving brand label micro-texture.",
+    file: "product-cutout-relight.json",
+    category: "product_photo",
+    minVramGb: 8,
+    requiredNodes: ["BiRefNetModelLoader", "BiRefNetSegmentation", "LoadAndApplyICLightUnet", "ICLightConditioning"],
+    placeholders: [
+      "IMAGE",
+      "CHECKPOINT",
+      "PROMPT",
+      "NEGATIVE_PROMPT",
+      "LIGHTING_DIRECTION",
+      "WIDTH",
+      "HEIGHT",
+      "RELIGHT_STRENGTH",
+      "SEED",
+      "STEPS",
+      "CFG",
+      "FILENAME_PREFIX",
+    ],
+    defaultParams: {
+      IMAGE: "product_input.png",
+      CHECKPOINT: "realisticVisionV60B1_v51VAE.safetensors",
+      PROMPT: "Luxury e-commerce studio product photography, soft rim lighting, clean shadow reflection",
+      NEGATIVE_PROMPT: "blurry, distorted label, watermark, text artifacts, lowres",
+      LIGHTING_DIRECTION: "left",
+      WIDTH: 1024,
+      HEIGHT: 1024,
+      RELIGHT_STRENGTH: 0.72,
+      SEED: 42,
+      STEPS: 25,
+      CFG: 5.5,
+      FILENAME_PREFIX: "clipforge_relight",
+    },
+  },
+  {
+    id: "apparel-virtual-tryon",
+    name: "Apparel Virtual Try-On (CatVTON <8GB VRAM)",
+    description:
+      "Lightweight FP16 CatVTON virtual try-on that transfers flat-lay garments onto a model/presenter portrait in under 8GB VRAM.",
+    file: "apparel-virtual-tryon.json",
+    category: "apparel_tryon",
+    minVramGb: 8,
+    requiredNodes: ["ImageResizeKJ", "CatVTONAutoMasker", "CatVTONWrapper"],
+    placeholders: [
+      "MODEL_IMAGE",
+      "GARMENT_IMAGE",
+      "CLOTH_TYPE",
+      "PROMPT",
+      "WIDTH",
+      "HEIGHT",
+      "SEED",
+      "STEPS",
+      "CFG",
+      "FILENAME_PREFIX",
+    ],
+    defaultParams: {
+      MODEL_IMAGE: "presenter_model.png",
+      GARMENT_IMAGE: "garment_flatlay.png",
+      CLOTH_TYPE: "upper",
+      PROMPT: "Natural fabric drape, realistic studio photography, accurate garment texture",
+      WIDTH: 768,
+      HEIGHT: 1024,
+      SEED: 42,
+      STEPS: 30,
+      CFG: 2.5,
+      FILENAME_PREFIX: "clipforge_tryon",
+    },
+  },
+  {
+    id: "product-swap-vace-i2v",
+    name: "Reference-Locked Product Video (Wan 2.2 + VACE)",
+    description:
+      "Wan 2.2 + VACE FP8 reference-locked product video workflow preserving exact packaging, logo, and proportions across motion.",
+    file: "product-swap-vace-i2v.json",
+    category: "product_video",
+    minVramGb: 12,
+    requiredNodes: ["UNETLoader", "WanVaceToVideo", "VHS_VideoCombine"],
+    placeholders: [
+      "IMAGE",
+      "SCENE_IMAGE",
+      "PROMPT",
+      "NEGATIVE_PROMPT",
+      "WIDTH",
+      "HEIGHT",
+      "FRAMES",
+      "FPS",
+      "STRENGTH",
+      "SEED",
+      "STEPS",
+      "CFG",
+      "FILENAME_PREFIX",
+    ],
+    defaultParams: {
+      IMAGE: "product_hero.png",
+      SCENE_IMAGE: "scene_first_frame.png",
+      PROMPT: "Smooth cinematic slow orbit around hero product on studio tabletop, crisp lighting, natural reflections",
+      NEGATIVE_PROMPT: "warped logo, melted packaging, flickering text, blurry, low quality",
+      WIDTH: 720,
+      HEIGHT: 1280,
+      FRAMES: 97,
+      FPS: 24,
+      STRENGTH: 0.9,
+      SEED: 42,
+      STEPS: 24,
+      CFG: 6.0,
+      FILENAME_PREFIX: "clipforge_vace_i2v",
+    },
+  },
+  {
+    id: "presenter-infinitetalk-lipsync",
+    name: "Talking-Head Presenter & Lip-Sync (InfiniteTalk / LatentSync)",
+    description:
+      "Chunk-streaming audio-driven talking-head presenter and video lip-sync workflow supporting unlimited 30–90s+ narration.",
+    file: "presenter-infinitetalk-lipsync.json",
+    category: "presenter_lipsync",
+    minVramGb: 8,
+    requiredNodes: ["VHS_LoadAudio", "Wav2Vec2ModelLoader", "InfiniteTalkModelLoader", "InfiniteTalkSampler", "VHS_VideoCombine"],
+    placeholders: [
+      "IMAGE",
+      "VIDEO",
+      "AUDIO",
+      "MODEL",
+      "PROMPT",
+      "NEGATIVE_PROMPT",
+      "WIDTH",
+      "HEIGHT",
+      "FPS",
+      "AUDIO_SCALE",
+      "SEED",
+      "STEPS",
+      "CFG",
+      "FILENAME_PREFIX",
+    ],
+    defaultParams: {
+      IMAGE: "presenter_portrait.png",
+      VIDEO: "",
+      AUDIO: "narration.mp3",
+      MODEL: "infinitetalk_14b_fp8.safetensors",
+      PROMPT: "Confident natural e-commerce presenter speaking directly to camera, subtle hand and head movement, studio lighting",
+      NEGATIVE_PROMPT: "frozen face, mouth distortion, double teeth, blurry, artifacts",
+      WIDTH: 720,
+      HEIGHT: 1280,
+      FPS: 25,
+      AUDIO_SCALE: 1.0,
+      SEED: 42,
+      STEPS: 20,
+      CFG: 5.0,
+      FILENAME_PREFIX: "clipforge_lipsync",
+    },
+  },
+];
+
+const BUILTIN_WORKFLOW_MAP = new Map<string, BuiltinComfyWorkflowMeta>(
+  BUILTIN_COMFY_WORKFLOWS.map((w) => [w.id, w])
+);
+
+/** List all turnkey built-in e-commerce ComfyUI workflow packs bundled in `workflows/comfyui/`. */
+export function listBuiltinComfyWorkflows(): BuiltinComfyWorkflowMeta[] {
+  return BUILTIN_COMFY_WORKFLOWS.map((w) => ({
+    ...w,
+    requiredNodes: [...w.requiredNodes],
+    placeholders: [...w.placeholders],
+    defaultParams: { ...w.defaultParams },
+  }));
+}
+
+function resolveWorkflowsDir(): string {
+  const fromCwd = join(process.cwd(), "workflows", "comfyui");
+  if (existsSync(fromCwd)) return fromCwd;
+  const here = dirname(fileURLToPath(import.meta.url));
+  const fromModule = resolve(here, "..", "..", "..", "workflows", "comfyui");
+  if (existsSync(fromModule)) return fromModule;
+  return fromCwd;
+}
+
+function substituteWorkflowValue(
+  value: unknown,
+  params: Record<string, string | number | boolean>
+): unknown {
+  if (typeof value === "string") {
+    const exactMatch = value.match(/^\{\{([A-Z0-9_]+)\}\}$/);
+    if (exactMatch && exactMatch[1] in params) {
+      return params[exactMatch[1]];
+    }
+    return value.replace(/\{\{([A-Z0-9_]+)\}\}/g, (token, key: string) =>
+      key in params ? String(params[key]) : token
+    );
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => substituteWorkflowValue(item, params));
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = substituteWorkflowValue(v, params);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Load a bundled turnkey ComfyUI workflow JSON preset from `workflows/comfyui/` and apply
+ * typed placeholder substitution (defaultParams merged with caller overrides).
+ * Strictly allowlisted by BuiltinComfyWorkflowId (no path traversal).
+ */
+export function loadBuiltinComfyWorkflow(
+  id: BuiltinComfyWorkflowId | string,
+  params: Record<string, string | number | boolean | undefined> = {}
+): ComfyWorkflowGraph {
+  const meta = BUILTIN_WORKFLOW_MAP.get(id);
+  if (!meta) {
+    const valid = BUILTIN_COMFY_WORKFLOWS.map((w) => w.id).join(", ");
+    throw new ProviderError(
+      `未知的内置 ComfyUI 工作流 "${id}"。可用工作流: ${valid}`,
+      "UNKNOWN_WORKFLOW",
+      "local-video"
+    );
+  }
+  const fullPath = join(resolveWorkflowsDir(), meta.file);
+  if (!existsSync(fullPath)) {
+    throw new ProviderError(
+      `内置工作流文件缺失: ${meta.file}`,
+      "WORKFLOW_FILE_MISSING",
+      "local-video"
+    );
+  }
+  const raw = JSON.parse(readFileSync(fullPath, "utf8")) as ComfyWorkflowGraph;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new ProviderError(`工作流 JSON 结构无效: ${meta.file}`, "INVALID_WORKFLOW", "local-video");
+  }
+
+  const mergedParams: Record<string, string | number | boolean> = { ...meta.defaultParams };
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined) {
+      mergedParams[k.toUpperCase()] = v;
+    }
+  }
+
+  return substituteWorkflowValue(raw, mergedParams) as ComfyWorkflowGraph;
+}
 
 export type LocalHostClass = "loopback" | "lan" | "metadata_blocked" | "public";
 
@@ -67,6 +335,10 @@ export interface LocalVideoConfig extends Omit<ProviderConfig, "apiKey" | "name"
   backend: LocalVideoBackend;
   /** Explicit OpenAI-compatible submission path (auto-detected from baseUrl when omitted) */
   videoEndpoint?: "/v1/video/generations" | "/v1/videos";
+  /** Explicit WanGP generation path (default "/api/v1/generate") */
+  wangpEndpoint?: string;
+  /** Default VRAM tier for WanGP low-VRAM offloading (e.g. "low-vram-6gb" | "low-vram-8gb" | "medium-12gb") */
+  vramProfile?: string;
   /** Pluggable ComfyUI workflow JSON template (overrides default template) */
   workflowTemplate?: ComfyWorkflowGraph;
   /** Optional explicit node IDs for ComfyUI prompt/image/seed/size injection */
@@ -174,6 +446,45 @@ export function assertLocalVideoHostAllowed(
   parsed.hash = "";
   const normalizedBaseUrl = `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;
   return { normalizedBaseUrl, hostClass };
+}
+
+const VALID_LOCAL_BACKENDS = new Set<LocalVideoBackend>([
+  "comfyui",
+  "openai-local",
+  "ltx-2.5",
+  "freevideo",
+  "wangp",
+]);
+
+/**
+ * Infer the local video backend protocol from explicit config, model ID, or baseUrl path.
+ * - Explicit `extra.backend` takes highest priority (also accepts "ltx25" alias).
+ * - `wangp/*` model IDs or `/wangp` / `/gradio_api` URLs route to WanGP ("GPU poor" 6–12GB VRAM backend).
+ * - `comfyui/*` model IDs always route to ComfyUI; `ltx*` / `freevideo*` route to OpenAI-compatible local.
+ * - URLs ending in `/v1`, `/videos`, or `/video/generations` route to OpenAI-compatible local.
+ * - Defaults to `comfyui` otherwise.
+ */
+export function inferLocalVideoBackend(
+  baseUrl?: string,
+  extra?: Record<string, unknown>
+): LocalVideoBackend {
+  const explicit = typeof extra?.backend === "string" ? extra.backend.trim().toLowerCase() : "";
+  if (explicit === "ltx25") return "ltx-2.5";
+  if (VALID_LOCAL_BACKENDS.has(explicit as LocalVideoBackend)) {
+    return explicit as LocalVideoBackend;
+  }
+  const modelId = typeof extra?.modelId === "string" ? extra.modelId.trim().toLowerCase() : "";
+  if (modelId.startsWith("wangp/")) return "wangp";
+  if (modelId.startsWith("comfyui/")) return "comfyui";
+  if (modelId.startsWith("ltx") || modelId.startsWith("freevideo")) return "openai-local";
+  const normalized = (baseUrl ?? "").trim().replace(/\/+$/, "").toLowerCase();
+  if (/\/wangp(?:\/.*)?$|\/gradio_api(?:\/.*)?$|\/api\/v1\/generate$/.test(normalized)) {
+    return "wangp";
+  }
+  if (/\/v1(?:\/(?:video\/generations|videos))?$|\/(?:video\/generations|videos)$/.test(normalized)) {
+    return "openai-local";
+  }
+  return "comfyui";
 }
 
 /** Minimal built-in ComfyUI video workflow template (pluggable via `workflowTemplate`). */
@@ -348,6 +659,46 @@ const LOCAL_VIDEO_MODELS: ReadonlyArray<Omit<Model, "provider">> = [
     modes: ["text-to-video", "image-to-video"],
     mediaType: "video",
   },
+  // ---- WanGP ("GPU Poor" 6–12GB consumer GPU backend) ----
+  {
+    id: "wangp/wan2.2-i2v",
+    name: "WanGP · Wan 2.2 I2V (6–12GB VRAM)",
+    description: "Zero-API-cost WanGP quantized Wan 2.2 image/text-to-video with block offloading",
+    modes: ["text-to-video", "image-to-video"],
+    mediaType: "video",
+  },
+  {
+    id: "wangp/ltx-2.5",
+    name: "WanGP · LTX-2.5 Local Video (8GB+ VRAM)",
+    description: "Zero-API-cost WanGP LTX-2.5 with synchronized native audio on consumer GPUs",
+    modes: ["text-to-video", "image-to-video"],
+    mediaType: "video",
+    supportsAudio: true,
+  },
+  {
+    id: "wangp/minimax-h3",
+    name: "WanGP · MiniMax H3 Profile (8–12GB VRAM)",
+    description: "Zero-API-cost WanGP quantized MiniMax H3 / Hailuo video generation profile",
+    modes: ["text-to-video", "image-to-video"],
+    mediaType: "video",
+    supportsAudio: true,
+  },
+  {
+    id: "wangp/infinitetalk",
+    name: "WanGP · InfiniteTalk Talking-Head (8GB+ VRAM)",
+    description: "Audio-driven unlimited-length talking-head presenter running on consumer GPUs",
+    modes: ["image-to-video", "video-to-video"],
+    mediaType: "video",
+    supportsAudio: true,
+  },
+  {
+    id: "wangp/mmaudio",
+    name: "WanGP · MMAudio Foley SFX (6GB+ VRAM)",
+    description: "Zero-API-cost local video-to-audio tactile Foley synthesis via WanGP",
+    modes: ["video-to-video"],
+    mediaType: "video",
+    supportsAudio: true,
+  },
 ];
 
 interface ComfyHistoryFile {
@@ -376,12 +727,14 @@ export class LocalVideoProvider implements AIProvider {
   readonly name: string;
   readonly displayName: string;
 
-  private readonly backend: "comfyui" | "openai-local";
+  private readonly backend: "comfyui" | "openai-local" | "wangp";
   private readonly baseUrl: string;
   private readonly apiKey: string;
   private readonly timeoutMs: number;
   private readonly extraHeaders: Record<string, string>;
   private readonly videoEndpoint: "/v1/video/generations" | "/v1/videos";
+  private readonly wangpEndpoint: string;
+  private readonly vramProfile: string;
   private readonly workflowTemplate: ComfyWorkflowGraph;
   private readonly workflowMapping?: ComfyWorkflowMapping;
   private readonly fetchImpl: typeof fetch;
@@ -396,14 +749,23 @@ export class LocalVideoProvider implements AIProvider {
     });
 
     this.name = config.name || "local-video";
-    this.backend = config.backend === "comfyui" ? "comfyui" : "openai-local";
+    this.backend =
+      config.backend === "comfyui"
+        ? "comfyui"
+        : config.backend === "wangp"
+          ? "wangp"
+          : "openai-local";
     this.displayName =
       this.backend === "comfyui"
         ? "Local ComfyUI Video"
-        : "Local OpenAI-Compatible Video (LTX-2.5 / FreeVideo)";
+        : this.backend === "wangp"
+          ? "Local WanGP Video (GPU-Poor 6–12GB VRAM)"
+          : "Local OpenAI-Compatible Video (LTX-2.5 / FreeVideo)";
     this.apiKey = (config.apiKey ?? "").trim();
     this.timeoutMs = config.timeout ?? 60000;
     this.extraHeaders = config.headers ?? {};
+    this.wangpEndpoint = config.wangpEndpoint || "/api/v1/generate";
+    this.vramProfile = config.vramProfile || "low-vram-8gb";
     this.workflowTemplate = config.workflowTemplate ?? DEFAULT_COMFY_VIDEO_WORKFLOW;
     this.workflowMapping = config.workflowMapping;
     this.fetchImpl = config.fetchImpl ?? fetch;
@@ -419,6 +781,9 @@ export class LocalVideoProvider implements AIProvider {
       }
       // Strip trailing /v1, /v1/videos, /v1/video/generations so path joins never double `/v1`
       this.baseUrl = normalizedBaseUrl.replace(/\/v1(?:\/(?:video\/generations|videos))?$|\/(?:video\/generations|videos)$/, "");
+    } else if (this.backend === "wangp") {
+      this.videoEndpoint = "/v1/video/generations";
+      this.baseUrl = normalizedBaseUrl.replace(/\/api\/v1\/generate$|\/wangp$/, "");
     } else {
       this.videoEndpoint = "/v1/video/generations";
       this.baseUrl = normalizedBaseUrl;
@@ -437,6 +802,9 @@ export class LocalVideoProvider implements AIProvider {
     if (this.backend === "comfyui") {
       return this.submitComfyTask(options);
     }
+    if (this.backend === "wangp") {
+      return this.submitWanGPTask(options);
+    }
     return this.submitOpenAILocalTask(options);
   }
 
@@ -445,6 +813,9 @@ export class LocalVideoProvider implements AIProvider {
     if (cached) return cached;
     if (this.backend === "comfyui") {
       return this.getComfyTaskStatus(taskId);
+    }
+    if (this.backend === "wangp") {
+      return this.getWanGPTaskStatus(taskId);
     }
     return this.getOpenAILocalTaskStatus(taskId);
   }
@@ -545,8 +916,14 @@ export class LocalVideoProvider implements AIProvider {
   // ==================== Private: ComfyUI ====================
 
   private async submitComfyTask(options: VideoOptions): Promise<{ taskId: string; modelId: string }> {
+    const builtinId = typeof options.extra?.workflowId === "string" ? options.extra.workflowId : undefined;
+    const workflowParams =
+      options.extra?.workflowParams && typeof options.extra.workflowParams === "object"
+        ? (options.extra.workflowParams as Record<string, string | number | boolean | undefined>)
+        : undefined;
     const template =
-      (options.extra?.workflowTemplate as ComfyWorkflowGraph | undefined) ?? this.workflowTemplate;
+      (options.extra?.workflowTemplate as ComfyWorkflowGraph | undefined) ??
+      (builtinId ? loadBuiltinComfyWorkflow(builtinId, workflowParams) : this.workflowTemplate);
     const mapping =
       (options.extra?.workflowMapping as ComfyWorkflowMapping | undefined) ?? this.workflowMapping;
     const workflow = injectComfyWorkflow(template, options, mapping);
@@ -660,6 +1037,180 @@ export class LocalVideoProvider implements AIProvider {
     }
 
     return { taskId, status: "processing" };
+  }
+
+  // ==================== Private: WanGP ("GPU Poor" 6–12GB VRAM) ====================
+
+  private async submitWanGPTask(options: VideoOptions): Promise<{ taskId: string; modelId: string }> {
+    const url = `${this.baseUrl}${this.wangpEndpoint}`;
+    const normalizedModel = options.modelId.replace(/^wangp\//i, "");
+    const extra = options.extra ?? {};
+    const body: Record<string, unknown> = {
+      model: normalizedModel,
+      mode: options.mode,
+      prompt: options.prompt,
+      ...(options.negativePrompt ? { negative_prompt: options.negativePrompt } : {}),
+      ...(options.width ? { width: options.width } : {}),
+      ...(options.height ? { height: options.height } : {}),
+      ...(options.duration !== undefined ? { duration: options.duration } : {}),
+      ...(options.fps ? { fps: options.fps } : {}),
+      ...(options.seed !== undefined ? { seed: options.seed } : {}),
+      ...(options.firstFrameUrl ? { image_url: options.firstFrameUrl } : {}),
+      ...(options.referenceVideoUrl ? { video_url: options.referenceVideoUrl } : {}),
+      ...(options.referenceImageUrls?.length ? { reference_images: options.referenceImageUrls } : {}),
+      ...(options.referenceAudioUrls?.[0] ? { audio_url: options.referenceAudioUrls[0] } : {}),
+      ...(options.audioEnabled !== undefined ? { generate_audio: options.audioEnabled } : {}),
+      vram_profile: typeof extra.vramProfile === "string" ? extra.vramProfile : this.vramProfile,
+      quantization: typeof extra.quantization === "string" ? extra.quantization : "int8",
+      offload_model: typeof extra.offloadModel === "boolean" ? extra.offloadModel : true,
+      ...extra,
+    };
+
+    const res = await this.fetchImpl(url, {
+      method: "POST",
+      headers: this.buildHeaders(true),
+      redirect: "error",
+      signal: AbortSignal.timeout(this.timeoutMs),
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 200);
+      throw new ProviderError(
+        `WanGP 本地生成提交失败: HTTP ${res.status} ${res.statusText}${detail ? ` - ${detail}` : ""}`,
+        "API_ERROR",
+        this.name,
+        res.status
+      );
+    }
+
+    const payload = (await res.json()) as {
+      task_id?: string;
+      id?: string;
+      status?: string;
+      video_url?: string;
+      output_url?: string;
+      url?: string;
+      outputs?: string[];
+      data?: Array<{ url?: string; video_url?: string }>;
+    };
+
+    const immediateUrls = this.extractOpenAIVideoUrls({
+      video_url: payload.video_url ?? payload.output_url,
+      url: payload.url,
+      outputs: payload.outputs,
+      data: payload.data,
+    });
+    const taskId = payload.task_id || payload.id || `wangp-sync-${crypto.randomUUID().slice(0, 8)}`;
+    this.taskModels.set(taskId, options.modelId);
+
+    if (
+      immediateUrls.length > 0 &&
+      (!payload.status || ["completed", "succeeded", "done"].includes(payload.status.toLowerCase()))
+    ) {
+      this.taskCache.set(taskId, {
+        taskId,
+        status: "completed",
+        result: {
+          taskId,
+          modelId: options.modelId,
+          videoUrls: immediateUrls,
+          duration: options.duration,
+          hasAudio: options.audioEnabled ?? /ltx|infinitetalk|mmaudio|h3/i.test(options.modelId),
+        },
+      });
+      return { taskId, modelId: options.modelId };
+    }
+
+    if (!payload.task_id && !payload.id) {
+      throw new ProviderError(
+        `WanGP 接口既未返回任务 ID 也未返回视频地址: ${JSON.stringify(payload).slice(0, 200)}`,
+        "NO_TASK_ID",
+        this.name
+      );
+    }
+    return { taskId, modelId: options.modelId };
+  }
+
+  private async getWanGPTaskStatus(taskId: string): Promise<TaskStatus> {
+    const res = await this.fetchImpl(`${this.baseUrl}/api/v1/tasks/${encodeURIComponent(taskId)}`, {
+      method: "GET",
+      headers: this.buildHeaders(false),
+      redirect: "error",
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+
+    if (!res.ok) {
+      throw new ProviderError(
+        `WanGP 任务状态查询失败: HTTP ${res.status} ${res.statusText}`,
+        "API_ERROR",
+        this.name,
+        res.status
+      );
+    }
+
+    const payload = (await res.json()) as {
+      task_id?: string;
+      id?: string;
+      status?: string;
+      progress?: number;
+      model?: string;
+      video_url?: string;
+      output_url?: string;
+      audio_url?: string;
+      url?: string;
+      outputs?: string[];
+      data?: Array<{ url?: string; video_url?: string }>;
+      error?: string | { message?: string; code?: string };
+    };
+
+    const statusMap: Record<string, TaskStatusEnum> = {
+      queued: "pending",
+      pending: "pending",
+      processing: "processing",
+      running: "processing",
+      in_progress: "processing",
+      completed: "completed",
+      succeeded: "completed",
+      done: "completed",
+      failed: "failed",
+      error: "failed",
+      cancelled: "cancelled",
+      canceled: "cancelled",
+    };
+    const mapped = statusMap[(payload.status ?? "").toLowerCase()] ?? "processing";
+    const out: TaskStatus = {
+      taskId,
+      status: mapped,
+      ...(typeof payload.progress === "number" ? { progress: payload.progress } : {}),
+    };
+
+    if (mapped === "failed") {
+      if (typeof payload.error === "string") out.error = payload.error;
+      else if (payload.error) {
+        out.error = payload.error.message;
+        out.errorCode = payload.error.code;
+      } else {
+        out.error = "WanGP 本地生成失败";
+      }
+      return out;
+    }
+
+    if (mapped === "completed") {
+      const urls = this.extractOpenAIVideoUrls({
+        video_url: payload.video_url ?? payload.output_url,
+        url: payload.url ?? payload.audio_url,
+        outputs: payload.outputs,
+        data: payload.data,
+      });
+      out.result = {
+        taskId,
+        modelId: payload.model ?? this.taskModels.get(taskId) ?? "wangp",
+        videoUrls: urls,
+      };
+    }
+
+    return out;
   }
 
   // ==================== Private: OpenAI-compatible local (LTX-2.5 / FreeVideo) ====================

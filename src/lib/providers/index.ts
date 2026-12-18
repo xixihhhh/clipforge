@@ -11,6 +11,7 @@ import { ReplicateProvider } from './replicate'
 import { AlibabaProvider } from './alibaba'
 import { SiliconFlowProvider } from './siliconflow'
 import { OpenAIProvider } from './openai'
+import { LocalVideoProvider, inferLocalVideoBackend } from './local-video'
 
 // ==================== Provider 注册表 ====================
 
@@ -73,6 +74,21 @@ registerProvider({
   displayName: 'OpenAI',
   description: 'OpenAI 与兼容服务，支持图片编辑及异步视频生成',
   factory: (config) => new OpenAIProvider(config),
+})
+
+registerProvider({
+  name: 'local-video',
+  displayName: 'Local Video (ComfyUI / LTX-2.5)',
+  description: '零 API 费用本地视频生成服务，支持 ComfyUI 工作流与 OpenAI 兼容本地视频接口（LTX-2.5 / FreeVideo）',
+  factory: (config) =>
+    new LocalVideoProvider({
+      ...config,
+      backend: inferLocalVideoBackend(config.baseUrl, config.extra),
+      ...(typeof config.extra?.allowLan === 'boolean' ? { allowLan: config.extra.allowLan } : {}),
+      ...(typeof config.extra?.allowRemoteHost === 'boolean'
+        ? { allowRemoteHost: config.extra.allowRemoteHost }
+        : {}),
+    }),
 })
 
 // ==================== 工厂函数 ====================
@@ -159,3 +175,83 @@ export { VolcEngineProvider } from './volcengine'
 export { AlibabaProvider } from './alibaba'
 export { SiliconFlowProvider } from './siliconflow'
 export { OpenAIProvider } from './openai'
+export {
+  LocalVideoProvider,
+  assertLocalVideoHostAllowed,
+  classifyLocalVideoHost,
+  inferLocalVideoBackend,
+  injectComfyWorkflow,
+  DEFAULT_COMFY_VIDEO_WORKFLOW,
+  BUILTIN_COMFY_WORKFLOWS,
+  listBuiltinComfyWorkflows,
+  loadBuiltinComfyWorkflow,
+} from './local-video'
+export type {
+  LocalVideoBackend,
+  LocalVideoConfig,
+  LocalHostClass,
+  BuiltinComfyWorkflowId,
+  BuiltinComfyWorkflowMeta,
+  ComfyWorkflowGraph,
+  ComfyWorkflowMapping,
+  ComfyWorkflowNode,
+  ComfyOutputRef,
+} from './local-video'
+
+export {
+  LIPSYNC_MODELS,
+  LIPSYNC_PROVIDERS,
+  isLocalLipSyncProvider,
+  listLipSyncModels,
+  resolveLipSyncModel,
+  estimateLipSyncCostUsd,
+  checkLipSyncSpendCap,
+  buildLipSyncPlan,
+  submitLipSyncTask,
+  getLipSyncTaskStatus,
+  waitForLipSyncTask,
+  generateLipSyncVideo,
+} from './lipsync'
+export type {
+  LipSyncMode,
+  LipSyncProvider,
+  LipSyncResolution,
+  LipSyncModelSpec,
+  LipSyncCostEstimate,
+  LipSyncSpendCapCheck,
+  LipSyncRequest,
+  LipSyncRuntimeConfig,
+  LipSyncPlan,
+  LipSyncTaskHandle,
+  LipSyncTaskStatus,
+} from './lipsync'
+
+export {
+  FOLEY_MODELS,
+  inferProductFoleyCategory,
+  buildProductFoleyPrompt,
+  listFoleyModels,
+  resolveFoleyModel,
+  estimateFoleyCostUsd,
+  checkFoleySpendCap,
+  buildComfyFoleyWorkflow,
+  submitFoleyTask,
+  getFoleyTaskStatus,
+  waitForFoleyTask,
+  generateFoleySfx,
+} from './foley-sfx'
+export type {
+  FoleyProvider,
+  FoleyEngine,
+  ProductFoleyCategory,
+  FoleyIntensity,
+  FoleyModelSpec,
+  ProductFoleyPromptInput,
+  ProductFoleyPromptResult,
+  FoleyCostEstimate,
+  FoleySpendCapCheck,
+  FoleySfxRequest,
+  FoleyRuntimeConfig,
+  FoleyTaskHandle,
+  FoleyTaskStatus,
+} from './foley-sfx'

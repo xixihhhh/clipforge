@@ -4,7 +4,7 @@ import { getDataDir, fileNameOf } from "@/lib/paths";
 import { ffprobeBin, ffmpegBin } from "@/lib/ffmpeg-path";
 import { join } from "path";
 import { existsSync } from "fs";
-import { mkdir, writeFile } from "fs/promises";
+import { mkdir, rm, writeFile } from "fs/promises";
 import { apiError } from "@/lib/api-error";
 import { hasTTSConfig } from "@/lib/tts-presets";
 import { generateSpeech, estimateSpeechSeconds, type TTSConfig } from "@/lib/tts";
@@ -18,6 +18,10 @@ import { getDb } from "@/lib/db";
 import { scripts as scriptsTable, assets as assetsTable, projects, compositions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { composeVideo, resolveChineseFontFamily, type ClipInput, type ComposeConfig } from "@/lib/video-composer/composer";
+import {
+  normalizeEcommerceOverlayRequests,
+  renderEcommerceOverlaysToFiles,
+} from "@/lib/video-composer/ecommerce-overlay-render";
 import { extractFirstFrame } from "@/lib/video-composer/frame-extract";
 import { buildSubtitleTimeline, padDurationsForFade, segmentBoundaries, type TimelineSegment } from "@/lib/video-composer/timeline";
 import { buildKaraokeAss } from "@/lib/video-composer/karaoke";
@@ -51,6 +55,10 @@ type ComposeRequestBody = {
   voiceGround?: boolean;
   karaoke?: boolean;
   productCard?: boolean;
+  overlayPreset?: string;
+  ecommerceOverlay?: unknown;
+  ecommerceOverlays?: unknown;
+  platform?: string;
   [key: string]: unknown;
 };
 
@@ -248,7 +256,7 @@ export async function POST(
 
     // Structured degradation log for this render (in-memory for now; persisted into the
     // .timeline.json sidecar so tooling can surface which shots degraded and why)
-    const composeWarnings: { code: "tts_fallback_free" | "tts_failed"; shotId: number }[] = [];
+    const composeWarnings: { code: "tts_fallback_free" | "tts_failed" | "ecommerce_overlay_raster_unavailable"; shotId: number }[] = [];
 
     /**
      * 为某分镜生成配音并落地为本地 mp3；失败返回 undefined（不阻断合成）。
@@ -560,8 +568,48 @@ export async function POST(
       }
     }
 
+    // Code-rendered e-commerce overlay cards (opt-in via overlayPreset / ecommerceOverlay / ecommerceOverlays)
+    let overlayTempDir: string | undefined;
+    const requestedEcomOverlays = normalizeEcommerceOverlayRequests(
+      {
+        overlayPreset: body.overlayPreset,
+        ecommerceOverlay: body.ecommerceOverlay,
+        ecommerceOverlays: body.ecommerceOverlays,
+      },
+      {
+        productName: (project.productName as string) || project.name || undefined,
+        productPrice: (project.productPrice as string) || undefined,
+        ctaText: typeof body.ctaText === "string" ? body.ctaText : undefined,
+        bullets: shots
+          .map((s) => s.textOverlay?.text || s.description)
+          .filter((v): v is string => Boolean(v && v.trim()))
+          .slice(0, 3),
+        platform: typeof body.platform === "string" ? body.platform : undefined,
+        totalDuration: timeline.total,
+      }
+    );
+    if (requestedEcomOverlays.length > 0) {
+      overlayTempDir = join(getDataDir(), "output", id, `overlays_${comp.id}`);
+      const renderedOverlays = await renderEcommerceOverlaysToFiles(requestedEcomOverlays, overlayTempDir);
+      if (renderedOverlays.overlays.length > 0) {
+        config.ecommerceOverlays = renderedOverlays.overlays;
+        if (typeof body.platform === "string" && body.platform.trim()) {
+          config.platform = body.platform.trim();
+        }
+      } else if (renderedOverlays.warning) {
+        composeWarnings.push({ code: "ecommerce_overlay_raster_unavailable", shotId: 0 });
+      }
+    }
+
         // 执行合成（FFmpeg）
-        const outputPath = await composeVideo(config);
+        let outputPath: string;
+        try {
+          outputPath = await composeVideo(config);
+        } finally {
+          if (overlayTempDir) {
+            await rm(overlayTempDir, { recursive: true, force: true }).catch(() => {});
+          }
+        }
         // Splice-point sidecar (same pattern as the BGM credit sidecar): the composer's actual
         // fade-aware segment boundaries. The smart contact sheet reads this as the authoritative
         // cut list — per-frame scene detection cannot see gradual cross-fades. Best-effort only.
