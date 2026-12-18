@@ -5,7 +5,7 @@ import { scripts } from "@/lib/db/schema";
 import { apiError, errText } from "@/lib/api-error";
 import { isCaptionPreset } from "@/lib/caption-presets";
 import { defaultVoiceForLang } from "@/lib/tts-voices";
-import type { EcommerceOverlayType } from "@/lib/ecommerce-overlays";
+import { ECOMMERCE_OVERLAY_TYPES, type EcommerceOverlayType } from "@/lib/ecommerce-overlays";
 import { POST as composePost } from "@/app/api/project/[id]/compose/route";
 import {
   compileVariantMatrix,
@@ -20,13 +20,7 @@ import {
 
 export const runtime = "nodejs";
 
-const VALID_OVERLAY_PRESETS = new Set<EcommerceOverlayType>([
-  "price-drop",
-  "spec-bullets",
-  "before-after",
-  "countdown-bar",
-  "cta-pill",
-]);
+const VALID_OVERLAY_PRESETS = new Set<EcommerceOverlayType>(ECOMMERCE_OVERLAY_TYPES);
 
 interface QueuedVariantJob {
   variantId: string;
