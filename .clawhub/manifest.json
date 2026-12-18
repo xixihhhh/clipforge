@@ -1,8 +1,8 @@
 {
   "manifestVersion": "1.0",
   "name": "clipforge",
-  "version": "0.12.0",
-  "description": "Open-source AI short-video & e-commerce production suite: keyless script-to-video pipeline, N×M A/B variant matrix, 5 code-rendered overlay cards, 15–30s native-audio Hero Shot, custom video relay probe, Jianying/CapCut editable draft export, and cross-repo shot-manifest.json v1.0 pipeline.",
+  "version": "0.13.0",
+  "description": "Open-source AI short-video & e-commerce production suite: keyless script-to-video pipeline, 5 next-gen local TTS engines + SKU pronunciation dict, unified cloud/local digital-human lip-sync, WanGP + 4 turnkey ComfyUI workflows, tactile Foley SFX, 10 kinetic overlay cards + 3-layer depth matte, zero-cost beat-sync cutting, forensic VIDEO.md viral DNA, VLM visual critic, offline phone-frame review.html, N×M variant matrix, draft-by-default publish bridge, Jianying/CapCut draft export, and shot-manifest.json v1.0.",
   "author": {
     "name": "xixihhhh",
     "url": "https://github.com/xixihhhh"
@@ -30,9 +30,9 @@
     {
       "name": "clipforge-video",
       "path": "skills/clipforge-video/SKILL.md",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "emoji": "🎬",
-      "description": "End-to-end AI short-video & e-commerce video production skill covering keyless rendering, N×M variant matrix, code-rendered overlay cards, 15–30s Hero Shot, custom video relay probe, Jianying/CapCut draft export, and shot-manifest.json v1.0.",
+      "description": "End-to-end AI short-video & e-commerce video production skill covering keyless rendering, 5 next-gen local TTS + SKU pronunciation dict, digital-human lip-sync, WanGP & 4 ComfyUI workflows, Foley SFX, 10 kinetic overlay cards + 3-layer depth matte, beat-sync cutting, forensic VIDEO.md viral DNA, VLM visual critic, offline review.html, N×M variant matrix, draft-by-default publish bridge, Jianying/CapCut draft export, and shot-manifest.json v1.0.",
       "requires": {
         "bins": ["node", "ffmpeg"]
       }
@@ -51,13 +51,13 @@
   "mcpServers": {
     "clipforge-mcp": {
       "package": "clipforge-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "transport": "stdio",
       "command": "npx",
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
         "clipforge-mcp"
       ],
       "fallbackArgs": ["-y", "clipforge-mcp"],

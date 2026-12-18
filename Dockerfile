@@ -17,7 +17,9 @@ RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sou
 RUN apt-get update && apt-get install -y --no-install-recommends -o Acquire::Retries=5 python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
-COPY package.json pnpm-lock.yaml ./
+# 带上 .npmrc（node-linker=hoisted），保证 @huggingface/transformers 传递依赖的 sharp>=0.35.6
+# 提升到顶层 node_modules，供 next build 类型检查与运行时 SVG 贴片栅格化使用
+COPY package.json pnpm-lock.yaml .npmrc ./
 # 容器只跑 web，跳过 Electron 二进制下载，加快安装
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 RUN pnpm install --frozen-lockfile
@@ -40,12 +42,13 @@ RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sou
   && rm -rf /var/lib/apt/lists/* \
   && ffmpeg -hide_banner -filters 2>/dev/null | grep -q ' drawtext ' \
   || (echo "FATAL: ffmpeg lacks the drawtext filter — subtitle/text composition would break" && exit 1)
-# Next standalone 产物（含最小 server.js + 必要 node_modules，含外部化的 better-sqlite3）
+# Next standalone 产物（含最小 server.js + 必要 node_modules，含外部化的 better-sqlite3 与 sharp）
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
-# drizzle 迁移（运行时读取，nft 不追踪，需显式带上）
+# drizzle 迁移与内置 ComfyUI 电商工作流（运行时按目录读取，nft 不追踪，需显式带上）
 COPY --from=builder /app/drizzle ./drizzle
+COPY --from=builder /app/workflows ./workflows
 # 数据（sqlite + uploads + output）落可写卷，便于持久化
 ENV APP_DATA_DIR=/data
 RUN mkdir -p /data

@@ -1,8 +1,10 @@
-# ClipForge MCP Server (`clipforge-mcp v0.2.0`)
+# ClipForge MCP Server (`clipforge-mcp v0.3.0`)
 
-Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, N×M A/B variants, or Jianying/CapCut editable drafts out.
+Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variants, or Jianying/CapCut editable drafts out.
 
-让 **Claude Code / Codex / Cursor / Claude Desktop / OpenClaw** 等任意 MCP 客户端直接调用 ClipForge 的短视频与带货流水线——一句主题或商品链接，自动产出成片、N×M 变体矩阵或剪映/CapCut 可编辑草稿。
+让 **Claude Code / Codex / Cursor / Claude Desktop / OpenClaw** 等任意 MCP 客户端直接调用 ClipForge 的短视频与带货流水线——一句主题或商品链接，自动产出成片、10 款动效贴片卡、离线手机框审片页、N×M 变体矩阵或剪映/CapCut 可编辑草稿。
+
+> 🌐 **Interactive Visual Gallery**: [https://xixihhhh.github.io/clipforge/gallery.html](https://xixihhhh.github.io/clipforge/gallery.html) — inspect all 10 inline-SVG overlay presets, 3-layer depth matte, 5-platform safe zones, and copyable MCP/CLI snippets.
 
 > This server is a thin stdio wrapper over ClipForge's HTTP API — start a ClipForge instance first (`docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge`, the desktop app, or `pnpm dev` / `pnpm start`). Stock footage and Edge TTS are **keyless**; only script generation needs an OpenAI-compatible LLM key.
 >
@@ -25,10 +27,10 @@ claude mcp add clipforge \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp
 ```
 
-Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.2.0` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.3.0` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -45,7 +47,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
   "clipforge-mcp",
 ]
 
@@ -68,7 +70,7 @@ Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Des
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -103,20 +105,29 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.2.0` — 36 MCP Tools)
+## Tools (`v0.3.0` — 40 MCP Tools)
 
-### New in `v0.2.0` (`ClipForge v0.12.0`)
+### New in `v0.3.0` (`ClipForge v0.13.0`)
+
+| Tool | Description | Needs LLM Key |
+|------|-------------|:---:|
+| `clipforge_export_review_page` | Export a self-contained offline 9:16 phone-frame `review.html` (`POST /api/project/:id/review-html`) with toggleable 5-platform safe zones, QC & GB 45438-2025 badges, shot-jump list, and click-to-annotate revision patch export | — |
+| `clipforge_render_viral_dna` | Local zero-cost tool: compile structured viral breakdown (6 shot modalities, hook psychology, cuts/10s & BPM, camera/lighting) into forensic `VIDEO.md`, `shot-manifest.json` v1.0, and brand-safe Depth / OpenPose / Canny control plans for Seedance 2.5 / MiniMax H3 / Wan VACE | — |
+| `clipforge_beat_sync_plan` | Local zero-cost tool: snap shot cuts, overlay entrances, or shot durations to musical beats / BPM grid (`±0.25s` tolerance) with strict minimum-duration and monotonic timestamp guarantees | — |
+| `clipforge_visual_critic_prompt` | Local zero-cost tool: build a VLM frame-audit prompt comparing `[originalProductPhoto, renderedContactSheet]` against 5-platform safe zones, and route VLM defect JSON into **$0 auto-reposition patches** vs bounded generative repair plans | — |
+
+### Added in `v0.2.0` (`ClipForge v0.12.0`)
 
 | Tool | Description | Needs LLM Key |
 |------|-------------|:---:|
 | `clipforge_compile_variant_matrix` | 1-Reference → N×M A/B Variant Matrix (`Hook × Voice × Language × CTA × CaptionPreset`) with budget cap (`budgetCapUsd`). Defaults to `dryRun: true`; `dryRun: false` enqueues budget-approved renders on persisted projects | Optional |
 | `clipforge_export_jianying_draft` | Export an editable **Jianying Pro / CapCut Desktop** draft package with timeline, separate subtitle track, audio stems, and overlay metadata (`POST /api/project/:id/export-jianying`) | — |
 | `clipforge_probe_video_relay` | Non-destructive 1-click diagnostic for custom video relays (`POST /api/settings/probe-video-relay`, resolves `#59`): checks `/models` & video endpoint shape without billing or echoing API keys | — |
-| `clipforge_list_ecommerce_overlay_presets` | Local metadata tool (zero network calls) returning the 5 deterministic code-rendered overlay card presets (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) + unified `shot-manifest.json` v1.0 spec | — |
+| `clipforge_list_ecommerce_overlay_presets` | Local metadata tool (zero network calls) returning all **10 deterministic code-rendered overlay card presets** (core 5 + kinetic 5: `price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe` with entrance motion & 3-layer depth matte) + unified `shot-manifest.json` v1.0 spec | — |
 | `clipforge_export_shot_manifest` | Export a project's selected script and linked shot assets as cross-repo `shot-manifest.json` v1.0 (`GET /api/project/:id/shot-manifest`) | — |
 | `clipforge_import_shot_manifest` | Validate and import a `shot-manifest.json` v1.0 (from HotClip, Dramake, or ClipForge) into a project as a new selected script with portable asset linking (`POST /api/project/:id/shot-manifest`) | — |
 
-> Unprefixed aliases (`compile_variant_matrix`, `export_jianying_draft`, `probe_video_relay`, `list_ecommerce_overlay_presets`, `export_shot_manifest`, `import_shot_manifest`) are also accepted at call time.
+> Unprefixed aliases (`export_review_page`, `render_viral_dna`, `beat_sync_plan`, `visual_critic_prompt`, `compile_variant_matrix`, `export_jianying_draft`, `probe_video_relay`, `list_ecommerce_overlay_presets`, `export_shot_manifest`, `import_shot_manifest`) are also accepted at call time.
 
 ### Core Production, Editing & Delivery Tools
 
@@ -166,7 +177,7 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ## Publishing to npm & Official MCP Registry (Maintainers)
 
-`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.2.0`:
+`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.3.0`:
 
 ```bash
 # 1) Publish npm package

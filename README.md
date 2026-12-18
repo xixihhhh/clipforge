@@ -12,7 +12,7 @@
 >
 > <sub>📌 Formerly 『**带货剪手** / daihuo-jianshou』— repo · stars · history all carried over; also does "one-sentence topic → video" for any non-commerce subject.</sub>
 
-<p align="center"><strong>🌐 Website: <a href="https://xixihhhh.github.io/clipforge/en.html">xixihhhh.github.io/clipforge</a></strong> — see what ClipForge can sell for you in 30 seconds</p>
+<p align="center"><strong>🌐 Website: <a href="https://xixihhhh.github.io/clipforge/en.html">xixihhhh.github.io/clipforge</a></strong> · <strong>🎨 <a href="https://xixihhhh.github.io/clipforge/gallery.html">Interactive Visual Gallery</a></strong> (10 kinetic overlays, depth matte &amp; 5-platform safe zones)</p>
 
 <p align="center"><strong>🧑‍🎓 First time here? Start with the 👉 <a href="TUTORIAL.en.md">beginner tutorial (every step spelled out)</a></strong> · <a href="TUTORIAL.md">中文教程</a><br/><sub>Install · add one key · your first free video in 3 minutes · troubleshooting table · where your data lives</sub></p>
 
@@ -25,22 +25,22 @@
   <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-multi--model-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.2.0-7C3AED?style=flat-square" alt="clipforge-mcp v0.2.0" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.0-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.0" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
 ---
 
-## 🔥 What's New in `v0.12.0`
+## 🔥 What's New in `v0.13.0` ([Release Notes](docs/releases/v0.13.0.md))
 
-- 🔌 **Custom Video Relay Passthrough & 1-Click Endpoint Probe (resolves `#59`) + Resilient Free TTS**: connect any custom video relay or OpenAI-compatible proxy gateway and run a **non-destructive 1-click probe** (`POST /api/settings/probe-video-relay` / MCP `clipforge_probe_video_relay`) to verify `/models` and payload shapes before spending a cent. Free voiceover now includes **Edge TTS 403 version-rotation retry** plus **ZH/EN local TTS fallback** (**KittenTTS 2 Mini** / local fallback) and **FR/DE dubbing** (`zh/en/ja/ko/es/fr/de`).
-- 🧪 **1-Reference → N×M A/B Variant Matrix Compiler**: expand one validated video or reference cut into a labeled testing matrix across **`Hook × Voice × Language × CTA`** (`POST /api/project/:id/variant-matrix` / MCP `clipforge_compile_variant_matrix`), with **dry-run default (`dryRun: true`)** and hard **`budgetCapUsd` budget guards** so you preview counts and cost before rendering.
-- 🏷️ **5 Deterministic Code-Rendered E-Commerce Overlay Cards**: eliminate AI-garbled prices and specs with 5 safe-zone-aware programmatic cards — **`price-drop`**, **`spec-bullets`**, **`before-after`**, **`countdown-bar`**, and **`cta-pill`** (inspectable locally via `clipforge_list_ecommerce_overlay_presets`).
-- 🎬 **Omnimodal 15–30s Hero Shot + Local ComfyUI / LTX-2.5 + GPT Image 2.6 Flare**: single-call 15–30s native-audio Hero Shot mode (**Seedance 2.5 / Wan 3.0 / MiniMax H3**), **`GPT Image 2.6 Flare`** on fal.ai for high-craft product keyframes, and a **Local ComfyUI / LTX-2.5** adapter for $0-cloud-cost local video generation.
-- ✂️ **Jianying / CapCut Editable Draft Export + Cross-Repo `shot-manifest.json` v1.0 Flywheel**: export editable **Jianying Pro / CapCut Desktop** drafts (`POST /api/project/:id/export-jianying` / MCP `clipforge_export_jianying_draft`) preserving timeline cuts, separate subtitle tracks, and audio stems. Unified **`shot-manifest.json` v1.0** connects [**HotClip**](https://github.com/xixihhhh/hotclip) ↔ [**Dramake** (`ai-short-drama-skill`)](https://github.com/xixihhhh/ai-short-drama-skill) ↔ **ClipForge** end to end.
-- 🤖 **Zero-Clone `clipforge-mcp v0.2.0` + `.clawhub` + `.claude-plugin` + `.agents/plugins`**: connect Claude Code, Codex, Cursor, Claude Desktop, Antigravity, and OpenClaw with zero repo cloning via the GitHub Release tarball (`npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp`; short `npx -y clipforge-mcp` will work once published to npm) — 36 MCP tools, native [`.clawhub/manifest.json`](.clawhub/manifest.json), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json).
+- 🔒 **P0 Security Hardening (`#64`) + Complete `v0.12.0` End-to-End Wiring**: upgraded **Next.js `16.4.6`** + **`sharp >= 0.35.6`** (GHSA-2464-fhr4-w9xw / CVE-2026-96889, thanks `@eddbrown`), disabled `/_next/image` and `.svg` uploads, protected `206` video seeking, and wired real `dryRun: false` budget-gated **Variant Matrix** compose, **Local Video** Settings UI & probe, **Omnimodal Hero Shot** (`storyboard-film`), **`sharp` SVG→PNG overlays**, and **`shot-manifest.json` v1.0** import/export API/CLI/MCP.
+- 🎙️ **5 Next-Gen Local TTS Engines + Brand/SKU Pronunciation Dict**: zero-API-cost adapters for **IndexTTS-2.5** (cloning + inline Pinyin/CMU/Kana + timing lock), **Qwen3-TTS** (natural-language `voiceDesign`), **Kokoro-FastAPI** (82M + word timestamps), **CosyVoice 2/3**, and **MOSS-TTS-Nano** (100M CPU-only real-time cloning), plus a commerce pronunciation dictionary for skincare ingredients, overseas brands & SKU specs.
+- 🗣️ **Unified Cloud/Local Digital-Human Lip-Sync + `WanGP` & 4 ComfyUI Workflows + Tactile Foley SFX**: `POST /api/project/:id/lipsync` (`photo_to_talking` 30–90s+ & `video_redub_lipsync` hooked into dubbing) across **fal.ai / Atlas** and local **$0 ComfyUI / WanGP** (InfiniteTalk, LongCat-Video-Avatar-1.5, MuseTalk, LatentSync, EchoMimicV3); **WanGP GPU-poor mode** (6–12 GB VRAM) + 4 bundled workflows in [`workflows/comfyui/`](workflows/comfyui/); opt-in **MMAudio** & **HunyuanVideo-Foley** tactile product SFX.
+- 🏷️ **10 Kinetic Overlay Cards + 3-Layer Depth Matte + [Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)**: 5 new kinetic presets (`price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe`) with entrance motion (`slide-up`/`pop-in`/`fade`) and 3-layer foreground depth matte (`background → overlay → matted presenter`).
+- 🎵 **Zero-Cost Beat-Sync Cutting + Forensic `VIDEO.md` Viral DNA + VLM Visual Critic + Offline `review.html` + Draft-by-Default Publish Bridge**: pure FFmpeg beat-sync snapping, brand-safe Depth/Pose control plans (no actor/brand RGB leak), post-compose VLM critic routing layout bugs to **$0 auto-reposition patches**, single-file offline 9:16 phone-frame **`review.html`** (`clipforge review`), and draft-by-default **Postiz / `social-auto-upload`** publishing & analytics flywheel.
+- 🤖 **Zero-Clone `clipforge-mcp v0.3.0` (40 Tools) + `.clawhub` + `.claude-plugin` + `.agents/plugins`**: connect Claude Code, Codex, Cursor, Claude Desktop, Antigravity, and OpenClaw with zero repo cloning (`npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`) — adds `export_review_page`, `render_viral_dna`, `beat_sync_plan`, and `visual_critic_prompt`.
 
-> **Reference cut editor (`v0.11.x`)** · Preserve source cuts, compare each reference frame to a product shot, lock shots, and fork an editable A/B version. [v0.11.0 guide](docs/releases/v0.11.0.md) · [v0.11.1 workstation](docs/releases/v0.11.1.md) · [v0.11.2 full-film pricing](docs/releases/v0.11.2.md)
+> **Previous highlights (`v0.12.0` / `v0.11.x`)** · Custom video relay passthrough & 1-click probe (`#59`), Edge TTS 403 version-rotation retry + FR/DE dubbing, 1-Reference → N×M Variant Matrix, Omnimodal 15–30s Hero Shot (`Seedance 2.5 / Wan 3.0 / MiniMax H3`), Jianying/CapCut editable drafts, `shot-manifest.json` v1.0, and the Reference cut editor. [v0.13.0 full notes](docs/releases/v0.13.0.md) · [v0.11.0 guide](docs/releases/v0.11.0.md) · [v0.11.1 workstation](docs/releases/v0.11.1.md) · [v0.11.2 pricing](docs/releases/v0.11.2.md)
 
 ![Reference edit workstation with source and program monitors, shot timeline and inspector](docs/releases/images/v0.11.1-reference-editor.png)
 
@@ -51,13 +51,13 @@
 | 🚀 **Two paths to a finished video** | Render at $0 with free stock, resilient Edge/local TTS, and local compose — or confirm the price before AI generation (or run local ComfyUI / LTX-2.5) |
 | 🧭 **Easy / Director modes** | One-tap automation for beginners; storyboard, model, cost, version, and repair controls for pros |
 | 🧬 **Cross-shot consistency & Hero Shot** | Character, product, and previous-tail references adapt per model; 15–30s omnimodal Hero Shot syncs dialogue & ambience in one call |
-| 🏷️ **Code-rendered overlay cards** | 5 deterministic cards (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) — crisp typography, zero AI text hallucination |
-| 🔬 **Repair only the bad segment** | Keep every take; QC timestamps a precise retake, and spending needs confirmation |
-| 🎬 **Generate, edit & hand off** | Real image-to-video, local word-level transcript editing, plus **Jianying / CapCut** draft & OTIO / EDL / CSV exports |
+| 🏷️ **10 kinetic overlay cards + depth matte** | 10 deterministic SVG cards with entrance motion & 3-layer depth matte ([live gallery](https://xixihhhh.github.io/clipforge/gallery.html)) — zero AI text hallucination |
+| 🔬 **VLM critic & precision repair** | Keep every take; VLM critic routes layout bugs to **$0 auto-reposition** and label morphs to bounded retakes |
+| 🎬 **Generate, edit, review & hand off** | Real i2v, cloud/local lip-sync, beat-sync cutting, offline phone-frame `review.html`, plus **Jianying / CapCut** & OTIO / EDL / CSV exports |
 | 🛡️ **Protected spending** | Dry-run variant matrix with budget cap, relay endpoint probe (`#59`), task recovery, and pre-spend confirmation |
-| 📦 **Built to scale** | 391 templates, N×M Variant Matrix (`Hook × Voice × Language × CTA`), trend picks, viral replication, and batch production |
-| 🚦 **Compliance by default** | AIGC labels, banned-ad-term scanning, and publish checks ship enabled |
-| 🤖 **Agent-native ecosystem** | Zero-clone `clipforge-mcp` (`v0.2.0` Release tarball), CLI, `.clawhub`, `.claude-plugin`, `.agents/plugins`, and `shot-manifest.json` v1.0 |
+| 📦 **Built to scale** | 391 templates, N×M Variant Matrix (`Hook × Voice × Language × CTA`), forensic `VIDEO.md` viral DNA, trend picks & draft-by-default publish bridge |
+| 🚦 **Compliance by default** | AIGC labels (GB 45438-2025), banned-ad-term scanning, draft-first publishing, and publish checks ship enabled |
+| 🤖 **Agent-native ecosystem** | Zero-clone `clipforge-mcp` (`v0.3.0`, 40 tools via Release tarball), CLI, `.clawhub`, `.claude-plugin`, `.agents/plugins`, and `shot-manifest.json` v1.0 |
 
 - **[Framing and platform export](docs/platform-framing.md)**: pin a finished version, preview blur / black padding / positioned crop, then export to selected destinations. Local processing with cancellation and per-platform retry, shared by Web / CLI / MCP.
 
@@ -157,11 +157,11 @@ Open `http://localhost:3000` — **render your first video with no key at all** 
 
 Download pre-built **macOS (`.dmg`)**, **Windows (`.exe`)**, or **Linux (`.AppImage`)** installers from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases) — automatically built and published by CI on every release with FFmpeg and SQLite bundled.
 
-**Option C — Zero-Clone Agent MCP (`clipforge-mcp v0.2.0`):**
+**Option C — Zero-Clone Agent MCP (`clipforge-mcp v0.3.0` — 40 tools):**
 
 ```bash
 # Connect Claude Code / Codex / Cursor / OpenClaw with zero repo cloning (GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp
 # (Shorter `npx -y clipforge-mcp` will work once published to npm)
 ```
 
@@ -206,7 +206,7 @@ Chinese platforms (Douyin / Kuaishou / Xiaohongshu) **silently throttle unlabele
 - **🖊️ Bring your own script**: already wrote your narration? Import it directly, split into shots, pair with your local footage or free stock, voice and compose — no AI script generation required.
 - **🌍 Multilingual dubbing (going global)**: translate a script into `en / ja / ko / es / zh / fr / de` and re-voice with matching free voices (or KittenTTS 2 Mini locally) — same visuals, localized voice and subtitles for each market.
 - **🧪 N×M Variant Matrix**: spin one validated cut into `Hook × Voice × Language × CTA` test variants with dry-run cost preview and a hard budget cap.
-- **✅ Compliance + conversion switches**: AIGC metadata labeling + pre-publish self-check + ad-law banned-term scan on by default, plus 5 deterministic e-commerce overlay cards (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) and end-card CTA.
+- **✅ Compliance + conversion switches**: AIGC metadata labeling + pre-publish self-check + ad-law banned-term scan on by default, plus **10 kinetic code-rendered e-commerce overlay cards** (+ 3-layer foreground depth matte; [preview gallery](https://xixihhhh.github.io/clipforge/gallery.html)) and end-card CTA.
 - **📋 Copy-and-post pack & conversion flywheel**: one-click titles, hashtags, and comment-ops Q&A templates; log real views/orders to feed winning styles and hooks back into future script generation.
 - **📝 Subtitle & NLE handoff**: export **SRT / WebVTT**, **Jianying Pro / CapCut Desktop drafts**, and **OTIO / EDL / CSV** timelines with separated WAV audio stems.
 
@@ -246,7 +246,7 @@ Using the sample "Soft Thick Facial Tissue":
 | **Product fidelity** (your real product, undistorted) | ✅ image-to-image lock | ❌ keyword-matched stock, product never appears | ⚠️ partial, model-dependent | ➖ paste it manually |
 | **Moving-shot & Hero Shot quality** | ✅ i2v + chained transitions + 15–30s native-audio Hero Shot + local ComfyUI/LTX-2.5 | ❌ stills / stock clips stitched | ✅ mostly cloud i2v | ➖ depends on your footage |
 | **Mini-drama + multi-voice cast** | ✅ ten styles, free voice per character (Edge + KittenTTS 2 Mini) | ❌ single narrator | ⚠️ mostly avatar talking-heads | ❌ all manual |
-| **Code-rendered e-commerce cards & N×M matrix** | ✅ 5 deterministic cards + dry-run budget-capped matrix | ❌ | ⚠️ template-locked | ➖ manual keyframing |
+| **Code-rendered e-commerce cards & N×M matrix** | ✅ 10 kinetic cards + depth matte + dry-run budget-capped matrix | ❌ | ⚠️ template-locked | ➖ manual keyframing |
 | **China-platform compliance** (AIGC label / ad-law scan / publish gate) | ✅ on by default | ❌ | ❌ (mostly overseas-focused) | ⚠️ partial labeling |
 | **Full video at $0** | ✅ key-free stock + resilient Edge/local TTS + local ComfyUI | ✅ free paths exist | ❌ per-video / subscription | ⚠️ free base, paid pro |
 | **No watermark + local data + NLE handoff** | ✅ open-source, local + Jianying/CapCut/OTIO/EDL | ✅ | ❌ cloud upload, watermarked free tier | ❌ cloud processing |
@@ -280,7 +280,7 @@ Yes: [**TUTORIAL.en.md**](TUTORIAL.en.md) ([中文](TUTORIAL.md)) — desktop in
 One-click fit for TikTok / Reels / Shorts (9:16) / Douyin / Kuaishou / Xiaohongshu (3:4) / WeChat Channels; free TTS & dubbing cover **`zh / en / ja / ko / es / fr / de`** (plus local **KittenTTS 2 Mini**); the UI and docs support **English / 简体中文**.
 
 **Can an AI assistant (Claude Code / Codex / Cursor / OpenClaw) generate videos directly?**
-Yes. Run zero-clone **`npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp`** (`v0.2.0`, 36 MCP tools — see [mcp/README.md](mcp/README.md); `npx -y clipforge-mcp` will also work once published to npm), install the agent skills via `npx skills add xixihhhh/clipforge` (OpenClaw / ClawHub ready via [`.clawhub/manifest.json`](.clawhub/manifest.json)), or install the plugin via `/plugin marketplace add xixihhhh/clipforge` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) & [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)).
+Yes. Run zero-clone **`npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`** (`v0.3.0`, 40 MCP tools — see [mcp/README.md](mcp/README.md); `npx -y clipforge-mcp` will also work once published to npm), install the agent skills via `npx skills add xixihhhh/clipforge` (OpenClaw / ClawHub ready via [`.clawhub/manifest.json`](.clawhub/manifest.json)), or install the plugin via `/plugin marketplace add xixihhhh/clipforge` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) & [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)).
 
 **Can I run it from the command line or automate daily posting?**
 Yes. ClipForge ships a full CLI (`node bin/clipforge.mjs --help`):
@@ -292,6 +292,7 @@ node bin/clipforge.mjs product --url "https://..." --compose --bgm       # Produ
 node bin/clipforge.mjs import --project <id> --file my-script.txt        # Bring your own script
 node bin/clipforge.mjs dub --project <id> --lang fr                      # Dub to en/ja/ko/es/zh/fr/de
 node bin/clipforge.mjs qc --project <id>                                 # Automated video QC
+node bin/clipforge.mjs review --project <id> --platform douyin           # Export offline phone-frame review.html
 node bin/clipforge.mjs gate --project <id> --strict                      # CI-ready release gate (exit code 2 on block)
 node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.json --format otio --out edit.otio
 ```
@@ -366,10 +367,10 @@ Type any one-line topic on the home page (5 narration styles: knowledge / emotio
 ### 5. Video compositing, Overlay Cards & Audio Engine
 
 - **Professional FFmpeg pipeline**: H.264 High Profile, faststart, 256k AAC, shell-free `execFile` + `-filter_complex_script` execution (safe across Windows/macOS/Linux and special characters)
-- **5 Deterministic Code-Rendered E-Commerce Overlay Cards 🆕**: **`price-drop`**, **`spec-bullets`**, **`before-after`**, **`countdown-bar`**, **`cta-pill`** — programmatic high-contrast layout inside platform safe zones with zero AI spelling bugs
+- **10 Deterministic Kinetic E-Commerce Overlay Cards + 3-Layer Depth Matte 🆕**: core 5 (`price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`) + kinetic 5 (`price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe`) with entrance motion (`slide-up`, `pop-in`, `fade`), optional 3-layer foreground depth matte (`background → overlay → matted subject`), and live preview at [xixihhhh.github.io/clipforge/gallery.html](https://xixihhhh.github.io/clipforge/gallery.html)
 - **Burned subtitles & 4 presets**: Standard boxed / Bold punch / Minimal / true word-boundary **Karaoke** (`libass`), with bundled CJK font coverage across `zh/ja/ko/en/es/fr/de`
-- **Resilient Multilingual Voiceover 🆕**: **Edge TTS** (`zh/en/ja/ko/es/fr/de`) now features **403 version-rotation retry** + **ZH/EN local TTS fallback** (**KittenTTS 2 Mini** in [`integrations/kitten-tts/`](integrations/kitten-tts/) or OS fallback) + paid OpenAI/MiniMax TTS with per-shot emotional register and `[pause]` breath markers; default voice grounding eliminates digital dead air
-- **Style packs & Contact sheet**: 4 built-in declarative JSON style packs + splice-aware filmstrip & waveform contact sheet for instant visual QA
+- **Resilient Multilingual Voiceover + 5 Next-Gen Local TTS Engines + Pronunciation Dict 🆕**: **Edge TTS** (`zh/en/ja/ko/es/fr/de`, 403 version-rotation retry) + **KittenTTS 2 Mini** + 5 local $0 engines (**IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro-FastAPI**, **CosyVoice 2/3**, **MOSS-TTS-Nano**) + Brand/SKU/Ingredient Pronunciation Dictionary + optional cloud/local **Tactile Foley SFX** (`MMAudio` / `HunyuanVideo-Foley`) + **Beat-Synced Auto-Cutting** (`clipforge_beat_sync_plan`)
+- **Style packs, VLM Critic & Offline Review Deck 🆕**: 4 built-in declarative JSON style packs + splice-aware contact sheet + post-compose **VLM Visual Critic** ($0 layout auto-reposition vs bounded label repair) + self-contained offline 9:16 phone-frame **`review.html`** (`clipforge review`)
 - **NLE & Cross-Repo Export 🆕**: editable **Jianying Pro / CapCut Desktop drafts**, **OTIO / EDL / CSV** timelines with rhythm markers & editable subtitle tracks, A1/A2/A3 audio sidecars + WAV stems, and portable **`shot-manifest.json` v1.0**
 - **Optional motion elements (opt-in)**: [`remotion/`](remotion/README.md) renders smooth kinetic elements (`npm run render:element`)
 
@@ -423,7 +424,7 @@ The image bundles FFmpeg and CJK subtitle fonts; projects, product images, and r
 
 ```bash
 # Claude Code / Codex / Cursor / Claude Desktop / OpenClaw (GitHub Release tarball — works immediately)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp
 # Note: `npx -y clipforge-mcp` will also work once published to npm
 ```
 
@@ -473,17 +474,17 @@ open http://localhost:3000
 └──────────────────────────┬───────────────────────────────┘
                            │
 ┌──────────────────────────▼───────────────────────────────┐
-│  API & Agent Layer (Route Handlers + clipforge-mcp v0.2) │
+│  API & Agent Layer (Route Handlers + clipforge-mcp v0.3) │
 │  /api/llm/script · /api/ai/* · /api/project/*/variant-   │
-│  matrix · /export-jianying · /settings/probe-video-relay │
+│  matrix · /lipsync · /review-html · /export-jianying     │
 └──────────────────────────┬───────────────────────────────┘
                            │
 ┌──────────────────────────▼───────────────────────────────┐
 │  Business Logic                                          │
-│  Script Engine (5-Judge Panel + 16 Hooks + SEO)          │
-│  AI Provider Layer (7 Clouds + Custom Relay + ComfyUI)   │
-│  Multi-Source Stock Engine (Openverse/Wikimedia/Pexels)  │
-│  FFmpeg Composer + 5 Code Overlay Cards + Jianying Draft │
+│  Script Engine (5-Judge Panel + 16 Hooks + Viral DNA)    │
+│  AI Provider Layer (7 Clouds + Relay + WanGP/ComfyUI)    │
+│  Audio & Lip-Sync (5 Local TTS + Foley SFX + Lip-Sync)   │
+│  FFmpeg Composer + 10 Kinetic Cards + Beat-Sync + Critic │
 └──────────────────────────┬───────────────────────────────┘
                            │
 ┌──────────────────────────▼───────────────────────────────┐
@@ -501,10 +502,10 @@ open http://localhost:3000
 | **Database** | SQLite + Drizzle ORM (auto-migrates on start, runs out of the box) |
 | **Compositing & NLE** | FFmpeg (fluent-ffmpeg) + programmatic overlay cards + Jianying/CapCut/OTIO/EDL/CSV exporters |
 | **AI integration** | OpenAI SDK (LLM) + 7 cloud providers + Custom Video Relay passthrough + Local ComfyUI / LTX-2.5 |
-| **Voiceover** | Resilient Edge TTS (403 version-rotation retry, `zh/en/ja/ko/es/fr/de`) + KittenTTS 2 Mini / ZH/EN local fallback + OpenAI/MiniMax TTS |
+| **Voiceover & Audio** | Edge TTS (403 retry) + 5 next-gen local TTS (**IndexTTS-2.5 / Qwen3-TTS / Kokoro-FastAPI / CosyVoice 2/3 / MOSS-TTS-Nano**) + KittenTTS 2 Mini + SKU pronunciation dict + MMAudio / HunyuanVideo-Foley SFX |
 | **Asset engine** | Multi-source licensed assets (Openverse / Wikimedia / Pixabay / Pexels / Coverr / Jamendo / Freesound / NASA / Archive) |
-| **Agent ecosystem** | `clipforge-mcp v0.2.0` (zero-clone Release tarball) + CLI + `.clawhub/manifest.json` + `.claude-plugin/marketplace.json` + `.agents/plugins/marketplace.json` |
-| **Testing** | Vitest (**1,400+ passing tests**) + Playwright (E2E) |
+| **Agent ecosystem** | `clipforge-mcp v0.3.0` (40 tools via Release tarball) + CLI + `.clawhub/manifest.json` + `.claude-plugin/marketplace.json` + `.agents/plugins/marketplace.json` |
+| **Testing** | Vitest (**1,500+ passing tests**) + Playwright (E2E) |
 | **CI/CD** | GitHub Actions (`ci.yml`: lint + test + build; `release.yml`: macOS `.dmg` + Windows `.exe` + Linux `.AppImage` + MCP tarball + Skill zips; `docker-publish.yml`: GHCR) |
 | **Desktop packaging** | Electron + electron-builder — automated CI builds & publishes macOS `.dmg`, Windows `.exe`, and Linux `.AppImage` on every release |
 | **Icons** | react-icons (Lucide) |
@@ -539,8 +540,9 @@ clipforge/
 │   │   └── db/                       # SQLite + Drizzle (auto-migrate on start)
 │   └── components/ui/                # shadcn/ui component library
 ├── electron/                         # Electron main process + CI desktop packaging (.dmg / .exe / .AppImage)
-├── mcp/                              # clipforge-mcp v0.2.0 zero-clone stdio MCP server (36 tools)
-├── skills/                           # Agent skills (clipforge-video v0.12.0 + script-judges)
+├── workflows/comfyui/                # 4 turnkey $0 e-commerce ComfyUI workflow packs (cutout-relight, try-on, VACE, lip-sync)
+├── mcp/                              # clipforge-mcp v0.3.0 zero-clone stdio MCP server (40 tools)
+├── skills/                           # Agent skills (clipforge-video v0.13.0 + script-judges)
 ├── integrations/                     # KittenTTS 2 Mini local TTS adapter + Infinite Canvas plugin
 ├── .clawhub/manifest.json            # OpenClaw / ClawHub ecosystem manifest
 ├── .claude-plugin/marketplace.json   # Claude Code plugin marketplace manifest
@@ -595,7 +597,7 @@ clipforge/
 | Engine | Languages | Highlights |
 |------|------|------|
 | **Microsoft Edge TTS (Built-in, Keyless)** | `zh / en / ja / ko / es / fr / de` | Free keyless narration with word-boundary karaoke sync, `[pause]` SSML breaks, and **v0.12.0 403 version-rotation retry** |
-| **KittenTTS 2 Mini & Local ZH/EN Fallback** 🆕 | `zh / en` | Lightweight local TTS adapter ([`integrations/kitten-tts/`](integrations/kitten-tts/)) + automatic local fallback when cloud Edge TTS is unavailable |
+| **KittenTTS 2 Mini & 5 Next-Gen Local TTS** 🆕 | `zh / en / fr / de / ja / multi` | **IndexTTS-2.5** (cloning + inline Pinyin/CMU/Kana + timing lock), **Qwen3-TTS** (`voiceDesign`), **Kokoro-FastAPI** (82M + word timestamps), **CosyVoice 2/3**, **MOSS-TTS-Nano** (100M CPU-only), **KittenTTS 2 Mini** + Brand/SKU pronunciation dict |
 | **OpenAI / MiniMax / Custom TTS** | Multilingual | Optional paid voiceover with per-shot emotional register |
 
 > T2V = text-to-video, I2V = image-to-video. Audio-capable models output narrated video directly; others output silent.
@@ -606,7 +608,7 @@ clipforge/
 ## Development
 
 ```bash
-# Run tests (1,400+ passing Vitest tests)
+# Run tests (1,500+ passing Vitest tests)
 pnpm test
 
 # Lint
@@ -639,16 +641,16 @@ pnpm dist       # platform installer (.dmg / .exe / .AppImage)
 > Per-version history lives in [GitHub Releases](https://github.com/xixihhhh/clipforge/releases); usage details for each capability are in [Core features](#core-features) above.
 
 **Done**
-- ✅ **Main pipeline & Hero Shot**: AI scripts (5 categories × ten styles in four forms + 5-judge panel + 16 hooks + platform SEO) → product-faithful assets (`GPT Image 2`, `GPT Image 2.6 Flare`, 7 clouds + Custom Relay + Local ComfyUI/LTX-2.5) → i2v moving shots & **Omnimodal 15–30s Hero Shot** (Seedance 2.5 / Wan 3.0 / MiniMax H3) → FFmpeg compositing (4 caption presets / 5 code-rendered overlay cards / resilient Edge TTS + KittenTTS 2 Mini + FR/DE dubbing / BGM / transitions) → multi-platform framing & export
-- ✅ **Zero-cost loop**: key-free asset engine (Openverse / Wikimedia real footage / NASA / Archive / local pool) + resilient Edge TTS (403 version-rotation retry + ZH/EN local fallback) + local FFmpeg compositing + Local ComfyUI / LTX-2.5
-- ✅ **Publish gatekeeping**: one-click publish gate (ad-law wordlist / video QC / asset license credits, `--strict` CI-ready) + AIGC labeling (explicit badge + implicit metadata per GB 45438-2025) + product-visible-in-3s precheck + off-site QR policy guard + native-feel post-processing + splice-aware contact sheet
-- ✅ **Scale & growth (`v0.12.0`)**: 1-Reference → **N×M A/B Variant Matrix** (`Hook × Voice × Language × CTA`, dry-run + budget cap) / batch rendering with breakpoint resume / 391 ad templates & reference cut editor / data flywheel / trending topics / covers / Xiaohongshu card decks / preview GIFs / UTM shop QR
-- ✅ **Professional editing & NLE handoff**: local word-level transcript editing (up to 2 hours, cancel/resume), clip workbench, **Jianying Pro / CapCut Desktop editable draft export**, OTIO / EDL / CSV timelines with rhythm markers & caption tracks, A1/A2/A3 audio sidecars + WAV stems, and unified cross-repo **`shot-manifest.json` v1.0**
-- ✅ **Integrations & distribution**: zero-clone **`clipforge-mcp v0.2.0` (36 tools via GitHub Release tarball)** / CLI / agent Skills / **`.clawhub/manifest.json`** (OpenClaw) / **`.claude-plugin/marketplace.json`** & **`.agents/plugins/marketplace.json`** / GHCR Docker image / **automated Electron Desktop CI releases (macOS `.dmg`, Windows `.exe`, Linux `.AppImage`)** / bilingual UI / CI pipeline (`1,400+` passing Vitest tests)
+- ✅ **Main pipeline, Lip-Sync & Hero Shot (`v0.13.0`)**: AI scripts (5 categories × ten styles in four forms + 5-judge panel + 16 hooks + platform SEO) → product-faithful assets (`GPT Image 2`, `GPT Image 2.6 Flare`, 7 clouds + Custom Relay + Local **WanGP / 4 ComfyUI workflow packs**) → i2v moving shots, **Omnimodal 15–30s Hero Shot** (Seedance 2.5 / Wan 3.0 / MiniMax H3) & **unified cloud/local digital-human lip-sync** → FFmpeg compositing (4 caption presets / **10 kinetic overlay cards + 3-layer depth matte** / beat-sync cutting / 5 next-gen local TTS + SKU pronunciation dict / tactile Foley SFX / BGM / transitions) → multi-platform framing, offline `review.html`, and draft-by-default publish bridge
+- ✅ **Zero-cost loop**: key-free asset engine (Openverse / Wikimedia real footage / NASA / Archive / local pool) + resilient Edge TTS (403 retry) + 5 next-gen local TTS + local FFmpeg compositing & beat-sync + Local **WanGP** (6–12 GB VRAM) / **ComfyUI** packs
+- ✅ **Publish gatekeeping & VLM critic**: one-click publish gate (ad-law wordlist / video QC / asset license credits, `--strict` CI-ready) + post-compose **VLM Visual Critic** ($0 layout auto-reposition vs bounded repair) + offline phone-frame **`review.html`** + AIGC labeling (explicit badge + implicit metadata per GB 45438-2025) + product-visible-in-3s precheck + off-site QR policy guard + native-feel post-processing + splice-aware contact sheet
+- ✅ **Scale & growth**: 1-Reference → **N×M A/B Variant Matrix** (`Hook × Voice × Language × CTA`, real budget-gated compose) / forensic **`VIDEO.md` viral DNA** + Depth/Pose control plans / draft-by-default **Postiz & `social-auto-upload`** bridge + analytics flywheel / batch rendering with breakpoint resume / 391 ad templates & reference cut editor / trending topics / covers / Xiaohongshu card decks / preview GIFs / UTM shop QR
+- ✅ **Professional editing & NLE handoff**: local word-level transcript editing (up to 2 hours, cancel/resume), clip workbench, **Jianying Pro / CapCut Desktop editable draft export**, OTIO / EDL / CSV timelines with rhythm markers & caption tracks, A1/A2/A3 audio sidecars + WAV stems, and unified cross-repo **`shot-manifest.json` v1.0** (import/export API, CLI & MCP)
+- ✅ **Integrations & distribution**: zero-clone **`clipforge-mcp v0.3.0` (40 tools via GitHub Release tarball)** / CLI / agent Skills / **`.clawhub/manifest.json`** (OpenClaw) / **`.claude-plugin/marketplace.json`** & **`.agents/plugins/marketplace.json`** / [Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html) / GHCR Docker image / **automated Electron Desktop CI releases (macOS `.dmg`, Windows `.exe`, Linux `.AppImage`)** / bilingual UI / CI pipeline (`1,500+` passing Vitest tests)
 
 **Next**
 - [ ] Multi-track visual timeline editor in-app (dialogue / BGM / SFX / overlays / captions)
-- [ ] Digital-human lip-sync (`fal.ai` Lipsync) and finer region-level repairs
+- [ ] Region-level in-app visual mask editor for finer local repairs
 
 ---
 

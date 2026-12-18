@@ -12,7 +12,7 @@
 >
 > <sub>📌 原『**带货剪手** / daihuo-jianshou』，仓库 · Star · 历史全部延续；也支持「一句话主题成片」做任意非带货题材。</sub>
 
-<p align="center"><strong>🌐 官网:<a href="https://xixihhhh.github.io/clipforge/">xixihhhh.github.io/clipforge</a></strong> — 30 秒看懂 ClipForge 能帮你卖什么</p>
+<p align="center"><strong>🌐 官网：<a href="https://xixihhhh.github.io/clipforge/">xixihhhh.github.io/clipforge</a></strong> · <strong>🎨 <a href="https://xixihhhh.github.io/clipforge/gallery.html">交互视觉画廊</a></strong>（10 款动效贴片 / 三层景深遮罩 / 5 平台安全区实时预览）</p>
 
 <p align="center"><strong>🧑‍🎓 第一次用？看这篇 👉 <a href="TUTORIAL.md">小白使用教程（每一步都写清楚）</a></strong> · <a href="TUTORIAL.en.md">English tutorial</a><br/><sub>安装 · 配 Key · 3 分钟出第一条免费片 · 报错对照表 · 数据存哪，全在里面</sub></p>
 
@@ -27,23 +27,20 @@
   <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/FFmpeg-视频合成-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-多模型聚合-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.2.0-7C3AED?style=flat-square" alt="clipforge-mcp v0.2.0" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.0-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.0" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill 安装量" /></a>
 </p>
 
-## 🔥 `v0.12.0` 核心升级
+## 🔥 `v0.13.0` 核心升级（[完整发布说明](docs/releases/v0.13.0.md)）
 
-- **自定义中转模型直透与一键端点诊断（彻底解决 `#59`）**：支持在设置或请求中开启中转别名直透（不再强制覆盖为 Seedance 2.5），新增 `/api/settings/probe-video-relay` 非破坏性探测 `/models` 与视频接口形态。
-- **Edge TTS 403 自动版本轮换 + 本地 TTS 兜底**：免费无 Key Edge TTS 遇到 403 自动轮换 Edge Chromium 版本头，并支持回退到 `CLIPFORGE_LOCAL_TTS_URL`（Kokoro / Sherpa-ONNX / KittenTTS / OpenAI `/v1/audio/speech`，覆盖中英法德日西）。
-- **1 条参考片 → N×M 变体矩阵编译器**：`POST /api/project/[id]/variant-matrix` 按 `Hook × 音色 × 语种 × CTA` 批量裂变，默认 `dryRun: true` 预算预览与上限闸门。
-- **5 款代码渲染带货动效卡**：`price-drop` / `spec-bullets` / `before-after` / `countdown-bar` / `cta-pill` 矢量 SVG + 平台安全区 FFmpeg 叠加层，告别扩散模型糊字。
-- **15–30s 音画同步 Hero Shot 预设 + 本地零成本视频后端**：内置 Seedance 2.5 / 万相 3.0 / MiniMax H3 一镜到底预设，新增本地 **ComfyUI** 与 **LTX-2.5 / FreeVideo** 适配器。
-- **剪映 / CapCut 可编辑草稿导出 + 跨仓 `shot-manifest.json` v1.0**：直接导出含音轨、BGM 避让与字幕轨的剪映草稿，并打通 [HotClip](https://github.com/xixihhhh/hotclip) 与 [Dramake](https://github.com/xixihhhh/ai-short-drama-skill) 的三仓工作流。
-- **零克隆 `clipforge-mcp v0.2.0`（GitHub Release tarball）+ `.clawhub` + `.claude-plugin` + `.agents/plugins`**：直接通过 `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.12.0/clipforge-mcp-0.2.0.tgz clipforge-mcp` 零克隆接入（发布 npm 后亦可直接 `npx -y clipforge-mcp`），共 36 个 MCP 工具，新增变体矩阵、剪映草稿、中转探测、动效卡与 `shot-manifest.json` 导入/导出工具。
+- 🔒 **P0 安全加固（`#64`）与 `v0.12.0` 全链路补齐**：升级 **Next.js `16.4.6`** 并锁定 **`sharp >= 0.35.6`**（修复 GHSA-2464-fhr4-w9xw / CVE-2026-96889，鸣谢 `@eddbrown`），禁用 `/_next/image` 与 SVG 上传、保护 `206` 视频分段拖拽；同时打通 **N×M 变体矩阵真实预算入队合成**、**本地视频后端设置页与探活**、**全模态 Hero Shot 接入 `storyboard-film`**、**`sharp` SVG→PNG 贴片合成** 与 **`shot-manifest.json` v1.0** 项目导入/导出 API / CLI / MCP。
+- 🎙️ **5 款新一代本地零费用 TTS + 品牌/SKU/成分发音词典**：新增 **IndexTTS-2.5**（克隆 + 拼音/CMU/假名内联注音 + 时长锁）、**Qwen3-TTS**（自然语言 `voiceDesign`）、**Kokoro-FastAPI**（82M 超快 + 词时间戳）、**CosyVoice 2/3** 与 **MOSS-TTS-Nano**（100M 纯 CPU 实时多语种克隆），内置美妆成分/海外品牌/SKU 规格发音词典（玻色因 / Skinceuticals / `SPF50+` 等不再读错）。
+- 🗣️ **云端/本地统一数字人口型同步 + `WanGP` 与 4 套电商 ComfyUI 工作流 + 商品拟音 Foley SFX**：`POST /api/project/[id]/lipsync` 支持 30–90s+ 单图口播与多语种译制口型重同步（云端 **fal.ai / Atlas** + 本地 **¥0 ComfyUI / WanGP**：InfiniteTalk / LongCat-Video-Avatar-1.5 / MuseTalk / LatentSync / EchoMimicV3）；**WanGP 低显存模式**（6–12 GB）+ [`workflows/comfyui/`](workflows/comfyui/) 4 套开箱电商工作流；可选 **MMAudio / HunyuanVideo-Foley** 商品触感拟音。
+- 🏷️ **10 款动效电商贴片卡 + 三层前景景深遮罩 + [交互视觉画廊](https://xixihhhh.github.io/clipforge/gallery.html)**：新增 5 款高转化动效贴片（`price-drop-slam` / `live-comment-box` / `ticking-checklist` / `tactile-receipt` / `before-after-wipe`），支持 `slide-up`/`pop-in`/`fade` 入场动效与「巨字价格卡穿过主播肩后」三层景深遮罩。
+- 🎵 **零费用 BGM 踩点剪辑 + 法医级 `VIDEO.md` + VLM 视觉质检 + 离线手机框 `review.html` + 草稿优先发布桥**：纯 FFmpeg 节拍吸附、去原人物/原品牌的 Depth/OpenPose 控制流计划、成片后 VLM 质检（遮挡越界自动输出 **¥0 坐标重排补丁**）、单文件离线 9:16 手机框审片页（`clipforge review`），以及默认 `draft: true` 的 **Postiz / `social-auto-upload`** 发布与数据回流桥。
+- 🤖 **零克隆 `clipforge-mcp v0.3.0`（40 个工具）+ `.clawhub` + `.claude-plugin` + `.agents/plugins`**：通过 `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp` 零克隆直连，新增 `export_review_page`、`render_viral_dna`、`beat_sync_plan`、`visual_critic_prompt` 工具。
 
-**逐镜复刻** · 传入参考片和商品图后，可按原片切点逐镜对照、锁镜、替换商品图和复制 A/B 版本。[0.11.0 使用说明](docs/releases/v0.11.0.md)
-
-[v0.11.2 · 一键整片核对线路、模型和分辨率报价](docs/releases/v0.11.2.md) · [双监看剪辑台](docs/releases/v0.11.1.md)
+> **前序亮点（`v0.12.0` / `v0.11.x`）** · 自定义中转直透与一键探活（`#59`）、Edge TTS 403 版本轮换重试与法/德语配音、1→N×M 变体矩阵、15–30s 全模态 Hero Shot、剪映/CapCut 可编辑草稿、`shot-manifest.json` v1.0 三仓互通与逐镜复刻剪辑台。[v0.13.0 完整说明](docs/releases/v0.13.0.md) · [0.11.0 逐镜复刻](docs/releases/v0.11.0.md) · [双监看剪辑台](docs/releases/v0.11.1.md) · [v0.11.2 费用核对](docs/releases/v0.11.2.md)
 
 ![逐镜复刻：左侧参考监看、右侧本版画面、下方时间线与镜头检查器](docs/releases/images/v0.11.1-reference-editor.png)
 
@@ -287,6 +284,7 @@ node bin/clipforge.mjs dub --project <id> --lang en                      # 换�
 node bin/clipforge.mjs cover --project <id> --title "手冲咖啡 三步搞定"     # 给成片生成封面图(提升点击率)
 node bin/clipforge.mjs qr --project <id> --platform douyin               # 生成商品「扫码购买」二维码(UTM追踪)
 node bin/clipforge.mjs qc --project <id>                                 # 成片质检(黑屏/静音/响度,发布前把关)
+node bin/clipforge.mjs review --project <id> --platform douyin           # 导出离线 9:16 手机框审片页 review.html
 node bin/clipforge.mjs gate --project <id> --strict                      # 发布门禁:脚本就绪+质检+授权一键体检,拦截时退出码 2
 node bin/clipforge.mjs credits --project <id> --format md                # 素材授权清单(商用风险+署名行,投流审核用)
 node bin/clipforge.mjs native --project <id> --strength medium           # 原生感处理(手持感+颗粒,反AI精致感)
@@ -515,7 +513,7 @@ open http://localhost:3000
 | **视频合成** | FFmpeg (fluent-ffmpeg) |
 | **AI 集成** | OpenAI SDK (LLM) + 7 平台生图/生视频 Provider |
 | **素材引擎** | 多源版权素材（Openverse 免 Key / Pixabay / Pexels），注册表式聚合检索 |
-| **测试** | Vitest（1,400+ 用例）+ Playwright (E2E) |
+| **测试** | Vitest（1,500+ 用例）+ Playwright (E2E) |
 | **CI/CD** | GitHub Actions（lint + test + build） |
 | **桌面打包** | Electron + electron-builder（Win/Mac，已打通：打包 App 实测可启动 + DB 路由可用） |
 | **图标** | react-icons (Lucide 图标集) |
@@ -605,7 +603,7 @@ src/
 ## 开发
 
 ```bash
-# 运行测试（1,400+ 用例）
+# 运行测试（1,500+ 用例）
 pnpm test
 
 # 代码规范检查
@@ -642,7 +640,7 @@ pnpm dist       # 出 .dmg 安装包
 - ✅ **零成本闭环**：免 Key 素材引擎（Openverse / Wikimedia 实拍视频 / NASA / 本地素材池，语义配片 + 跨镜去重 + 同源连贯）+ 免费 Edge TTS（自研 keyless 客户端）+ 本地合成——没有任何 Key 也能出整片；一句话主题成片 / 自带脚本成片 / 配音译制出海
 - ✅ **发布把关**：发布门禁一键体检（广告法风险词 / 成片质检 QC / 素材授权 credits，`--strict` 可接 CI）+ AIGC 标识（国标显式角标 + 隐式元数据）+ 前 3 秒露商品预检 + 二维码站外导流把关 + 反同质化变体引擎 + 原生感处理 + 成片速览一张图（拼接点感知）
 - ✅ **规模化与增长**：批量出片 / 爆款模板与复刻 / A/B 变体 / 数据飞轮（回填转化数据反哺脚本生成）/ 热点选题 / 封面图 / 小红书图文卡 / 预览 GIF / 商品挂链二维码（UTM 追踪）
-- ✅ **集成与分发**：MCP Server（`clipforge-mcp v0.2.0`，36 个工具，GitHub Release tarball 零克隆直连）/ 命令行 CLI / Agent Skill + `.clawhub` + `.claude-plugin` + `.agents/plugins` / Docker 镜像 / Electron 桌面包（CI 自动构建 `.dmg` / `.exe` / `.AppImage`）/ 剪映草稿 & `shot-manifest.json` / 中英法德配音（含本地 KittenTTS 2 Mini & GPT Image 2.6 Flare）/ CI 流水线
+- ✅ **集成与分发（`v0.13.0`）**：MCP Server（`clipforge-mcp v0.3.0`，40 个工具，GitHub Release tarball 零克隆直连）/ 命令行 CLI（含 `review`、`shot-manifest`）/ Agent Skill + `.clawhub` + `.claude-plugin` + `.agents/plugins` / [在线交互视觉画廊](https://xixihhhh.github.io/clipforge/gallery.html) / Docker 镜像 / Electron 桌面包（CI 自动构建 `.dmg` / `.exe` / `.AppImage`）/ 剪映草稿 & `shot-manifest.json` / 5 款本地 TTS + 发音词典 + 数字人口型同步 + WanGP & 4 套 ComfyUI 电商工作流 + 10 款动效贴片 + 离线审片页 + 草稿优先发布桥 / CI 流水线（1,500+ 用例）
 
 **下一步（在现有真实能力上继续加深）**
 - ✅ **本地文字剪辑**：导入已有视频后用 Transformers.js 在浏览器本地转写，删词、逐段试听并选择要剪掉的停顿、调整停顿两侧保留边界、字幕校对、剪辑计划 JSON 导入/导出、批量下载 OTIO / EDL / CSV 时间线，原片和历史版本不覆盖。
@@ -652,8 +650,9 @@ pnpm dist       # 出 .dmg 安装包
 - ✅ **字幕文字轨道**：转写句子会写入 OTIO 的可编辑 C1 字幕轨道，并同步出现在 EDL 注释和 CSV 字幕列中。
 - ✅ **音轨清单 sidecar**：每次合成会保存旁白、原生音频和 BGM 的 A1/A2/A3 时间映射，CLI / MCP 可通过成片的 `timelineUrl` 读取，来源只保留文件名，不暴露本机路径。
 - ✅ **可编辑音轨导出**：CLI / MCP 传入 `--audio-stems` / `audioStems: true` 后，sidecar 会附带旁白和 BGM WAV 下载地址；默认关闭，不增加普通合成耗时。
-- [ ] 多轨时间线（对白 / BGM / 音效 / 字幕分轨）
-- [ ] 数字人口型（fal.ai Lipsync）与更细粒度的区域修复
+- ✅ **数字人口型同步与多语种重同步（`v0.13.0`）**：`POST /api/project/[id]/lipsync`（云端 fal.ai / Atlas + 本地 ¥0 ComfyUI / WanGP，支持 30–90s+ 单图口播与译制重同步）。
+- [ ] 多轨可视化时间线编辑器（对白 / BGM / 音效 / 贴片 / 字幕分轨）
+- [ ] 应用内可视化区域遮罩精修工具
 
 ---
 

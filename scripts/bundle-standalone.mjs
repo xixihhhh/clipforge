@@ -18,6 +18,7 @@ const copies = [
   [join(root, ".next", "static"), join(standalone, ".next", "static")],
   [join(root, "public"), join(standalone, "public")],
   [join(root, "drizzle"), join(standalone, "drizzle")],
+  [join(root, "workflows"), join(standalone, "workflows")],
 ];
 
 for (const [from, to] of copies) {
