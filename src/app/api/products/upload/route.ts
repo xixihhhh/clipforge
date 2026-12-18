@@ -10,13 +10,12 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
   "image/gif",
-  "image/svg+xml",
   "image/bmp",
 ]);
 
 /** Allowlist of permitted file extensions */
 const ALLOWED_EXTENSIONS = new Set([
-  "jpg", "jpeg", "png", "webp", "gif", "svg", "bmp",
+  "jpg", "jpeg", "png", "webp", "gif", "bmp",
 ]);
 
 /** Maximum size per file (20 MB) */
