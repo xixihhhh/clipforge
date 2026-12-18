@@ -19,12 +19,15 @@ const DEFAULT_BASE: Record<string, string> = {
   alibaba: "https://dashscope.aliyuncs.com/api/v1",
   siliconflow: "https://api.siliconflow.cn/v1",
   openai: "https://api.openai.com/v1",
+  imagineart: "https://api.imagine.art/v1",
 };
 
 type Probe = { url: string; headers: Record<string, string>; authFirst?: boolean; method?: "GET" | "POST"; body?: string };
 
 function buildProbe(name: string, apiKey: string, baseUrl?: string): Probe {
-  const rawBase = (baseUrl || DEFAULT_BASE[name] || "").replace(/\/+$/, "");
+  // ImagineArt keys only ever go to api.imagine.art; ignore any custom baseUrl.
+  // Its GET /models answers 401 for an invalid key, so the default probe below works.
+  const rawBase = (name === "imagineart" ? DEFAULT_BASE[name] : baseUrl || DEFAULT_BASE[name] || "").replace(/\/+$/, "");
   const base = name === "openai" ? rawBase.replace(/\/(video\/generations|videos)$/, "") : rawBase;
   if (name === "fal-ai") {
     // fal 先校验鉴权再解析 request id：到达 404/422 即说明 Key 有效
