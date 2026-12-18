@@ -186,6 +186,9 @@ export function migrateSettings(state: SettingsState): SettingsState {
   if (state?.providers && !state.providers["local-video"]) {
     state.providers["local-video"] = { enabled: false, apiKey: "", baseUrl: "" };
   }
+  if (state?.providers && !state.providers["imagineart"]) {
+    state.providers["imagineart"] = { enabled: false, apiKey: "" };
+  }
   return state;
 }
 
@@ -200,6 +203,7 @@ export const useSettingsStore = create<SettingsState>()(
         alibaba: { enabled: false, apiKey: "" },
         siliconflow: { enabled: false, apiKey: "" },
         openai: { enabled: false, apiKey: "" },
+        imagineart: { enabled: false, apiKey: "" },
         "local-video": { enabled: false, apiKey: "", baseUrl: "" },
       },
       llm: {

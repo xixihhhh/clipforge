@@ -106,7 +106,7 @@ ClipForge shares the portable **`shot-manifest.json` v1.0** schema with two sist
 | 🎭 [**Dramake**](https://github.com/xixihhhh/ai-short-drama-skill) | Director-level AI short-drama Agent Skill (`npx skills add xixihhhh/ai-short-drama-skill --skill dramake`) | Exports character bibles + storyboards → into ClipForge for 15–30s Hero Shot generation, voice grounding & release gating |
 | 🎬 **ClipForge** (this repo) | Product / topic / manifest → finished videos, N×M A/B variants & editable NLE drafts | Renders final MP4s, multi-platform framing, Jianying/CapCut drafts, OTIO/EDL/CSV & `shot-manifest.json` |
 
-Want higher quality? Add one key: a single interface aggregates **7 cloud platforms + custom relays + local ComfyUI/LTX-2.5**, 35+ curated models (**GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / Wan 3.0 / MiniMax H3 / Kling O3 / Veo 3.1…**), plus **200+ video models dynamically discovered** from the whole Atlas catalog — new models show up without upgrading the app. Self-hosted, open-source (AGPL-3.0) — your data never leaves your machine.
+Want higher quality? Add one key: a single interface aggregates **8 cloud platforms + custom relays + local ComfyUI/LTX-2.5**, 35+ curated models (**GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / Wan 3.0 / MiniMax H3 / Kling O3 / Veo 3.1…**), plus **200+ video models dynamically discovered** from the whole Atlas catalog — new models show up without upgrading the app. Self-hosted, open-source (AGPL-3.0) — your data never leaves your machine.
 
 ## 🎬 Sample: one product photo in, a postable video out (Seedance 2.5 field test)
 
@@ -317,7 +317,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 >
 > 💰 **Paid-task safety**: every cloud video task is persisted the moment it is accepted; task-creating calls never auto-retry; resolution multipliers (default 720p) and budget caps gate every paid run.
 
-One interface aggregates **7 cloud platforms + Custom Video Relays + Local ComfyUI / LTX-2.5**, 35+ curated models, plus **200+ dynamically discovered video models** on Atlas:
+One interface aggregates **8 cloud platforms + Custom Video Relays + Local ComfyUI / LTX-2.5**, 35+ curated models, plus **200+ dynamically discovered video models** on Atlas:
 
 | Platform | Image models | Video models | Highlights |
 |------|---------|---------|------|
@@ -326,6 +326,7 @@ One interface aggregates **7 cloud platforms + Custom Video Relays + Local Comfy
 | **Local ComfyUI / LTX-2.5** 🆕 | Local workflow / Flux / SDXL | **LTX-2.5** (local T2V / I2V) | 100% local GPU generation, $0 cloud API fees, data stays on-prem |
 | **Custom Video Relay** 🆕 (`#59`) | Relay-exposed image models | Any relay-exposed video model | Passthrough adapter + 1-click `/models` & endpoint-shape probe |
 | **Replicate** | FLUX 1.1 Pro/Kontext, Imagen 4, Seedream 4 | Kling v2.1, Seedance 1 Pro, Hailuo 02, Veo 3 Fast | Broad predictions API model library |
+| **ImagineArt** | ImagineArt 2.0 (+ product-image edit) | Seedance 2.5 / 2.5 Flash (text / first-last frame / reference image+audio, 4–30s) | Local product photos upload automatically; edit/frames keep the product itself in frame |
 | **Volcengine (Ark)** | Seedream 5.0/4.0 | Seedance 2.0/1.5 Pro (native audio) | ByteDance official protocol (≤9 ref images, real tail frame) |
 | **Alibaba Bailian** | Tongyi Wanxiang | Wanxiang 2.6/2.5/2.2/2.1 | Strong product image-to-video |
 | **SiliconFlow** | Kolors, Qwen-Image | - | Cost-effective domestic image models |
@@ -501,7 +502,7 @@ open http://localhost:3000
 | **State** | Zustand (localStorage persist) |
 | **Database** | SQLite + Drizzle ORM (auto-migrates on start, runs out of the box) |
 | **Compositing & NLE** | FFmpeg (fluent-ffmpeg) + programmatic overlay cards + Jianying/CapCut/OTIO/EDL/CSV exporters |
-| **AI integration** | OpenAI SDK (LLM) + 7 cloud providers + Custom Video Relay passthrough + Local ComfyUI / LTX-2.5 |
+| **AI integration** | OpenAI SDK (LLM) + 8 cloud providers + Custom Video Relay passthrough + Local ComfyUI / LTX-2.5 |
 | **Voiceover & Audio** | Edge TTS (403 retry) + 5 next-gen local TTS (**IndexTTS-2.5 / Qwen3-TTS / Kokoro-FastAPI / CosyVoice 2/3 / MOSS-TTS-Nano**) + KittenTTS 2 Mini + SKU pronunciation dict + MMAudio / HunyuanVideo-Foley SFX |
 | **Asset engine** | Multi-source licensed assets (Openverse / Wikimedia / Pixabay / Pexels / Coverr / Jamendo / Freesound / NASA / Archive) |
 | **Agent ecosystem** | `clipforge-mcp v0.3.0` (40 tools via Release tarball) + CLI + `.clawhub/manifest.json` + `.claude-plugin/marketplace.json` + `.agents/plugins/marketplace.json` |
@@ -532,7 +533,7 @@ clipforge/
 │   │   │       └── export/           # Export (multi-platform framing + N×M variants + Jianying/CapCut draft)
 │   │   └── api/                      # Route handlers (incl. variant-matrix, export-jianying, probe-video-relay)
 │   ├── lib/
-│   │   ├── providers/                # 7 cloud providers + custom video relay + local ComfyUI/LTX-2.5 + stock engine
+│   │   ├── providers/                # 8 cloud providers + custom video relay + local ComfyUI/LTX-2.5 + stock engine
 │   │   ├── script-engine/            # Script engine (5-judge panel + templates + FR/DE/multilingual dubbing + SEO)
 │   │   ├── video-composer/           # FFmpeg compositing, overlay cards, QC, mastering & NLE draft exporters
 │   │   ├── paths.ts ffmpeg-path.ts   # Injectable paths (for Electron & Docker packaging)

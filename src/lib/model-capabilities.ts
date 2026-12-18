@@ -119,6 +119,26 @@ function inferredModes(modelId: string): Pick<VideoModelCapabilities, "textToVid
 
 /** Normalize provider-specific video metadata into one UI-facing capability contract. */
 export function getVideoModelCapabilities(modelId: string, supportsAudio?: boolean, provider?: string): VideoModelCapabilities {
+  // ImagineArt Seedance 2.5 routes text/frames/references by input; its catalog
+  // has no reference-video field, and the audio toggle lives on -references.
+  if (provider === "imagineart" && /^seedance-2\.5(-flash)?(-frames|-references)?$/.test(modelId)) {
+    return {
+      confidence: "known",
+      textToVideo: true,
+      imageToVideo: true,
+      referenceImages: true,
+      referenceVideo: false,
+      referenceAudio: true,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: false,
+      maxReferenceImages: 10,
+    };
+  }
   const spec = getVideoParamSpec(modelId);
   const modes = inferredModes(modelId);
   const references = referenceCapabilities(modelId, provider);
