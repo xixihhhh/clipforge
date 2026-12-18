@@ -1,0 +1,71 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Model / Presenter Image" },
+    "inputs": {
+      "image": "{{MODEL_IMAGE}}"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Garment Flat-Lay / Packshot Image" },
+    "inputs": {
+      "image": "{{GARMENT_IMAGE}}"
+    }
+  },
+  "3": {
+    "class_type": "ImageResizeKJ",
+    "_meta": { "title": "Resize Model to Target Aspect (<8GB VRAM)" },
+    "inputs": {
+      "image": ["1", 0],
+      "width": "{{WIDTH}}",
+      "height": "{{HEIGHT}}",
+      "interpolation": "lanczos",
+      "keep_proportion": true
+    }
+  },
+  "4": {
+    "class_type": "ImageResizeKJ",
+    "_meta": { "title": "Resize Garment Reference" },
+    "inputs": {
+      "image": ["2", 0],
+      "width": "{{WIDTH}}",
+      "height": "{{HEIGHT}}",
+      "interpolation": "lanczos",
+      "keep_proportion": true
+    }
+  },
+  "5": {
+    "class_type": "CatVTONAutoMasker",
+    "_meta": { "title": "Auto-Segment Garment Region" },
+    "inputs": {
+      "person_image": ["3", 0],
+      "cloth_type": "{{CLOTH_TYPE}}",
+      "mask_expand_px": 12,
+      "blur_radius": 6
+    }
+  },
+  "6": {
+    "class_type": "CatVTONWrapper",
+    "_meta": { "title": "CatVTON Virtual Try-On (<8GB VRAM FP16)" },
+    "inputs": {
+      "image": ["3", 0],
+      "mask": ["5", 0],
+      "refer_image": ["4", 0],
+      "mask_grow": 16,
+      "mixed_precision": "fp16",
+      "seed": "{{SEED}}",
+      "steps": "{{STEPS}}",
+      "cfg": "{{CFG}}",
+      "prompt": "{{PROMPT}}"
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "Save Virtual Try-On Result" },
+    "inputs": {
+      "images": ["6", 0],
+      "filename_prefix": "{{FILENAME_PREFIX}}"
+    }
+  }
+}

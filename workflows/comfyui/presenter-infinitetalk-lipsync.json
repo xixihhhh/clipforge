@@ -1,0 +1,101 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Presenter Portrait / Reference Frame" },
+    "inputs": {
+      "image": "{{IMAGE}}"
+    }
+  },
+  "2": {
+    "class_type": "VHS_LoadAudio",
+    "_meta": { "title": "Narration / Dubbed Audio Track" },
+    "inputs": {
+      "audio_file": "{{AUDIO}}",
+      "seek_seconds": 0,
+      "duration": 0
+    }
+  },
+  "3": {
+    "class_type": "Wav2Vec2ModelLoader",
+    "_meta": { "title": "Load Audio Feature Encoder" },
+    "inputs": {
+      "model": "chinese-wav2vec2-base",
+      "precision": "fp16"
+    }
+  },
+  "4": {
+    "class_type": "InfiniteTalkModelLoader",
+    "_meta": { "title": "Load InfiniteTalk / LatentSync Avatar Model" },
+    "inputs": {
+      "model_name": "{{MODEL}}",
+      "quantization": "fp8_e4m3fn",
+      "offload_to_cpu": true
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Presenter Expression & Gesture Prompt" },
+    "inputs": {
+      "text": "{{PROMPT}}"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Negative Prompt" },
+    "inputs": {
+      "text": "{{NEGATIVE_PROMPT}}"
+    }
+  },
+  "7": {
+    "class_type": "InfiniteTalkAudioEncode",
+    "_meta": { "title": "Encode Speech Audio Embeddings" },
+    "inputs": {
+      "wav2vec_model": ["3", 0],
+      "audio": ["2", 0],
+      "fps": "{{FPS}}"
+    }
+  },
+  "8": {
+    "class_type": "InfiniteTalkSampler",
+    "_meta": { "title": "Streaming Talking-Head / Lip-Sync Sampler (30-90s+)" },
+    "inputs": {
+      "model": ["4", 0],
+      "reference_image": ["1", 0],
+      "source_video": "{{VIDEO}}",
+      "audio_embeds": ["7", 0],
+      "positive": ["5", 0],
+      "negative": ["6", 0],
+      "width": "{{WIDTH}}",
+      "height": "{{HEIGHT}}",
+      "fps": "{{FPS}}",
+      "audio_scale": "{{AUDIO_SCALE}}",
+      "chunk_frames": 81,
+      "overlap_frames": 9,
+      "seed": "{{SEED}}",
+      "steps": "{{STEPS}}",
+      "cfg": "{{CFG}}"
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Decode Talking-Head Frames" },
+    "inputs": {
+      "samples": ["8", 0]
+    }
+  },
+  "10": {
+    "class_type": "VHS_VideoCombine",
+    "_meta": { "title": "Mux Lip-Synced Video + Audio" },
+    "inputs": {
+      "images": ["9", 0],
+      "audio": ["2", 0],
+      "frame_rate": "{{FPS}}",
+      "loop_count": 0,
+      "filename_prefix": "{{FILENAME_PREFIX}}",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 18,
+      "save_output": true
+    }
+  }
+}

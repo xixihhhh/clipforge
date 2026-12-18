@@ -127,6 +127,27 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      if (detected === "wangp") {
+        const root = normalizedBaseUrl.replace(/\/api\/v1\/generate$|\/wangp$/, "");
+        const res = await fetch(`${root}/api/v1/health`, {
+          method: "GET",
+          headers: authHeaders,
+          redirect: "error",
+          signal: controller.signal,
+        });
+        if (res.status === 401 || res.status === 403) {
+          return NextResponse.json({ status: "invalid", message: "本地服务鉴权失败（Token 无效或无权限）", backend: "wangp" });
+        }
+        if (res.ok) {
+          return NextResponse.json({ status: "ok", message: "WanGP 本地视频服务连接正常", backend: "wangp" });
+        }
+        return NextResponse.json({
+          status: "unknown",
+          message: `无法判定（HTTP ${res.status}），请确认 WanGP 服务已启动`,
+          backend: "wangp",
+        });
+      }
+
       const root = normalizedBaseUrl.replace(/\/v1(?:\/(?:video\/generations|videos))?$|\/(?:video\/generations|videos)$/, "");
       const res = await fetch(`${root}/v1/models`, {
         method: "GET",
