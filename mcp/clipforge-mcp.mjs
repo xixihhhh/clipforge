@@ -147,6 +147,9 @@ function composeBody(args) {
   if (args.productCard === true) body.productCard = true; // product card overlay (only applies when product image exists)
   if (args.aiDisclosure === false) body.aigcBadge = false; // opt OUT of the default-on visible AIGC badge
   if (typeof args.ctaText === "string" && args.ctaText.trim()) body.ctaText = args.ctaText.trim(); // end-card purchase CTA
+  if (OVERLAY_PRESET_IDS.includes(args.overlayPreset)) body.overlayPreset = args.overlayPreset; // code-rendered e-commerce overlay card
+  if (args.ecommerceOverlay && typeof args.ecommerceOverlay === "object") body.ecommerceOverlay = args.ecommerceOverlay;
+  if (typeof args.platform === "string" && args.platform.trim()) body.platform = args.platform.trim();
   return body;
 }
 
@@ -215,6 +218,19 @@ const OUTPUT_OPTION_PROPS = {
   ctaText: {
     type: "string",
     description: "片尾购买 CTA 文案（如「👇 点击下方小黄车下单」），不传则不加片尾 CTA",
+  },
+  overlayPreset: {
+    type: "string",
+    enum: OVERLAY_PRESET_IDS,
+    description: "可选代码渲染电商信息卡预设（price-drop / spec-bullets / before-after / countdown-bar / cta-pill），按平台安全区烧录到成片",
+  },
+  ecommerceOverlay: {
+    type: "object",
+    description: "可选自定义电商信息卡配置（如 { type: 'price-drop', originalPrice: '99', promoPrice: '49', startSec: 1, endSec: 6 }）",
+  },
+  platform: {
+    type: "string",
+    description: "可选目标平台安全区（tiktok / douyin / reels / shorts / xiaohongshu），用于电商信息卡防遮挡定位",
   },
 };
 

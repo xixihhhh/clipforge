@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // better-sqlite3 is a native module; mark it external (loaded via require, so the bundler won't try to bundle its .node file)
-  serverExternalPackages: ["better-sqlite3"],
+  // better-sqlite3 and sharp are native modules; mark them external (loaded via require, so the bundler won't try to bundle .node files)
+  serverExternalPackages: ["better-sqlite3", "sharp"],
   // Keep the file trace honest: nft's conservative directory collection was dragging the local
   // data/ (user uploads/outputs — 96MB of it), the docs site and other repo-only folders into
   // .next/standalone, which then shipped inside every desktop installer (issue: 330MB dmg).
