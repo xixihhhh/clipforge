@@ -4,7 +4,7 @@ description: Create short vertical videos (TikTok / Reels / Shorts / 抖音 / �
 license: AGPL-3.0-only
 metadata:
   {
-    "version": "0.13.0",
+    "version": "0.13.1",
     "homepage": "https://github.com/xixihhhh/clipforge",
     "keywords": "ai-video, faceless-video, text-to-video, tiktok, reels, shorts, 抖音, 快手, 小红书, product-video, tiktok-shop, ugc, variant-matrix, lipsync, foley, beat-sync, viral-dna, review-html, jianying, capcut, overlay-cards, shot-manifest, comfyui, wangp, ffmpeg, edge-tts, kittentts, indextts",
     "openclaw":
@@ -16,11 +16,11 @@ metadata:
   }
 ---
 
-# ClipForge — AI short-video production (`v0.13.0`)
+# ClipForge — AI short-video production (`v0.13.1`)
 
-ClipForge produces finished vertical short videos, 10 kinetic overlay cards, offline phone-frame review decks, N×M A/B variant batches, and editable Jianying/CapCut drafts end to end. Drive it through its **MCP tools** (preferred — zero-clone via `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`; short `npx -y clipforge-mcp` will work once published to npm), its **CLI**, or its **HTTP API**. The free path needs no API keys; only AI script generation needs one LLM key. Preview all 10 overlay cards & safe zones live at [xixihhhh.github.io/clipforge/gallery.html](https://xixihhhh.github.io/clipforge/gallery.html).
+ClipForge produces finished vertical short videos, 10 kinetic overlay cards, offline phone-frame review decks, N×M A/B variant batches, and editable Jianying/CapCut drafts end to end. Drive it through its **MCP tools** (preferred — zero-clone via `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp`; short `npx -y clipforge-mcp` will work once published to npm), its **CLI**, or its **HTTP API**. The free path needs no API keys; only AI script generation needs one LLM key. Preview all 10 overlay cards & safe zones live at [xixihhhh.github.io/clipforge/gallery.html](https://xixihhhh.github.io/clipforge/gallery.html).
 
-**Install this skill:** `npx skills add xixihhhh/clipforge` (works across 70+ agent hosts including OpenClaw / ClawHub via `.clawhub/manifest.json`), or copy this folder into your assistant's skills directory — e.g. `cp -r skills/clipforge-video ~/.claude/skills/` (or your project's `.claude/skills/`). Claude Code and compatible agent hosts can also `/plugin marketplace add xixihhhh/clipforge` (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json`) to install the skills and `clipforge-mcp v0.3.0` together. See [../README.md](../README.md) and [../../mcp/README.md](../../mcp/README.md) for Claude Code / Codex / Cursor / OpenClaw setup.
+**Install this skill:** `npx skills add xixihhhh/clipforge` (works across 70+ agent hosts including OpenClaw / ClawHub via `.clawhub/manifest.json`), or copy this folder into your assistant's skills directory — e.g. `cp -r skills/clipforge-video ~/.claude/skills/` (or your project's `.claude/skills/`). Claude Code and compatible agent hosts can also `/plugin marketplace add xixihhhh/clipforge` (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json`) to install the skills and `clipforge-mcp v0.3.1` together. See [../README.md](../README.md) and [../../mcp/README.md](../../mcp/README.md) for Claude Code / Codex / Cursor / OpenClaw setup.
 
 ## Hard rules
 
@@ -48,7 +48,7 @@ These are pipeline-correctness facts — violating them produces broken output o
 
 ## Three ways to create
 
-- **MCP tools (`clipforge-mcp v0.3.0` — 40 tools, zero-clone via GitHub Release tarball)** in Claude Code / Codex / Cursor / Claude Desktop / OpenClaw: `clipforge_create_video`, `clipforge_ingest_product`, `clipforge_product_script`, `clipforge_generate_script`, `clipforge_compose`, `clipforge_search_stock`, `clipforge_list_voices`, `clipforge_list_projects`, `clipforge_get_video`, `clipforge_update_shots`, `clipforge_trends`, `clipforge_import_script`, `clipforge_dub`, `clipforge_cover`, `clipforge_carousel`, `clipforge_shop_qr`, `clipforge_end_card`, `clipforge_qc`, `clipforge_master`, `clipforge_gate`, `clipforge_credits`, `clipforge_native_feel`, `clipforge_preview_gif`, `clipforge_contact_sheet`, `clipforge_export_subtitle`, `clipforge_find_clips`, `clipforge_transcript_inspect`, `clipforge_transcript_edit`, `clipforge_timeline_export`, `clipforge_export_platform`, `clipforge_compile_variant_matrix`, `clipforge_export_jianying_draft`, `clipforge_probe_video_relay`, `clipforge_list_ecommerce_overlay_presets`, `clipforge_export_shot_manifest`, `clipforge_import_shot_manifest`, plus **v0.13.0**: `clipforge_export_review_page`, `clipforge_render_viral_dna`, `clipforge_beat_sync_plan`, `clipforge_visual_critic_prompt`.
+- **MCP tools (`clipforge-mcp v0.3.1` — 40 tools, zero-clone via GitHub Release tarball)** in Claude Code / Codex / Cursor / Claude Desktop / OpenClaw: `clipforge_create_video`, `clipforge_ingest_product`, `clipforge_product_script`, `clipforge_generate_script`, `clipforge_compose`, `clipforge_search_stock`, `clipforge_list_voices`, `clipforge_list_projects`, `clipforge_get_video`, `clipforge_update_shots`, `clipforge_trends`, `clipforge_import_script`, `clipforge_dub`, `clipforge_cover`, `clipforge_carousel`, `clipforge_shop_qr`, `clipforge_end_card`, `clipforge_qc`, `clipforge_master`, `clipforge_gate`, `clipforge_credits`, `clipforge_native_feel`, `clipforge_preview_gif`, `clipforge_contact_sheet`, `clipforge_export_subtitle`, `clipforge_find_clips`, `clipforge_transcript_inspect`, `clipforge_transcript_edit`, `clipforge_timeline_export`, `clipforge_export_platform`, `clipforge_compile_variant_matrix`, `clipforge_export_jianying_draft`, `clipforge_probe_video_relay`, `clipforge_list_ecommerce_overlay_presets`, `clipforge_export_shot_manifest`, `clipforge_import_shot_manifest`, plus **v0.13.0**: `clipforge_export_review_page`, `clipforge_render_viral_dna`, `clipforge_beat_sync_plan`, `clipforge_visual_critic_prompt`.
 - **CLI**: `node bin/clipforge.mjs <create|product|import|compose|dub|cover|qr|endcard|export|qc|master|gate|credits|native|preview|sheet|review|carousel|clips|transcript|transcript-edit|timeline|shot-manifest|list|voices|get|trends> [flags]` (`--help` for all). `master` analyzes by default; add `--apply` with an explicit operation to create a new version. `gate` exits with code 2 when blocked (fail, or warn under `--strict`) — pipe it straight into shell scripts and CI.
 - **HTTP**: `POST /api/topic/script` → `POST /api/project/[id]/stock-fill` → `POST /api/project/[id]/compose` → poll `GET /api/project/[id]/compose`.
 
@@ -129,7 +129,7 @@ When the user wants to finish polishing in **Jianying Pro** (剪映专业版) or
 - Call `clipforge_export_jianying_draft { projectId, compositionId, target: "jianying" | "capcut", includeSubtitles: true, includeAudioStems: true, includeOverlays: true }` (`POST /api/project/[id]/export-jianying`).
 - Preserves the shot timeline, editable subtitle track, separated voice/BGM stems, and overlay metadata without mutating the source composition.
 
-### 11. Cross-Repo `shot-manifest.json` v1.0 Pipeline (`v0.12.0` / `v0.13.0`)
+### 11. Cross-Repo `shot-manifest.json` v1.0 Pipeline (`v0.12.0` / `v0.13.1`)
 ClipForge shares the portable **`shot-manifest.json` v1.0** schema with sister repos **[HotClip](https://github.com/xixihhhh/hotclip)** (long-video highlight clipper) and **[Dramake](https://github.com/xixihhhh/ai-short-drama-skill)** (director-level AI short-drama skill):
 - Export / import directly via `clipforge_export_shot_manifest` / `clipforge_import_shot_manifest` (CLI: `node bin/clipforge.mjs shot-manifest --project <id> --out manifest.json` or `--import manifest.json`).
 - **HotClip → ClipForge**: take clipped long-form highlights + word timings into ClipForge for kinetic overlay cards, dubbing, N×M variant matrix, and Jianying draft export.

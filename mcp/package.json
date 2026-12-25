@@ -1,6 +1,6 @@
 {
   "name": "clipforge-mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "mcpName": "io.github.xixihhhh/clipforge",
   "description": "MCP server for ClipForge — drive the keyless AI short-video & e-commerce pipeline (40 tools: create_video, product_script, compile_variant_matrix, export_jianying_draft, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, probe_video_relay …) from any MCP client.",
   "type": "module",

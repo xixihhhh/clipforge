@@ -1,4 +1,4 @@
-# ClipForge MCP Server (`clipforge-mcp v0.3.0`)
+# ClipForge MCP Server (`clipforge-mcp v0.3.1`)
 
 Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variants, or Jianying/CapCut editable drafts out.
 
@@ -27,10 +27,10 @@ claude mcp add clipforge \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp
 ```
 
-Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.3.0` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.3.1` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -47,7 +47,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
   "clipforge-mcp",
 ]
 
@@ -70,7 +70,7 @@ Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Des
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -105,9 +105,11 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.3.0` — 40 MCP Tools)
+## Tools (`v0.3.1` — 40 MCP Tools)
 
-### New in `v0.3.0` (`ClipForge v0.13.0`)
+> **`v0.3.1` (`ClipForge v0.13.1`)**: upgraded `@modelcontextprotocol/sdk` to `^1.32.3`, aligned `shot-manifest.json` v1.0 canonical `tracks[].kind` (`video`/`audio`/`subtitle`/`overlay`), bundled `LICENSE` (`AGPL-3.0-only`), and standardized cross-host plugin manifests (`install.md`).
+
+### Added in `v0.3.0` (`ClipForge v0.13.0`)
 
 | Tool | Description | Needs LLM Key |
 |------|-------------|:---:|
@@ -177,7 +179,7 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ## Publishing to npm & Official MCP Registry (Maintainers)
 
-`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.3.0`:
+`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.3.1`:
 
 ```bash
 # 1) Publish npm package

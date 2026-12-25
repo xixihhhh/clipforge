@@ -8,8 +8,8 @@
     {
       "name": "clipforge",
       "source": "./skills",
-      "description": "AI short-video & e-commerce production: turn a topic or product link into finished vertical videos, 10 kinetic code-rendered overlay cards (+ 3-layer depth matte), next-gen local TTS & digital-human lip-sync, WanGP/ComfyUI workflows, beat-sync cutting, VLM visual critic, offline phone-frame review.html, N×M A/B variant matrices, shot-manifest.json v1.0, and editable Jianying/CapCut drafts — keyless by default. Installs clipforge-video + script-judges skills and clipforge-mcp v0.3.0 (40 tools incl. export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, compile_variant_matrix, export_jianying_draft, probe_video_relay, list_ecommerce_overlay_presets, export_shot_manifest, import_shot_manifest). 一句话/商品链接直接出带货短视频、10款动效卡、数字人口型、离线审片页、变体矩阵与剪映草稿。",
-      "version": "0.13.0",
+      "description": "AI short-video & e-commerce production: turn a topic or product link into finished vertical videos, 10 kinetic code-rendered overlay cards (+ 3-layer depth matte), next-gen local TTS & digital-human lip-sync, WanGP/ComfyUI workflows, beat-sync cutting, VLM visual critic, offline phone-frame review.html, N×M A/B variant matrices, shot-manifest.json v1.0, and editable Jianying/CapCut drafts — keyless by default. Installs clipforge-video + script-judges skills and clipforge-mcp v0.3.1 (40 tools incl. export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, compile_variant_matrix, export_jianying_draft, probe_video_relay, list_ecommerce_overlay_presets, export_shot_manifest, import_shot_manifest). 一句话/商品链接直接出带货短视频、10款动效卡、数字人口型、离线审片页、变体矩阵与剪映草稿。",
+      "version": "0.13.1",
       "author": { "name": "xixihhhh" },
       "homepage": "https://github.com/xixihhhh/clipforge",
       "license": "AGPL-3.0-only",
@@ -20,7 +20,7 @@
       "mcpServers": {
         "clipforge": {
           "command": "npx",
-          "args": ["-y", "--package", "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz", "clipforge-mcp"]
+          "args": ["-y", "--package", "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz", "clipforge-mcp"]
         }
       }
     }
