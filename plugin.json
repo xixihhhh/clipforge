@@ -1,0 +1,69 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clipforge",
+  "version": "0.13.0",
+  "description": "Open-source AI short-video & e-commerce production suite: turn a product photo, URL, topic, or shot-manifest.json v1.0 into finished vertical videos, 10 kinetic overlay cards (+ 3-layer depth matte), 5 local TTS engines + digital-human lip-sync, offline review.html, N×M A/B variant matrices, and editable Jianying/CapCut drafts — keyless by default.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://xixihhhh.github.io/clipforge/en.html",
+  "repository": "https://github.com/xixihhhh/clipforge",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "video",
+    "ai-video",
+    "short-video",
+    "ecommerce",
+    "tiktok-shop",
+    "douyin",
+    "ugc-ads",
+    "variant-matrix",
+    "lipsync",
+    "comfyui",
+    "jianying",
+    "capcut",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/clipforge-video",
+    "./skills/script-judges"
+  ],
+  "mcpServers": {
+    "clipforge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+        "clipforge-mcp"
+      ]
+    }
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ClipForge",
+        "shortDescription": "Keyless AI short-video & e-commerce production suite (40 MCP tools + 2 skills).",
+        "longDescription": "Turn one product photo, product URL, topic, or cross-repo shot-manifest.json v1.0 into selling vertical short videos with photo-faithful products, 5-judge script review, 10 kinetic code-rendered overlay cards, 5 local TTS engines, digital-human lip-sync, offline phone-frame review.html, N×M A/B variant matrices, and editable Jianying/CapCut drafts.",
+        "developerName": "xixihhhh",
+        "category": "Media",
+        "capabilities": [
+          "Video Production",
+          "E-Commerce Ads",
+          "Script Review",
+          "MCP Automation"
+        ],
+        "websiteURL": "https://xixihhhh.github.io/clipforge/en.html",
+        "defaultPrompt": [
+          "Create a 9:16 e-commerce video from this product link and preview a 2x2 variant matrix before spending.",
+          "Run the four-judge script panel on my talking-head draft and rewrite weak lines.",
+          "Export this project as shot-manifest.json v1.0 and an offline phone-frame review.html."
+        ],
+        "brandColor": "#8B5CF6"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "clipforge",
+  "owner": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "metadata": {
+    "description": "ClipForge — Open-source AI short-video & e-commerce production suite (skills + clipforge-mcp v0.3.0).",
+    "version": "0.13.0"
+  },
+  "plugins": [
+    {
+      "name": "clipforge",
+      "source": "./",
+      "description": "AI short-video & e-commerce production suite: bundles clipforge-video + script-judges skills and clipforge-mcp v0.3.0 (40 tools).",
+      "version": "0.13.0",
+      "author": {
+        "name": "xixihhhh",
+        "url": "https://github.com/xixihhhh"
+      },
+      "homepage": "https://xixihhhh.github.io/clipforge/en.html",
+      "repository": "https://github.com/xixihhhh/clipforge",
+      "license": "AGPL-3.0-only",
+      "category": "media",
+      "tags": [
+        "video",
+        "ai-video",
+        "short-video",
+        "ecommerce",
+        "variant-matrix",
+        "lipsync",
+        "jianying",
+        "capcut",
+        "shot-manifest",
+        "mcp"
+      ],
+      "skills": [
+        "./skills/clipforge-video",
+        "./skills/script-judges"
+      ],
+      "mcpServers": {
+        "clipforge": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "--package",
+            "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+            "clipforge-mcp"
+          ]
+        }
+      }
+    }
+  ]
+}
