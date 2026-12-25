@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="ClipForge User Guide — From Install to Your First AI Product Video">
 <meta property="og:description" content="3 install options · $0 key-free first video · free-vs-AI cost table · talking presenter & mini drama · Easy/Director modes · viral cloning · batch & MCP · compliant publishing.">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.en.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/guide.en.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -50,7 +50,7 @@
     { "@type": "Question", "name": "Can ClipForge produce a video completely free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free quick-cut path uses free stock footage, free Microsoft Edge TTS voice-over and local FFmpeg composition — no image or video API key needed — producing an unwatermarked 1080p vertical video in about 2–3 minutes. Only script writing needs one LLM key (about $0.0002 per call on DeepSeek)." } },
     { "@type": "Question", "name": "How much does an AI-generated film cost?", "acceptedAnswer": { "@type": "Answer", "text": "Billed by the second to your own model key: the storyboard grid costs about $0.18 per generation, and a 12-second Seedance 2.5 film measured about $3.60; cheaper tiers (Seedance Mini, ~$0.04/s) bring an 8-second clip to about $0.31. The price is printed on the option and only one confirmed click spends money." } },
     { "@type": "Question", "name": "Does the talking-presenter format need a real person?", "acceptedAnswer": { "@type": "Answer", "text": "No. AI generates a natural-looking presenter who speaks your script verbatim with synced lips; you can also build presenters in the library with 4-view identity sheets that lock the same face across shots and videos." } },
-    { "@type": "Question", "name": "Which AI platforms are supported?", "acceptedAnswer": { "@type": "Answer", "text": "One interface aggregates 30+ models across 7 platforms: Atlas Cloud (recommended — one key covers script, image, video and voice), Volcengine Ark, fal.ai, OpenAI, DeepSeek and more, including GPT Image 2, the full Seedance 2.5/2.0 family and Kling 3.0; custom model IDs are supported too." } }
+    { "@type": "Question", "name": "Which AI platforms are supported?", "acceptedAnswer": { "@type": "Answer", "text": "One interface aggregates 35+ curated and 200+ live-discovered models: Atlas Cloud (recommended — one key covers script, image, video and voice), fal.ai, Volcengine Ark, Bailian, OpenAI, Replicate, DeepSeek, and Custom Video Relay passthrough with 1-click probe, including GPT Image 2 / 2.6 Flare, Seedance 2.5, Wan 3.0, MiniMax H3, Kling O3, and Veo 3.1 — plus $0-cloud local WanGP (6–12 GB VRAM) and 4 bundled ComfyUI workflows." } }
   ]
 }
 </script>
@@ -84,11 +84,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite navigation">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (Clipper)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (Drama Director)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (Commerce Factory)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>User Guide</em></span>
+  <span class="name">ClipForge<em>v0.13.1 · User Guide</em></span>
   <span class="spacer"></span>
   <a class="plain" href="en.html">Home</a>
+  <a class="plain" href="gallery.html">Gallery</a>
   <a class="plain" href="en.html#features">Features</a>
   <a class="plain" href="en.html#faq">FAQ</a>
   <a class="plain keep" href="guide.html">中文</a>
@@ -112,6 +125,7 @@
   <a href="#pro">6. Easy & Director modes</a>
   <a href="#production">6B. Media analysis & production console</a>
   <a href="#text-edit">6C. Edit imported footage by text</a>
+  <a href="#v013">6E. v0.13.1 workflow upgrades</a>
   <a href="#clone">7. Viral cloning & trends</a>
   <a href="#batch">8. Batch / MCP / CLI</a>
   <a href="#publish">9. Export & publishing</a>
@@ -121,8 +135,13 @@
 </div>
 
 <h2 id="install">1. Install: pick any of three ways</h2>
-<h3>Option 1: Desktop app (easiest)</h3>
-<p>Grab the macOS <code>.dmg</code>, Windows <code>.exe</code> or Linux <code>.AppImage</code> (Linux builds ship from v0.8.90 onward) from <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> — double-click and go; all data stays on your machine.</p>
+<h3>Option 1: Desktop app (package manager one-liner or installer)</h3>
+<pre><code># macOS (Homebrew Cask)
+brew install --cask xixihhhh/tap/clipforge
+
+# Windows (Scoop)
+scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket &amp;&amp; scoop install clipforge</code></pre>
+<p>Or grab the macOS <code>.dmg</code>, Windows <code>.exe</code> or Linux <code>.AppImage</code> directly from <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> — FFmpeg &amp; SQLite bundled, double-click and go; all data stays on your machine.</p>
 <h3>Option 2: Docker, one line</h3>
 <pre><code>docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest</code></pre>
 <h3>Option 3: From source (developers)</h3>
@@ -149,11 +168,11 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <div class="tip"><p>The only prerequisite: one <b>LLM key</b> for script writing (any OpenAI-protocol platform; ~$0.0002 per call on DeepSeek. <a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a> is recommended — the same key later covers AI generation too). The page prompts inline on first use.</p></div>
 
 <h2 id="keys">3. One key to unlock AI generation</h2>
-<p>ClipForge is open-source BYOK: <b>the software is free forever; AI usage is billed by your chosen model platform</b> — no markup, no middleman. One interface aggregates 30+ models across 7 platforms:</p>
+<p>ClipForge is open-source BYOK: <b>the software is free forever; AI usage is billed by your chosen model platform</b> (default <b>720p</b> + <code>spendCapUsd</code> budget cap) — no markup, no middleman. One interface aggregates <b>35+ curated and 200+ live-discovered models</b> alongside $0-cloud local inference:</p>
 <ul>
-  <li><b><a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a> (recommended)</b>: one key covers script + image (GPT Image 2) + video (full Seedance 2.5/2.0 family) + voice; paste it under <b>Settings → Platform keys</b>;</li>
-  <li>Volcengine Ark, fal.ai, OpenAI, DeepSeek and more are supported — pick defaults under <b>Settings → Image model / Video model</b>;</li>
-  <li>Model lists refresh at runtime, and custom model IDs are supported.</li>
+  <li><b><a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a> (recommended)</b>: one key covers script + image (<code>GPT Image 2</code> / <code>GPT Image 2.6 Flare</code>) + video (<code>Seedance 2.5</code> / <code>Wan 3.0</code> / <code>MiniMax H3</code> / <code>Kling O3</code> / <code>Veo 3.1</code>) + voice; paste it under <b>Settings → Platform keys</b>;</li>
+  <li>fal.ai, Volcengine Ark, Bailian, OpenAI, Replicate, DeepSeek, and <b>Custom Video Relay passthrough with 1-click probe (#59)</b> are all supported — pick defaults under <b>Settings → Image model / Video model</b>;</li>
+  <li><b>$0-cloud local GPU engines</b>: native integration for <b>WanGP (6–12 GB VRAM)</b>, 4 bundled <b>ComfyUI workflows</b> (cutout-relight, virtual try-on, VACE product video, InfiniteTalk lip-sync), and 5 next-gen local TTS engines (<code>IndexTTS-2.5</code>, <code>Qwen3-TTS</code>, <code>Kokoro-FastAPI</code>, <code>CosyVoice 2/3</code>, <code>MOSS-TTS-Nano</code>).</li>
 </ul>
 
 <h2 id="modes">4. Free quick cut vs AI-generated film</h2>
@@ -182,11 +201,11 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="pro">6. Easy mode &amp; Director mode</h2>
 <ul>
   <li><b>Easy mode</b> (default): one creation path, script → film hands-off, no storyboard, no jargon;</li>
-  <li><b>Director mode</b>: per-shot editing, the <b>judge panel</b> (four blunt judges tear the lines apart and rewrite at equal length), 18 camera presets + Mix overlays, visual looks, the grid, one-call film, the advanced form (category/audience/391 recipes) and the A/B variant matrix.</li>
+  <li><b>Director mode</b>: per-shot editing, the <b>5-judge panel</b> (five blunt judges tear the lines apart and rewrite at equal length), 18 camera presets + Mix overlays, visual looks, the grid, one-call film, the advanced form (category/audience/391 recipes) and the N×M A/B variant matrix.</li>
 </ul>
 <figure><img class="shot" src="screenshots/03-new.en.png" alt="ClipForge Director-mode advanced form screenshot" loading="lazy"><figcaption>Director mode's advanced form: everything adjustable, optional fields folded</figcaption></figure>
 
-<h2 id="production">6B. Media analysis &amp; production console (Director mode, v0.9.1)</h2>
+<h2 id="production">6B. Media analysis &amp; production console (Director mode)</h2>
 <p>These tools are for creators who need cost control, cross-shot consistency, and repeatable versioning; they stay out of the default one-tap path.</p>
 <ol>
   <li><b>Analyze source media</b>: open Media Analysis from the sidebar and upload any image or video. ClipForge reads subjects, lighting, palette, composition, camera language, and pacing, then derives a reusable prompt that can be saved into a selected project.</li>
@@ -200,7 +219,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 </ol>
 <div class="tip"><p><b>Accepted means active:</b> the take you accept becomes that shot's real compose input; older takes remain available for comparison or rollback. Once enough project-local reviews exist, their observed results inform model routing. Regeneration and model switching remain suggestions and never spend automatically.</p></div>
 
-<h2 id="text-edit">6C. Clip workbench and batch text editing (v0.9.2)</h2>
+<h2 id="text-edit">6C. Clip workbench and batch text editing</h2>
 <ol>
   <li>Open a project's Assets page, choose <b>Edit by text</b>, and import MP4 / MOV / WebM / MKV / M4V footage up to 1 GB.</li>
   <li>Choose Tiny for a lightweight start, Base for balance, or experimental Small, then transcribe locally. Sources up to two hours are processed in fixed five-minute chunks, keeping memory bounded; cancel at any time and resume from the latest checkpoint while the earlier transcript remains usable until the new one finishes. The model is cached after its first download; WebGPU is preferred and compatibility mode is automatic.</li>
@@ -211,13 +230,22 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 </ol>
 <div class="tip"><p><b>Relinking media:</b> professional timelines contain only the original file name, never a local absolute path. Select the source once after importing into Premiere, Resolve, or another NLE.</p></div>
 
-<h2 id="local-materials">6D. Local material library (v0.9.3)</h2>
+<h2 id="local-materials">6D. Local material library</h2>
 <ol>
   <li>Expand <b>Local material library</b> on the Assets page. Upload up to 12 images or videos at a time, 80 MB each: MP4 / WebM / MOV / M4V / JPG / PNG / WebP.</li>
   <li>Track upload and verification progress, cancel, or retry only unfinished files. Identical content reuses the existing file and retains edited names and tags.</li>
   <li>Search names and tags, filter images/videos, and sort by upload time or name. Preview a material, choose a shot, and select <b>Use in shot</b>; earlier takes stay available in the quality panel.</li>
   <li><b>Fill empty shots locally</b> reads only this project's library, without model calls or online stock sources. Selected ready or in-progress assets and product-image shots are protected; failed attempts and inactive historical takes do not block filling.</li>
 </ol>
+
+<h2 id="v013">6E. v0.13.1 Production Workflow Upgrades</h2>
+<ul>
+  <li><b>10 Kinetic E-Commerce Overlays + 3-Layer Depth Matte</b>: deterministic SVG→PNG code overlays (<code>price-drop-slam</code>, <code>live-comment-box</code>, <code>ticking-checklist</code>, <code>tactile-receipt</code>, <code>before-after-wipe</code> + 5 core cards) clamped to 5-platform safe zones with zero garbled AI text — <a href="gallery.html">preview live in the Visual Gallery</a>;</li>
+  <li><b>Beat-Sync, Forensic <code>VIDEO.md</code> &amp; VLM Critic</b>: pure-FFmpeg beat snapping, brand-safe Depth / OpenPose / Canny control plans for Seedance 2.5 / MiniMax H3 / Wan VACE, and post-compose VLM frame checks ($0 auto-reposition patches vs bounded generative repair);</li>
+  <li><b>Offline Phone-Frame <code>review.html</code></b>: export a self-contained 9:16 review deck with toggleable 5-platform safe zones, GB 45438-2025 compliance badges, shot jumps, and click-to-annotate patch export;</li>
+  <li><b>N×M Variant Matrix &amp; Jianying / CapCut Handoff</b>: compile budget-capped <code>Hook × Voice × Language × CTA</code> test matrices and export editable <b>Jianying Pro / CapCut Desktop drafts</b> with separated WAV stems;</li>
+  <li><b>Open AI Video Suite <code>shot-manifest.json</code> v1.0</b>: portable, absolute-path-free handoff contract shared natively with <a href="https://github.com/xixihhhh/hotclip" rel="noopener">HotClip</a> and <a href="https://github.com/xixihhhh/ai-short-drama-skill" rel="noopener">Dramake</a>.</li>
+</ul>
 
 <h2 id="clone">7. Viral cloning &amp; trend picks</h2>
 <ul>
@@ -229,7 +257,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="batch">8. Batch / MCP / CLI</h2>
 <ul>
   <li><b>Batch mode</b> (Director): queue 10 products before a sale;</li>
-  <li><b>MCP Server</b>: wire <code>clipforge-mcp</code> into Claude / Cursor and generate a video from one pasted product link;</li>
+  <li><b>MCP Server (<code>clipforge-mcp v0.3.1</code> · 40 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
   <li><b>CLI</b>: <code>node bin/clipforge.mjs create --topic "..."</code> for scripted or scheduled runs.</li>
 </ul>
 

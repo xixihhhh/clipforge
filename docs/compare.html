@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="AI 视频工具对比:ClipForge vs 开源同类 vs 商业 SaaS vs 剪映">
 <meta property="og:description" content="一张表 + 六个维度讲清怎么选:商品保真出镜 · 动态镜头质量 · 短剧多角色配音 · 国内合规 · 成本与数据归属 · 批量自动化,附「什么时候不该选 ClipForge」。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/compare.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -30,12 +30,12 @@
   "@type": "Article",
   "headline": "AI 带货视频工具怎么选:ClipForge vs 开源同类 vs 商业 SaaS vs 剪映",
   "description": "把 ClipForge、传统开源拼接工具、商业 AI 视频 SaaS 与手工剪辑软件放在同一口径下,按商品保真出镜、动态镜头质量、短剧多角色配音、国内平台合规、成本与数据归属、批量与自动化六个维度对照,并列出不适合选 ClipForge 的场景。",
-  "image": "https://xixihhhh.github.io/clipforge/banner.png",
+  "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "logo": { "@type": "ImageObject", "url": "https://xixihhhh.github.io/clipforge/logo.svg" } },
   "datePublished": "2026-08-12",
-  "dateModified": "2026-08-12",
+  "dateModified": "2026-12-25",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/compare.html"
 }
 </script>
@@ -80,11 +80,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
   <span class="name">ClipForge<em>选型对比</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="feature-clone.html">爆款复刻</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -142,11 +155,11 @@
 
 <h2 id="d5">六、成本与数据归属:钱付给谁,素材放在哪</h2>
 <p><b>一句话结论:ClipForge 与开源同类都免费、无水印、数据在本机;商业 SaaS 按条/按订阅付费、素材上传云端、免费档常带水印;剪映基础免费、高级功能付费且多在云端处理。</b></p>
-<p>ClipForge 开源(AGPL-3.0),软件本身永远免费:免费快剪档(免费素材 + 免费 Edge TTS 配音 + 本地 FFmpeg 合成)全程 ¥0 出 1080p 无水印整片;AI 生成档是 BYOK 模式,费用按秒直接付给你自己选的模型平台(12 秒整片实测约 ¥26,便宜档约 ¥2~5/条),ClipForge 不加价不抽成。数据归属同样干净:商品图、脚本、成片全部保存在本机(SQLite + 本地文件),自部署 Docker 同理;工程质量上有 1184 项单元测试、CI 全绿发版兜底。对比之下,商业 SaaS 的素材需要上传云端、免费档常带水印;传统外包单条数百到数千元。开源同类在这一维度与 ClipForge 站在同一边——这也是「要免费本地无水印就选开源」这句结论的来源。</p>
+<p>ClipForge 开源(AGPL-3.0),软件本身永远免费:免费快剪档(免费素材 + 免费 Edge TTS / 5 款本地 TTS 配音 + 本地 FFmpeg 合成)全程 ¥0 出 1080p 无水印整片;AI 生成档是 BYOK 模式,费用按秒直接付给你自己选的模型平台（默认 720p + <code>spendCapUsd</code> 上限，12 秒整片实测约 ¥26,便宜档约 ¥2~5/条）,也可接本地 WanGP / ComfyUI 零云端费生成,ClipForge 不加价不抽成。数据归属同样干净:商品图、脚本、成片全部保存在本机(SQLite + 本地文件),并支持一键导出<b>剪映 / CapCut 可编辑草稿</b>、离线手机框 <code>review.html</code> 与 OTIO / EDL 时间线;工程质量上有 <b>1,500+ 项单元测试</b>、全平台 CI 兜底。对比之下,商业 SaaS 的素材需要上传云端、免费档常带水印;传统外包单条数百到数千元。开源同类在这一维度与 ClipForge 站在同一边——这也是「要免费本地无水印就选开源」这句结论的来源。</p>
 
 <h2 id="d6">七、批量与自动化:一天出几十条靠什么</h2>
 <p><b>一句话结论:ClipForge 内置批量出片、MCP Server、CLI 与热点日更配方;开源同类部分提供 API;商业 SaaS 的批量能力多与套餐档位挂钩;剪映以单条手工剪辑为主。</b></p>
-<p>跑量场景里,工具的自动化接口比单条画质更影响产能。ClipForge 的批量能力是内置的:大促前 10 个商品一键排队出片;MCP Server 让你在 Claude / Cursor 里贴商品链接一句话出片;CLI 配 cron 可实现按人设自动选题的全自动日更;<a href="feature-clone.html">爆款复刻与变体矩阵</a>还能把一条参考结构裂变成多条 A/B 变体。对比传统外包「编导写脚本 1~2 小时、剪辑师 2~4 小时」的单条流水线,自动化链路把多平台适配(抖音 / 快手 / 小红书 / 视频号 / TikTok 一键导出)也一并托管了。开源同类部分项目提供 API 可自行编排;剪映的图文成片支持批量模板套用,但整体仍以单条手工剪辑为主。</p>
+<p>跑量场景里,工具的自动化接口比单条画质更影响产能。ClipForge 的批量能力是内置的:大促前 10 个商品一键排队出片;<b><code>clipforge-mcp v0.3.1</code>（40 个 MCP 工具）</b>让你在 Claude Code / Codex / Cursor / OpenClaw 里贴商品链接一句话出片并叠加<a href="gallery.html">10 款动效贴片卡</a>;CLI 配 cron 可实现按人设自动选题的全自动日更;<a href="feature-clone.html">爆款复刻与 N×M 变体矩阵</a>还能把一条参考结构在预算上限内裂变成多条 A/B 变体，并支持通过 Postiz / <code>social-auto-upload</code> 以草稿优先方式对接发布。对比传统外包「编导写脚本 1~2 小时、剪辑师 2~4 小时」的单条流水线,自动化链路把多平台适配(抖音 / 快手 / 小红书 / 视频号 / TikTok 一键导出)也一并托管了。开源同类部分项目提供 API 可自行编排;剪映的图文成片支持批量模板套用,但整体仍以单条手工剪辑为主。</p>
 
 <h2 id="not">八、什么时候不该选 ClipForge</h2>
 <p>诚实地说,以下三种情况 ClipForge 不是好选择:</p>

@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="MCP 视频生成:在 Claude 一句话出片 — ClipForge MCP Server + CLI + 定时日更">
 <meta property="og:description" content="把出片流水线暴露为 MCP 工具:agent 里贴商品链接一句话成片 · CLI 脚本化出片 · cron + 按人设选题全自动日更 · 批量出片排队。开源 AGPL-3.0 免费。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/mcp.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -31,7 +31,7 @@
   "headline": "MCP 视频生成:在 Claude 一句话出片 — ClipForge MCP Server + CLI + 定时日更",
   "description": "ClipForge 把 AI 短视频出片流水线暴露为 MCP 工具:在 Claude / Cursor 等 agent 里贴商品链接一句话成片;CLI 脚本化出片,cron 定时加按人设选题组成全自动日更机,批量出片页支持大促多商品排队。",
   "inLanguage": "zh-CN",
-  "image": "https://xixihhhh.github.io/clipforge/banner.png",
+  "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/mcp.html",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "url": "https://xixihhhh.github.io/clipforge/" }
@@ -48,7 +48,7 @@
   "tool": [{ "@type": "HowToTool", "name": "ClipForge(开源,Docker/源码/桌面版)" }],
   "step": [
     { "@type": "HowToStep", "name": "启动 ClipForge 实例", "text": "Docker 一行命令 docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge,或源码 pnpm dev;MCP Server 是这个实例 HTTP API 的薄封装,默认指向 http://localhost:3000。" },
-    { "@type": "HowToStep", "name": "在 agent 客户端注册 MCP Server", "text": "Claude Desktop / Cursor 在 MCP 配置里加一条 command: node,args: [mcp/clipforge-mcp.mjs 的绝对路径];Claude Code 一条命令 claude mcp add clipforge -- node /路径/mcp/clipforge-mcp.mjs。写脚本需在 env 里配一个 OpenAI 兼容 LLM Key,素材与配音免 Key。" },
+    { "@type": "HowToStep", "name": "在 agent 客户端注册 MCP Server", "text": "无需克隆仓库，直接通过 Release 归档包接入 clipforge-mcp v0.3.1：npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp（Claude Code / Codex / Cursor / Claude Desktop / OpenClaw 通用）。素材与配音免 Key，只有写脚本需在 env 里配一个 OpenAI 兼容 LLM Key。" },
     { "@type": "HowToStep", "name": "对话里一句话出片", "text": "直接说「用 clipforge 做一条关于在家泡手冲咖啡的竖屏短视频」,agent 调用 clipforge_create_video——写脚本、免费素材配画面、免费配音加字幕、FFmpeg 合成,返回可下载的 mp4 地址。" }
   ]
 }
@@ -83,11 +83,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>Agent 出片</em></span>
+  <span class="name">ClipForge<em>v0.13.1 · MCP</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="feature-compliance.html">合规发布</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -113,7 +126,7 @@
 <h2 id="what">一、什么是 ClipForge MCP:把出片流水线变成 agent 工具</h2>
 <p>ClipForge 是开源的 AI 短视频工具(带货为主场景),它把整条「一句话 → 脚本 → 配画面 → 配音字幕 → FFmpeg 合成竖屏成片」流水线通过 <b>MCP(Model Context Protocol)Server</b> 暴露成标准工具——任何 MCP 客户端(<b>Claude Desktop、Claude Code、Cursor</b> 等)注册之后,agent 就能直接调用「视频生成」这个能力,不用你打开任何界面。</p>
 <ul>
-  <li><b>形态</b>:仓库内 <code>mcp/clipforge-mcp.mjs</code>,一个 stdio MCP Server,是 ClipForge HTTP API 的<b>薄封装</b>——复用实例里的全部编排(脚本引擎 / 免费素材 / 免费 Edge TTS / FFmpeg 合成),运行前需先启动一个 ClipForge 实例。也可用 <a href="https://github.com/xixihhhh/clipforge/releases/tag/v0.9.5">Release 附带的 MCP 安装包</a>,通过 <code>npx</code> 接入,无需克隆仓库。</li>
+  <li><b>形态</b>:<code>clipforge-mcp v0.3.1</code>（对应 <b>ClipForge v0.13.1</b>），仓库内 <code>mcp/clipforge-mcp.mjs</code>，是 ClipForge HTTP API 的<b>薄封装</b>——复用实例里的全部编排（五位判官脚本引擎 / 免费素材 / Edge 与 5 款本地 TTS / 10 款动效贴片 / FFmpeg 合成 / 剪映草稿导出），运行前需先启动一个 ClipForge 实例。推荐直接用 <a href="https://github.com/xixihhhh/clipforge/releases/tag/v0.13.1" rel="noopener">v0.13.1 Release 附带的 <code>clipforge-mcp-0.3.1.tgz</code></a>，通过 <code>npx</code> 零克隆直连。</li>
   <li><b>费用</b>:素材与配音<b>免 Key、¥0</b>;只有「生成脚本」需要一个 OpenAI 兼容 LLM Key(如 DeepSeek,单次约 ¥0.001)。</li>
   <li><b>产出</b>:1080p 竖屏(也可 16:9 / 1:1)无水印 mp4,自带字幕,AIGC 合规标识可开——发布前怎么不踩限流坑,见<a href="feature-compliance.html">AI 视频合规发布指南</a>。</li>
 </ul>
@@ -123,13 +136,22 @@
 <pre><code>docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 # 或源码:git clone https://github.com/xixihhhh/clipforge.git &amp;&amp; cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <p>MCP Server 默认指向 <code>http://localhost:3000</code>(可用 <code>CLIPFORGE_BASE_URL</code> 改)。</p>
-<h3>第 2 步:在 MCP 客户端注册</h3>
-<p>Claude Desktop(<code>claude_desktop_config.json</code>)或 Cursor(<code>~/.cursor/mcp.json</code>)加入:</p>
+<h3>第 2 步:在 MCP 客户端零克隆注册（<code>clipforge-mcp v0.3.1</code>）</h3>
+<p>Claude Code 一条命令零克隆直连（或 <code>/plugin marketplace add xixihhhh/clipforge</code> 二合一装齐 Skill + MCP）：</p>
+<pre><code>claude mcp add clipforge \
+  -e CLIPFORGE_BASE_URL=http://localhost:3000 \
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp</code></pre>
+<p>Claude Desktop(<code>claude_desktop_config.json</code>)或 Cursor(<code>~/.cursor/mcp.json</code>)加入：</p>
 <pre><code>{
   "mcpServers": {
     "clipforge": {
-      "command": "node",
-      "args": ["/绝对路径/clipforge/mcp/clipforge-mcp.mjs"],
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "clipforge-mcp"
+      ],
       "env": {
         "CLIPFORGE_BASE_URL": "http://localhost:3000",
         "CLIPFORGE_LLM_BASE_URL": "https://api.atlascloud.ai/v1",
@@ -139,46 +161,46 @@
     }
   }
 }</code></pre>
-<p>Claude Code 一条命令:</p>
-<pre><code>claude mcp add clipforge -- node /绝对路径/clipforge/mcp/clipforge-mcp.mjs</code></pre>
+<p>OpenAI Codex、OpenClaw 等客户端完整配置与排错见仓库根目录 <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>。</p>
 <h3>第 3 步:对话里直接说</h3>
 <pre><code>用 clipforge 做一条关于「在家如何泡手冲咖啡」的竖屏短视频</code></pre>
 <p>agent 会调用 <code>clipforge_create_video</code>,几十秒后返回可下载的 mp4 地址。带货场景则先贴商品链接——<code>clipforge_ingest_product</code> 自动抓标题 / 价格 / 主图并建好项目,接着出脚本、出片一气呵成。</p>
 <div class="tip"><p>本地想直接试 Server 本体:仓库根目录 <code>pnpm mcp</code>(等价于 <code>node mcp/clipforge-mcp.mjs</code>,stdio 模式)。</p></div>
 
-<h2 id="tools">三、MCP 工具清单:从建项目到发布把关</h2>
-<p>共 <b>29 个 MCP 工具</b>覆盖出片、原片剪辑与专业交付全流程,核心几个:</p>
+<h2 id="tools">三、MCP 工具清单（<code>clipforge-mcp v0.3.1</code> · 40 个工具）</h2>
+<p>共 <b>40 个 MCP 工具</b>覆盖出片、动效贴片、爆款解构、节拍对齐、VLM 质检、离线审片、N×M 变体矩阵、剪映/CapCut 草稿与跨仓 <code>shot-manifest.json</code> v1.0 互通全流程，核心工具一览：</p>
 <table>
   <thead><tr><th>工具</th><th>做什么</th><th>需要 LLM Key</th></tr></thead>
   <tbody>
-    <tr><td><code>clipforge_create_video</code></td><td>一句话 → 脚本 → 免费配画面 → 免费配音+字幕 → 合成竖屏成片,返回可下载 mp4 地址</td><td>✅</td></tr>
-    <tr><td><code>clipforge_ingest_product</code></td><td>贴商品链接 → 抓标题/价/图 → 一键建带货项目</td><td>—</td></tr>
-    <tr><td><code>clipforge_generate_script</code></td><td>只生成旁白分镜脚本(含英文素材检索词)</td><td>✅</td></tr>
-    <tr><td><code>clipforge_search_stock</code></td><td>从免费可商用素材库检索画面(免 Key)</td><td>—</td></tr>
-    <tr><td><code>clipforge_compose</code></td><td>为已有脚本+素材的项目合成出片,可开卡拉OK字幕 / 商品卡 / AI 合规标识 / 购买 CTA / BGM 等带货增强</td><td>—</td></tr>
-    <tr><td><code>clipforge_trends</code></td><td>拉热榜选题(国内榜 / Google Trends),不知道做什么先问它</td><td>—</td></tr>
-    <tr><td><code>clipforge_list_voices</code></td><td>列出免费 Edge TTS 多语言音色(中/英/日/韩/西)</td><td>—</td></tr>
-    <tr><td><code>clipforge_get_video</code></td><td>查询项目最新合成结果(状态/下载地址),轮询异步产物</td><td>—</td></tr>
-    <tr><td><code>clipforge_master</code></td><td>默认只读分析切点连续性与响度;显式应用后另存两遍响度或去闪烁母版</td><td>—</td></tr>
-    <tr><td><code>clipforge_transcript_inspect</code></td><td>分页读取原片逐词稿、稳定词 ID 与当前剪辑版本</td><td>—</td></tr>
-    <tr><td><code>clipforge_transcript_edit</code></td><td>预演或应用剪辑计划;默认只返回 diff,明确确认后才渲染新版本</td><td>—</td></tr>
-    <tr><td><code>clipforge_timeline_export</code></td><td>导出 OTIO / EDL / CSV 专业时间线;不写库、不含本机绝对路径</td><td>—</td></tr>
+    <tr><td><code>clipforge_create_video</code></td><td>一句话 → 脚本 → 五位判官 → 免费配画面 → 免费配音+字幕 → 合成竖屏成片，返回可下载 mp4 地址</td><td>✅</td></tr>
+    <tr><td><code>clipforge_ingest_product</code> / <code>clipforge_product_script</code></td><td>贴商品链接 → 抓标题/价/图 → 一键建带货项目并产出多风格卖货脚本</td><td>可选</td></tr>
+    <tr><td><code>clipforge_list_ecommerce_overlay_presets</code></td><td>本地零网络返回全部 <b>10 款动效电商贴片卡</b>（含 3 层景深遮罩）与 <code>shot-manifest.json</code> v1.0 规范（<a href="gallery.html">视觉画廊预览</a>）</td><td>—</td></tr>
+    <tr><td><code>clipforge_compile_variant_matrix</code></td><td>预算受控编译 <code>钩子 × 音色 × 语种 × CTA</code> N×M A/B 变体矩阵（默认 <code>dryRun: true</code> 预览花费）</td><td>可选</td></tr>
+    <tr><td><code>clipforge_export_review_page</code></td><td>一键导出单文件离线 9:16 手机框 <code>review.html</code> 审片页（含 5 平台安全区、GB 45438 标识与点选批注补丁）</td><td>—</td></tr>
+    <tr><td><code>clipforge_export_jianying_draft</code></td><td>导出<b>剪映 Pro / CapCut 桌面版可编辑草稿</b>（分轨字幕、音频干声、贴片元数据）</td><td>—</td></tr>
+    <tr><td><code>clipforge_render_viral_dna</code> / <code>clipforge_beat_sync_plan</code></td><td>本地 ¥0 生成法医级 <code>VIDEO.md</code> + 去原品牌 Depth/OpenPose 控制计划，以及纯 FFmpeg 节拍吸附计划</td><td>—</td></tr>
+    <tr><td><code>clipforge_visual_critic_prompt</code></td><td>构建 VLM 画面质检提示词，自动区分 ¥0 坐标重排补丁与受限局部修复计划</td><td>—</td></tr>
+    <tr><td><code>clipforge_probe_video_relay</code></td><td>一键无损探活自定义视频中转接口（不计费、不回显 Key）</td><td>—</td></tr>
+    <tr><td><code>clipforge_export_shot_manifest</code> / <code>clipforge_import_shot_manifest</code></td><td>导出/校验导入 Open AI Video Suite 跨仓 <code>shot-manifest.json</code> v1.0（与 HotClip / Dramake 无缝互通）</td><td>—</td></tr>
+    <tr><td><code>clipforge_compose</code> / <code>clipforge_list_voices</code> / <code>clipforge_dub</code></td><td>合成成片（Edge TTS + 5 款本地 TTS、7 语种 <code>zh/en/ja/ko/es/fr/de</code> 译制、AIGC 标识、BGM）</td><td>译制需 ✅</td></tr>
+    <tr><td><code>clipforge_master</code> / <code>clipforge_gate</code> / <code>clipforge_qc</code></td><td>切点连续性与响度母版、发布门禁（<code>--strict</code>）、黑屏/静音/响度质检</td><td>—</td></tr>
+    <tr><td><code>clipforge_transcript_inspect</code> / <code>clipforge_transcript_edit</code> / <code>clipforge_timeline_export</code></td><td>原片逐词稿检查、预演优先按文字剪辑、导出 OTIO / EDL / CSV 无绝对路径专业时间线</td><td>—</td></tr>
   </tbody>
 </table>
-<p>出片之后还有<b>交付把关</b>工具:连续性与母版 <code>clipforge_master</code>(默认只分析切点和响度)、发布门禁 <code>clipforge_gate</code>(脚本就绪+质检+素材授权一键体检,<code>fail</code> 别交付)、成片质检 <code>clipforge_qc</code>(黑屏/静音/响度)、成片速览 <code>clipforge_contact_sheet</code>(agent 看图自检)、素材授权清单 <code>clipforge_credits</code>、平台导出 <code>clipforge_export_platform</code> 等——agent 不只是能出片,还能自己检查完再交给你。完整清单见 <a href="https://github.com/xixihhhh/clipforge/tree/main/mcp" rel="noopener">mcp/README</a>。</p>
+<p>另有 <code>clipforge_trends</code>、<code>clipforge_search_stock</code>、<code>clipforge_contact_sheet</code>、<code>clipforge_credits</code>、<code>clipforge_export_platform</code>、<code>clipforge_native_feel</code> 等共 40 个工具——agent 不只是能出片，还能质检、审片、交付剪辑工程。完整清单见 <a href="https://github.com/xixihhhh/clipforge/blob/main/mcp/README.md" rel="noopener">mcp/README.md</a>。</p>
 
 <h2 id="cli">四、CLI 脚本化出片:一行命令一条片</h2>
 <p>不走 agent 也可以纯命令行(先启动实例、设好 <code>CLIPFORGE_LLM_*</code> 环境变量):</p>
-<pre><code>npm run cli -- trends                              # 不知道做什么?先拉热搜选题
-npm run cli -- create --topic "在家手冲咖啡" --quality hd --bgm   # 一句话出片,回填 videoUrl
-npm run cli -- qc --project &lt;id&gt;                   # 成片质检(黑屏/静音/响度)
-npm run cli -- master --project &lt;id&gt;               # 默认只读:切点连续性+响度分析
-npm run cli -- master --project &lt;id&gt; --apply --normalize-audio  # 新建两遍响度母版,不覆盖原片
-npm run cli -- gate --project &lt;id&gt; --strict        # 发布门禁,拦截时退出码 2(可接 CI)
-npm run cli -- transcript --project &lt;id&gt; --media &lt;mediaId&gt;  # 检查逐词稿与版本
-npm run cli -- transcript-edit --project &lt;id&gt; --media &lt;mediaId&gt; --plan edit.json --revision 0 --operation edit-001  # 默认预演;--apply 才执行
-npm run cli -- timeline --project &lt;id&gt; --media &lt;mediaId&gt; --plan edit.json --format otio --out edit.otio  # 导出可编辑时间线
-npm run cli -- --help                              # 全部命令与参数</code></pre>
+<pre><code>pnpm cli -- trends                                  # 不知道做什么?先拉热搜选题
+pnpm cli -- create --topic "在家手冲咖啡" --quality hd --bgm   # 一句话出片,回填 videoUrl
+pnpm cli -- qc --project &lt;id&gt;                       # 成片质检(黑屏/静音/响度)
+pnpm cli -- master --project &lt;id&gt;                   # 默认只读:切点连续性+响度分析
+pnpm cli -- master --project &lt;id&gt; --apply --normalize-audio  # 新建两遍响度母版,不覆盖原片
+pnpm cli -- gate --project &lt;id&gt; --strict            # 发布门禁,拦截时退出码 2(可接 CI)
+pnpm cli -- transcript --project &lt;id&gt; --media &lt;mediaId&gt;  # 检查逐词稿与版本
+pnpm cli -- transcript-edit --project &lt;id&gt; --media &lt;mediaId&gt; --plan edit.json --revision 0 --operation edit-001  # 默认预演;--apply 才执行
+pnpm cli -- timeline --project &lt;id&gt; --media &lt;mediaId&gt; --plan edit.json --format otio --out edit.otio  # 导出可编辑时间线
+pnpm cli -- --help                                  # 全部命令与参数</code></pre>
 <p>等价写法 <code>node bin/clipforge.mjs create --topic "..."</code>。还有 <code>import</code>(自带稿子出片)、<code>dub</code>(换语种译制出海)、<code>cover</code>(封面图)、<code>carousel</code>(小红书图文卡)等子命令,全部可编排进脚本。</p>
 
 <h2 id="cron">五、cron 定时 + 按人设选题 = 全自动日更机</h2>
@@ -195,8 +217,8 @@ npm run cli -- --help                              # 全部命令与参数</code
 <p>MCP 给了 agent 可调用的工具,<b>Skill 则教它何时、如何组合使用</b>(Claude Code / Cursor / Copilot / Windsurf 通用的 SKILL.md 约定):</p>
 <ul>
   <li><b>clipforge-video skill</b>:把整条出片流水线(脚本 → 素材 → 配音 → 字幕 → 合成 → 质检门禁)教给编程助手,自然语言驱动全程;</li>
-  <li><b>script-judges 判官团 skill</b>:独立可用的四判官(节奏 / 口语 / 新鲜感 / 结构)在<b>花生成费之前</b>逐句撕台词并给等长重写——「大家好,今天给大家推荐」这种一眼广告腔活不过第一轮;</li>
-  <li><b>装法任选</b>:<code>npx skills add xixihhhh/clipforge</code> 一条命令;Claude Code 里 <code>/plugin marketplace add xixihhhh/clipforge</code> 装 skill + MCP 二合一。</li>
+  <li><b>script-judges 五判官团 skill</b>:独立可用的五位判官在<b>花生成费之前</b>逐句撕台词并给等长重写——「大家好,今天给大家推荐」这种一眼广告腔活不过第一轮;</li>
+  <li><b>装法任选</b>:<code>npx skills add xixihhhh/clipforge</code> 一条命令覆盖 70+ Agent 宿主;Claude Code 里 <code>/plugin marketplace add xixihhhh/clipforge</code> 装 skill + MCP 二合一；另附标准 <code>plugin.json</code> / Codex / Cursor / ClawHub 插件清单。</li>
 </ul>
 
 <h2 id="scenes">八、三个典型场景</h2>

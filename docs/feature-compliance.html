@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="AIGC 标识与 AI 视频限流:合规发布指南(GB 45438-2025)— ClipForge 合规默认开">
 <meta property="og:description" content="按规则标识的 AI 内容属有条件允许,去标识才是高风险。国标显式+隐式标识 · 限流自检 · 广告法违禁词扫描 · 抖音测评形态/数字人五类目/二维码导流护栏,全部默认开。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/feature-compliance.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -31,7 +31,7 @@
   "headline": "AIGC 标识与 AI 视频限流:合规发布指南(GB 45438-2025)",
   "description": "按规则标识的 AI 内容属于有条件允许,刻意去标识才是高风险。讲清国标 GB 45438-2025 的显式与隐式标识要求、抖音等平台对 AI 内容的专门规则,以及开源工具 ClipForge 默认做的合规动作:隐式元数据标识、显式「AI 生成」角标、发布前限流自检与广告法违禁词扫描。",
   "inLanguage": "zh-CN",
-  "image": "https://xixihhhh.github.io/clipforge/banner.png",
+  "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/feature-compliance.html",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "url": "https://xixihhhh.github.io/clipforge/" }
@@ -78,11 +78,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
   <span class="name">ClipForge<em>合规发布</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="mcp.html">Agent 出片</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -169,7 +182,7 @@
 <div class="tip"><p>加分项:抖音的推荐加权<b>偏向 AI + 真人混合内容</b>(实拍占比 ≥50% 有流量倾斜)。素材页有时长加权的实拍 / AI 占比条和逐镜徽章,发布门禁同步给出达标状态与补实拍建议——商品原图、上传素材、免费实拍库素材都计为实拍。出海发 TikTok / Reels / Shorts 时,脚本同样带「AI 内容打标识、避免夸大与未证实功效」的平台合规提示。</p></div>
 
 <h2 id="duty">七、免责与责任归属</h2>
-<p>要把边界说清楚:<b>ClipForge 做的是「默认合规」,不是「合规担保」</b>。工具能保证的是——标识默认写入、风险默认提示、改法明白给出;工具不能保证的是——任何一条内容的流量表现,也没有任何工具能承诺「不限流」。平台规则随时演进(本文口径截至 2026-08),发布前请以平台最新规则为准,<b>发布责任在使用者</b>。ClipForge 开源(AGPL-3.0)免费、1184 条单测护航,规则引擎的每一条判定都可以在<a href="https://github.com/xixihhhh/clipforge" rel="noopener">源码</a>里查证。</p>
+<p>要把边界说清楚:<b>ClipForge 做的是「默认合规」,不是「合规担保」</b>。工具能保证的是——标识默认写入、风险默认提示、改法明白给出;工具不能保证的是——任何一条内容的流量表现,也没有任何工具能承诺「不限流」。平台规则随时演进,发布前请以平台最新规则为准,<b>发布责任在使用者</b>。ClipForge <code>v0.13.1</code> 开源(AGPL-3.0)免费、<b>1,500+ 条单测</b>护航（含 SSRF/SVG 上传防线与 720p 默认防超支闸门），规则引擎的每一条判定都可以在<a href="https://github.com/xixihhhh/clipforge" rel="noopener">源码</a>里查证。</p>
 
 <h2 id="faq">八、常见问题</h2>
 <div class="faq-list">

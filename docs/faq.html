@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="ClipForge 常见问题大全 — 17 问一页讲清">
 <meta property="og:description" content="费用与开源 · 上手 · 质量 · 合规 · 技术,五组 17 个高频问题:免费吗 / AI 一条多少钱 / 商品会不会变形 / 会不会被限流 / 数据存哪 / 怎么自动化。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/faq.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -36,20 +36,20 @@
     { "@type": "Question", "name": "不会剪辑能用吗?", "acceptedAnswer": { "@type": "Answer", "text": "能,这是默认体验。小白模式全托管:丢商品图或说一句话主题 → 看一眼脚本 → 直达成片,全程一张进度卡,不见分镜不见术语;想要专业控制再切导演模式,解锁分镜编辑、判官团、18 款运镜预设、九宫格、一键整片、变体矩阵。" } },
     { "@type": "Question", "name": "需要真人出镜吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。带货形式四选:智能推荐、真人口播、情景短剧、图文混剪——选真人口播时由 AI 生成素人形象对镜口播,免费档则是无真人脸的图文混剪,全程不用自己出镜或拍摄。" } },
     { "@type": "Question", "name": "支持英文视频吗?", "acceptedAnswer": { "@type": "Answer", "text": "支持。界面与成片都是中英双语:界面可切英文,同一条流程直接产出英文口播成片,适合 TikTok 等出海场景。" } },
-    { "@type": "Question", "name": "怎么安装部署?", "acceptedAnswer": { "@type": "Answer", "text": "三种方式任选:下载 Windows / macOS 桌面版双击即用;Docker 一行命令拉起镜像 ghcr.io/xixihhhh/clipforge;或克隆源码运行。详细步骤见使用手册。" } },
+    { "@type": "Question", "name": "怎么安装部署?", "acceptedAnswer": { "@type": "Answer", "text": "支持 Homebrew（brew install --cask xixihhhh/tap/clipforge）、Scoop（scoop install clipforge）、GitHub Releases 桌面安装包、Docker 一行命令（ghcr.io/xixihhhh/clipforge:latest）或本地 pnpm 源码运行。详细步骤见使用手册。" } },
     { "@type": "Question", "name": "商品会变形吗?", "acceptedAnswer": { "@type": "Answer", "text": "不会。image-to-image 锁定商品原图,换背景、打光都不改商品本体,避免「货不对板」带来的转化损失与售后风险。" } },
     { "@type": "Question", "name": "生成的视频会像静图拼接吗?", "acceptedAnswer": { "@type": "Answer", "text": "AI 生成成片档不会:走图生视频质量主路,每个分镜都是真动态镜头,链式首尾帧让转场在镜头内生成、拼接不跳切。免费快剪档是真实素材混剪,定位是 0 元跑量,追求质感请选 AI 档。" } },
     { "@type": "Question", "name": "AI 生成的人脸会不会一眼假?", "acceptedAnswer": { "@type": "Answer", "text": "有两层约束:一是素人真实感规则(口语台词、生活痕迹背景、行为节拍),不出「网红假脸」;二是主播库四视图定妆照——正/侧/背/特写一次生成保证同一个人,之后生成都拿定妆照当身份锚,跨镜头、跨条视频不换脸。" } },
     { "@type": "Question", "name": "有现成模板吗?", "acceptedAnswer": { "@type": "Answer", "text": "有。391 款成片模板,按商品自动推荐;导演模式的高级新建里可对品类、人群、平台、模板逐项调整。" } },
     { "@type": "Question", "name": "发 AI 视频会被限流吗?", "acceptedAnswer": { "@type": "Answer", "text": "按平台规则标识的 AI 内容属于有条件允许,刻意隐瞒 AI 属性才是高风险行为。ClipForge 合规默认开:成片默认写入对齐国标 GB 45438-2025 的 AIGC 标识,发布前有限流自检(风险词/钩子/时长/字幕/CTA 逐项检查)和广告法违禁词扫描。" } },
     { "@type": "Question", "name": "数据存在哪里?", "acceptedAnswer": { "@type": "Answer", "text": "全在本机:项目数据存本地 SQLite,素材与成片存本地文件,不上传任何服务器;Docker 自部署同理,数据留在你自己的机器上。" } },
-    { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 7 大平台 30+ 模型:Atlas Cloud(推荐,一个 Key 覆盖脚本+生图+视频+配音)、火山方舟、fal.ai、OpenAI、DeepSeek 等。" } },
+    { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、fal.ai、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转探活，并支持本地 WanGP 与 4 套 ComfyUI 工作流零云端费出片。" } },
     { "@type": "Question", "name": "生成失败会白扣费吗?", "acceptedAnswer": { "@type": "Answer", "text": "不会白扣。付费任务走两阶段任务表:已提交的云端任务记录在案,可在素材页恢复领取结果,不会因为页面关闭或中断而重复提交扣费;免费链路则可以随便重试。" } },
     { "@type": "Question", "name": "怎么控制 AI 生成成本并保持跨镜头一致?", "acceptedAnswer": { "@type": "Answer", "text": "导演模式的生产控制台会在执行前展示真实价格区间、预计耗时与模型推荐;视觉记忆会作为角色、商品和风格约束进入实际生成请求。每个分镜保留多个候选,质量闸门按画面、动作、时序、连续性和文字给出可核对证据,人工采用后才进入合成。系统不会静默触发付费重做。" } },
     { "@type": "Question", "name": "一个镜头只有几秒有问题,需要整段重做吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。精准修复会根据质检证据建议问题时间窗,也可手动调整并追加人物、商品、构图或连续性时间锚点。免费预演先展示实际区间、模型计费时长、费用与降级方式,确认后才提交;结果只替换对应片段,原声和旧候选都会保留。" } },
     { "@type": "Question", "name": "可以导入自己拍的视频按文字剪吗?", "acceptedAnswer": { "@type": "Answer", "text": "可以。最长 2 小时原片按固定 5 分钟分块本地转写,可取消并从检查点继续,旧稿在新稿完成前保持可用;删文字即删画面,渲染前先看修改摘要。还可导出 OTIO、EDL、CSV 继续专业精修,原片与旧版本都不覆盖。" } },
     { "@type": "Question", "name": "怎么发现成片切点跳色或响度不统一?", "acceptedAnswer": { "@type": "Answer", "text": "生产控制台的成片连续性与母版会读取真实拼接点,比较切点前后亮度、色度和饱和度,并测量整片 EBU R128 响度。默认只分析、不调用模型;需要时可显式创建两遍响度标准化或去闪烁的新版本,原片不覆盖。" } },
-    { "@type": "Question", "name": "怎么自动化批量出片?", "acceptedAnswer": { "@type": "Answer", "text": "三个入口:MCP Server(在 Claude / Cursor 等 agent 里一句话出片)、CLI(脚本化出片,配 cron 就是全自动日更机)、agent Skill。项目有 1184 个单元测试保障链路稳定。" } }
+    { "@type": "Question", "name": "怎么自动化批量出片?", "acceptedAnswer": { "@type": "Answer", "text": "三个入口：clipforge-mcp v0.3.1（40 个 MCP 工具，支持在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片）、CLI（脚本化出片，配 cron 即全自动日更机）、跨宿主 Agent Skill。项目有 1,500+ 个单元测试保障链路稳定。" } }
   ]
 }
 </script>
@@ -83,11 +83,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
   <span class="name">ClipForge<em>常见问题</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="feature-free.html">免费出片</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -119,8 +132,8 @@
 <div class="faq-list">
   <details><summary>不会剪辑能用吗?</summary><p>能,这是默认体验。<b>小白模式全托管</b>:丢商品图或说一句话主题 → 看一眼脚本 → 直达成片,全程一张进度卡,不见分镜不见术语;想要专业控制再切导演模式,解锁分镜编辑、判官团、18 款运镜预设、九宫格、一键整片、变体矩阵。</p></details>
   <details><summary>需要真人出镜吗?</summary><p>不需要。带货形式四选:<b>智能推荐 / 真人口播 / 情景短剧 / 图文混剪</b>——选真人口播时由 AI 生成素人形象对镜口播,免费档则是无真人脸的图文混剪,全程不用自己出镜或拍摄。</p></details>
-  <details><summary>支持英文视频吗?</summary><p>支持。<b>界面与成片都是中英双语</b>:界面可切英文,同一条流程直接产出英文口播成片,适合 TikTok 等出海场景。</p></details>
-  <details><summary>怎么安装部署?</summary><p>三种方式任选:下载 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">Windows / macOS 桌面版</a>双击即用;Docker 一行命令拉起镜像 <code>ghcr.io/xixihhhh/clipforge</code>;或克隆源码运行。详细步骤见<a href="guide.html#install">使用手册第一节</a>。</p></details>
+  <details><summary>支持英文和多语种视频吗?</summary><p>支持。<b>界面支持中文 / English 双语切换</b>，免费配音与一键译制覆盖 <b><code>zh / en / ja / ko / es / fr / de</code> 七语种</b>，同一条流程直接产出出海多语种口播成片，适合 TikTok Shop / Reels / Shorts 矩阵。</p></details>
+  <details><summary>怎么安装部署?</summary><p>桌面端支持 <b>Homebrew</b>（<code>brew install --cask xixihhhh/tap/clipforge</code>）、<b>Scoop</b>（<code>scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket &amp;&amp; scoop install clipforge</code>）或直接下载 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases 安装包</a>；服务端支持 Docker 一行拉起 <code>ghcr.io/xixihhhh/clipforge:latest</code> 或本地 <code>pnpm</code> 源码运行。详细步骤见<a href="guide.html#install">使用手册第一节</a>。</p></details>
 </div>
 
 <h2 id="quality">三、质量</h2>
@@ -139,13 +152,13 @@
 <h2 id="tech">五、技术</h2>
 <div class="faq-list">
   <details><summary>数据存在哪里?</summary><p>全在本机:项目数据存<b>本地 SQLite</b>,素材与成片存本地文件,不上传任何服务器;Docker 自部署同理,数据留在你自己的机器上。</p></details>
-  <details><summary>支持哪些 AI 模型平台?</summary><p>一个接口聚合 <b>7 大平台 30+ 模型</b>:<a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a>(推荐,一个 Key 覆盖脚本+生图+视频+配音)、火山方舟、fal.ai、OpenAI、DeepSeek 等,配置方法见<a href="guide.html#keys">使用手册第三节</a>。</p></details>
+  <details><summary>支持哪些 AI 模型平台?</summary><p>一个接口聚合 <b>35+ 精选 / 200+ 动态模型</b>:<a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a>(推荐,一个 Key 覆盖脚本+生图+视频+配音)、fal.ai、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），并支持本地 <b>WanGP</b> 与 4 套 <b>ComfyUI</b> 工作流零云端费生成，配置方法见<a href="guide.html#keys">使用手册第三节</a>。</p></details>
   <details><summary>生成失败会白扣费吗?</summary><p>不会白扣。付费任务走<b>两阶段任务表</b>:已提交的云端任务记录在案,可在素材页<b>恢复领取</b>结果,不会因为页面关闭或中断而重复提交扣费;免费链路则可以随便重试。</p></details>
   <details><summary>怎么控制 AI 生成成本并保持跨镜头一致?</summary><p>导演模式的<b>生产控制台</b>会在执行前展示真实价格区间、预计耗时与模型推荐;角色、商品和风格等<b>视觉记忆</b>会进入实际生成请求。每个分镜会保留多个候选,<b>镜头质量闸门</b>按画面、动作、时序、连续性和文字给出可核对证据,人工采用后才进入合成。系统<b>不会静默触发付费重做</b>。</p></details>
   <details><summary>一个镜头只有几秒有问题,需要整段重做吗?</summary><p>不需要。<b>精准修复</b>会根据质检证据建议问题时间窗,也可手动调整并追加人物、商品、构图或连续性时间锚点。免费预演先展示实际区间、模型计费时长、费用与降级方式,确认后才提交;结果<b>只替换对应片段</b>,原声和旧候选都会保留。</p></details>
   <details><summary>可以导入自己拍的视频按文字剪吗?</summary><p>可以。最长 2 小时原片按固定 5 分钟分块本地转写,<b>可取消并从检查点继续</b>,旧稿在新稿完成前保持可用;<b>删文字即删画面</b>,渲染前先看修改摘要。还可导出 OTIO / EDL / CSV 继续专业精修,<b>原片与旧版本都不覆盖</b>。</p></details>
   <details><summary>怎么发现成片切点跳色或响度不统一?</summary><p>生产控制台的<b>成片连续性与母版</b>会读取真实拼接点,比较切点前后的亮度、色度与饱和度,并测量整片 EBU R128 响度。默认只分析、不调用模型;需要时可显式创建<b>两遍响度标准化</b>或去闪烁的新版本,<b>原片不覆盖</b>。</p></details>
-  <details><summary>怎么自动化批量出片?</summary><p>三个入口:<b>MCP Server</b>(在 Claude / Cursor 等 agent 里一句话出片)、<b>CLI</b>(脚本化出片,配 cron 就是全自动日更机)、<b>agent Skill</b>。项目有 <b>1184 个单元测试</b>保障链路稳定。</p></details>
+  <details><summary>怎么自动化批量出片?</summary><p>三个入口:<b><code>clipforge-mcp v0.3.1</code>（40 个 MCP 工具）</b>（在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片，详见 <a href="mcp.html">MCP 指南</a>）、<b>CLI</b>（脚本化出片，配 cron 就是全自动日更机）、跨宿主 <b>Agent Skill</b>。项目有 <b>1,500+ 个单元测试</b>保障链路稳定。</p></details>
 </div>
 
 <div class="tip" style="margin-top:28px"><p>没找到你的问题?去 <a href="https://github.com/xixihhhh/clipforge/issues" rel="noopener">GitHub Issues</a> 或 <a href="https://github.com/xixihhhh/clipforge/discussions" rel="noopener">Discussions</a> 提问,中英文都可以。</p></div>

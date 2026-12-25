@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="AI UGC 带货视频:真人口播不出镜,「99% 看不出是 AI」的四层做法">
 <meta property="og:description" content="台词口语铁律 + 判官团撕稿 · 素人真实感约束 · 九宫格锁人锁景 · Seedance 2.5 一键整片口型对齐——AI 口播视频不用真人拍摄,12 秒整片实测约 ¥26。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/feature-ugc.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -30,12 +30,12 @@
   "@type": "Article",
   "headline": "AI UGC 带货视频:真人口播不出镜,「99% 看不出是 AI」的四层做法",
   "description": "2026 年新一代视频模型过了「皮肤关」,AI 口播像不像真人的决胜点转移到台词。开源工具 ClipForge 用四层真实感机制落地 AI UGC 带货视频:台词口语铁律与判官团等长重写、素人真实感约束、九宫格分镜一次生图锁死人物房间光线、Seedance 2.5 一键整片原生切镜口型对齐。",
-  "image": "https://xixihhhh.github.io/clipforge/banner.png",
+  "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "logo": { "@type": "ImageObject", "url": "https://xixihhhh.github.io/clipforge/logo.svg" } },
   "datePublished": "2026-08-12",
-  "dateModified": "2026-08-12",
+  "dateModified": "2026-12-25",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/feature-ugc.html"
 }
 </script>
@@ -80,11 +80,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
   <span class="name">ClipForge<em>AI UGC 带货</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="templates.html">成片模板</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -116,7 +129,7 @@
 
 <h3>第 ① 层:台词口语铁律 + 判官团撕稿</h3>
 <p>写脚本时强制执行一组<b>口语铁律</b>:钩子从对话中间开始(像刷到别人正在聊天,而不是听开场白)、保留「说白了」「就这玩意儿」这类口头语、<b>禁止广告腔金句</b>。首页那条真实成片的钩子,初稿是「大家好,今天给大家推荐…」,改完是「就这玩意儿,把我星巴克的钱包给救了」——差距就在这层。</p>
-<p>铁律之上再过一道<b>判官团</b>:单次 LLM 调用里坐着四位判官——<b>节奏、口语、创意、结构</b>——逐镜把台词撕一遍,给出<b>等长重写</b>(不改时长结构,只换血肉),你看着对照稿决定用哪版。</p>
+<p>铁律之上再过一道<b>五位判官团</b>:单次 LLM 调用里坐着五位毒舌判官——逐镜把台词撕一遍,给出<b>等长重写</b>(不改时长结构,只换血肉),你看着对照稿决定用哪版。</p>
 <figure><img class="shot" src="screenshots/04-script.png" alt="ClipForge 脚本确认页:AI 口播视频台词免费生成,判官团撕稿后再决定是否成片" loading="lazy"><figcaption>脚本页:台词免费生成、免费撕稿,确认后点一次才开始花钱</figcaption></figure>
 
 <h3>第 ② 层:素人真实感约束,不出「一眼假」网红脸</h3>
@@ -126,7 +139,7 @@
 <p>多镜头视频最容易穿帮的是「换镜头就换人」。ClipForge 的解法是<b>九宫格分镜:一次生图把九个分镜画在同一张图里</b>,人物长相、房间、光线九格全锁死——因为本来就是同一次生成,不存在「第二张图画歪了」的问题。一次九宫格约 <b>$0.18 ≈ ¥1.3</b>。</p>
 
 <h3>第 ④ 层:一键整片,原声台词口型对齐</h3>
-<p>九宫格直接喂给 <b>Seedance 2.5 的 reference-to-video</b>:多个镜头一次生成、<b>原生切镜</b>(切换发生在模型内部,不是后期硬拼),台词由<b>人物原声逐字说出、口型对齐</b>——不是「画面 + 贴上去的配音」两层皮。12 秒整片实测 <b>$3.6 ≈ ¥26</b>;预算紧可换 Mini 档,约 <b>$0.04/秒</b>。</p>
+<p>九宫格直接喂给 <b>Seedance 2.5 的 reference-to-video</b>（也支持 <b>Wan 3.0 / MiniMax H3</b> 及云端/本地 <b>InfiniteTalk 30–90s+ 数字人口型同步</b>）:多个镜头一次生成、<b>原生切镜</b>(切换发生在模型内部,不是后期硬拼),台词由<b>人物原声逐字说出、口型对齐</b>——不是「画面 + 贴上去的配音」两层皮；成片还可叠加<a href="gallery.html">10 款动效贴片卡与三层景深遮罩</a>（巨字价格卡穿过主播肩后）。12 秒整片实测 <b>$3.6 ≈ ¥26</b>;预算紧可换 Mini 档或 Wan 3.0 档,约 <b>$0.04/秒</b>。</p>
 
 <h2 id="presenter">三、主播库:四视图定妆照,跨视频不换脸</h2>
 <p>做账号要的不是「一条里不换脸」,而是<b>粉丝天天见到同一个人</b>。ClipForge 的主播库支持自建带货主播:一次生成<b>正面 / 侧面 / 背面 / 特写四视图定妆照</b>(单次生成保证四张是同一个人),之后九宫格与一键整片都拿定妆照当身份锚——<b>跨镜头、跨条视频锁脸</b>,今天发的和上周发的是同一张脸。这是数字人带货从「单条视频」走向「人设账号」的关键一步。</p>
@@ -146,7 +159,7 @@
 <p>AI UGC 最怕的第二件事是「批量感」:同一套动作、同一个坐姿、同样的举起-展示-放下,发十条观众就腻了。ClipForge 内置<b>行为节拍轮换</b>:每条视频的人物行为节拍(边说边用、先用后说、对镜吐槽……)自动轮换,同一个商品出多条,条条动作路径不同——防的就是批量出片的重复感。导演模式下还能逐镜手调:<b>18 款运镜预设 + Mix 叠加、8 款画面 Look</b>,细到每一镜。</p>
 
 <h2 id="cost">六、一条到底多少钱</h2>
-<p>ClipForge 是开源 BYOK 工具:<b>软件免费(AGPL-3.0)、无水印,AI 用量按量付给你自己选的模型平台</b>(一个接口聚合 7 大平台 30+ 模型),不加价不抽成:</p>
+<p>ClipForge 是开源 BYOK 工具:<b>软件免费(AGPL-3.0)、无水印,AI 用量按量付给你自己选的模型平台</b>(一个接口聚合 35+ 精选 / 200+ 动态模型,另支持本地 WanGP / ComfyUI 零云端费运行),不加价不抽成:</p>
 <table>
   <thead><tr><th>环节</th><th>实测费用</th></tr></thead>
   <tbody>
@@ -156,7 +169,7 @@
     <tr><td>Seedance Mini 档(预算方案)</td><td>约 <b>$0.04/秒</b></td></tr>
   </tbody>
 </table>
-<p>费用直接标在选项上,<b>脚本免费生成、看完文案点一次才计费</b>——不会稀里糊涂花钱。项目本身 1184 个单元测试保驾,代码全部公开在 <a href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>。</p>
+<p>费用直接标在选项上,<b>脚本免费生成、看完文案点一次才计费</b>（默认 720p + <code>spendCapUsd</code> 上限）——不会稀里糊涂花钱。项目本身 <b>1,500+ 个单元测试</b>保驾,代码全部公开在 <a href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>。</p>
 
 <h2 id="faq">七、常见问题</h2>
 <div class="faq-list">

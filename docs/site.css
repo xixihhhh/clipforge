@@ -398,4 +398,6 @@ html.lenis, html.lenis body { height: auto; }
   nav a.plain { display: none; }
   nav a.plain.keep { display: inline; }
   .frame { flex-basis: 290px; }
+  .doc table { min-width: 0; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .doc code { overflow-wrap: anywhere; }
 }

@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="免费 AI 视频生成:0 元无水印出整片 — ClipForge">
 <meta property="og:description" content="免费素材 + 免费 Edge TTS 配音 + 本地 FFmpeg 合成 = 全程 0 元;1080p 竖屏无水印、不限条数、数据全在本机。开源 AGPL-3.0,2~3 分钟出一条。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/feature-free.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -30,12 +30,12 @@
   "@type": "Article",
   "headline": "免费 AI 视频生成:0 元无水印出整片",
   "description": "开源工具 ClipForge 的免费快剪链路拆解:免费图库素材 + 免费微软 Edge TTS 配音 + 本地 FFmpeg 合成,0 元产出 1080p 竖屏无水印短视频,不限条数,数据全在本机;唯一前置是一个写脚本的 LLM Key(DeepSeek 单次约 0.001 元)。",
-  "image": "https://xixihhhh.github.io/clipforge/banner.png",
+  "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "url": "https://xixihhhh.github.io/clipforge/" },
   "datePublished": "2026-08-12",
-  "dateModified": "2026-08-12",
+  "dateModified": "2026-12-25",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/feature-free.html"
 }
 </script>
@@ -81,11 +81,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
   <span class="name">ClipForge<em>免费出片</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="faq.html">常见问题</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -110,7 +123,7 @@
 <p><b>答案:整条链路的三个环节都不产生费用。</b>ClipForge 的「免费快剪」档把出片拆成画面、声音、合成三段,每一段都选了免费方案:</p>
 <ul>
   <li><b>画面:免费图库素材</b>——按脚本内容自动匹配真实图库素材做混剪,不调用任何付费生图/视频模型;</li>
-  <li><b>声音:免费微软 Edge TTS 配音</b>——AI 配音不花钱,口播和字幕自动对齐;</li>
+  <li><b>声音:免费微软 Edge TTS（7 语种含 403 自动重试）+ 5 款新一代本地 TTS</b>——内置接入 <code>IndexTTS-2.5</code> / <code>Qwen3-TTS</code> / <code>Kokoro-FastAPI</code> / <code>CosyVoice 2-3</code> / <code>MOSS-TTS-Nano</code>，AI 配音不花钱，口播与字幕自动对齐;</li>
   <li><b>合成:本地 FFmpeg</b>——在你自己的电脑上合成视频,不经过任何云端渲染服务,自然也没有渲染费。</li>
 </ul>
 <p>没有付费环节,所以不需要靠水印、条数限制或会员订阅来「变现」——这是开源短视频工具和在线免费工具最根本的差别。</p>
@@ -118,7 +131,7 @@
 
 <h2 id="only-cost">二、唯一的成本:一个写脚本的 LLM Key</h2>
 <p><b>答案:只有「写脚本」这一步需要一个 LLM Key,DeepSeek 单次约 ¥0.001。</b>ClipForge 是 BYOK(自带 Key)模式:你在任何 OpenAI 协议的平台注册一个 Key 粘贴进设置即可,费用按量付给模型平台,ClipForge 不加价不抽成。</p>
-<div class="tip"><p>一条视频的脚本调用成本约 <b>¥0.001</b>(DeepSeek),日更 30 天也不过几分钱。之后若想解锁 AI 生成成片,同一个 Atlas Cloud Key 可以覆盖 7 大平台 30+ 模型的生图和视频,详见<a href="guide.html#keys">使用手册第三节</a>。</p></div>
+<div class="tip"><p>一条视频的脚本调用成本约 <b>¥0.001</b>(DeepSeek)，或者直接接本地 Ollama 做到完全 0 元。之后若想解锁 AI 生成成片，同一个 Atlas Cloud Key 可以覆盖 <b>35+ 精选 / 200+ 动态模型</b>的生图和视频，也可以连接本地 <b>WanGP（6–12 GB 显存）</b> 或 4 套内置 <b>ComfyUI</b> 工作流以 ¥0 云端成本生成画面，详见<a href="guide.html#keys">使用手册第三节</a>。</p></div>
 
 <h2 id="spec">三、出片规格:1080p 竖屏、无水印、不限条数</h2>
 <p><b>答案:免费档的成片就是干净的 1080p 竖屏 MP4 原始文件,没有水印,想出多少条出多少条。</b></p>
@@ -146,7 +159,7 @@
 
 <h2 id="steps">五、三步上手,今天就出第一条</h2>
 <ol>
-  <li><b>安装</b>:到 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> 下载 Windows / macOS 桌面版,或 Docker 一行命令拉起 <code>ghcr.io/xixihhhh/clipforge</code>;</li>
+  <li><b>安装</b>:macOS 一行 <code>brew install --cask xixihhhh/tap/clipforge</code>、Windows 一行 <code>scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket &amp;&amp; scoop install clipforge</code>，或到 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> 下载安装包 / Docker 一行拉起 <code>ghcr.io/xixihhhh/clipforge:latest</code>;</li>
   <li><b>把商品丢进来</b>:上传商品图或点「一句话成片」说个主题,出片方式保持默认的「🆓 免费快剪」;</li>
   <li><b>点开始生成</b>:AI 写好脚本后自动开跑,2~3 分钟直达成片页下载发布。</li>
 </ol>

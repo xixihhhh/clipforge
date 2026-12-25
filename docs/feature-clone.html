@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="爆款视频复刻:贴一条参考视频,换成你的商品 — ClipForge">
 <meta property="og:description" content="节奏级复刻(镜头切点检测 → 同节奏重写分镜)+ 模型级 reference-to-video 换品直出;热榜「同款」直达 · 按人设日更 · 变体矩阵 A/B。开源免费。">
-<meta property="og:image" content="https://xixihhhh.github.io/clipforge/banner.png">
+<meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/feature-clone.html">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -30,12 +30,12 @@
   "@type": "Article",
   "headline": "爆款视频复刻:贴一条参考视频,换成你的商品",
   "description": "ClipForge 的两层爆款复刻机制详解:节奏级复刻自动检测参考视频镜头切点、按同样节奏结构重写你的商品分镜脚本;模型级 reference-to-video 用参考视频风格与商品图直接生成。含热榜「同款」直达、按人设日更、变体矩阵与版权合规提示。",
-  "image": "https://xixihhhh.github.io/clipforge/banner.png",
+  "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "logo": { "@type": "ImageObject", "url": "https://xixihhhh.github.io/clipforge/logo.svg" } },
   "datePublished": "2026-08-12",
-  "dateModified": "2026-08-12",
+  "dateModified": "2026-12-25",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/feature-clone.html"
 }
 </script>
@@ -84,11 +84,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
   <span class="name">ClipForge<em>爆款复刻</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="compare.html">选型对比</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>
@@ -125,7 +138,7 @@
 
 <h2 id="model">三、模型级复刻:reference-to-video 直接换品</h2>
 <p><b>一句话结论:参考视频的风格 + 你的商品图,交给 reference-to-video 模型直接生成同款画面。</b></p>
-<p>当参考视频的价值不止节奏、还包括镜头语言本身(运镜方式、光影氛围、画面质感)时,可以用模型级复刻:ClipForge 接入了 Seedance 2.0 家族的 reference-to-video 能力,把参考视频作为风格与运动参照、你的商品图作为主体,直接生成「同款镜头感、不同商品」的画面。这条链路按秒计费(BYOK,费用直接标在选项上、付给你自己选的模型平台),适合对画面质感有要求的场景。两层机制也可以叠着用:先节奏级拿结构,再对关键镜头做模型级换品。</p>
+<p>当参考视频的价值不止节奏、还包括镜头语言本身(运镜方式、光影氛围、画面质感)时,可以用模型级复刻:ClipForge 接入了 <b>Seedance 2.5</b> 家族以及 <b>MiniMax H3 / Wan 3.0 / Wan VACE</b> 的 reference-to-video 与结构控制能力，并支持导出法医级 <code>VIDEO.md</code> 与去原人脸/原品牌的 <b>Depth / OpenPose / Canny</b> 控制流计划，把参考视频作为节奏与运动参照、你的商品图作为主体，直接生成「同款镜头感、不同商品」的画面。这条链路默认 <b>720p</b> + <code>spendCapUsd</code> 预算封顶（BYOK，费用直接标在选项上、付给你自己选的模型平台），也可通过本地 ComfyUI VACE 工作流 ¥0 运行。两层机制也可以叠着用：先节奏级拿结构，再对关键镜头做模型级换品。</p>
 
 <h2 id="trend">四、热榜联动:「今天发什么」每条热点带「同款」直达</h2>
 <p><b>一句话结论:不知道复刻什么,就从工作台热榜挑——每条热点自带「同款」按钮,一键直达复刻。</b></p>
