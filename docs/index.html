@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "ClipForge 是免费的吗?", "acceptedAnswer": { "@type": "Answer", "text": "是。开源(AGPL-3.0)、无水印、不限条数。免费素材 + 免费微软 Edge TTS 配音 + 免费 BGM + 本地 FFmpeg 合成,没有任何 AI Key 也能出整片;想要更高画质再自带 Key 接 GPT Image 2 / Seedance 2.0 等 30+ 模型。" } },
+    { "@type": "Question", "name": "ClipForge 是免费的吗?", "acceptedAnswer": { "@type": "Answer", "text": "是。开源(AGPL-3.0)、无水印、不限条数。免费素材 + 免费微软 Edge TTS / 5 款新一代本地 TTS 配音 + 免费 BGM + 本地 FFmpeg 合成,没有任何 AI Key 也能出整片;想要更高画质再自带 Key 接 GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / 万相 3.0 / MiniMax H3 等 35+ 精选模型与 200+ 动态模型,或本地零费用接 WanGP / ComfyUI。" } },
     { "@type": "Question", "name": "会把我的商品图改变形吗?", "acceptedAnswer": { "@type": "Answer", "text": "不会,这是 ClipForge 的命门功能:image-to-image 锁定商品原图,换背景、打光都不改商品本体,避免『货不对板』的转化损失与售后风险。" } },
     { "@type": "Question", "name": "生成的片子会不会一眼假、像静图拼接?", "acceptedAnswer": { "@type": "Answer", "text": "不会。配了视频模型后走图生视频质量主路:每个分镜都是真动态镜头,运镜提示词引擎锁定商品,链式首尾帧让转场在镜头内生成、拼接不跳切;运镜强度轻/中/强可调,不满意的镜头可以只重跑动态不换画面。" } },
     { "@type": "Question", "name": "和传统开源拼接工具、商业 SaaS、手工剪辑软件有什么区别?", "acceptedAnswer": { "@type": "Answer", "text": "传统开源工具多是关键词配库存素材的静图拼接,商品不出镜;商业 SaaS 按条付费、素材上传云端、免费档带水印;手工软件需要逐段剪辑。ClipForge 开源免费无水印、商品保真、图生视频动态镜头、短剧多角色配音、国内平台合规默认开,数据全在本机。" } },
@@ -54,11 +54,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite 导航">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (带货工厂)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>带货剪手</em></span>
+  <span class="name">ClipForge<em>v0.13.0</em></span>
   <span class="spacer"></span>
   <a class="plain" href="#features">功能</a>
+  <a class="plain" href="gallery.html">视觉画廊</a>
   <a class="plain" href="#compare">对比</a>
   <a class="plain" href="guide.html">使用手册</a>
   <a class="plain" href="#faq">FAQ</a>
@@ -68,7 +81,7 @@
 </nav>
 
 <header class="hero">
-  <p class="kicker">开源 · 无水印 · 0 Key 也能出整片</p>
+  <p class="kicker">v0.13.0 · 开源无水印 · 0 Key 出整片 · 10 款动效贴片 + 40 个 MCP 工具</p>
   <h1>
     <span class="line"><span>一张商品图,</span></span>
     <span class="line"><span>秒变<span class="hl">会卖货</span>的短视频</span></span>
@@ -236,15 +249,25 @@
       <h3>今天发什么 · 全自动日更</h3>
       <p>抖音热搜实时选题、按类目筛,点热点直接成片,每条热点带「同款」直达爆款复刻;按人设自动选题配 cron 就是日更机;<b>391 款成片模板</b>按商品自动推荐、可 AI 定制分享。</p>
     </div>
+    <div class="b-card">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M15 20l2-2 2 2"/></svg></div>
+      <h3>10 款动效贴片卡 + 离线审片页</h3>
+      <p>内置 10 款确定性 SVG→PNG 动效电商贴片与三层前景景深遮罩(零 AI 乱码),可在<a href="gallery.html">交互视觉画廊</a>实时预览;支持导出单文件 9:16 手机框离线 <b>review.html</b>、剪映/CapCut 草稿与 <b>shot-manifest.json v1.0</b>。</p>
+    </div>
+    <div class="b-card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v6a3 3 0 11-6 0V6a3 3 0 013-3z"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg></div>
+      <h3>5 款本地 TTS · 数字人口型 · WanGP</h3>
+      <p>零 API 费用本地接入 <b>IndexTTS-2.5 / Qwen3-TTS / Kokoro / CosyVoice / MOSS-TTS-Nano</b> + 品牌 SKU 发音词典;统一云端/本地 <b>30–90s+ 数字人口型同步</b>,配合 <b>WanGP(6–12 GB 显存)</b> 与 4 套 ComfyUI 电商工作流。</p>
+    </div>
   </div>
 </section>
 
 <section id="facts" class="reveal">
   <div class="stats stagger">
     <div class="stat"><b>391 款</b><span>电商成片模板 · 按商品推荐</span></div>
-    <div class="stat"><b>30+</b><span>聚合模型 · 7 大平台一个接口</span></div>
-    <div class="stat"><b>0 Key</b><span>免费路径出整片 · 无水印</span></div>
-    <div class="stat"><b>1184</b><span>单元测试 · CI 全绿发版</span></div>
+    <div class="stat"><b>35+ / 200+</b><span>精选 &amp; 动态模型 · 云端 + 本地</span></div>
+    <div class="stat"><b>40 工具</b><span>clipforge-mcp v0.3.0 · 0 Key 启动</span></div>
+    <div class="stat"><b>1500+</b><span>单元测试 · CI 全绿发版</span></div>
   </div>
 </section>
 
@@ -295,13 +318,13 @@
       </tbody>
     </table>
   </div>
-  <p class="tbl-note">以各产品公开资料为准(2026-07),功能随版本演进;ClipForge 与上述产品均无关联,仅作选型参考。</p>
+  <p class="tbl-note">以各产品公开资料为准(2026-12),功能随版本演进;ClipForge 与上述产品均无关联,仅作选型参考。</p>
 </section>
 
 <section id="faq" class="reveal">
   <div class="sec-head"><span class="no">05</span><span class="tag">FAQ</span><h2>常见问题</h2></div>
   <div class="faq-list">
-    <details open><summary>ClipForge 是免费的吗?</summary><p>是。开源(AGPL-3.0)、无水印、不限条数。免费素材 + 免费微软 Edge TTS 配音 + 免费 BGM + 本地 FFmpeg 合成,没有任何 AI Key 也能出整片;想要更高画质再自带 Key,一个接口聚合 7 大平台 30+ 模型(GPT Image 2 / Seedance 2.0 / Kling 3.0…)。</p></details>
+    <details open><summary>ClipForge 是免费的吗?</summary><p>是。开源(AGPL-3.0)、无水印、不限条数。免费素材 + 免费微软 Edge TTS / 5 款新一代本地 TTS 配音 + 免费 BGM + 本地 FFmpeg 合成,没有任何 AI Key 也能出整片;想要更高画质再自带 Key,一个接口聚合 7 大平台 <b>35+ 精选模型</b>与 <b>200+ 动态模型</b>(GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / 万相 3.0 / MiniMax H3 / Kling O3…),或本地零费用接 WanGP / ComfyUI。</p></details>
     <details><summary>会把我的商品图改变形吗?</summary><p>不会,这是命门功能:image-to-image 锁定商品原图,换背景、打光也不改商品本体——既保转化,也避免「货不对板」的合规与售后风险。</p></details>
     <details><summary>生成的片子会不会一眼假、像静图拼接?</summary><p>不会。配了视频模型后走图生视频质量主路:每个分镜都是真动态镜头,运镜提示词引擎锁定商品,链式首尾帧让转场在镜头内生成、拼接不跳切;运镜强度轻/中/强可调,不满意的镜头可以只重跑动态不换画面。</p></details>
     <details><summary>和传统开源拼接工具、商业 SaaS、手工剪辑软件有什么区别?</summary><p>传统开源工具多是关键词配库存素材的静图拼接,商品不出镜;商业 SaaS 按条付费、素材上传云端、免费档常带水印;手工软件需要逐段剪辑。ClipForge 开源免费无水印、商品保真、动态镜头、短剧多角色配音、国内合规默认开,数据全在本机——详见上方对比表。</p></details>
@@ -323,8 +346,9 @@
 </div>
 
 <footer>
-  <p>深入了解:<a href="guide.html">使用手册</a> · <a href="feature-free.html">免费出片</a> · <a href="feature-ugc.html">AI UGC 口播</a> · <a href="templates.html">391 款模板</a> · <a href="feature-clone.html">爆款复刻</a> · <a href="feature-compliance.html">合规发布</a> · <a href="mcp.html">MCP 自动化</a> · <a href="compare.html">工具对比</a> · <a href="faq.html">FAQ 大全</a></p>
-  <p style="margin-top:8px">ClipForge(原带货剪手)· 开源 AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">下载</a> · <a href="en.html">English</a></p>
+  <p><b>Open AI Video Suite</b>：<a href="https://xixihhhh.github.io/">Hub</a> · <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a> · <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a> · <b>ClipForge (带货工厂)</b></p>
+  <p style="margin-top:8px">深入了解:<a href="gallery.html">视觉画廊</a> · <a href="guide.html">使用手册</a> · <a href="feature-free.html">免费出片</a> · <a href="feature-ugc.html">AI UGC 口播</a> · <a href="templates.html">391 款模板</a> · <a href="feature-clone.html">爆款复刻</a> · <a href="feature-compliance.html">合规发布</a> · <a href="mcp.html">MCP 自动化</a> · <a href="compare.html">工具对比</a> · <a href="faq.html">FAQ 大全</a></p>
+  <p style="margin-top:8px">ClipForge v0.13.0(原带货剪手)· 开源 AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">下载</a> · <a href="llms.txt">llms.txt</a> · <a href="en.html">English</a></p>
   <p style="margin-top:8px">请遵守各平台广告与 AIGC 标识规则,对发布内容负责。</p>
 </footer>
 

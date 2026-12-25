@@ -664,6 +664,6 @@ More docs:
 - 📘 [Online user guide](https://xixihhhh.github.io/clipforge/guide.en.html) (web version of this material, condensed)
 - ❓ [Full FAQ](https://xixihhhh.github.io/clipforge/faq.html)
 - 🧰 [MCP tools](mcp/README.md) · [Agent skill](skills/clipforge-video/SKILL.md)
-- 📄 [README](README.en.md) (feature tour, architecture, roadmap)
+- 📄 [README](README.md) (feature tour, architecture, roadmap)
 
 > Follow each platform's advertising and AI-labeling rules — you are responsible for what you publish.
