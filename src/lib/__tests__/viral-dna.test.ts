@@ -201,7 +201,7 @@ describe("viral-dna forensic deconstruction", () => {
     expect(validated.shots[0].hook).toBe("Reply to @mia: Does it ruin makeup?");
     expect(validated.shots[0].source_uri).toBe("/api/files/proj-dna-1/shot1.mp4");
     expect(validated.tracks.some((t) => t.kind === "overlay")).toBe(true);
-    expect(validated.tracks.some((t) => t.kind === "bgm")).toBe(true);
+    expect(validated.tracks.some((t) => t.kind === "audio" && t.role === "bgm")).toBe(true);
 
     const imported = importManifestToClipForgeShots(validated);
     expect(imported.shots).toHaveLength(6);
