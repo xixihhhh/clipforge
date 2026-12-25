@@ -1,6 +1,8 @@
 import { writableShot, sameShot } from "@/lib/shot-ownership";
+import { lookup } from "dns/promises";
 import { existsSync } from "fs";
 import { mkdir, writeFile } from "fs/promises";
+import net from "net";
 import { join } from "path";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
@@ -9,11 +11,118 @@ import { validateOrDelete } from "@/lib/media-validate";
 import { getDataDir } from "@/lib/paths";
 import { MAX_DOWNLOAD_BYTES } from "@/lib/providers/stock-types";
 import { resolveUploadFilePath } from "@/lib/remote-image";
+import { isBlockedIp } from "@/lib/ssrf-guard";
 import { sanitizeGenerationControlSummary, type GenerationControlSummary } from "@/lib/video-repair-plan";
 import { extractLastFrame, LAST_FRAME_SUFFIX } from "@/lib/video-composer/frame-extract";
 
 const SAFE_ID = /^[a-zA-Z0-9-]+$/;
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
+const ASSET_FETCH_TIMEOUT_MS = 120_000;
+
+export type AssetLookupFn = (hostname: string) => Promise<Array<{ address: string }>>;
+
+export interface PersistAssetOptions {
+  /**
+   * Explicitly allow `http://` loopback URLs (e.g. local ComfyUI / dev server) when not running
+   * in production. Defaults to `false` (or `process.env.CLIPFORGE_ALLOW_LOOPBACK_ASSETS === "1"`
+   * outside production). Production always rejects loopback / plaintext HTTP URLs.
+   */
+  allowLoopback?: boolean;
+  /** Optional DNS lookup override for deterministic unit testing. */
+  lookupFn?: AssetLookupFn;
+}
+
+function isLoopbackHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/^\[/, "").replace(/\]$/, "");
+  if (normalized === "localhost" || normalized === "localhost.localdomain" || normalized.endsWith(".localhost")) {
+    return true;
+  }
+  if (normalized === "::1" || normalized === "::ffff:127.0.0.1") return true;
+  if (net.isIPv4(normalized)) {
+    return normalized.split(".")[0] === "127";
+  }
+  return false;
+}
+
+function isBlockedHostname(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/\.$/, "");
+  if (!normalized) return true;
+  if (
+    normalized === "metadata.google.internal" ||
+    normalized === "metadata.goog" ||
+    normalized.endsWith(".internal") ||
+    normalized.endsWith(".local")
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Validate an external asset URL before server-side fetch to prevent SSRF, link-local metadata
+ * probing, non-HTTP(S) schemes, and plaintext HTTP downloads in production.
+ */
+export async function assertSafeAssetUrl(rawUrl: string, options: PersistAssetOptions = {}): Promise<URL> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("非法素材 URL");
+  }
+
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error(`不支持的素材来源协议: ${parsed.protocol}`);
+  }
+
+  const host = parsed.hostname.replace(/^\[/, "").replace(/\]$/, "").toLowerCase();
+  if (!host) throw new Error("非法素材 URL：缺少主机名");
+
+  const isProd = process.env.NODE_ENV === "production";
+  const allowLoopback =
+    !isProd &&
+    (options.allowLoopback === true || process.env.CLIPFORGE_ALLOW_LOOPBACK_ASSETS === "1");
+  const loopback = isLoopbackHost(host);
+
+  if (parsed.protocol === "http:") {
+    if (!(allowLoopback && loopback)) {
+      throw new Error("外部素材下载仅支持 https://（本地回环地址仅限非生产环境显式启用）");
+    }
+  }
+
+  if (loopback) {
+    if (!allowLoopback) {
+      throw new Error(`目标地址被拒绝（回环地址 ${host}）`);
+    }
+    return parsed;
+  }
+
+  if (isBlockedHostname(host)) {
+    throw new Error(`目标地址被拒绝（内网/保留域名 ${host}）`);
+  }
+
+  let ips: string[];
+  if (net.isIP(host)) {
+    ips = [host];
+  } else {
+    const resolver: AssetLookupFn = options.lookupFn ?? ((hostname) => lookup(hostname, { all: true }));
+    let records: Array<{ address: string }>;
+    try {
+      records = await resolver(host);
+    } catch {
+      throw new Error(`无法解析素材主机名: ${host}`);
+    }
+    ips = records.map((r) => r.address);
+  }
+
+  if (ips.length === 0) throw new Error(`无法解析素材主机名: ${host}`);
+  for (const ip of ips) {
+    if (isBlockedIp(ip)) {
+      throw new Error(`目标地址被拒绝（内网/链路本地/保留地址 ${ip}）`);
+    }
+  }
+
+  return parsed;
+}
 
 function extensionForMime(mime: string): "png" | "webp" | "mp4" | "jpg" {
   if (mime.includes("png")) return "png";
@@ -28,7 +137,13 @@ async function assertValidMedia(absPath: string, ext: string): Promise<void> {
 }
 
 /** Persist an expiring provider URL or data URI under the project's uploads directory. */
-export async function persistAssetSource(projectId: string, sourceUrl: string, shotId: number, prefix = "asset"): Promise<string> {
+export async function persistAssetSource(
+  projectId: string,
+  sourceUrl: string,
+  shotId: number,
+  prefix = "asset",
+  options: PersistAssetOptions = {},
+): Promise<string> {
   if (!SAFE_ID.test(projectId)) throw new Error("无效的项目ID");
   if (sourceUrl.startsWith("/api/files/")) {
     const local = resolveUploadFilePath(sourceUrl);
@@ -45,12 +160,38 @@ export async function persistAssetSource(projectId: string, sourceUrl: string, s
     const payload = sourceUrl.slice(comma + 1);
     mime = meta.split(";")[0] || "image/png";
     bytes = /;base64/i.test(meta) ? Buffer.from(payload, "base64") : Buffer.from(decodeURIComponent(payload), "utf8");
-  } else if (/^https?:\/\//.test(sourceUrl)) {
-    const response = await fetch(sourceUrl);
+  } else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(sourceUrl)) {
+    const safeUrl = await assertSafeAssetUrl(sourceUrl, options);
+    const response = await fetch(safeUrl.href, {
+      redirect: "error",
+      signal: AbortSignal.timeout(ASSET_FETCH_TIMEOUT_MS),
+    });
     if (!response.ok) throw new Error(`下载素材失败: ${response.status}`);
     const declared = Number(response.headers.get("content-length"));
-    if (Number.isFinite(declared) && declared > MAX_DOWNLOAD_BYTES) throw new Error(`素材体积 ${declared} 超过上限 ${MAX_DOWNLOAD_BYTES}`);
-    bytes = Buffer.from(await response.arrayBuffer());
+    if (Number.isFinite(declared) && declared > MAX_DOWNLOAD_BYTES) {
+      throw new Error(`素材体积 ${declared} 超过上限 ${MAX_DOWNLOAD_BYTES}`);
+    }
+    if (response.body) {
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > MAX_DOWNLOAD_BYTES) {
+            throw new Error(`素材体积 ${total} 超过上限 ${MAX_DOWNLOAD_BYTES}`);
+          }
+          chunks.push(value);
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+      }
+      bytes = Buffer.concat(chunks);
+    } else {
+      bytes = Buffer.from(await response.arrayBuffer());
+    }
     mime = response.headers.get("content-type") || mime;
   } else {
     throw new Error("不支持的素材来源");
