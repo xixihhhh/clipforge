@@ -24,13 +24,13 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 安装 pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: 配置 Node 22（启用 pnpm 缓存）
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -43,7 +43,7 @@ jobs:
         run: pnpm dist
 
       - name: 上传安装包到 Release（草稿，审核产物后再发布）
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             release/*.dmg
@@ -80,7 +80,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 打包 agent skill（clipforge-skill.zip + clipforge-script-judges.zip）
         run: |
@@ -97,7 +97,7 @@ jobs:
         run: npm pack --ignore-scripts --pack-destination ..
 
       - name: 上传 Skill 与 MCP 安装包到 Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             clipforge-skill.zip

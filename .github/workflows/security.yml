@@ -1,0 +1,127 @@
+# 供应链安全审计流水线：每周定时 + push/PR 到 main 自动执行
+# 1) 轻量化生产依赖高危审计（pnpm audit --prod --audit-level=high，直接基于 pnpm-lock.yaml，免执行 install 脚本）
+# 2) GitHub Actions 工作流安全卫生检查（基于 YAML AST：语法、最小权限、危险 pull_request_target、过期 Node 20 Actions）
+name: Security Audit
+
+on:
+  schedule:
+    # 每周一 UTC 03:17 定时巡检
+    - cron: "17 3 * * 1"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Production Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: 配置 Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: 生产依赖高危/严重漏洞门禁（high/critical）
+        run: pnpm audit --prod --audit-level=high
+
+      - name: 全量依赖安全摘要（仅作日志参考，不阻断）
+        run: pnpm audit --audit-level=moderate || true
+
+  actions-hygiene:
+    name: GitHub Actions Security Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 校验工作流语法与安全基线
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys, yaml
+
+          DEPRECATED_USES = (
+              re.compile(r"^actions/checkout@v[1-4](?:\.|$)"),
+              re.compile(r"^actions/setup-node@v[1-4](?:\.|$)"),
+              re.compile(r"^pnpm/action-setup@v[1-4](?:\.|$)"),
+              re.compile(r"^docker/setup-buildx-action@v[1-3](?:\.|$)"),
+              re.compile(r"^docker/build-push-action@v[1-6](?:\.|$)"),
+              re.compile(r"^docker/login-action@v[1-3](?:\.|$)"),
+              re.compile(r"^docker/metadata-action@v[1-5](?:\.|$)"),
+              re.compile(r"^softprops/action-gh-release@v[1-2](?:\.|$)"),
+          )
+
+          files = sorted(glob.glob(".github/workflows/*.yml") + glob.glob(".github/workflows/*.yaml"))
+          if not files:
+              print("::error::No workflow files found")
+              sys.exit(1)
+
+          errors = []
+          for path in files:
+              with open(path, "r", encoding="utf-8") as fh:
+                  try:
+                      doc = yaml.safe_load(fh)
+                  except Exception as exc:
+                      errors.append(f"{path}: invalid YAML ({exc})")
+                      continue
+
+              if not isinstance(doc, dict):
+                  errors.append(f"{path}: workflow root must be a mapping")
+                  continue
+
+              if doc.get("permissions") == "write-all":
+                  errors.append(f"{path}: top-level permissions write-all is disallowed")
+
+              triggers = doc.get("on") or doc.get(True) or {}
+              has_prt = (
+                  (isinstance(triggers, dict) and "pull_request_target" in triggers)
+                  or (isinstance(triggers, list) and "pull_request_target" in triggers)
+                  or triggers == "pull_request_target"
+              )
+
+              jobs = doc.get("jobs") or {}
+              if not isinstance(jobs, dict):
+                  errors.append(f"{path}: jobs must be a mapping")
+                  continue
+
+              for job_id, job in jobs.items():
+                  if not isinstance(job, dict):
+                      continue
+                  if job.get("permissions") == "write-all":
+                      errors.append(f"{path} ({job_id}): job permissions write-all is disallowed")
+                  for step in job.get("steps") or []:
+                      if not isinstance(step, dict):
+                          continue
+                      uses = str(step.get("uses") or "")
+                      for pat in DEPRECATED_USES:
+                          if pat.match(uses):
+                              errors.append(f"{path} ({job_id}): deprecated Node 20 action `{uses}`")
+                      if has_prt and uses.startswith("actions/checkout@"):
+                          ref = str((step.get("with") or {}).get("ref") or "")
+                          if "pull_request.head" in ref:
+                              errors.append(f"{path} ({job_id}): unsafe pull_request_target checkout of PR head")
+
+              print(f"OK: {path}")
+
+          if errors:
+              for err in errors:
+                  print(f"::error::{err}")
+              sys.exit(1)
+          print(f"All {len(files)} workflow files passed security hygiene checks.")
+          PY
