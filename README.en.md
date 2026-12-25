@@ -5,7 +5,7 @@
 
 <div align="center">
 
-**[English](README.md) | [简体中文](README.zh-CN.md)** · **[Website](https://xixihhhh.github.io/clipforge/en.html)** · **[Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)** · **[Beginner Tutorial](TUTORIAL.en.md)**
+**[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)** · **[Website](https://xixihhhh.github.io/clipforge/en.html)** · **[Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)** · **[Beginner Tutorial](TUTORIAL.en.md)**
 
 <p>
   <img src="https://github.com/xixihhhh/clipforge/actions/workflows/ci.yml/badge.svg" alt="CI" />
@@ -36,9 +36,17 @@ docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:la
 # Open http://localhost:3000 — render your first full video with zero API keys
 ```
 
-**2. Desktop App (macOS `.dmg` · Windows `.exe` · Linux `.AppImage`):**
+**2. Desktop App (Homebrew · Scoop · macOS `.dmg` · Windows `.exe` · Linux `.AppImage`):**
 
-Download pre-built installers with FFmpeg & SQLite bundled from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) — no Node.js required. New to self-hosting? Follow the click-by-click [Beginner Tutorial](TUTORIAL.en.md).
+```bash
+# macOS (Homebrew Cask)
+brew install --cask xixihhhh/tap/clipforge
+
+# Windows (Scoop)
+scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop install clipforge
+```
+
+Or download pre-built installers with FFmpeg & SQLite bundled from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) — no Node.js required. New to self-hosting? Follow the click-by-click [Beginner Tutorial](TUTORIAL.en.md).
 
 **3. Zero-Clone AI Agent MCP (`clipforge-mcp v0.3.1` — 40 tools) & Skills:**
 
@@ -74,7 +82,7 @@ corepack enable && pnpm install && pnpm dev
   <tr>
     <td align="center"><img src="docs/videos/input-coffee.jpg" width="210" alt="Input: cold-brew coffee concentrate product photo"/></td>
     <td align="center"><img src="docs/videos/grid-coffee.jpg" width="210" alt="Auto-generated 3x3 storyboard grid"/></td>
-    <td align="center"><a href="https://xixihhhh.github.io/clipforge/videos/demo-coffee-film.mp4"><img src="docs/videos/poster-coffee-film.jpg" width="210" alt="Click to play: 4-cut full film"/></a><br/><sub>▶️ Click to play (sound on)</sub></td>
+    <td align="center"><a href="https://xixihhhh.github.io/clipforge/videos/demo-coffee-film.mp4"><img src="docs/videos/demo-coffee-preview.gif" width="210" alt="Auto-playing preview: 4-cut full film — click to watch with sound"/></a><br/><sub>▶️ Auto-preview · Click for full MP4 (sound on)</sub></td>
   </tr>
 </table>
 

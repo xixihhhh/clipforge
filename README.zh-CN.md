@@ -5,7 +5,7 @@
 
 <div align="center">
 
-**[English](README.md) | [简体中文](README.zh-CN.md)** · **[中文官网](https://xixihhhh.github.io/clipforge/)** · **[交互视觉画廊](https://xixihhhh.github.io/clipforge/gallery.html)** · **[小白教程](TUTORIAL.md)**
+**[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)** · **[中文官网](https://xixihhhh.github.io/clipforge/)** · **[交互视觉画廊](https://xixihhhh.github.io/clipforge/gallery.html)** · **[小白教程](TUTORIAL.md)**
 
 <p>
   <img src="https://github.com/xixihhhh/clipforge/actions/workflows/ci.yml/badge.svg" alt="CI" />
@@ -36,9 +36,17 @@ docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:la
 # 打开 http://localhost:3000 —— 免任何 Key 就能出第一条完整成片
 ```
 
-**方式 2 — 桌面客户端（macOS `.dmg` · Windows `.exe` · Linux `.AppImage`）：**
+**方式 2 — 桌面客户端（Homebrew · Scoop · macOS `.dmg` · Windows `.exe` · Linux `.AppImage`）：**
 
-前往 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) 下载对应安装包，内置 FFmpeg 与 SQLite，免装 Node.js。非技术用户请直接看逐步图解 [**小白使用教程 TUTORIAL.md**](TUTORIAL.md)。
+```bash
+# macOS (Homebrew Cask)
+brew install --cask xixihhhh/tap/clipforge
+
+# Windows (Scoop)
+scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop install clipforge
+```
+
+或前往 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) 下载对应安装包，内置 FFmpeg 与 SQLite，免装 Node.js。非技术用户请直接看逐步图解 [**小白使用教程 TUTORIAL.md**](TUTORIAL.md)。
 
 **方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.3.1`，40 个工具）与 Skills：**
 
@@ -74,7 +82,7 @@ corepack enable && pnpm install && pnpm dev
   <tr>
     <td align="center"><img src="docs/videos/input-coffee.jpg" width="210" alt="输入：冷萃咖啡液商品图"/></td>
     <td align="center"><img src="docs/videos/grid-coffee.jpg" width="210" alt="自动产出的九宫格分镜"/></td>
-    <td align="center"><a href="https://xixihhhh.github.io/clipforge/videos/demo-coffee-film.mp4"><img src="docs/videos/poster-coffee-film.jpg" width="210" alt="点击播放：4 镜整片"/></a><br/><sub>▶️ 点图播放（开声音）</sub></td>
+    <td align="center"><a href="https://xixihhhh.github.io/clipforge/videos/demo-coffee-film.mp4"><img src="docs/videos/demo-coffee-preview.gif" width="210" alt="自动循环预览：4 镜整片（点击观看高清有声版）"/></a><br/><sub>▶️ 自动预览 · 点击看有声完整版</sub></td>
   </tr>
 </table>
 

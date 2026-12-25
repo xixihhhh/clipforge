@@ -16,7 +16,7 @@ ffmpeg -version && ffmpeg -hide_banner -filters 2>/dev/null | grep " drawtext "
 ```
 
 - **Docker users** do NOT need local Node or FFmpeg — the container bundles both (with `drawtext` + CJK fonts).
-- **Desktop app users** (macOS `.dmg` / Windows `.exe` / Linux `.AppImage` from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)) do NOT need local Node or FFmpeg.
+- **Desktop app users** (Homebrew / Scoop, or macOS `.dmg` / Windows `.exe` / Linux `.AppImage` from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)) do NOT need local Node or FFmpeg.
 - **Linux source builds**: if `ffmpeg-static` lacks `drawtext` (missing `harfbuzz`), install distro FFmpeg (`sudo apt-get install -y ffmpeg`).
 
 ---
@@ -31,7 +31,17 @@ The MCP server (`clipforge-mcp v0.3.1`, 40 tools) is a thin stdio bridge over a 
 docker run -d --name clipforge -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest
 ```
 
-### Option B — Local Source Checkout (pnpm required — never `npm install`)
+### Option B — Desktop App via Package Manager (Homebrew / Scoop, FFmpeg & SQLite bundled)
+
+```bash
+# macOS (Homebrew Cask)
+brew install --cask xixihhhh/tap/clipforge
+
+# Windows (Scoop)
+scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop install clipforge
+```
+
+### Option C — Local Source Checkout (pnpm required — never `npm install`)
 
 ```bash
 git clone https://github.com/xixihhhh/clipforge.git
