@@ -10,14 +10,15 @@ const prevDataDir = process.env.APP_DATA_DIR;
 const dataDir = mkdtempSync(join(tmpdir(), "clipforge-manifest-route-"));
 process.env.APP_DATA_DIR = dataDir;
 
-import { getDb } from "@/lib/db";
+import { closeDbForTests, getDb } from "@/lib/db";
 import { assets, projects, scripts } from "@/lib/db/schema";
 import { GET as exportManifestGet, POST as importManifestPost } from "@/app/api/project/[id]/shot-manifest/route";
 
 afterAll(() => {
+  closeDbForTests();
   if (prevDataDir === undefined) delete process.env.APP_DATA_DIR;
   else process.env.APP_DATA_DIR = prevDataDir;
-  rmSync(dataDir, { recursive: true, force: true });
+  rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 });
 
 describe("GET & POST /api/project/[id]/shot-manifest", () => {
