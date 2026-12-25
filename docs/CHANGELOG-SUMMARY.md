@@ -1,6 +1,14 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.13.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.13.1`)
 
-> Full per-version release notes: [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+> Full per-version release notes: [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+
+## `v0.13.1` — Supply-Chain Security Governance, Asset SSRF Hardening, Canonical `shot-manifest.json` v1.0, Universal Agent Plugins & Community Health
+- **Dependency Security Governance**: removed `shadcn` runtime dependency (inlined `src/app/shadcn-tailwind.css`), upgraded `drizzle-orm` (`^0.45.4`), `@modelcontextprotocol/sdk` (`^1.32.3`), `electron` (`^42.11.18`), `vitest` (`^4.1.12`), `vite` (`^8.4.6`), and added targeted `pnpm.overrides` — cutting Dependabot alerts from **214 → 23** (**0 Critical**; **0 Critical / 0 High** in production runtime dependencies).
+- **Asset Persistence SSRF & Redirect Hardening**: added `assertSafeAssetUrl()` in `src/lib/asset-persistence.ts` (scheme checks, DNS private/loopback/metadata IP blocking, production HTTPS enforcement, `redirect: "error"`, timeout) with deterministic offline unit tests (`asset-persistence.test.ts`).
+- **Canonical Cross-Repo `shot-manifest.json` v1.0**: normalized `tracks[].kind` to `video | audio | subtitle | overlay` (moving audio sub-kinds to `role`) and filtered non-video entries out of `shots[]` on import across ClipForge, HotClip, and Dramake.
+- **Universal Agent Plugin Ecosystem & `install.md`**: standardized plugin/marketplace manifests for Claude Code, OpenAI Codex, Cursor, `agent-plugins.org` 1.0 (`plugin.json`), `skills.sh`, and OpenClaw / ClawHub, added `install.md`, shipped **`clipforge-mcp v0.3.1`**, and verified everything with `plugin-manifests.test.ts`.
+- **100% Community Health & Windows CI**: added `SECURITY.md`, `PRIVACY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` (with the 10-point provider self-check & `docs/CONTRIBUTING-PROVIDERS.md`), `AGENTS.md`, YAML Issue Forms, Dependabot config, and a Windows CI test job (including SQLite handle cleanup on Windows).
+- **Streamlined Docs, WebP Banners & Suite Website**: slimmed READMEs (`71 KB → 17 KB`), moved catalogs to `docs/FEATURES.md` & `docs/CHANGELOG-SUMMARY.md`, added compressed WebP banners, Open AI Video Suite navigation across READMEs and `docs/index.html` / `docs/en.html`, and `docs/llms.txt`.
 
 ## `v0.13.0` — Security Hardening, Next-Gen Local Audio/Lip-Sync, 10 Kinetic Overlays & Craft Flywheel
 - **P0 Security Hardening (`#64`)**: Next.js `16.4.6`, `sharp >= 0.35.6` (`GHSA-2464-fhr4-w9xw` / `CVE-2026-96889`, thanks `@eddbrown`), `/_next/image` disabled, `.svg` uploads blocked, `206` seeking protected (`Cache-Control: no-transform`).

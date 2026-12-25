@@ -1,7 +1,7 @@
 {
   "name": "clipforge",
   "displayName": "ClipForge",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Open-source AI short-video & e-commerce production suite: turn a product photo, URL, topic, or shot-manifest.json v1.0 into finished vertical videos, 10 kinetic overlay cards, offline review.html, N×M A/B variant matrices, and editable Jianying/CapCut drafts — keyless by default.",
   "author": {
     "name": "xixihhhh",
@@ -36,7 +36,7 @@
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
         "clipforge-mcp"
       ]
     }
