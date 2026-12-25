@@ -39,7 +39,7 @@
         },
         {
           "name": "CLIPFORGE_LLM_MODEL",
-          "description": "LLM model id for script generation (optional, e.g. deepseek-ai/deepseek-v3.2)",
+          "description": "LLM model id for script generation (optional, e.g. deepseek-ai/deepseek-v4-pro)",
           "isRequired": false,
           "format": "string",
           "isSecret": false

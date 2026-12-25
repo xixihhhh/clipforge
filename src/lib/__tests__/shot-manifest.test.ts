@@ -83,7 +83,8 @@ describe("shot-manifest v1.0 exporter & round-trip", () => {
     expect(manifest.source_tool).toBe("clipforge");
     expect(manifest.fps).toBe(30);
     expect(manifest.aspect_ratio).toBe("9:16");
-    expect(manifest.tracks.map((t) => t.kind)).toEqual(["video", "voiceover", "bgm", "subtitle"]);
+    expect(manifest.tracks.map((t) => t.kind)).toEqual(["video", "audio", "audio", "subtitle"]);
+    expect(manifest.tracks.map((t) => t.role)).toEqual([undefined, "voiceover", "bgm", undefined]);
     expect(manifest.shots).toHaveLength(3);
 
     expect(manifest.shots[0]).toMatchObject({
@@ -288,6 +289,160 @@ describe("cross-repo import from hotclip & dramake", () => {
     expect(imported.shots[1].type).toBe("demo");
     expect(imported.shots[1].dubLanguage).toBe("zh");
     expect(imported.voiceovers.map((v) => v.speaker)).toEqual(["林晚", "顾总"]);
+    // Legacy track kinds ("voiceover", "bgm") normalize to canonical "audio" with role preserved
+    expect(imported.tracks.map((t) => t.kind)).toEqual(["video", "audio", "audio"]);
+    expect(imported.tracks.map((t) => t.role)).toEqual([undefined, "voiceover", "bgm"]);
+  });
+
+  it("normalizes legacy track_id/type/track_type fields and filters out audio/subtitle entries mixed into shots[]", () => {
+    const legacyDramakeWithMixedTracks = {
+      schema_version: "1.0",
+      source_tool: "dramake",
+      fps: 24,
+      aspect_ratio: "9:16",
+      tracks: [
+        { track_id: "trk-v1", track_type: "video", name: "Main Visuals" },
+        { track_id: "trk-a1", type: "audio", role: "dialogue", name: "Character VO" },
+        { id: "trk-s1", track_type: "subtitle", name: "Captions" },
+        { id: "trk-ov1", type: "overlay", name: "Price Card" },
+      ],
+      shots: [
+        {
+          id: "scene-01",
+          track_id: "trk-v1",
+          media_kind: "video",
+          title: "Opening Hook",
+          source_uri: "https://cdn.example.com/scene-01.mp4",
+          source_in_s: 0,
+          source_out_s: 3.5,
+          timeline_in_s: 0,
+          timeline_out_s: 3.5,
+          speed: 1,
+          transition_in: null,
+          transition_out: "cut",
+          prompt: "dramatic neon alley reveal",
+          hook: "三年后她回来了",
+          score: 95,
+          subtitles: [{ start_s: 0, end_s: 3.5, text: "三年后她回来了", language: "zh" }],
+        },
+        {
+          id: "audio-vo-01",
+          track_id: "trk-a1",
+          media_kind: "audio",
+          title: "Dialogue Audio Stem",
+          source_uri: "https://cdn.example.com/vo-01.wav",
+          source_in_s: 0,
+          source_out_s: 3.5,
+          timeline_in_s: 0,
+          timeline_out_s: 3.5,
+          speed: 1,
+          transition_in: null,
+          transition_out: null,
+          prompt: null,
+          hook: null,
+          score: null,
+          subtitles: [],
+        },
+        {
+          id: "sub-01",
+          track_id: "trk-s1",
+          title: "Subtitle Entry On Non-Video Track",
+          source_uri: "",
+          source_in_s: 0,
+          source_out_s: 3.5,
+          timeline_in_s: 0,
+          timeline_out_s: 3.5,
+          speed: 1,
+          transition_in: null,
+          transition_out: null,
+          prompt: null,
+          hook: null,
+          score: null,
+          subtitles: [],
+        },
+        {
+          id: "ov-01",
+          track_id: "trk-ov1",
+          title: "Overlay Entry On Non-Video Track",
+          source_uri: "",
+          source_in_s: 1,
+          source_out_s: 3,
+          timeline_in_s: 1,
+          timeline_out_s: 3,
+          speed: 1,
+          transition_in: null,
+          transition_out: null,
+          prompt: null,
+          hook: null,
+          score: null,
+          subtitles: [],
+        },
+        {
+          id: "scene-02",
+          track_id: "trk-v1",
+          title: "Payoff Shot",
+          source_uri: "https://cdn.example.com/scene-02.mp4",
+          source_in_s: 0,
+          source_out_s: 4,
+          timeline_in_s: 3.5,
+          timeline_out_s: 7.5,
+          speed: 1,
+          transition_in: "cut",
+          transition_out: null,
+          prompt: "heroine drops contract on boardroom table",
+          hook: null,
+          score: 91,
+          subtitles: [{ start_s: 3.5, end_s: 7.5, text: "从今天起，我说了算。", language: "zh" }],
+        },
+      ],
+    };
+
+    const parsed = parseUnifiedShotManifest(legacyDramakeWithMixedTracks);
+    expect(parsed.tracks).toEqual([
+      { id: "trk-v1", kind: "video", name: "Main Visuals" },
+      { id: "trk-a1", kind: "audio", role: "dialogue", name: "Character VO" },
+      { id: "trk-s1", kind: "subtitle", name: "Captions" },
+      { id: "trk-ov1", kind: "overlay", name: "Price Card" },
+    ]);
+    // Audio, subtitle, and overlay entries must NOT be treated as video shots
+    expect(parsed.shots.map((s) => s.id)).toEqual(["scene-01", "scene-02"]);
+
+    const imported = importManifestToClipForgeShots(legacyDramakeWithMixedTracks);
+    expect(imported.shots).toHaveLength(2);
+    expect(imported.shots.map((s) => s.description)).toEqual(["Opening Hook", "Payoff Shot"]);
+    expect(imported.warnings.filter((w) => w.includes("Filtered non-video"))).toHaveLength(3);
+  });
+
+  it("rejects manifests whose shots[] contain only audio/subtitle entries", () => {
+    expect(() =>
+      parseUnifiedShotManifest({
+        schema_version: "1.0",
+        source_tool: "dramake",
+        fps: 24,
+        aspect_ratio: "9:16",
+        tracks: [{ track_id: "a1", track_type: "audio" }],
+        shots: [
+          {
+            id: "only-audio",
+            track_id: "a1",
+            media_kind: "audio",
+            title: "BGM",
+            source_uri: "https://cdn.example.com/bgm.mp3",
+            source_in_s: 0,
+            source_out_s: 10,
+            timeline_in_s: 0,
+            timeline_out_s: 10,
+            speed: 1,
+            transition_in: null,
+            transition_out: null,
+            prompt: null,
+            hook: null,
+            score: null,
+            subtitles: [],
+          },
+        ],
+      }),
+    ).toThrow(/at least one video shot/i);
   });
 
   it("rejects malformed manifests with descriptive ShotManifestError", () => {

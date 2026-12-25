@@ -76,6 +76,10 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=sha,format=short
 
+      # 评估说明：暂不在此 ubuntu-latest (x64) job 中通过 QEMU 强行交叉构建 linux/arm64：
+      # Dockerfile 构建阶段需源码编译 native 模块 better-sqlite3（node-gyp + g++）并跑完整 next build，
+      # 在 QEMU 模拟下极易耗时超 30m 甚至 OOM 导致发版失败。待迁移至原生 ubuntu-24.04-arm runner
+      # 拆分为多架构矩阵 + manifest 合并后再安全启用 linux/arm64。
       - name: 构建并推送（linux/amd64）
         uses: docker/build-push-action@v6
         with:

@@ -169,7 +169,7 @@ describe("ecommerce-overlays composer integration", () => {
       if (prevFfmpeg === undefined) delete process.env.FFMPEG_PATH;
       else process.env.FFMPEG_PATH = prevFfmpeg;
     }
-  });
+  }, 30_000);
 
   it("executes real FFmpeg kinetic slide-up/pop-in + 3-layer foreground depth matte composition cleanly", async () => {
     const prevDataDir = process.env.APP_DATA_DIR;
@@ -248,5 +248,5 @@ describe("ecommerce-overlays composer integration", () => {
       if (prevFfmpeg === undefined) delete process.env.FFMPEG_PATH;
       else process.env.FFMPEG_PATH = prevFfmpeg;
     }
-  });
+  }, 30_000);
 });

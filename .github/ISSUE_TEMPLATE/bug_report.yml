@@ -1,0 +1,55 @@
+name: Bug Report
+description: Report a bug in ClipForge Web UI, Desktop App, CLI, FFmpeg pipeline, or MCP Server
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For security vulnerabilities, please use [GitHub Security Advisories](https://github.com/xixihhhh/clipforge/security/advisories/new) instead of a public issue.
+  - type: dropdown
+    id: install_mode
+    attributes:
+      label: How are you running ClipForge?
+      options:
+        - Docker (ghcr.io/xixihhhh/clipforge)
+        - Desktop App (macOS .dmg / Windows .exe / Linux .AppImage)
+        - Source checkout (pnpm dev / pnpm start)
+        - MCP Server (clipforge-mcp) / CLI
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ClipForge Version & OS
+      placeholder: "e.g. v0.13.0 on macOS 15 (Apple Silicon), Node 22.x"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Create project with ...
+        2. Click ...
+        3. Observe error ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Error Output (redact API keys!)
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I removed all API keys, tokens, and private URLs from the report.
+          required: true

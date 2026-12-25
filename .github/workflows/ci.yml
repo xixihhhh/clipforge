@@ -63,3 +63,40 @@ jobs:
 
       - name: 生产构建
         run: pnpm build
+
+  # 轻量化 Windows 兼容性检查（typecheck + 不依赖 Linux drawtext 二进制的核心单测）
+  windows-check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: 配置 Node 22（启用 pnpm 缓存）
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript 类型检查
+        run: pnpm exec tsc --noEmit
+
+      - name: 核心纯逻辑 / 安全 / 契约单元测试
+        run: >-
+          pnpm exec vitest run
+          src/lib/__tests__/asset-persistence.test.ts
+          src/lib/__tests__/ssrf-guard.test.ts
+          src/lib/__tests__/shot-manifest.test.ts
+          src/lib/__tests__/shot-manifest-route.test.ts
+          src/lib/__tests__/plugin-manifests.test.ts
+          src/lib/__tests__/video-download.test.ts
+          src/lib/__tests__/storyboard-film.test.ts
+          src/lib/__tests__/video-control-plan.test.ts

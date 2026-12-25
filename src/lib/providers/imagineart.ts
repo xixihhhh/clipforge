@@ -68,6 +68,11 @@ interface ImagineArtUpload {
   id?: string
   upload_url?: string
   status?: string
+  url?: string
+  processed_url?: string
+  file_url?: string
+  asset_url?: string
+  download_url?: string
 }
 
 /** Nearest catalog aspect ratio for a width/height pair, or undefined when no size was requested */
@@ -364,7 +369,7 @@ export class ImagineArtProvider extends BaseProvider {
         typeof generation.error === 'string'
           ? generation.error
           : generation.error?.message ?? generation.message
-      taskStatus.error = detail || 'ImagineArt 生成失败（费用已退回）'
+      taskStatus.error = detail || 'ImagineArt 生成失败'
     }
     if (status === 'completed') {
       const videoUrls = this.outputUrls(generation.videos)
@@ -389,6 +394,8 @@ export class ImagineArtProvider extends BaseProvider {
       case 'completed':
         return 'completed'
       case 'failed':
+      case 'cancelled':
+      case 'canceled':
         return 'failed'
       default:
         return 'processing'
@@ -399,7 +406,7 @@ export class ImagineArtProvider extends BaseProvider {
     if (!Array.isArray(outputs)) return []
     return outputs
       .map((o) => (typeof o === 'string' ? o : o?.url))
-      .filter((u): u is string => typeof u === 'string' && u.length > 0)
+      .filter((u): u is string => typeof u === 'string' && u.startsWith('https://'))
   }
 
   // ==================== uploads ====================
@@ -460,11 +467,16 @@ export class ImagineArtProvider extends BaseProvider {
     if (!upload?.id || !upload.upload_url) {
       throw new ProviderError('ImagineArt 上传创建响应缺少 id/upload_url', 'INVALID_RESPONSE', this.name)
     }
-    // signed storage URL: raw bytes only, never the API key
+    if (!upload.upload_url.startsWith('https://')) {
+      throw new ProviderError('ImagineArt 上传地址不是 https，已拒绝', 'UPLOAD_FAILED', this.name)
+    }
+    // signed storage URL: raw bytes only, never the API key; no redirects, so
+    // the bytes cannot be bounced to a different host than the signed one
     const put = await fetch(upload.upload_url, {
       method: 'PUT',
       headers: { 'Content-Type': contentType },
       body: bytes as BodyInit,
+      redirect: 'error',
       signal: AbortSignal.timeout(120_000),
     })
     if (!put.ok) {
@@ -476,18 +488,24 @@ export class ImagineArtProvider extends BaseProvider {
     for (let attempt = 0; attempt < 30; attempt++) {
       await this.sleep(2000)
       let status: string | undefined
+      let processedUrl: string | undefined
       try {
         const envelope = await this.request<ImagineArtEnvelope<ImagineArtUpload>>(
           `/assets/files/${encodeURIComponent(upload.id)}/status`
         )
         status = envelope?.data?.status
+        // prefer a URL the status endpoint itself returns over reconstructing one
+        const data = envelope?.data
+        processedUrl = [data?.url, data?.processed_url, data?.file_url, data?.asset_url, data?.download_url].find(
+          (u): u is string => typeof u === 'string' && u.startsWith('https://')
+        )
         consecutiveErrors = 0
       } catch (error) {
         consecutiveErrors++
         if (consecutiveErrors >= 5) throw error
         continue
       }
-      if (status === 'finished') return `https://asset.imagine.art/processed/${upload.id}`
+      if (status === 'finished') return processedUrl ?? `https://asset.imagine.art/processed/${upload.id}`
       if (status === 'error') {
         throw new ProviderError('ImagineArt 素材处理失败', 'UPLOAD_FAILED', this.name)
       }
@@ -553,7 +571,13 @@ export class ImagineArtProvider extends BaseProvider {
     if (options.motionStrength != null) unsupported.push('motionStrength')
     if (options.guidanceScale != null) unsupported.push('guidanceScale')
     if (options.openaiSize) unsupported.push('openaiSize')
-    if (options.allowCustomPassthrough) unsupported.push('allowCustomPassthrough')
+    // storyboard-film forwards allowCustomPassthrough for relay aliases; on a
+    // curated ImagineArt model it is a no-op routing flag, not a model param,
+    // so only reject it when the model itself is not one we curate (that case
+    // fails as UNSUPPORTED_MODEL below anyway, with the clearer message)
+    if (options.allowCustomPassthrough && !/^seedance-2\.5(-flash)?(-frames|-references)?$/.test(options.modelId)) {
+      unsupported.push('allowCustomPassthrough')
+    }
     if (options.extra && Object.keys(options.extra).length > 0) unsupported.push('extra')
     if (unsupported.length > 0) {
       throw new ProviderError(

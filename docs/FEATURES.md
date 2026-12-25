@@ -1,0 +1,131 @@
+# ClipForge Full Features, Models & Architecture Reference (`v0.13.0`)
+
+> Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
+> Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
+
+---
+
+## 1. End-to-End Capabilities
+
+### Script, Attention & Compliance
+- **5 deep e-commerce category templates**: beauty & skincare, food & snacks, home & daily, fashion & apparel, digital & 3C.
+- **10 script styles across 4 forms**: drama (mini-drama / plot twist / street interview / storyline), product (unboxing / product POV / comparison), talking-head (persona pitch / pain-point), and scene (scenario). Dialogue styles cast each character with a distinct free voice.
+- **5-judge adversarial panel**: pacing, spoken-not-written voice, freshness, structure, and visual judges tear draft scripts apart with length-preserving, evidence-quoted rewrites before spending a cent (also available standalone as [`skills/script-judges`](../skills/script-judges/SKILL.md)).
+- **16 hook patterns + retention rules**: confession, honest-flaw opener, elimination haul, cost math, comment reply, hype-confirm; product visible in first 3s, mid-video re-hook at 40–60% for >20s scripts, dual CTA placement (~70% + final shot), comment-ops Q&A kit.
+- **Compliance by default**:
+  - Explicit opening badge ("内容由 AI 生成", ≥2s) + implicit file metadata aligned with **GB 45438-2025**.
+  - Pre-publish throttle self-check (✓/⚠/✗ with concrete fixes) + Ad Law banned-term & false-urgency scanner.
+  - Off-site QR diversion guard (refuses `platform=douyin` by default), Douyin AI-review / banned-category / fabricated-test warnings, and live real-vs-AI duration-weighted ratio metering.
+
+### Visuals, Motion & Consistency
+- **Two-mode workspace**: Easy mode (one progress card, zero jargon) ⇄ Director mode (9-stage production console, visual bible, per-shot controls, version tree).
+- **3×3 Storyboard Grid → 15–30s Omnimodal Hero Shot**: lock presenter, outfit, product, and lighting in one grid, then feed keyframes into **Seedance 2.5 / Wan 3.0 / MiniMax H3** for native multi-shot cuts with synchronized verbatim speech.
+- **Adaptive shot conditioning & precision repair**: compiles keyframe, 4-view presenter reference sheet, product photo, and previous tail frame per model capability; fix a single bad second in-place without re-rolling the whole shot.
+- **18 named camera presets** (with Mix overlays), **8 visual looks** (including phone-raw / front-cam selfie / propped-static realism family), and native-feel post-processing (micro-shake, halation, platform-transcode CRF27).
+- **391 commerce templates**, live trending topics (Douyin / Toutiao / Google Trends), forensic **`VIDEO.md` Viral DNA** + brand-safe Depth/Pose control plans, and real-cut **Reference Edit Workstation**.
+
+### Audio, Lip-Sync & Foley
+- **Free keyless Edge TTS** (`zh / en / ja / ko / es / fr / de`) with word-boundary karaoke timestamps, `[pause]` SSML breaks, and 403 version-rotation retry.
+- **5 next-gen local $0 TTS engines + KittenTTS 2 Mini**:
+  - **IndexTTS-2.5** (voice cloning + inline Pinyin/CMU/Kana + timing lock)
+  - **Qwen3-TTS** (natural-language `voiceDesign` + cloning)
+  - **Kokoro-FastAPI** (82M ultra-fast + word timestamps)
+  - **CosyVoice 2 / 3** (dialect & emotion instructions)
+  - **MOSS-TTS-Nano** (100M CPU-only real-time multilingual cloning)
+- **Brand / SKU / Ingredient Pronunciation Dictionary** (`src/lib/pronunciation-dict.ts`).
+- **Voice grounding**: phone-mic EQ + AGC compression + continuous room-tone bed for TTS narration (native model voices stay untouched).
+- **Unified Cloud & Local Digital-Human Lip-Sync** (`POST /api/project/[id]/lipsync` + dubbing re-sync): `photo_to_talking` (30–90s+) and `video_redub_lipsync` via fal.ai / Atlas or local $0 ComfyUI / WanGP (InfiniteTalk, LongCat-Video-Avatar-1.5, MuseTalk, LatentSync, EchoMimicV3).
+- **Opt-in Tactile Product Foley SFX**: `MMAudio` & `HunyuanVideo-Foley` (cloud or local $0).
+
+### Composition, Overlays, QC, Review & Delivery
+- **Shell-free FFmpeg pipeline** (`execFile` + `-filter_complex_script`), H.264 High Profile, faststart, 256k AAC.
+- **10 deterministic kinetic e-commerce overlay cards + 3-layer foreground depth matte**: `price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`, `price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe` ([Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)).
+- **Zero-cost BGM Beat-Synced Auto-Cutting** (`clipforge_beat_sync_plan`), **Cut Continuity & Local Mastering** (EBU R128 loudness + opt-in deflicker), **Post-Compose VLM Visual Critic** ($0 layout auto-reposition vs bounded repair), and **Offline 9:16 Phone-Frame `review.html`**.
+- **N×M Variant Matrix** (`Hook × Voice × Language × CTA × CaptionPreset`) with dry-run preview & hard `budgetCapUsd` cap.
+- **Long-form local Whisper text editing** (up to 2 hours, cancel/resume), [clip workbench](transcript-clips.md), [ASR benchmark](asr-quality.md), [platform framing](platform-framing.md), **Jianying Pro / CapCut Desktop editable drafts**, **OTIO / EDL / CSV** timelines with rhythm markers & WAV audio stems, draft-by-default **Postiz / `social-auto-upload`** bridge, and **`shot-manifest.json` v1.0**.
+
+---
+
+## 2. Supported AI Models (Verified Against Official Docs)
+
+### Video Generation
+
+| Model | Platform | Audio | Modes | Notes |
+|---|---|---|---|---|
+| **Seedance 2.5** ⭐ | Atlas Cloud | Native | T2V / I2V / ref / first-last | Default for **15–30s Hero Shot** (4–30s, ~$0.134/s) |
+| **Wan 3.0** | Atlas Cloud | Native | T2V / I2V / ref | Cost-saver for **Hero Shot** (~$0.04/s, 2–30s, 1080p) |
+| **Wan 3.0 Prime** | Atlas Cloud | Native | T2V / I2V / ref | Higher-fidelity Wan 3.0 tier (~$0.061/s, 2–30s) |
+| **MiniMax H3** ⭐ | Atlas Cloud | Native stereo | T2V / I2V / ref / first-last | Omni-modal 2K, 4–15s, mixed image/video/audio refs (~$0.038/s) |
+| **MiniMax H3 Max** | Atlas Cloud | — | T2V / I2V | Economical per-shot motion (~$0.048/s, 5–15s, up to 768p) |
+| **Local ComfyUI / WanGP / LTX-2.5** | Local GPU | Optional | T2V / I2V / VACE / Lip-Sync | $0 cloud API fees; WanGP GPU-poor mode (6–12 GB VRAM) + 4 workflows in `workflows/comfyui/` |
+| **Custom Video Relay** (`#59`) | Any Relay | Model-dependent | Passthrough | Verified with 1-click `/models` & endpoint-shape probe |
+| **Seedance 2.0 / 2.0 Mini** | Atlas Cloud | Native | T2V / I2V / ref / first-last | Native audio, 4–15s, up to 1440p |
+| **Kling O3 / 3.0 Pro** | Atlas Cloud / fal.ai | Native | T2V / I2V / ref / first-last | Multi-shot narrative + face binding |
+| **Veo 3.1** | Atlas Cloud / fal.ai | Native | T2V / I2V / first-last | Google flagship, 4/6/8s, up to 4K |
+| **Wan 2.7 / Wanxiang 2.6** | Atlas Cloud / Bailian | Native (2.7) | T2V / I2V / ref | Voice-clone refs & product I2V |
+| **Vidu Q3 Pro / Hailuo 2.3 / Luma Ray 2 / Seedance 1.5 Pro** | Atlas / fal.ai / Volcengine / Replicate | — | T2V / I2V / first-last | Transitions & physics motion |
+
+> Default resolution is **720p** (1080p bills ~4.5× the 480p base rate). With Atlas Cloud enabled, ClipForge also **dynamically discovers 200+ video models** live from the catalog.
+
+### Image Generation
+
+| Model | Platform | Notes |
+|---|---|---|
+| **GPT Image 2.6 Flare** | fal.ai | High-craft editorial & product-fidelity keyframes |
+| **GPT Image 2** ⭐ | Atlas Cloud / fal.ai / OpenAI | Natural-language product-fidelity editing (relight/re-background locking the SKU) |
+| **Nano Banana 2** | Atlas Cloud | High-consistency image editing |
+| **FLUX.2 Pro / Recraft V4 Pro** | fal.ai | High-aesthetic generation & design layouts |
+| **Seedream 5.0 Lite** | Volcengine / Atlas Cloud | CJK-optimized subject-locked editing |
+| **Wanxiang / Kolors / Qwen-Image** | Alibaba Bailian / SiliconFlow | Domestic commerce scenes |
+
+### Free Stock & Audio Libraries
+
+| Source | Key-Free | Media | Notes |
+|---|:---:|---|---|
+| **Openverse** | ✅ | Image / Music / SFX | CC-licensed, zero-config |
+| **Wikimedia Commons** | ✅ | Image / **Video** / Audio | Key-free real video B-roll & BGM |
+| **NASA / Internet Archive** | ✅ | Image / Video / Audio | Opt-in public-domain documentary archives |
+| **Local Material Pool** | ✅ | Image / Video | Prioritized first for same-source shot consistency |
+| **Pixabay / Pexels / Coverr** | Free Key | Video / Image | Commercial-use real B-roll |
+| **Jamendo / Freesound** | Free Key | BGM / SFX | Filtered to commercial CC0 / CC-BY only |
+
+---
+
+## 3. CLI Quick Reference
+
+```bash
+node bin/clipforge.mjs trends                                            # Trending topics (--geo US / JP / GB)
+node bin/clipforge.mjs create --topic "Pour-over coffee" --quality hd --bgm --bgm-volume 24
+node bin/clipforge.mjs product --url "https://..." --compose --bgm       # Product URL -> finished video
+node bin/clipforge.mjs import --project <id> --file my-script.txt        # Bring your own script
+node bin/clipforge.mjs dub --project <id> --lang fr                      # Dub to en/ja/ko/es/zh/fr/de
+node bin/clipforge.mjs shot-manifest --project <id> --out shot-manifest.json
+node bin/clipforge.mjs shot-manifest --project <id> --import shot-manifest.json
+node bin/clipforge.mjs review --project <id> --platform douyin           # Offline phone-frame review.html
+node bin/clipforge.mjs qc --project <id>                                 # Automated video QC
+node bin/clipforge.mjs gate --project <id> --strict                      # CI-ready release gate (exit 2 on block)
+node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.json --format otio --out edit.otio
+```
+
+---
+
+## 4. Tech Stack & Repository Layout
+
+- **Frontend**: Next.js 16 + React 19 + TypeScript 5 (strict) + Tailwind CSS 4 + Zustand
+- **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
+- **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.3.0` (40 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+
+```text
+clipforge/
+├── src/app/                 # Pages (Studio / Products / Batch / Settings / Project) & API routes
+├── src/lib/providers/       # 7 cloud providers + custom relay probe + local WanGP/ComfyUI + stock engine
+├── src/lib/script-engine/   # 5-judge panel + 16 hooks + multilingual dubbing + platform SEO
+├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
+├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
+├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
+├── mcp/                     # clipforge-mcp v0.3.0 zero-clone stdio MCP server (40 tools)
+├── skills/                  # clipforge-video + script-judges agent skills
+├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
+└── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt
+```

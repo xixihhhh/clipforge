@@ -9,13 +9,14 @@
   },
   "files": [
     "clipforge-mcp.mjs",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "keywords": [
     "mcp",
@@ -42,6 +43,6 @@
   },
   "homepage": "https://github.com/xixihhhh/clipforge/tree/main/mcp",
   "bugs": "https://github.com/xixihhhh/clipforge/issues",
-  "license": "AGPL-3.0",
+  "license": "AGPL-3.0-only",
   "author": "xixihhhh"
 }

@@ -10,6 +10,7 @@ export let dbInitError: string | null = null;
 export let dbMigrationError: string | null = null;
 type AppDb = ReturnType<typeof drizzle<typeof schema>>;
 let realDb: AppDb | null = null;
+let rawSqlite: Database.Database | null = null;
 
 function connect(): AppDb {
   if (realDb) return realDb;
@@ -25,9 +26,11 @@ function connect(): AppDb {
     sqlite = new BetterSqlite3(path.join(getDataDir(), "sqlite.db"), { timeout: 5000 });
     migrating = true;
     initializeSqlite(sqlite, getMigrationsDir());
+    rawSqlite = sqlite;
     realDb = drizzle(sqlite, { schema });
   } catch (error) {
     sqlite?.close(); // Failed initialization must not leave a lock-holding connection behind.
+    rawSqlite = null;
     const message = error instanceof Error ? `${error.message}${(error as NodeJS.ErrnoException).code ? `（${(error as NodeJS.ErrnoException).code}）` : ""}` : String(error);
     if (migrating) dbMigrationError = message;
     else dbInitError = message;
@@ -56,4 +59,13 @@ export const db = new Proxy({} as AppDb, {
 
 export function getDb() {
   return db;
+}
+
+export function closeDbForTests() {
+  try {
+    rawSqlite?.close();
+  } finally {
+    rawSqlite = null;
+    realDb = null;
+  }
 }

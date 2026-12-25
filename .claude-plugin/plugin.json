@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "clipforge",
+  "version": "0.13.0",
+  "description": "AI short-video & e-commerce production suite: turn a topic, product link/photo, or shot-manifest.json v1.0 into finished vertical videos, 10 kinetic overlay cards (+ 3-layer depth matte), 5 local TTS engines + digital-human lip-sync, offline phone-frame review.html, N×M A/B variant matrices, and editable Jianying/CapCut drafts — keyless by default.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://github.com/xixihhhh/clipforge",
+  "repository": "https://github.com/xixihhhh/clipforge",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "video",
+    "ai-video",
+    "short-video",
+    "tiktok",
+    "douyin",
+    "ecommerce",
+    "variant-matrix",
+    "lipsync",
+    "comfyui",
+    "jianying",
+    "capcut",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/clipforge-video",
+    "./skills/script-judges"
+  ],
+  "mcpServers": {
+    "clipforge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+        "clipforge-mcp"
+      ]
+    }
+  }
+}

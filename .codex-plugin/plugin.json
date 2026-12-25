@@ -1,0 +1,60 @@
+{
+  "name": "clipforge",
+  "version": "0.13.0",
+  "description": "Open-source AI short-video & e-commerce production suite: keyless script-to-video pipeline, 10 kinetic overlay cards, 5 local TTS engines, digital-human lip-sync, WanGP/ComfyUI workflows, offline review.html, N×M variant matrices, shot-manifest.json v1.0, and Jianying/CapCut draft export.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://xixihhhh.github.io/clipforge/en.html",
+  "repository": "https://github.com/xixihhhh/clipforge",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "video",
+    "ai-video",
+    "short-video",
+    "ecommerce",
+    "tiktok-shop",
+    "douyin",
+    "variant-matrix",
+    "lipsync",
+    "comfyui",
+    "jianying",
+    "capcut",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp"
+  ],
+  "skills": "./skills",
+  "mcpServers": {
+    "clipforge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+        "clipforge-mcp"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "ClipForge",
+    "shortDescription": "Keyless AI short-video & e-commerce studio (40 MCP tools + 2 skills).",
+    "longDescription": "Turn one product photo, product URL, topic, or shot-manifest.json v1.0 into finished vertical videos, 10 kinetic code-rendered overlay cards, offline review.html decks, N×M A/B variants, and editable Jianying/CapCut drafts.",
+    "developerName": "xixihhhh",
+    "category": "Media",
+    "capabilities": [
+      "Video Production",
+      "E-Commerce Ads",
+      "Script Review",
+      "MCP Automation"
+    ],
+    "websiteURL": "https://xixihhhh.github.io/clipforge/en.html",
+    "defaultPrompt": [
+      "Generate a 9:16 shopping video from this product link and run the publish gate.",
+      "Review my short-video script with the four-judge panel and rewrite weak lines.",
+      "Import a HotClip shot-manifest.json v1.0 into ClipForge and add a price-drop overlay."
+    ],
+    "brandColor": "#8B5CF6"
+  }
+}

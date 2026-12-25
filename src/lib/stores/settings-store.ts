@@ -312,7 +312,8 @@ export const useSettingsStore = create<SettingsState>()(
       // v4：补充面向创作目标的生产方案；旧设置迁移到兼顾质量与成本的 balanced。
       // v5：Atlas 一键接入曾把「素材网关」/api/v1 写进 LLM 地址，导致写脚本必 404（issue #24），
       // 迁到 OpenAI 兼容的聊天网关 /v1。
-      version: 5,
+      // v6：新增 ImagineArt 平台（默认关闭）；旧设置补齐该平台条目（见 migrateSettings）。
+      version: 6,
       migrate: (persisted) => migrateSettings(persisted as SettingsState),
     }
   )

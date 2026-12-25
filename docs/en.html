@@ -37,7 +37,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Is ClipForge free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open source (AGPL-3.0), no watermark, unlimited videos. Free stock assets + free Microsoft Edge TTS voiceover + free BGM + local FFmpeg compositing — a full video with zero AI keys. Bring your own key for premium visuals (30+ models: GPT Image 2, Seedance 2.0, Kling 3.0…)." } },
+    { "@type": "Question", "name": "Is ClipForge free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open source (AGPL-3.0), no watermark, unlimited videos. Free stock assets + free Microsoft Edge TTS & 5 next-gen local TTS engines + free BGM + local FFmpeg compositing — a full video with zero AI keys. Bring your own key for 35+ curated and 200+ live-discovered models (GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / Wan 3.0 / MiniMax H3 / Kling O3…) or run local WanGP / ComfyUI at $0 cloud cost." } },
     { "@type": "Question", "name": "Will it distort my product photo?", "acceptedAnswer": { "@type": "Answer", "text": "No — this is ClipForge's core guarantee: image-to-image locks the original product, so backgrounds and lighting change but the product itself never does. What buyers see is what they get." } },
     { "@type": "Question", "name": "Will the video look like an AI slideshow?", "acceptedAnswer": { "@type": "Answer", "text": "No. With a video model configured, every shot becomes a real moving clip via image-to-video: a motion-prompt engine keeps the product locked, keyframe chaining generates transitions inside the clip so cuts are seamless, camera intensity is adjustable, and any single shot can be re-run without touching the rest." } },
     { "@type": "Question", "name": "How is it different from traditional OSS stitchers, commercial SaaS, or manual editors?", "acceptedAnswer": { "@type": "Answer", "text": "Traditional open-source tools mostly stitch keyword-matched stock stills where your product never appears; commercial SaaS charges per video, uploads assets to the cloud and watermarks free tiers; manual editors require shot-by-shot work. ClipForge is free and open source with no watermark, photo-faithful products, real moving shots, mini-drama multi-voice dialogue, and compliance built in — all local." } },
@@ -53,11 +53,24 @@
 <body>
 <div class="container">
 
+<div class="suite-bar" aria-label="Open AI Video Suite navigation">
+  <b>Open AI Video Suite</b>
+  <span class="sep">·</span>
+  <a href="https://xixihhhh.github.io/">Hub</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/hotclip">HotClip (Clipper)</a>
+  <span class="sep">·</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (Drama Director)</a>
+  <span class="sep">·</span>
+  <span class="cur">ClipForge (Commerce Factory)</span>
+</div>
+
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>FORGE</em></span>
+  <span class="name">ClipForge<em>v0.13.0</em></span>
   <span class="spacer"></span>
   <a class="plain" href="#features">Features</a>
+  <a class="plain" href="gallery.html">Gallery</a>
   <a class="plain" href="#compare">Compare</a>
   <a class="plain" href="guide.en.html">Guide</a>
   <a class="plain" href="#faq">FAQ</a>
@@ -67,7 +80,7 @@
 </nav>
 
 <header class="hero">
-  <p class="kicker">Open source · No watermark · Full videos with zero AI keys</p>
+  <p class="kicker">v0.13.0 · Open source · No watermark · 0-Key videos · 10 kinetic overlays + 40 MCP tools</p>
   <h1>
     <span class="line"><span>One product photo,</span></span>
     <span class="line"><span><span class="hl">videos that sell</span></span></span>
@@ -235,15 +248,25 @@
       <h3>What to post today · daily machine</h3>
       <p>Live trend picks filterable by category — tap one to render, or remix a viral straight from a trend; a persona picker plus a cron recipe makes a hands-free daily machine; <b>391 ad templates</b> recommended per product, AI-customizable and shareable.</p>
     </div>
+    <div class="b-card">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h6M7 13h10M15 20l2-2 2 2"/></svg></div>
+      <h3>10 kinetic overlay cards + offline review.html</h3>
+      <p>Deterministic SVG→PNG e-commerce cards with 3-layer foreground depth matte (zero AI text hallucination) — preview live in the <a href="gallery.html">Interactive Visual Gallery</a>; export offline 9:16 phone-frame <b>review.html</b>, editable Jianying/CapCut drafts, and <b>shot-manifest.json v1.0</b>.</p>
+    </div>
+    <div class="b-card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v6a3 3 0 11-6 0V6a3 3 0 013-3z"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg></div>
+      <h3>5 local TTS · digital-human lip-sync · WanGP</h3>
+      <p>Zero-API-cost adapters for <b>IndexTTS-2.5, Qwen3-TTS, Kokoro, CosyVoice &amp; MOSS-TTS-Nano</b> + SKU pronunciation dict; unified cloud/local <b>30–90s+ lip-sync</b>, <b>WanGP (6–12 GB VRAM)</b> &amp; 4 bundled ComfyUI commerce workflows.</p>
+    </div>
   </div>
 </section>
 
 <section id="facts" class="reveal">
   <div class="stats stagger">
     <div class="stat"><b>391</b><span>ad templates · product-aware picks</span></div>
-    <div class="stat"><b>30+</b><span>models · 7 platforms, one interface</span></div>
-    <div class="stat"><b>0 Key</b><span>full video on the free path</span></div>
-    <div class="stat"><b>1184</b><span>unit tests · green CI releases</span></div>
+    <div class="stat"><b>35+ / 200+</b><span>curated &amp; live models · cloud + local</span></div>
+    <div class="stat"><b>40 Tools</b><span>clipforge-mcp v0.3.0 · 0-key start</span></div>
+    <div class="stat"><b>1500+</b><span>unit tests · green CI releases</span></div>
   </div>
 </section>
 
@@ -294,15 +317,15 @@
       </tbody>
     </table>
   </div>
-  <p class="tbl-note">Based on public materials as of 2026-07; features evolve. ClipForge is unaffiliated with all products above — for evaluation only.</p>
+  <p class="tbl-note">Based on public materials as of 2026-12; features evolve. ClipForge is unaffiliated with all products above — for evaluation only.</p>
 </section>
 
 <section id="faq" class="reveal">
   <div class="sec-head"><span class="no">05</span><span class="tag">FAQ</span><h2>Frequently asked</h2></div>
   <div class="faq-list">
-    <details open><summary>Is ClipForge free?</summary><p>Yes. Open source (AGPL-3.0), no watermark, unlimited videos. Free stock assets + free Microsoft Edge TTS voiceover + free BGM + local FFmpeg compositing — a full video with zero AI keys. Bring your own key for premium visuals (30+ models: GPT Image 2, Seedance 2.0, Kling 3.0…).</p></details>
+    <details open><summary>Is ClipForge free?</summary><p>Yes. Open source (AGPL-3.0), no watermark, unlimited videos. Free stock assets + free Microsoft Edge TTS &amp; 5 next-gen local TTS engines + free BGM + local FFmpeg compositing — a full video with zero AI keys. Bring your own key for premium visuals (<b>35+ curated &amp; 200+ live models</b>: GPT Image 2, GPT Image 2.6 Flare, Seedance 2.5, Wan 3.0, MiniMax H3, Kling O3…) or run local WanGP / ComfyUI at $0 cloud cost.</p></details>
     <details><summary>Will it distort my product photo?</summary><p>No — this is the core guarantee: image-to-image locks the original product, so backgrounds and lighting change but the product itself never does. What buyers see is what they get.</p></details>
-    <details><summary>Will the video look like an AI slideshow?</summary><p>No. With a video model configured, every shot becomes a real moving clip via image-to-video: a motion-prompt engine keeps the product locked, keyframe chaining generates transitions inside the clip so cuts are seamless, camera intensity is adjustable, and any single shot can be re-run without touching the rest. The demos at the top of this page are raw Seedance 2.0 output.</p></details>
+    <details><summary>Will the video look like an AI slideshow?</summary><p>No. With a video model configured, every shot becomes a real moving clip via image-to-video: a motion-prompt engine keeps the product locked, keyframe chaining generates transitions inside the clip so cuts are seamless, camera intensity is adjustable, and any single shot can be re-run without touching the rest. The demos at the top of this page are raw Seedance 2.5 output.</p></details>
     <details><summary>How is it different from traditional OSS stitchers, commercial SaaS, or manual editors?</summary><p>Traditional open-source tools mostly stitch keyword-matched stock stills where your product never appears; commercial SaaS charges per video, uploads assets to the cloud and watermarks free tiers; manual editors require shot-by-shot work. ClipForge is free and open source with no watermark, photo-faithful products, real moving shots, mini-drama multi-voice dialogue, and compliance built in — all local. See the comparison table above.</p></details>
     <details><summary>Do I need to appear on camera?</summary><p>No. Videos are composed from your product photo, AI visuals, free voiceover and captions — fully faceless. One person can ship dozens of videos a day.</p></details>
     <details><summary>Which platforms does it export for?</summary><p>TikTok Shop / Reels / Shorts 9:16, Xiaohongshu 3:4, Douyin, Kuaishou and WeChat Channels — one-click format switching, plus auto-generated hashtags, cover copy and engagement prompts.</p></details>
@@ -322,7 +345,8 @@
 </div>
 
 <footer>
-  <p>ClipForge · Open source AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">Download</a> · <a href="guide.en.html">User Guide</a> · <a href="index.html">中文</a></p>
+  <p><b>Open AI Video Suite</b>: <a href="https://xixihhhh.github.io/">Hub</a> · <a href="https://github.com/xixihhhh/hotclip">HotClip (Clipper)</a> · <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (Drama Director)</a> · <b>ClipForge (Commerce Factory)</b></p>
+  <p style="margin-top:8px">ClipForge v0.13.0 · Open source AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">Download</a> · <a href="gallery.html">Gallery</a> · <a href="guide.en.html">User Guide</a> · <a href="llms.txt">llms.txt</a> · <a href="index.html">中文</a></p>
   <p style="margin-top:8px">Follow each platform's advertising and AI-labeling rules; you are responsible for what you publish.</p>
 </footer>
 

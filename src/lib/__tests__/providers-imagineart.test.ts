@@ -238,6 +238,91 @@ describe("ImagineArtProvider", () => {
     await expect(malformed.p.getTaskStatus("gen-9")).rejects.toThrow(ProviderError);
   });
 
+  it("accepts allowCustomPassthrough on curated models (storyboard-film routing flag)", async () => {
+    const { p, calls } = mockProvider();
+    const r = await p.submitVideoTask({
+      modelId: "seedance-2.5",
+      mode: "video-to-video",
+      prompt: "grid film",
+      referenceImageUrls: ["https://example.com/cell1.png"],
+      allowCustomPassthrough: true,
+    });
+    expect(r.modelId).toBe("seedance-2.5-references");
+    expect(submitBody(calls, "/video/generate")?.model).toBe("seedance-2.5-references");
+  });
+
+  it("rejects a non-https signed upload URL and never follows upload redirects", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const bad = mockProvider({
+      "/assets/files/uploads": { status: "success", data: { id: "asset-1", upload_url: "http://storage.example.com/signed" } },
+    });
+    await expect(
+      bad.p.generateImage({
+        modelId: "imagineart-2.0",
+        mode: "image-to-image",
+        prompt: "x",
+        referenceImageUrl: `data:image/png;base64,${Buffer.from("png").toString("base64")}`,
+      })
+    ).rejects.toThrow(/https/);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const good = mockProvider();
+    await good.p.generateImage({
+      modelId: "imagineart-2.0",
+      mode: "image-to-image",
+      prompt: "x",
+      referenceImageUrl: `data:image/png;base64,${Buffer.from("png").toString("base64")}`,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://storage.example.com/signed",
+      expect.objectContaining({ method: "PUT", redirect: "error" })
+    );
+  });
+
+  it("prefers a URL returned by the upload status endpoint", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 200 })));
+    const { p, calls } = mockProvider({
+      "/assets/files/asset-1/status": {
+        status: "success",
+        data: { id: "asset-1", status: "finished", url: "https://asset.example.com/from-status.png" },
+      },
+    });
+    await p.generateImage({
+      modelId: "imagineart-2.0",
+      mode: "image-to-image",
+      prompt: "x",
+      referenceImageUrl: `data:image/png;base64,${Buffer.from("png").toString("base64")}`,
+    });
+    expect(submitBody(calls, "/image/generate")?.input.image_urls).toEqual([
+      "https://asset.example.com/from-status.png",
+    ]);
+  });
+
+  it("filters non-https output URLs and maps cancelled/canceled to failed without a refund promise", async () => {
+    const done = mockProvider({
+      "/generations/gen-2/status": {
+        status: "success",
+        data: {
+          id: "gen-2",
+          status: "completed",
+          videos: [{ url: "http://cdn.example.com/v.mp4" }, { url: "https://cdn.example.com/v.mp4" }],
+        },
+      },
+    });
+    const r = await done.p.getTaskStatus("gen-2");
+    expect(r.result && "videoUrls" in r.result ? r.result.videoUrls : []).toEqual(["https://cdn.example.com/v.mp4"]);
+
+    for (const status of ["cancelled", "canceled"]) {
+      const m = mockProvider({
+        "/generations/gen-3/status": { status: "success", data: { id: "gen-3", status } },
+      });
+      const s = await m.p.getTaskStatus("gen-3");
+      expect(s.status).toBe("failed");
+      expect(s.error).not.toContain("费用已退回");
+    }
+  });
+
   it("lists the curated image/video models", async () => {
     const { p } = mockProvider();
     expect((await p.listModels("image")).map((m) => m.id)).toEqual([

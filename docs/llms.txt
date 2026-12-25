@@ -1,0 +1,32 @@
+# ClipForge
+
+> Open-source, keyless-by-default AI short-video & e-commerce production suite (AGPL-3.0). Turn one product photo, product URL, topic, or cross-repo `shot-manifest.json` v1.0 into selling vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variant matrices, and editable Jianying/CapCut drafts.
+
+Part of the **Open AI Video Suite**:
+- Suite Hub: https://xixihhhh.github.io/
+- HotClip (Long-video clipper): https://github.com/xixihhhh/hotclip
+- Dramake (AI short-drama director skill): https://github.com/xixihhhh/ai-short-drama-skill
+- ClipForge (Commerce video factory): https://github.com/xixihhhh/clipforge
+
+## For AI Agents
+- Agent Installation & MCP Wiring Guide: https://github.com/xixihhhh/clipforge/blob/main/install.md
+- Zero-Clone MCP Server (`clipforge-mcp v0.3.0`, 40 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`
+- Agent Skills (`clipforge-video`, `script-judges`): `npx skills add xixihhhh/clipforge`
+- Universal Plugin Manifest: https://github.com/xixihhhh/clipforge/blob/main/plugin.json
+- MCP Documentation: https://github.com/xixihhhh/clipforge/blob/main/mcp/README.md
+
+## Documentation & Website
+- Website (Chinese): https://xixihhhh.github.io/clipforge/
+- Website (English): https://xixihhhh.github.io/clipforge/en.html
+- Interactive Visual Gallery (10 kinetic overlays, 3-layer depth matte, 5-platform safe zones): https://xixihhhh.github.io/clipforge/gallery.html
+- User Guide (EN): https://xixihhhh.github.io/clipforge/guide.en.html
+- User Guide (ZH): https://xixihhhh.github.io/clipforge/guide.html
+- Full Features & Model Matrix: https://github.com/xixihhhh/clipforge/blob/main/docs/FEATURES.md
+- Changelog Summary: https://github.com/xixihhhh/clipforge/blob/main/docs/CHANGELOG-SUMMARY.md
+- v0.13.0 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.13.0.md
+
+## Contracts, Privacy & Security
+- Cross-Repo `shot-manifest.json` v1.0: https://github.com/xixihhhh/clipforge/blob/main/src/lib/shot-manifest.ts
+- Privacy & Local-First Network Boundaries (`What runs where`): https://github.com/xixihhhh/clipforge/blob/main/PRIVACY.md
+- Security Policy: https://github.com/xixihhhh/clipforge/blob/main/SECURITY.md
+- Contributing & 10-Point Provider Checklist: https://github.com/xixihhhh/clipforge/blob/main/CONTRIBUTING.md

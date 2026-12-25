@@ -1,0 +1,38 @@
+name: AI Agent Structured Report
+description: Structured issue report filed by Claude Code, Codex, Cursor, OpenClaw, or another automated agent
+labels: ["agent-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please follow the schema in [`.github/AGENT_ISSUE.md`](https://github.com/xixihhhh/clipforge/blob/main/.github/AGENT_ISSUE.md). Never include secrets or API keys.
+  - type: textarea
+    id: agent_yaml
+    attributes:
+      label: Agent Context & Repro YAML
+      render: yaml
+      value: |
+        agent:
+          client: ""
+          clipforge_version: "0.13.0"
+          clipforge_mcp_version: "0.3.0"
+          install_mode: "docker | source-pnpm | mcp-tarball"
+          os: ""
+          node_version: ""
+        repro:
+          surface: "mcp | cli | api | shot-manifest"
+          command_or_endpoint: ""
+          expected: ""
+          actual: ""
+        safety_check:
+          paid_api_called: false
+          secrets_redacted: true
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: Exact Tool Output / Stack Trace
+      render: text
+    validations:
+      required: true

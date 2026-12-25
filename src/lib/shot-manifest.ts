@@ -14,12 +14,13 @@ export const SHOT_MANIFEST_SCHEMA_VERSION = "1.0" as const;
 
 export type ShotManifestSourceTool = "clipforge" | "hotclip" | "dramake";
 
-export type ShotManifestTrackKind = "video" | "audio" | "voiceover" | "bgm" | "subtitle" | "overlay";
+export type ShotManifestTrackKind = "video" | "audio" | "subtitle" | "overlay";
 
 export interface ShotManifestTrack {
   id: string;
   kind: ShotManifestTrackKind;
   name?: string;
+  role?: string;
   uri?: string;
   volume?: number;
   muted?: boolean;
@@ -115,14 +116,60 @@ export class ShotManifestError extends Error {
 }
 
 const VALID_SOURCE_TOOLS = new Set<ShotManifestSourceTool>(["clipforge", "hotclip", "dramake"]);
-const VALID_TRACK_KINDS = new Set<ShotManifestTrackKind>([
+const CANONICAL_TRACK_KINDS = new Set<ShotManifestTrackKind>([
   "video",
   "audio",
-  "voiceover",
-  "bgm",
   "subtitle",
   "overlay",
 ]);
+const AUDIO_TRACK_ALIASES = new Set(["audio", "voiceover", "bgm", "music", "sfx", "foley", "dialogue", "narration"]);
+const SUBTITLE_TRACK_ALIASES = new Set(["subtitle", "subtitles", "caption", "captions", "text"]);
+const OVERLAY_TRACK_ALIASES = new Set(["overlay", "overlays", "graphics", "sticker"]);
+const NON_VIDEO_MEDIA_KINDS = new Set([
+  ...AUDIO_TRACK_ALIASES,
+  ...SUBTITLE_TRACK_ALIASES,
+  ...OVERLAY_TRACK_ALIASES,
+]);
+
+function normalizeTrackKind(raw: unknown, fieldPath: string): { kind: ShotManifestTrackKind; inferredRole?: string } {
+  if (raw === undefined || raw === null || raw === "") {
+    return { kind: "video" };
+  }
+  if (typeof raw !== "string") {
+    throw new ShotManifestError(`${fieldPath} must be a string`);
+  }
+  const lowered = raw.trim().toLowerCase();
+  if (lowered === "video" || lowered === "visual") return { kind: "video" };
+  if (lowered === "audio") return { kind: "audio" };
+  if (AUDIO_TRACK_ALIASES.has(lowered)) return { kind: "audio", inferredRole: lowered };
+  if (SUBTITLE_TRACK_ALIASES.has(lowered)) return { kind: "subtitle" };
+  if (OVERLAY_TRACK_ALIASES.has(lowered)) return { kind: "overlay" };
+  if (CANONICAL_TRACK_KINDS.has(lowered as ShotManifestTrackKind)) {
+    return { kind: lowered as ShotManifestTrackKind };
+  }
+  throw new ShotManifestError(`${fieldPath} "${raw}" is not supported`);
+}
+
+function getNonVideoFilterReason(
+  rawShot: Record<string, unknown>,
+  trackKindById: Map<string, ShotManifestTrackKind>,
+): string | null {
+  const rawMediaKind = rawShot.media_kind ?? rawShot.mediaKind ?? rawShot.media_type ?? rawShot.kind;
+  if (typeof rawMediaKind === "string") {
+    const mk = rawMediaKind.trim().toLowerCase();
+    if (NON_VIDEO_MEDIA_KINDS.has(mk)) {
+      return `media_kind=${mk}`;
+    }
+  }
+  const rawTrackRef = rawShot.track_id ?? rawShot.trackId ?? rawShot.track;
+  if (typeof rawTrackRef === "string" && rawTrackRef.trim()) {
+    const trackKind = trackKindById.get(rawTrackRef.trim());
+    if (trackKind && trackKind !== "video") {
+      return `track "${rawTrackRef.trim()}" (${trackKind})`;
+    }
+  }
+  return null;
+}
 
 function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
@@ -271,17 +318,36 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
 
   const tracks: ShotManifestTrack[] = [{ id: "v1", kind: "video", name: "Main Video" }];
   if (input.voiceoverTrackUri) {
-    tracks.push({ id: "a1-vo", kind: "voiceover", name: "Voiceover", uri: input.voiceoverTrackUri, volume: 1 });
+    tracks.push({
+      id: "a1-vo",
+      kind: "audio",
+      role: "voiceover",
+      name: "Voiceover",
+      uri: input.voiceoverTrackUri,
+      volume: 1,
+    });
   }
   if (input.bgmTrackUri) {
-    tracks.push({ id: "a2-bgm", kind: "bgm", name: "BGM", uri: input.bgmTrackUri, volume: 0.25 });
+    tracks.push({
+      id: "a2-bgm",
+      kind: "audio",
+      role: "bgm",
+      name: "BGM",
+      uri: input.bgmTrackUri,
+      volume: 0.25,
+    });
   }
   if (manifestShots.some((s) => s.subtitles.length > 0)) {
     tracks.push({ id: "t1-sub", kind: "subtitle", name: "Subtitles" });
   }
   if (Array.isArray(input.extraTracks)) {
-    for (const track of input.extraTracks) {
-      tracks.push({ ...track });
+    for (const [idx, track] of input.extraTracks.entries()) {
+      const { kind, inferredRole } = normalizeTrackKind(track.kind, `extraTracks[${idx}].kind`);
+      tracks.push({
+        ...track,
+        kind,
+        ...(track.role ? { role: track.role } : inferredRole ? { role: inferredRole } : {}),
+      });
     }
   }
 
@@ -316,14 +382,16 @@ function parseTracks(rawTracks: unknown): ShotManifestTrack[] {
       if (!isRecord(entry)) {
         throw new ShotManifestError(`tracks[${idx}] must be an object`);
       }
-      const kind = typeof entry.kind === "string" ? (entry.kind.trim().toLowerCase() as ShotManifestTrackKind) : "video";
-      if (!VALID_TRACK_KINDS.has(kind)) {
-        throw new ShotManifestError(`tracks[${idx}].kind "${String(entry.kind)}" is not supported`);
-      }
+      const rawKind = entry.kind ?? entry.type ?? entry.track_type;
+      const { kind, inferredRole } = normalizeTrackKind(rawKind, `tracks[${idx}].kind`);
+      const rawId = entry.id ?? entry.track_id;
+      const id = typeof rawId === "string" && rawId.trim() ? rawId.trim() : `track-${idx + 1}`;
+      const role = typeof entry.role === "string" && entry.role.trim() ? entry.role.trim() : inferredRole;
       return {
-        id: typeof entry.id === "string" && entry.id.trim() ? entry.id.trim() : `track-${idx + 1}`,
+        id,
         kind,
         ...(typeof entry.name === "string" ? { name: entry.name } : {}),
+        ...(role ? { role } : {}),
         ...(typeof entry.uri === "string" ? { uri: entry.uri } : {}),
         ...(typeof entry.volume === "number" && Number.isFinite(entry.volume) ? { volume: entry.volume } : {}),
         ...(typeof entry.muted === "boolean" ? { muted: entry.muted } : {}),
@@ -336,24 +404,42 @@ function parseTracks(rawTracks: unknown): ShotManifestTrack[] {
   if (isRecord(rawTracks)) {
     const out: ShotManifestTrack[] = [];
     for (const [key, val] of Object.entries(rawTracks)) {
-      const normalizedKey = key.toLowerCase();
-      const kind: ShotManifestTrackKind = VALID_TRACK_KINDS.has(normalizedKey as ShotManifestTrackKind)
-        ? (normalizedKey as ShotManifestTrackKind)
-        : normalizedKey === "subtitles"
-          ? "subtitle"
-          : "video";
       if (isRecord(val)) {
+        const rawKind = val.kind ?? val.type ?? val.track_type ?? key;
+        let kind: ShotManifestTrackKind = "video";
+        let inferredRole: string | undefined;
+        try {
+          const normalized = normalizeTrackKind(rawKind, `tracks.${key}.kind`);
+          kind = normalized.kind;
+          inferredRole = normalized.inferredRole;
+        } catch {
+          kind = "video";
+        }
+        const rawId = val.id ?? val.track_id;
+        const id = typeof rawId === "string" && rawId.trim() ? rawId.trim() : key;
+        const role = typeof val.role === "string" && val.role.trim() ? val.role.trim() : inferredRole;
         out.push({
-          id: typeof val.id === "string" && val.id.trim() ? val.id.trim() : key,
+          id,
           kind,
           ...(typeof val.name === "string" ? { name: val.name } : { name: key }),
+          ...(role ? { role } : {}),
           ...(typeof val.uri === "string" ? { uri: val.uri } : {}),
           ...(typeof val.volume === "number" && Number.isFinite(val.volume) ? { volume: val.volume } : {}),
           ...(typeof val.muted === "boolean" ? { muted: val.muted } : {}),
           ...(typeof val.language === "string" ? { language: val.language } : {}),
+          ...(isRecord(val.metadata) ? { metadata: val.metadata } : {}),
         });
       } else if (typeof val === "string") {
-        out.push({ id: key, kind, name: key, uri: val });
+        let kind: ShotManifestTrackKind = "video";
+        let inferredRole: string | undefined;
+        try {
+          const normalized = normalizeTrackKind(key, `tracks.${key}`);
+          kind = normalized.kind;
+          inferredRole = normalized.inferredRole;
+        } catch {
+          kind = "video";
+        }
+        out.push({ id: key, kind, name: key, ...(inferredRole ? { role: inferredRole } : {}), uri: val });
       }
     }
     return out;
@@ -442,14 +528,21 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
   const aspectRatio = obj.aspect_ratio.trim();
 
   const tracks = parseTracks(obj.tracks);
+  const trackKindById = new Map<string, ShotManifestTrackKind>(tracks.map((t) => [t.id, t.kind]));
 
   if (!Array.isArray(obj.shots) || obj.shots.length === 0) {
     throw new ShotManifestError("shots must be a non-empty array");
   }
 
-  const shots: ShotManifestShot[] = obj.shots.map((rawShot, idx) => {
+  const shots: ShotManifestShot[] = [];
+  for (let idx = 0; idx < obj.shots.length; idx++) {
+    const rawShot = obj.shots[idx];
     if (!isRecord(rawShot)) {
       throw new ShotManifestError(`shots[${idx}] must be an object`);
+    }
+    // Filter out non-video track entries (e.g. legacy Dramake / third-party audio or subtitle items mixed into shots[])
+    if (getNonVideoFilterReason(rawShot, trackKindById) !== null) {
+      continue;
     }
     const id = typeof rawShot.id === "string" && rawShot.id.trim() ? rawShot.id.trim() : "";
     if (!id) throw new ShotManifestError(`shots[${idx}].id must be a non-empty string`);
@@ -516,7 +609,7 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
 
     const subtitles = parseSubtitles(rawShot.subtitles, idx, timelineIn, timelineOut);
 
-    return {
+    shots.push({
       id,
       title: title || id,
       source_uri: sourceUri,
@@ -531,8 +624,12 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
       hook,
       score,
       subtitles,
-    };
-  });
+    });
+  }
+
+  if (shots.length === 0) {
+    throw new ShotManifestError("shots must contain at least one video shot after filtering non-video tracks");
+  }
 
   return {
     schema_version: SHOT_MANIFEST_SCHEMA_VERSION,
@@ -553,8 +650,35 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
  * into ClipForge-compatible `Shot[]` and voiceover draft items.
  */
 export function importManifestToClipForgeShots(manifestOrRaw: UnifiedShotManifest | unknown): ImportedClipForgeDraft {
-  const manifest = parseUnifiedShotManifest(manifestOrRaw);
   const warnings: string[] = [];
+
+  // Record any non-video entries (audio/subtitle/overlay tracks) that will be filtered out during parsing
+  let rawObj: unknown = manifestOrRaw;
+  if (typeof manifestOrRaw === "string") {
+    try {
+      rawObj = JSON.parse(manifestOrRaw);
+    } catch {
+      rawObj = null;
+    }
+  }
+  if (isRecord(rawObj) && Array.isArray(rawObj.shots)) {
+    let rawTrackKinds = new Map<string, ShotManifestTrackKind>();
+    try {
+      rawTrackKinds = new Map(parseTracks(rawObj.tracks).map((t) => [t.id, t.kind]));
+    } catch {
+      // parseUnifiedShotManifest will surface the canonical track validation error below
+    }
+    for (const [idx, entry] of rawObj.shots.entries()) {
+      if (!isRecord(entry)) continue;
+      const reason = getNonVideoFilterReason(entry, rawTrackKinds);
+      if (reason) {
+        const label = typeof entry.id === "string" && entry.id.trim() ? entry.id.trim() : `shots[${idx}]`;
+        warnings.push(`Filtered non-video manifest entry "${label}" (${reason})`);
+      }
+    }
+  }
+
+  const manifest = parseUnifiedShotManifest(manifestOrRaw);
   const voiceovers: ImportedVoiceoverDraftItem[] = [];
 
   const shots: Shot[] = manifest.shots.map((mShot, idx) => {

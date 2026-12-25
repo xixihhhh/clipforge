@@ -539,10 +539,24 @@ export function viralDnaToShotManifest(
 
   const tracks: ShotManifestTrack[] = [{ id: "v1", kind: "video", name: "Main Video" }];
   if (opts.voiceoverTrackUri) {
-    tracks.push({ id: "a1-vo", kind: "voiceover", name: "Voiceover", uri: opts.voiceoverTrackUri, volume: 1 });
+    tracks.push({
+      id: "a1-vo",
+      kind: "audio",
+      role: "voiceover",
+      name: "Voiceover",
+      uri: opts.voiceoverTrackUri,
+      volume: 1,
+    });
   }
   if (opts.bgmTrackUri) {
-    tracks.push({ id: "a2-bgm", kind: "bgm", name: "BGM", uri: opts.bgmTrackUri, volume: 0.25 });
+    tracks.push({
+      id: "a2-bgm",
+      kind: "audio",
+      role: "bgm",
+      name: "BGM",
+      uri: opts.bgmTrackUri,
+      volume: 0.25,
+    });
   }
   if (manifestShots.some((s) => s.subtitles.length > 0)) {
     tracks.push({ id: "t1-sub", kind: "subtitle", name: "Subtitles" });

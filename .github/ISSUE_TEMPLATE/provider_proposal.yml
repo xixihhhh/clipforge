@@ -1,0 +1,44 @@
+name: AI Provider / Model Proposal
+description: Request support for a new cloud or local Image, Video, TTS, Lip-Sync, or Foley model/provider
+labels: ["provider", "enhancement"]
+body:
+  - type: input
+    id: provider_name
+    attributes:
+      label: Provider & Model ID
+      placeholder: "e.g. Atlas Cloud / Wan 3.1, or Local ComfyUI / LTX-3"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Modality
+      options:
+        - Video (T2V / I2V / Reference-to-Video)
+        - Image (Generation / Product-Fidelity Edit)
+        - TTS / Voice Cloning
+        - Digital-Human Lip-Sync
+        - Tactile Foley / Audio SFX
+        - Custom Video Relay
+    validations:
+      required: true
+  - type: input
+    id: docs_url
+    attributes:
+      label: Official API Docs & Pricing URL
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Verified Capabilities & Limits
+      description: Supported resolutions (default 720p?), duration enum, native audio support, max reference images, and per-second pricing.
+    validations:
+      required: true
+  - type: checkboxes
+    id: self_check
+    attributes:
+      label: Contribution readiness
+      options:
+        - label: I am willing to submit a PR following the 10-point provider checklist in CONTRIBUTING.md.

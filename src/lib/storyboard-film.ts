@@ -67,6 +67,17 @@ export function resolveFilmModel(
 ): FilmModelChoice {
   const model = configured?.trim();
   if (model && model.includes("/reference-to-video")) return { model };
+  // ImagineArt Seedance 2.5 curated ids carry no "/reference-to-video" suffix:
+  // the provider routes reference inputs to its -references catalog model, so
+  // the base/-flash/-references ids are already reference-capable. The -frames
+  // variant cannot take references, so it swaps to the same family's
+  // -references model (reported via swappedFrom for spend consent).
+  const imagineArt = model?.match(/^(seedance-2\.5(?:-flash)?)(-frames|-references)?$/);
+  if (imagineArt) {
+    return imagineArt[2] === "-frames"
+      ? { model: `${imagineArt[1]}-references`, swappedFrom: model }
+      : { model: model as string };
+  }
   if (opts?.allowCustomPassthrough && model) {
     return { model, customPassthrough: true };
   }

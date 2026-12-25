@@ -1,5 +1,7 @@
 {
+  "schema_version": "1.0",
   "manifestVersion": "1.0",
+  "id": "clipforge",
   "name": "clipforge",
   "version": "0.13.0",
   "description": "Open-source AI short-video & e-commerce production suite: keyless script-to-video pipeline, 5 next-gen local TTS engines + SKU pronunciation dict, unified cloud/local digital-human lip-sync, WanGP + 4 turnkey ComfyUI workflows, tactile Foley SFX, 10 kinetic overlay cards + 3-layer depth matte, zero-cost beat-sync cutting, forensic VIDEO.md viral DNA, VLM visual critic, offline phone-frame review.html, N×M variant matrix, draft-by-default publish bridge, Jianying/CapCut draft export, and shot-manifest.json v1.0.",

@@ -1,0 +1,35 @@
+name: Feature Request
+description: Propose a new capability, workflow, overlay card, or ecosystem integration
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Workflow Gap
+      description: What production or automation workflow is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the ideal UX, CLI flag, API route, or MCP tool behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Primary Surface
+      options:
+        - Web UI (Easy / Director Mode)
+        - FFmpeg Composer / Overlays / Subtitles
+        - Local TTS / Lip-Sync / ComfyUI / WanGP
+        - MCP Server / CLI / Agent Skills
+        - Cross-Repo shot-manifest.json (HotClip / Dramake)
+        - Desktop App / Docker
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (optional)

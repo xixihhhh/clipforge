@@ -163,6 +163,8 @@ const AI_PROVIDERS = [
   {
     key: "imagineart",
     name: "ImagineArt",
+    // API key is locked to api.imagine.art; a custom Base URL would be ignored
+    fixedHost: true,
     descKey: "providerImagineArtDesc",
     tipKey: "providerImagineArtTip",
     icon: (
@@ -673,7 +675,9 @@ export default function SettingsPage() {
                             </div>
                           </div>
 
-                          {/* custom endpoint (proxy/self-hosted, optional) — collapsed by default so beginners are not disturbed */}
+                          {/* custom endpoint (proxy/self-hosted, optional) — collapsed by default so beginners are not disturbed;
+                              hidden for fixed-host providers whose key only ever goes to the official host */}
+                          {!("fixedHost" in platform && platform.fixedHost) && (
                           <details className="mt-3">
                             <summary className="text-xs text-muted-foreground/70 cursor-pointer list-none select-none hover:text-muted-foreground">
                               {t("providerBaseUrlLabel")}
@@ -692,6 +696,7 @@ export default function SettingsPage() {
                               />
                             </div>
                           </details>
+                          )}
                         </>
                       )}
                     </CardContent>
