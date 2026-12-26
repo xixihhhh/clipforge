@@ -408,6 +408,17 @@ The full-film pass sends several storyboard keyframes together. In v0.11.1 it ke
 
 From v0.11.2, check the endpoint, actual model and resolution on the preview. Estimates for the official Atlas Cloud endpoint reflect the resolution tier. Verify a custom gateway’s rate with the operator. If you set a spending cap, confirm the override after checking the rate. For help, share the public API docs and model ID in [Discussions](https://github.com/xixihhhh/clipforge/discussions) and keep your key private.
 
+<a id="openai-compatible-gateway"></a>
+
+#### One OpenAI-compatible gateway for script, images and video
+
+Some gateways serve chat plus the OpenAI media calls ClipForge's **OpenAI** platform uses (`POST /images/generations`, `POST /images/edits`, `POST /videos`, `GET /videos/{id}`, `GET /videos/{id}/content`) behind one key. If yours does, set it up once for all three:
+
+- **Script model**: baseUrl `https://your-gateway.example/v1` and a model such as `your-chat-model` (**Read available models** lists what the gateway offers).
+- **Images and video**: Settings → **Platform keys** → **OpenAI**: enable it, paste the same key and set Base URL to `https://your-gateway.example/v1`. Then add the model IDs under Custom models, e.g. `your-image-model` (image) or `your-video-model` (video).
+
+Like any OpenAI-compatible video endpoint, this covers text-to-video and first-frame image-to-video; for multi-image reference shots use the per-shot path above. Verify each model's rate with the gateway's operator before a full-film run.
+
 ### 7.3 The full flow
 
 1. Enter your product on the workspace → pick **✨ AI-generated film**;
