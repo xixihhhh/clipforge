@@ -410,14 +410,14 @@ From v0.11.2, check the endpoint, actual model and resolution on the preview. Es
 
 <a id="openai-compatible-gateway"></a>
 
-#### One OpenAI-compatible key for script, images and video (example: MartLLM)
+#### One OpenAI-compatible gateway for script, images and video
 
-Some gateways serve chat plus the OpenAI media calls ClipForge's **OpenAI** platform uses (`POST /images/generations`, `POST /images/edits`, `POST /videos`, `GET /videos/{id}`, `GET /videos/{id}/content`) behind one key. [MartLLM](https://martllm.com/docs) is one of them; any gateway with the same calls is set up the same way:
+Some gateways serve chat plus the OpenAI media calls ClipForge's **OpenAI** platform uses (`POST /images/generations`, `POST /images/edits`, `POST /videos`, `GET /videos/{id}`, `GET /videos/{id}/content`) behind one key. If yours does, set it up once for all three:
 
-- **Script model**: baseUrl `https://api.martllm.com/v1`, a model such as `deepseek/deepseek-v4-flash` (**Read available models** lists the rest).
-- **Images and video**: Settings → **Platform keys** → **OpenAI**: enable it, paste the same key and set Base URL to `https://api.martllm.com/v1`. Then add the model IDs under Custom models, e.g. `bytedance/seedream-v5-5` (image) or `google/veo-3.1-lite` (video). `https://api.martllm.com/v1/models?type=image` and `?type=video` list every ID.
+- **Script model**: baseUrl `https://your-gateway.example/v1` and a model such as `your-chat-model` (**Read available models** lists what the gateway offers).
+- **Images and video**: Settings → **Platform keys** → **OpenAI**: enable it, paste the same key and set Base URL to `https://your-gateway.example/v1`. Then add the model IDs under Custom models, e.g. `your-image-model` (image) or `your-video-model` (video).
 
-Like any OpenAI-compatible video endpoint, this covers text-to-video and first-frame image-to-video; for multi-image reference shots use the per-shot path above. Check each model's rate on its martllm.com page before a full-film run.
+Like any OpenAI-compatible video endpoint, this covers text-to-video and first-frame image-to-video; for multi-image reference shots use the per-shot path above. Verify each model's rate with the gateway's operator before a full-film run.
 
 ### 7.3 The full flow
 
