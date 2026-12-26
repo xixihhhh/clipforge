@@ -5,15 +5,15 @@
     "url": "https://github.com/xixihhhh"
   },
   "metadata": {
-    "description": "ClipForge — Open-source AI short-video & e-commerce production suite (skills + clipforge-mcp v0.3.1).",
-    "version": "0.13.1"
+    "description": "ClipForge — Open-source AI short-video & e-commerce production suite (skills + clipforge-mcp v0.3.2).",
+    "version": "0.13.2"
   },
   "plugins": [
     {
       "name": "clipforge",
       "source": "./",
-      "description": "AI short-video & e-commerce production suite: bundles clipforge-video + script-judges skills and clipforge-mcp v0.3.1 (40 tools).",
-      "version": "0.13.1",
+      "description": "AI short-video & e-commerce production suite: bundles clipforge-video + script-judges skills and clipforge-mcp v0.3.2 (40 tools).",
+      "version": "0.13.2",
       "author": {
         "name": "xixihhhh",
         "url": "https://github.com/xixihhhh"
@@ -44,7 +44,7 @@
           "args": [
             "-y",
             "--package",
-            "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+            "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
             "clipforge-mcp"
           ]
         }

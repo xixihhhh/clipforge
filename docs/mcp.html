@@ -48,7 +48,7 @@
   "tool": [{ "@type": "HowToTool", "name": "ClipForge(开源,Docker/源码/桌面版)" }],
   "step": [
     { "@type": "HowToStep", "name": "启动 ClipForge 实例", "text": "Docker 一行命令 docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge,或源码 pnpm dev;MCP Server 是这个实例 HTTP API 的薄封装,默认指向 http://localhost:3000。" },
-    { "@type": "HowToStep", "name": "在 agent 客户端注册 MCP Server", "text": "无需克隆仓库，直接通过 Release 归档包接入 clipforge-mcp v0.3.1：npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp（Claude Code / Codex / Cursor / Claude Desktop / OpenClaw 通用）。素材与配音免 Key，只有写脚本需在 env 里配一个 OpenAI 兼容 LLM Key。" },
+    { "@type": "HowToStep", "name": "在 agent 客户端注册 MCP Server", "text": "无需克隆仓库，直接通过 Release 归档包接入 clipforge-mcp v0.3.2：npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp（Claude Code / Codex / Cursor / Claude Desktop / OpenClaw 通用）。素材与配音免 Key，只有写脚本需在 env 里配一个 OpenAI 兼容 LLM Key。" },
     { "@type": "HowToStep", "name": "对话里一句话出片", "text": "直接说「用 clipforge 做一条关于在家泡手冲咖啡的竖屏短视频」,agent 调用 clipforge_create_video——写脚本、免费素材配画面、免费配音加字幕、FFmpeg 合成,返回可下载的 mp4 地址。" }
   ]
 }
@@ -97,7 +97,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.13.1 · MCP</em></span>
+  <span class="name">ClipForge<em>v0.13.2 · MCP</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
   <a class="plain" href="gallery.html">视觉画廊</a>
@@ -126,7 +126,7 @@
 <h2 id="what">一、什么是 ClipForge MCP:把出片流水线变成 agent 工具</h2>
 <p>ClipForge 是开源的 AI 短视频工具(带货为主场景),它把整条「一句话 → 脚本 → 配画面 → 配音字幕 → FFmpeg 合成竖屏成片」流水线通过 <b>MCP(Model Context Protocol)Server</b> 暴露成标准工具——任何 MCP 客户端(<b>Claude Desktop、Claude Code、Cursor</b> 等)注册之后,agent 就能直接调用「视频生成」这个能力,不用你打开任何界面。</p>
 <ul>
-  <li><b>形态</b>:<code>clipforge-mcp v0.3.1</code>（对应 <b>ClipForge v0.13.1</b>），仓库内 <code>mcp/clipforge-mcp.mjs</code>，是 ClipForge HTTP API 的<b>薄封装</b>——复用实例里的全部编排（五位判官脚本引擎 / 免费素材 / Edge 与 5 款本地 TTS / 10 款动效贴片 / FFmpeg 合成 / 剪映草稿导出），运行前需先启动一个 ClipForge 实例。推荐直接用 <a href="https://github.com/xixihhhh/clipforge/releases/tag/v0.13.1" rel="noopener">v0.13.1 Release 附带的 <code>clipforge-mcp-0.3.1.tgz</code></a>，通过 <code>npx</code> 零克隆直连。</li>
+  <li><b>形态</b>:<code>clipforge-mcp v0.3.2</code>（对应 <b>ClipForge v0.13.2</b>），仓库内 <code>mcp/clipforge-mcp.mjs</code>，是 ClipForge HTTP API 的<b>薄封装</b>——复用实例里的全部编排（五位判官脚本引擎 / 免费素材 / Edge 与 5 款本地 TTS / 10 款动效贴片 / FFmpeg 合成 / 剪映草稿导出），运行前需先启动一个 ClipForge 实例。推荐直接用 <a href="https://github.com/xixihhhh/clipforge/releases/tag/v0.13.2" rel="noopener">v0.13.2 Release 附带的 <code>clipforge-mcp-0.3.2.tgz</code></a>，通过 <code>npx</code> 零克隆直连。</li>
   <li><b>费用</b>:素材与配音<b>免 Key、¥0</b>;只有「生成脚本」需要一个 OpenAI 兼容 LLM Key(如 DeepSeek,单次约 ¥0.001)。</li>
   <li><b>产出</b>:1080p 竖屏(也可 16:9 / 1:1)无水印 mp4,自带字幕,AIGC 合规标识可开——发布前怎么不踩限流坑,见<a href="feature-compliance.html">AI 视频合规发布指南</a>。</li>
 </ul>
@@ -136,11 +136,11 @@
 <pre><code>docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge
 # 或源码:git clone https://github.com/xixihhhh/clipforge.git &amp;&amp; cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <p>MCP Server 默认指向 <code>http://localhost:3000</code>(可用 <code>CLIPFORGE_BASE_URL</code> 改)。</p>
-<h3>第 2 步:在 MCP 客户端零克隆注册（<code>clipforge-mcp v0.3.1</code>）</h3>
+<h3>第 2 步:在 MCP 客户端零克隆注册（<code>clipforge-mcp v0.3.2</code>）</h3>
 <p>Claude Code 一条命令零克隆直连（或 <code>/plugin marketplace add xixihhhh/clipforge</code> 二合一装齐 Skill + MCP）：</p>
 <pre><code>claude mcp add clipforge \
   -e CLIPFORGE_BASE_URL=http://localhost:3000 \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp</code></pre>
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp</code></pre>
 <p>Claude Desktop(<code>claude_desktop_config.json</code>)或 Cursor(<code>~/.cursor/mcp.json</code>)加入：</p>
 <pre><code>{
   "mcpServers": {
@@ -149,7 +149,7 @@
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -167,7 +167,7 @@
 <p>agent 会调用 <code>clipforge_create_video</code>,几十秒后返回可下载的 mp4 地址。带货场景则先贴商品链接——<code>clipforge_ingest_product</code> 自动抓标题 / 价格 / 主图并建好项目,接着出脚本、出片一气呵成。</p>
 <div class="tip"><p>本地想直接试 Server 本体:仓库根目录 <code>pnpm mcp</code>(等价于 <code>node mcp/clipforge-mcp.mjs</code>,stdio 模式)。</p></div>
 
-<h2 id="tools">三、MCP 工具清单（<code>clipforge-mcp v0.3.1</code> · 40 个工具）</h2>
+<h2 id="tools">三、MCP 工具清单（<code>clipforge-mcp v0.3.2</code> · 40 个工具）</h2>
 <p>共 <b>40 个 MCP 工具</b>覆盖出片、动效贴片、爆款解构、节拍对齐、VLM 质检、离线审片、N×M 变体矩阵、剪映/CapCut 草稿与跨仓 <code>shot-manifest.json</code> v1.0 互通全流程，核心工具一览：</p>
 <table>
   <thead><tr><th>工具</th><th>做什么</th><th>需要 LLM Key</th></tr></thead>

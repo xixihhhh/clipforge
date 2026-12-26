@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.1%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.1" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.2%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.2" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 または FFmpeg と SQLite を同梱したインストーラーを [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) から直接ダウンロードできます（Node.js 不要）。初めてセルフホストされる方は画面付き手順の [初心者チュートリアル](TUTORIAL.en.md) をご覧ください。
 
-**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.3.1` — 全 40 ツール）＆ Skills：**
+**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.3.2` — 全 40 ツール）＆ Skills：**
 
 ```bash
 # リポジトリのクローン不要で Claude Code / Codex / Cursor / OpenClaw に即接続（検証済み GitHub Release tarball）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp
 
 # 70 以上のエージェントホストへスキル（clipforge-video + script-judges）を一括導入
 npx skills add xixihhhh/clipforge
@@ -102,10 +102,10 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.13.1` の新機能とコアハイライト
+## ✨ `v0.13.2` の新機能とコアハイライト
 
 > 全機能一覧・35 以上の厳選モデル / 200 以上の動的モデル・CLI リファレンス：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.13.1` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.1 リリースノート](docs/releases/v0.13.1.md)**
+> `v0.8.90–v0.13.2` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.2 リリースノート](docs/releases/v0.13.2.md)**
 
 | 機能 | 選ばれる理由 |
 |---|---|
@@ -139,8 +139,8 @@ corepack enable && pnpm install && pnpm dev
 
 | カテゴリ | 厳選モデル / エンジン | プラットフォーム / ローカル |
 |---|---|---|
-| **動画 ＆ ヒーローショット** | **Seedance 2.5**（4〜30 秒ネイティブ音声）、**Wan 3.0 / Prime**（約 $0.04/秒）、**MiniMax H3**（2K ステレオ）、Kling O3、Veo 3.1 | Atlas Cloud, fal.ai, Volcengine, Bailian, Replicate, カスタムリレー（`#59`）, **ローカル WanGP / ComfyUI / LTX-2.5** |
-| **商品実物保持 画像生成** | **GPT Image 2.6 Flare**, **GPT Image 2**（背景編集）, Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, OpenAI, Volcengine, SiliconFlow |
+| **動画 ＆ ヒーローショット** | **Seedance 2.5**（4〜30 秒ネイティブ音声）、**Wan 3.0 / Prime**（約 $0.04/秒）、**MiniMax H3**（2K ステレオ）、Kling O3、Veo 3.1 | Atlas Cloud, fal.ai, ImagineArt, Volcengine, Bailian, Replicate, カスタムリレー（`#59`）, **ローカル WanGP / ComfyUI / LTX-2.5** |
+| **商品実物保持 画像生成** | **GPT Image 2.6 Flare**, **GPT Image 2**（背景編集）, **ImagineArt 2.0**（編集対応）, Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, OpenAI, Volcengine, SiliconFlow |
 | **音声合成・リップシンク・効果音** | **Edge TTS**（`zh/en/ja/ko/es/fr/de`, 403 リトライ対応）, **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | 標準キー不要、ローカル ¥0 GPU/CPU、fal.ai・Atlas Cloud |
 
 > **技術スタック**：Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ テスト）· Electron + Docker CI。
@@ -199,7 +199,7 @@ flowchart LR
 
 ## 🗺️ ロードマップ ＆ コントリビューション
 
-**実装済み（`v0.13.1`）**：5 審査員台本パネル · 7 クラウド＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.1`（40 ツール）· 各種エージェントプラグイン＋`install.md` · SSRF / 依存関係セキュリティ強化 · 1,500+ Vitest テスト · Desktop / Docker / Windows CI。
+**実装済み（`v0.13.2`）**：5 審査員台本パネル · 8 クラウド（**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.2`（40 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
 
 **今後の予定**：
 - [ ] アプリ内マルチトラック・ビジュアルタイムラインエディタ（セリフ / BGM / 効果音 / カード / 字幕）

@@ -51,7 +51,7 @@
     { "@type": "Question", "name": "AI 生成成片一条要多少钱?", "acceptedAnswer": { "@type": "Answer", "text": "按秒计费:九宫格分镜一次生图约 1.3 元,Seedance 2.5 整片 12 秒实测约 26 元;换便宜档(Seedance Mini 约 0.28 元/秒)一条 8 秒约 2.2 元。费用在选项上直接标明,脚本确认后点一次才产生,按量付给你自己选的模型平台。" } },
     { "@type": "Question", "name": "真人口播视频需要真人拍摄吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。选「真人口播」形式后,AI 生成素人形象对镜口播,台词由人物原声逐字说出、口型对齐;也可以在主播库自建主播,四视图定妆照跨镜头跨视频锁脸。" } },
     { "@type": "Question", "name": "生成到一半失败了怎么办?", "acceptedAnswer": { "@type": "Answer", "text": "免费链路可无限重试(不花钱);AI 链路采用两阶段任务表,已提交的云端任务可在素材页恢复领取,不会白扣费。任一步失败都可转导演模式手动逐步完成。" } },
-    { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、火山方舟、阿里百炼、fal.ai、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），涵盖 GPT Image 2 / 2.6 Flare、Seedance 2.5、万相 3.0、MiniMax H3、Kling O3、Veo 3.1，并可连接本地 WanGP（6–12 GB 显存）与 4 套内置 ComfyUI 工作流零云端费出片。" } },
+    { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、fal.ai、ImagineArt（ImagineArt 2.0 与 Seedance 2.5）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），涵盖 GPT Image 2 / 2.6 Flare、ImagineArt 2.0、Seedance 2.5、万相 3.0、MiniMax H3、Kling O3、Veo 3.1，并可连接本地 WanGP（6–12 GB 显存）与 4 套内置 ComfyUI 工作流零云端费出片。" } },
     { "@type": "Question", "name": "视频会被平台判定为 AI 内容限流吗?", "acceptedAnswer": { "@type": "Answer", "text": "ClipForge 合规默认开:成片自动写入 AIGC 隐式标识(对齐国标 GB 45438-2025)并默认烧录显式「AI 生成」标识,发布前有限流自检与广告法违禁词扫描——按平台规则标识的 AI 内容属于有条件允许,刻意去标识才是高风险行为。" } }
   ]
 }
@@ -100,7 +100,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.13.1 · 使用手册</em></span>
+  <span class="name">ClipForge<em>v0.13.2 · 使用手册</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
   <a class="plain" href="gallery.html">视觉画廊</a>
@@ -127,7 +127,7 @@
   <a href="#pro">六、小白模式与导演模式</a>
   <a href="#production">六·B、媒体解构与生产控制台</a>
   <a href="#text-edit">六·C、原片按文字剪辑</a>
-  <a href="#v013">六·E、v0.13.1 新工作流（贴片/审片/剪映）</a>
+  <a href="#v013">六·E、v0.13.2 新工作流（贴片/审片/剪映）</a>
   <a href="#clone">七、爆款复刻与热点选题</a>
   <a href="#batch">八、批量出片 / MCP / CLI</a>
   <a href="#publish">九、导出与合规发布</a>
@@ -175,7 +175,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <p>ClipForge 是开源 BYOK(自带 Key)工具:<b>软件永远免费,AI 用量按秒付给你选的模型平台</b>（默认 <b>720p</b> + <code>spendCapUsd</code> 预算封顶），我们不加价不抽成。一个接口聚合 <b>35+ 精选 / 200+ 动态模型</b>，同时支持本地零云端费推理：</p>
 <ul>
   <li><b>Atlas Cloud(推荐)</b>:一个 Key 覆盖脚本 + 生图（<code>GPT Image 2</code> / <code>GPT Image 2.6 Flare</code>）+ 视频（<code>Seedance 2.5</code> / <code>万相 3.0</code> / <code>MiniMax H3</code> / <code>Kling O3</code> / <code>Veo 3.1</code>）+ 配音，在 <b>设置 → 平台 Key</b> 粘贴即完成;</li>
-  <li>也支持火山方舟、阿里百炼、fal.ai、OpenAI、Replicate、DeepSeek 以及<b>自定义视频中转直透与一键探活（#59）</b>，在 <b>设置 → 生图模型 / 视频模型</b> 里各选一个默认模型即可;</li>
+  <li>也支持 fal.ai、ImagineArt（<code>ImagineArt 2.0 / 2.0 Edit</code> 与 <code>Seedance 2.5 / Flash</code>）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 以及<b>自定义视频中转直透与一键探活（#59）</b>，在 <b>设置 → 生图模型 / 视频模型</b> 里各选一个默认模型即可;</li>
   <li><b>本地零云端费 GPU</b>：内置对接 <b>WanGP（6–12 GB 显存）</b> 与 4 套 <b>ComfyUI 工作流</b>（抠图打光、虚拟试穿、VACE 商品视频、InfiniteTalk 口型同步），以及 5 款新一代本地 TTS（<code>IndexTTS-2.5</code> / <code>Qwen3-TTS</code> / <code>Kokoro-FastAPI</code> / <code>CosyVoice 2-3</code> / <code>MOSS-TTS-Nano</code>）。</li>
 </ul>
 
@@ -244,7 +244,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
   <li><b>「用本地素材补齐空镜」</b>只读取本项目素材，不调用模型或联网素材源。已完成和进行中的已选素材、商品原图镜头会跳过；失败记录与未选中的旧版本不会阻止补齐。</li>
 </ol>
 
-<h2 id="v013">六·E、v0.13.1 生产级工作流升级</h2>
+<h2 id="v013">六·E、v0.13.2 生产级工作流升级</h2>
 <ul>
   <li><b>10 款动效电商贴片卡 + 三层景深遮罩</b>：确定性 SVG→PNG 代码贴片（<code>price-drop-slam</code>、<code>live-comment-box</code>、<code>ticking-checklist</code>、<code>tactile-receipt</code>、<code>before-after-wipe</code> 等），零 AI 乱码，支持 5 平台安全区自动约束与「巨字价格卡穿过主播肩后」景深层次——<a href="gallery.html">在视觉画廊在线试玩</a>；</li>
   <li><b>节拍吸附 + 法医级 <code>VIDEO.md</code> + VLM 视觉质检</b>：纯 FFmpeg BGM 踩点对齐、去原人脸/原品牌的 Depth/OpenPose 复刻控制流，以及成片 VLM 质检（越界自动生成 ¥0 坐标重排补丁）；</li>
@@ -263,7 +263,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="batch">八、批量出片 / MCP / CLI</h2>
 <ul>
   <li><b>批量出片</b>(导演模式):大促前 10 个商品一键排队出片;</li>
-  <li><b>MCP Server（<code>clipforge-mcp v0.3.1</code> · 40 个工具）</b>：无需克隆仓库，直接通过 <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp</code> 接入 Claude Code / Codex / Cursor / OpenClaw，详见 <a href="mcp.html">MCP 接入指南</a> 与 <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>；</li>
+  <li><b>MCP Server（<code>clipforge-mcp v0.3.2</code> · 40 个工具）</b>：无需克隆仓库，直接通过 <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp</code> 接入 Claude Code / Codex / Cursor / OpenClaw，详见 <a href="mcp.html">MCP 接入指南</a> 与 <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>；</li>
   <li><b>CLI</b>:<code>node bin/clipforge.mjs create --topic "..."</code> 脚本化出片,适合定时任务。</li>
 </ul>
 <figure><img class="shot" src="screenshots/06-batch.png" alt="ClipForge 批量出片页截图" loading="lazy"><figcaption>批量出片:多商品排队,自动逐条产出</figcaption></figure>

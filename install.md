@@ -23,7 +23,7 @@ ffmpeg -version && ffmpeg -hide_banner -filters 2>/dev/null | grep " drawtext "
 
 ## 2. Start a ClipForge Backend Instance
 
-The MCP server (`clipforge-mcp v0.3.1`, 40 tools) is a thin stdio bridge over a running ClipForge HTTP server (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`). Start **one** of:
+The MCP server (`clipforge-mcp v0.3.2`, 40 tools) is a thin stdio bridge over a running ClipForge HTTP server (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`). Start **one** of:
 
 ### Option A — Docker (recommended, fastest, zero local deps)
 
@@ -58,17 +58,17 @@ curl -sf http://localhost:3000/start >/dev/null && echo "ClipForge backend OK"
 
 ---
 
-## 3. Connect `clipforge-mcp v0.3.1` (Zero-Clone GitHub Release Tarball)
+## 3. Connect `clipforge-mcp v0.3.2` (Zero-Clone GitHub Release Tarball)
 
 > **Verified Release Tarball (works immediately, zero repo clone):**
-> `https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz`
+> `https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz`
 
 ### Claude Code
 
 ```bash
 claude mcp add clipforge \
   -e CLIPFORGE_BASE_URL=http://localhost:3000 \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp
 ```
 
 Or install Skills + MCP together via plugin marketplace:
@@ -86,7 +86,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
   "clipforge-mcp",
 ]
 
@@ -108,7 +108,7 @@ CLIPFORGE_BASE_URL = "http://localhost:3000"
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
         "clipforge-mcp"
       ],
       "env": {

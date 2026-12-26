@@ -43,13 +43,13 @@
     { "@type": "Question", "name": "有现成模板吗?", "acceptedAnswer": { "@type": "Answer", "text": "有。391 款成片模板,按商品自动推荐;导演模式的高级新建里可对品类、人群、平台、模板逐项调整。" } },
     { "@type": "Question", "name": "发 AI 视频会被限流吗?", "acceptedAnswer": { "@type": "Answer", "text": "按平台规则标识的 AI 内容属于有条件允许,刻意隐瞒 AI 属性才是高风险行为。ClipForge 合规默认开:成片默认写入对齐国标 GB 45438-2025 的 AIGC 标识,发布前有限流自检(风险词/钩子/时长/字幕/CTA 逐项检查)和广告法违禁词扫描。" } },
     { "@type": "Question", "name": "数据存在哪里?", "acceptedAnswer": { "@type": "Answer", "text": "全在本机:项目数据存本地 SQLite,素材与成片存本地文件,不上传任何服务器;Docker 自部署同理,数据留在你自己的机器上。" } },
-    { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、fal.ai、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转探活，并支持本地 WanGP 与 4 套 ComfyUI 工作流零云端费出片。" } },
+    { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、fal.ai、ImagineArt（ImagineArt 2.0 与 Seedance 2.5）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转探活，并支持本地 WanGP 与 4 套 ComfyUI 工作流零云端费出片。" } },
     { "@type": "Question", "name": "生成失败会白扣费吗?", "acceptedAnswer": { "@type": "Answer", "text": "不会白扣。付费任务走两阶段任务表:已提交的云端任务记录在案,可在素材页恢复领取结果,不会因为页面关闭或中断而重复提交扣费;免费链路则可以随便重试。" } },
     { "@type": "Question", "name": "怎么控制 AI 生成成本并保持跨镜头一致?", "acceptedAnswer": { "@type": "Answer", "text": "导演模式的生产控制台会在执行前展示真实价格区间、预计耗时与模型推荐;视觉记忆会作为角色、商品和风格约束进入实际生成请求。每个分镜保留多个候选,质量闸门按画面、动作、时序、连续性和文字给出可核对证据,人工采用后才进入合成。系统不会静默触发付费重做。" } },
     { "@type": "Question", "name": "一个镜头只有几秒有问题,需要整段重做吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。精准修复会根据质检证据建议问题时间窗,也可手动调整并追加人物、商品、构图或连续性时间锚点。免费预演先展示实际区间、模型计费时长、费用与降级方式,确认后才提交;结果只替换对应片段,原声和旧候选都会保留。" } },
     { "@type": "Question", "name": "可以导入自己拍的视频按文字剪吗?", "acceptedAnswer": { "@type": "Answer", "text": "可以。最长 2 小时原片按固定 5 分钟分块本地转写,可取消并从检查点继续,旧稿在新稿完成前保持可用;删文字即删画面,渲染前先看修改摘要。还可导出 OTIO、EDL、CSV 继续专业精修,原片与旧版本都不覆盖。" } },
     { "@type": "Question", "name": "怎么发现成片切点跳色或响度不统一?", "acceptedAnswer": { "@type": "Answer", "text": "生产控制台的成片连续性与母版会读取真实拼接点,比较切点前后亮度、色度和饱和度,并测量整片 EBU R128 响度。默认只分析、不调用模型;需要时可显式创建两遍响度标准化或去闪烁的新版本,原片不覆盖。" } },
-    { "@type": "Question", "name": "怎么自动化批量出片?", "acceptedAnswer": { "@type": "Answer", "text": "三个入口：clipforge-mcp v0.3.1（40 个 MCP 工具，支持在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片）、CLI（脚本化出片，配 cron 即全自动日更机）、跨宿主 Agent Skill。项目有 1,500+ 个单元测试保障链路稳定。" } }
+    { "@type": "Question", "name": "怎么自动化批量出片?", "acceptedAnswer": { "@type": "Answer", "text": "三个入口：clipforge-mcp v0.3.2（40 个 MCP 工具，支持在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片）、CLI（脚本化出片，配 cron 即全自动日更机）、跨宿主 Agent Skill。项目有 1,550+ 个单元测试保障链路稳定。" } }
   ]
 }
 </script>
@@ -152,13 +152,13 @@
 <h2 id="tech">五、技术</h2>
 <div class="faq-list">
   <details><summary>数据存在哪里?</summary><p>全在本机:项目数据存<b>本地 SQLite</b>,素材与成片存本地文件,不上传任何服务器;Docker 自部署同理,数据留在你自己的机器上。</p></details>
-  <details><summary>支持哪些 AI 模型平台?</summary><p>一个接口聚合 <b>35+ 精选 / 200+ 动态模型</b>:<a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a>(推荐,一个 Key 覆盖脚本+生图+视频+配音)、fal.ai、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），并支持本地 <b>WanGP</b> 与 4 套 <b>ComfyUI</b> 工作流零云端费生成，配置方法见<a href="guide.html#keys">使用手册第三节</a>。</p></details>
+  <details><summary>支持哪些 AI 模型平台?</summary><p>一个接口聚合 <b>35+ 精选 / 200+ 动态模型</b>:<a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a>(推荐,一个 Key 覆盖脚本+生图+视频+配音)、fal.ai、ImagineArt（<code>ImagineArt 2.0</code> 与 <code>Seedance 2.5</code>）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），并支持本地 <b>WanGP</b> 与 4 套 <b>ComfyUI</b> 工作流零云端费生成，配置方法见<a href="guide.html#keys">使用手册第三节</a>。</p></details>
   <details><summary>生成失败会白扣费吗?</summary><p>不会白扣。付费任务走<b>两阶段任务表</b>:已提交的云端任务记录在案,可在素材页<b>恢复领取</b>结果,不会因为页面关闭或中断而重复提交扣费;免费链路则可以随便重试。</p></details>
   <details><summary>怎么控制 AI 生成成本并保持跨镜头一致?</summary><p>导演模式的<b>生产控制台</b>会在执行前展示真实价格区间、预计耗时与模型推荐;角色、商品和风格等<b>视觉记忆</b>会进入实际生成请求。每个分镜会保留多个候选,<b>镜头质量闸门</b>按画面、动作、时序、连续性和文字给出可核对证据,人工采用后才进入合成。系统<b>不会静默触发付费重做</b>。</p></details>
   <details><summary>一个镜头只有几秒有问题,需要整段重做吗?</summary><p>不需要。<b>精准修复</b>会根据质检证据建议问题时间窗,也可手动调整并追加人物、商品、构图或连续性时间锚点。免费预演先展示实际区间、模型计费时长、费用与降级方式,确认后才提交;结果<b>只替换对应片段</b>,原声和旧候选都会保留。</p></details>
   <details><summary>可以导入自己拍的视频按文字剪吗?</summary><p>可以。最长 2 小时原片按固定 5 分钟分块本地转写,<b>可取消并从检查点继续</b>,旧稿在新稿完成前保持可用;<b>删文字即删画面</b>,渲染前先看修改摘要。还可导出 OTIO / EDL / CSV 继续专业精修,<b>原片与旧版本都不覆盖</b>。</p></details>
   <details><summary>怎么发现成片切点跳色或响度不统一?</summary><p>生产控制台的<b>成片连续性与母版</b>会读取真实拼接点,比较切点前后的亮度、色度与饱和度,并测量整片 EBU R128 响度。默认只分析、不调用模型;需要时可显式创建<b>两遍响度标准化</b>或去闪烁的新版本,<b>原片不覆盖</b>。</p></details>
-  <details><summary>怎么自动化批量出片?</summary><p>三个入口:<b><code>clipforge-mcp v0.3.1</code>（40 个 MCP 工具）</b>（在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片，详见 <a href="mcp.html">MCP 指南</a>）、<b>CLI</b>（脚本化出片，配 cron 就是全自动日更机）、跨宿主 <b>Agent Skill</b>。项目有 <b>1,500+ 个单元测试</b>保障链路稳定。</p></details>
+  <details><summary>怎么自动化批量出片?</summary><p>三个入口:<b><code>clipforge-mcp v0.3.2</code>（40 个 MCP 工具）</b>（在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片，详见 <a href="mcp.html">MCP 指南</a>）、<b>CLI</b>（脚本化出片，配 cron 就是全自动日更机）、跨宿主 <b>Agent Skill</b>。项目有 <b>1,550+ 个单元测试</b>保障链路稳定。</p></details>
 </div>
 
 <div class="tip" style="margin-top:28px"><p>没找到你的问题?去 <a href="https://github.com/xixihhhh/clipforge/issues" rel="noopener">GitHub Issues</a> 或 <a href="https://github.com/xixihhhh/clipforge/discussions" rel="noopener">Discussions</a> 提问,中英文都可以。</p></div>

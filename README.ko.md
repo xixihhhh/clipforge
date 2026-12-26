@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.1%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.1" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.2%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.2" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 또는 FFmpeg과 SQLite가 내장된 설치 파일을 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest)에서 바로 내려받으세요(Node.js 불필요). 처음 설치하신다면 단계별 [입문자 튜토리얼](TUTORIAL.en.md)을 참고하세요.
 
-**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.3.1` — 40개 도구) & Skills:**
+**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.3.2` — 40개 도구) & Skills:**
 
 ```bash
 # 저장소 클론 없이 Claude Code / Codex / Cursor / OpenClaw에 바로 연결 (검증된 GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp
 
 # 70개 이상의 에이전트 호스트에 스킬(clipforge-video + script-judges) 일괄 설치
 npx skills add xixihhhh/clipforge
@@ -102,10 +102,10 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.13.1` 주요 신기능 및 핵심 역량
+## ✨ `v0.13.2` 주요 신기능 및 핵심 역량
 
 > 전체 기능표, 35+ 엄선 / 200+ 실시간 모델, CLI 레퍼런스: **[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.13.1` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.1 릴리스 노트](docs/releases/v0.13.1.md)**
+> `v0.8.90–v0.13.2` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.2 릴리스 노트](docs/releases/v0.13.2.md)**
 
 | 핵심 기능 | 왜 중요한가 |
 |---|---|
@@ -139,8 +139,8 @@ corepack enable && pnpm install && pnpm dev
 
 | 분류 | 주요 모델 / 엔진 | 플랫폼 / 로컬 실행 |
 |---|---|---|
-| **영상 & 히어로 샷** | **Seedance 2.5** (4~30초 네이티브 음성), **Wan 3.0 / Prime** (~$0.04/초), **MiniMax H3** (2K 스테레오), Kling O3, Veo 3.1 | Atlas Cloud, fal.ai, Volcengine, Bailian, Replicate, 커스텀 릴레이(`#59`), **로컬 WanGP / ComfyUI / LTX-2.5** |
-| **상품 보존 이미지** | **GPT Image 2.6 Flare**, **GPT Image 2** (편집 포함), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, OpenAI, Volcengine, SiliconFlow |
+| **영상 & 히어로 샷** | **Seedance 2.5** (4~30초 네이티브 음성), **Wan 3.0 / Prime** (~$0.04/초), **MiniMax H3** (2K 스테레오), Kling O3, Veo 3.1 | Atlas Cloud, fal.ai, ImagineArt, Volcengine, Bailian, Replicate, 커스텀 릴레이(`#59`), **로컬 WanGP / ComfyUI / LTX-2.5** |
+| **상품 보존 이미지** | **GPT Image 2.6 Flare**, **GPT Image 2** (편집 포함), **ImagineArt 2.0** (편집 포함), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, OpenAI, Volcengine, SiliconFlow |
 | **TTS, 립싱크 & 효과음** | **Edge TTS** (`zh/en/ja/ko/es/fr/de`, 403 재시도), **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | 기본 무키, 로컬 $0 GPU/CPU, fal.ai & Atlas Cloud |
 
 > **기술 스택**: Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ 테스트) · Electron + Docker CI.
@@ -199,7 +199,7 @@ flowchart LR
 
 ## 🗺️ 로드맵 & 기여 안내
 
-**출시 완료 (`v0.13.1`)**: 5인 심사위원 패널 · 7개 클라우드 + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.1` (40도구) · 통합 에이전트 플러그인 + `install.md` · 의존성/SSRF 보안 강화 · 1,500+ Vitest 테스트 · Desktop + Docker + Windows CI.
+**출시 완료 (`v0.13.2`)**: 5인 심사위원 패널 · 8개 클라우드(**ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.2` (40도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
 
 **다음 계획**:
 - [ ] 앱 내 멀티트랙 비주얼 타임라인 에디터 (대사 / BGM / SFX / 오버레이 / 자막)

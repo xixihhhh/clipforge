@@ -1,4 +1,4 @@
-# ClipForge Full Features, Models & Architecture Reference (`v0.13.1`)
+# ClipForge Full Features, Models & Architecture Reference (`v0.13.2`)
 
 > Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
 > Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
@@ -52,7 +52,7 @@
 
 | Model | Platform | Audio | Modes | Notes |
 |---|---|---|---|---|
-| **Seedance 2.5** ⭐ | Atlas Cloud | Native | T2V / I2V / ref / first-last | Default for **15–30s Hero Shot** (4–30s, ~$0.134/s) |
+| **Seedance 2.5 / Flash** ⭐ | Atlas Cloud / ImagineArt | Native | T2V / I2V / ref / first-last | Default for **15–30s Hero Shot** (4–30s, ~$0.134/s on Atlas; opt-in BYOK on ImagineArt `#67`) |
 | **Wan 3.0** | Atlas Cloud | Native | T2V / I2V / ref | Cost-saver for **Hero Shot** (~$0.04/s, 2–30s, 1080p) |
 | **Wan 3.0 Prime** | Atlas Cloud | Native | T2V / I2V / ref | Higher-fidelity Wan 3.0 tier (~$0.061/s, 2–30s) |
 | **MiniMax H3** ⭐ | Atlas Cloud | Native stereo | T2V / I2V / ref / first-last | Omni-modal 2K, 4–15s, mixed image/video/audio refs (~$0.038/s) |
@@ -73,6 +73,7 @@
 |---|---|---|
 | **GPT Image 2.6 Flare** | fal.ai | High-craft editorial & product-fidelity keyframes |
 | **GPT Image 2** ⭐ | Atlas Cloud / fal.ai / OpenAI | Natural-language product-fidelity editing (relight/re-background locking the SKU) |
+| **ImagineArt 2.0 / 2.0 Edit** | ImagineArt | Opt-in BYOK text-to-image and multi-image (1–3) product-locked editing (`#67`) |
 | **Nano Banana 2** | Atlas Cloud | High-consistency image editing |
 | **FLUX.2 Pro / Recraft V4 Pro** | fal.ai | High-aesthetic generation & design layouts |
 | **Seedream 5.0 Lite** | Volcengine / Atlas Cloud | CJK-optimized subject-locked editing |
@@ -114,17 +115,17 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 - **Frontend**: Next.js 16 + React 19 + TypeScript 5 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
-- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.3.1` (40 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.3.2` (40 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
 
 ```text
 clipforge/
 ├── src/app/                 # Pages (Studio / Products / Batch / Settings / Project) & API routes
-├── src/lib/providers/       # 7 cloud providers + custom relay probe + local WanGP/ComfyUI + stock engine
+├── src/lib/providers/       # 8 cloud providers (incl. ImagineArt) + custom relay probe + local WanGP/ComfyUI + stock engine
 ├── src/lib/script-engine/   # 5-judge panel + 16 hooks + multilingual dubbing + platform SEO
 ├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
 ├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
 ├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
-├── mcp/                     # clipforge-mcp v0.3.1 zero-clone stdio MCP server (40 tools)
+├── mcp/                     # clipforge-mcp v0.3.2 zero-clone stdio MCP server (40 tools)
 ├── skills/                  # clipforge-video + script-judges agent skills
 ├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
 └── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt

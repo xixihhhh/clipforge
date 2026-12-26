@@ -1,6 +1,6 @@
 {
   "name": "clipforge",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "Open-source AI short-video & e-commerce production suite: keyless script-to-video pipeline, 10 kinetic overlay cards, 5 local TTS engines, digital-human lip-sync, WanGP/ComfyUI workflows, offline review.html, N×M variant matrices, shot-manifest.json v1.0, and Jianying/CapCut draft export.",
   "author": {
     "name": "xixihhhh",
@@ -32,7 +32,7 @@
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
         "clipforge-mcp"
       ]
     }

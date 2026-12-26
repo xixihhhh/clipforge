@@ -50,7 +50,7 @@
     { "@type": "Question", "name": "Can ClipForge produce a video completely free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The free quick-cut path uses free stock footage, free Microsoft Edge TTS voice-over and local FFmpeg composition — no image or video API key needed — producing an unwatermarked 1080p vertical video in about 2–3 minutes. Only script writing needs one LLM key (about $0.0002 per call on DeepSeek)." } },
     { "@type": "Question", "name": "How much does an AI-generated film cost?", "acceptedAnswer": { "@type": "Answer", "text": "Billed by the second to your own model key: the storyboard grid costs about $0.18 per generation, and a 12-second Seedance 2.5 film measured about $3.60; cheaper tiers (Seedance Mini, ~$0.04/s) bring an 8-second clip to about $0.31. The price is printed on the option and only one confirmed click spends money." } },
     { "@type": "Question", "name": "Does the talking-presenter format need a real person?", "acceptedAnswer": { "@type": "Answer", "text": "No. AI generates a natural-looking presenter who speaks your script verbatim with synced lips; you can also build presenters in the library with 4-view identity sheets that lock the same face across shots and videos." } },
-    { "@type": "Question", "name": "Which AI platforms are supported?", "acceptedAnswer": { "@type": "Answer", "text": "One interface aggregates 35+ curated and 200+ live-discovered models: Atlas Cloud (recommended — one key covers script, image, video and voice), fal.ai, Volcengine Ark, Bailian, OpenAI, Replicate, DeepSeek, and Custom Video Relay passthrough with 1-click probe, including GPT Image 2 / 2.6 Flare, Seedance 2.5, Wan 3.0, MiniMax H3, Kling O3, and Veo 3.1 — plus $0-cloud local WanGP (6–12 GB VRAM) and 4 bundled ComfyUI workflows." } }
+    { "@type": "Question", "name": "Which AI platforms are supported?", "acceptedAnswer": { "@type": "Answer", "text": "One interface aggregates 35+ curated and 200+ live-discovered models: Atlas Cloud (recommended — one key covers script, image, video and voice), fal.ai, ImagineArt (ImagineArt 2.0 & Seedance 2.5), Volcengine Ark, Bailian, OpenAI, Replicate, DeepSeek, and Custom Video Relay passthrough with 1-click probe, including GPT Image 2 / 2.6 Flare, ImagineArt 2.0, Seedance 2.5, Wan 3.0, MiniMax H3, Kling O3, and Veo 3.1 — plus $0-cloud local WanGP (6–12 GB VRAM) and 4 bundled ComfyUI workflows." } }
   ]
 }
 </script>
@@ -98,7 +98,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.13.1 · User Guide</em></span>
+  <span class="name">ClipForge<em>v0.13.2 · User Guide</em></span>
   <span class="spacer"></span>
   <a class="plain" href="en.html">Home</a>
   <a class="plain" href="gallery.html">Gallery</a>
@@ -125,7 +125,7 @@
   <a href="#pro">6. Easy & Director modes</a>
   <a href="#production">6B. Media analysis & production console</a>
   <a href="#text-edit">6C. Edit imported footage by text</a>
-  <a href="#v013">6E. v0.13.1 workflow upgrades</a>
+  <a href="#v013">6E. v0.13.2 workflow upgrades</a>
   <a href="#clone">7. Viral cloning & trends</a>
   <a href="#batch">8. Batch / MCP / CLI</a>
   <a href="#publish">9. Export & publishing</a>
@@ -171,7 +171,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <p>ClipForge is open-source BYOK: <b>the software is free forever; AI usage is billed by your chosen model platform</b> (default <b>720p</b> + <code>spendCapUsd</code> budget cap) — no markup, no middleman. One interface aggregates <b>35+ curated and 200+ live-discovered models</b> alongside $0-cloud local inference:</p>
 <ul>
   <li><b><a href="https://www.atlascloud.ai?ref=JPM683" target="_blank" rel="noopener">Atlas Cloud</a> (recommended)</b>: one key covers script + image (<code>GPT Image 2</code> / <code>GPT Image 2.6 Flare</code>) + video (<code>Seedance 2.5</code> / <code>Wan 3.0</code> / <code>MiniMax H3</code> / <code>Kling O3</code> / <code>Veo 3.1</code>) + voice; paste it under <b>Settings → Platform keys</b>;</li>
-  <li>fal.ai, Volcengine Ark, Bailian, OpenAI, Replicate, DeepSeek, and <b>Custom Video Relay passthrough with 1-click probe (#59)</b> are all supported — pick defaults under <b>Settings → Image model / Video model</b>;</li>
+  <li>fal.ai, ImagineArt (<code>ImagineArt 2.0 / 2.0 Edit</code> &amp; <code>Seedance 2.5 / Flash</code>), Volcengine Ark, Bailian, OpenAI, Replicate, DeepSeek, and <b>Custom Video Relay passthrough with 1-click probe (#59)</b> are all supported — pick defaults under <b>Settings → Image model / Video model</b>;</li>
   <li><b>$0-cloud local GPU engines</b>: native integration for <b>WanGP (6–12 GB VRAM)</b>, 4 bundled <b>ComfyUI workflows</b> (cutout-relight, virtual try-on, VACE product video, InfiniteTalk lip-sync), and 5 next-gen local TTS engines (<code>IndexTTS-2.5</code>, <code>Qwen3-TTS</code>, <code>Kokoro-FastAPI</code>, <code>CosyVoice 2/3</code>, <code>MOSS-TTS-Nano</code>).</li>
 </ul>
 
@@ -238,7 +238,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
   <li><b>Fill empty shots locally</b> reads only this project's library, without model calls or online stock sources. Selected ready or in-progress assets and product-image shots are protected; failed attempts and inactive historical takes do not block filling.</li>
 </ol>
 
-<h2 id="v013">6E. v0.13.1 Production Workflow Upgrades</h2>
+<h2 id="v013">6E. v0.13.2 Production Workflow Upgrades</h2>
 <ul>
   <li><b>10 Kinetic E-Commerce Overlays + 3-Layer Depth Matte</b>: deterministic SVG→PNG code overlays (<code>price-drop-slam</code>, <code>live-comment-box</code>, <code>ticking-checklist</code>, <code>tactile-receipt</code>, <code>before-after-wipe</code> + 5 core cards) clamped to 5-platform safe zones with zero garbled AI text — <a href="gallery.html">preview live in the Visual Gallery</a>;</li>
   <li><b>Beat-Sync, Forensic <code>VIDEO.md</code> &amp; VLM Critic</b>: pure-FFmpeg beat snapping, brand-safe Depth / OpenPose / Canny control plans for Seedance 2.5 / MiniMax H3 / Wan VACE, and post-compose VLM frame checks ($0 auto-reposition patches vs bounded generative repair);</li>
@@ -257,7 +257,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="batch">8. Batch / MCP / CLI</h2>
 <ul>
   <li><b>Batch mode</b> (Director): queue 10 products before a sale;</li>
-  <li><b>MCP Server (<code>clipforge-mcp v0.3.1</code> · 40 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
+  <li><b>MCP Server (<code>clipforge-mcp v0.3.2</code> · 40 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
   <li><b>CLI</b>: <code>node bin/clipforge.mjs create --topic "..."</code> for scripted or scheduled runs.</li>
 </ul>
 
