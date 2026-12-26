@@ -185,6 +185,10 @@ flowchart LR
 | 🎭 [**Dramake**](https://github.com/xixihhhh/ai-short-drama-skill) | Director-level AI short-drama Agent Skill | Ideas / scripts → character sheets + storyboards + `shot-manifest.json` |
 | 🎬 **ClipForge** (this repo) | E-commerce & short-video production factory | Product / URL / topic / manifest → MP4s, variants, `review.html` & NLE drafts |
 
+**Companion Open-Source DevTools (`shot-manifest.json` v1.0 native):**
+- 🛡️ [**MuxGate**](https://github.com/xixihhhh/muxgate) ([Website](https://xixihhhh.github.io/muxgate/)) — Single static Go media gateway with **zero double-billing SHA-256 dedup cache**, **auto-mirror asset vault**, `shot-manifest.json` batch engine & **hard USD budget circuit breaker** for Seedance / Kling / Wan / Veo (`brew install xixihhhh/tap/muxgate`).
+- 🎞️ [**CutBridge**](https://github.com/xixihhhh/cutbridge) ([Website](https://xixihhhh.github.io/cutbridge/)) — Lossless bidirectional converter for **`shot-manifest.json` ↔ DaVinci Resolve (FCPXML v1.10) / Premiere Pro / CapCut & Jianying / OTIO** + visual timeline `git diff` & 8-rule pre-delivery linter (`npx cutbridge`).
+
 ---
 
 ## ❓ Quick FAQ

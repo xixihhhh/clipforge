@@ -185,6 +185,10 @@ flowchart LR
 | 🎭 [**Dramake（短剧导演）**](https://github.com/xixihhhh/ai-short-drama-skill) | 导演级 AI 短剧 Agent Skill | 点子/剧本产出角色母版与分镜 → 导出 `shot-manifest.json` 进 ClipForge 生成整片与质检 |
 | 🎬 **ClipForge（带货工厂）** | 一张图 / 链接 / 清单出卖货成片 | 产出 MP4、多平台规格、离线 `review.html`、剪映/CapCut 草稿与 `shot-manifest.json` |
 
+**配套开源工程工具（原生兼容 `shot-manifest.json` v1.0）：**
+- 🛡️ [**MuxGate**](https://github.com/xixihhhh/muxgate)（[官网](https://xixihhhh.github.io/muxgate/)）—— 单二进制 Go 异步媒体网关：为 Seedance / 可灵 Kling / 万相 Wan / Veo 提供**零重复计费 SHA-256 缓存**、**资产自动镜像金库**、`shot-manifest.json` 并发批渲染与**美元预算硬熔断**（`brew install xixihhhh/tap/muxgate`）。
+- 🎞️ [**CutBridge**](https://github.com/xixihhhh/cutbridge)（[官网](https://xixihhhh.github.io/cutbridge/)）—— 无损双向剪辑工程转换器：打通 **`shot-manifest.json` ↔ DaVinci Resolve（FCPXML v1.10）/ Premiere Pro / 剪映与 CapCut / OTIO**，附带时间轴可视化 `git diff` 与 8 条交付前预审（`npx cutbridge`）。
+
 ---
 
 ## ❓ 常见问题速查
