@@ -435,6 +435,17 @@ pnpm dev
 
 自 v0.11.2 起，先核对预览中的接入点、实际模型和分辨率。官方 Atlas Cloud 的预估区间会计入分辨率档位。自定义中转请向服务商核价；设置了单次上限时，核价后可勾选继续。需要帮忙判断时，可把公开接口文档和模型 ID 发到 [Discussions](https://github.com/xixihhhh/clipforge/discussions)，请隐去 Key。
 
+<a id="openai-compatible-gateway"></a>
+
+#### 一个 OpenAI 兼容 Key 跑脚本、图片和视频（示例：MartLLM）
+
+有些网关在同一个 Key 下同时提供聊天接口和 ClipForge「OpenAI」平台调用的媒体接口（`POST /images/generations`、`POST /images/edits`、`POST /videos`、`GET /videos/{id}`、`GET /videos/{id}/content`）。[MartLLM](https://martllm.com/docs) 就是其中之一；接口相同的其他网关也按同样方式配置：
+
+- **脚本模型**：baseUrl 填 `https://api.martllm.com/v1`，模型如 `deepseek/deepseek-v4-flash`（点「读取可用模型」查看其余模型）。
+- **图片和视频**：设置 →「平台 Key」→「OpenAI」：启用，填入同一个 Key，Base URL 填 `https://api.martllm.com/v1`。再在自定义模型中添加模型 ID，例如 `bytedance/seedream-v5-5`（图片）或 `google/veo-3.1-lite`（视频）。`https://api.martllm.com/v1/models?type=image` 和 `?type=video` 列出全部 ID。
+
+与其他 OpenAI 兼容视频接口一样，它支持文生视频和首帧图生视频；多参考图镜头请按上面的逐镜方式操作。整片生成前，请先在 martllm.com 的模型页核对每个模型的价格。
+
 ### 7.3 完整操作步骤
 
 1. 工作台输入商品 → 出片方式选 **✨ AI 生成成片**；

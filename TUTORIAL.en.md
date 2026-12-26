@@ -408,6 +408,17 @@ The full-film pass sends several storyboard keyframes together. In v0.11.1 it ke
 
 From v0.11.2, check the endpoint, actual model and resolution on the preview. Estimates for the official Atlas Cloud endpoint reflect the resolution tier. Verify a custom gateway’s rate with the operator. If you set a spending cap, confirm the override after checking the rate. For help, share the public API docs and model ID in [Discussions](https://github.com/xixihhhh/clipforge/discussions) and keep your key private.
 
+<a id="openai-compatible-gateway"></a>
+
+#### One OpenAI-compatible key for script, images and video (example: MartLLM)
+
+Some gateways serve chat plus the OpenAI media calls ClipForge's **OpenAI** platform uses (`POST /images/generations`, `POST /images/edits`, `POST /videos`, `GET /videos/{id}`, `GET /videos/{id}/content`) behind one key. [MartLLM](https://martllm.com/docs) is one of them; any gateway with the same calls is set up the same way:
+
+- **Script model**: baseUrl `https://api.martllm.com/v1`, a model such as `deepseek/deepseek-v4-flash` (**Read available models** lists the rest).
+- **Images and video**: Settings → **Platform keys** → **OpenAI**: enable it, paste the same key and set Base URL to `https://api.martllm.com/v1`. Then add the model IDs under Custom models, e.g. `bytedance/seedream-v5-5` (image) or `google/veo-3.1-lite` (video). `https://api.martllm.com/v1/models?type=image` and `?type=video` list every ID.
+
+Like any OpenAI-compatible video endpoint, this covers text-to-video and first-frame image-to-video; for multi-image reference shots use the per-shot path above. Check each model's rate on its martllm.com page before a full-film run.
+
 ### 7.3 The full flow
 
 1. Enter your product on the workspace → pick **✨ AI-generated film**;
