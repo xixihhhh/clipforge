@@ -139,8 +139,8 @@ corepack enable && pnpm install && pnpm dev
 
 | 类别 | 精选模型 / 引擎 | 接入平台 / 本地运行 |
 |---|---|---|
-| **视频与一键整片** | **Seedance 2.5**（4–30s 原生语音）、**万相 3.0 / Prime**（~$0.04/s）、**MiniMax H3**（2K 立体声）、Kling O3、Veo 3.1 | Atlas Cloud、fal.ai、火山方舟、阿里百炼、Replicate、自定义中转（`#59`）、**本地 WanGP / ComfyUI / LTX-2.5** |
-| **商品保真生图** | **GPT Image 2.6 Flare**、**GPT Image 2**（自然语言改背景锁商品）、Seedream 5.0 Lite、Nano Banana 2、FLUX.2 Pro | Atlas Cloud、fal.ai、OpenAI、火山方舟、硅基流动 |
+| **视频与一键整片** | **Seedance 2.5**（4–30s 原生语音）、**万相 3.0 / Prime**（~$0.04/s）、**MiniMax H3**（2K 立体声）、Kling O3、Veo 3.1 | Atlas Cloud、fal.ai、ImagineArt、火山方舟、阿里百炼、Replicate、自定义中转（`#59`）、**本地 WanGP / ComfyUI / LTX-2.5** |
+| **商品保真生图** | **GPT Image 2.6 Flare**、**GPT Image 2**（自然语言改背景锁商品）、Seedream 5.0 Lite、Nano Banana 2、FLUX.2 Pro | Atlas Cloud、fal.ai、ImagineArt、OpenAI、火山方舟、硅基流动 |
 | **配音、口型与拟音** | **Edge TTS**（7 语种含 403 重试）、**IndexTTS-2.5**、**Qwen3-TTS**、**Kokoro**、**CosyVoice 2/3**、**MOSS-TTS-Nano**、**InfiniteTalk**、**MMAudio** | 内置免 Key、本地 ¥0 GPU/CPU、fal.ai 与 Atlas Cloud |
 
 > **技术栈**：Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ 用例）· Electron + Docker CI。
@@ -199,7 +199,7 @@ flowchart LR
 
 ## 🗺️ Roadmap 与参与贡献
 
-**已交付（`v0.13.1`）**：五位判官脚本引擎 · 7 平台 + 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.1`（40 工具）· 全生态 Agent 插件清单 + `install.md` · 依赖/SSRF 安全加固 · 1,500+ 单测与桌面/Docker/Windows CI。
+**已交付（`v0.13.1`）**：五位判官脚本引擎 · 8 平台 + 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.1`（40 工具）· 全生态 Agent 插件清单 + `install.md` · 依赖/SSRF 安全加固 · 1,500+ 单测与桌面/Docker/Windows CI。
 
 **下一步规划**：
 - [ ] 应用内多轨可视化时间线编辑器（对白 / BGM / 音效 / 贴片 / 字幕分轨）

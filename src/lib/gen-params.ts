@@ -170,6 +170,7 @@ export function buildVideoOptions(p: VideoGenParams | undefined): Record<string,
 export function toEditVariant(modelId: string): string {
   if (modelId === "openai/gpt-image-2") return "openai/gpt-image-2/edit";
   if (modelId === "fal-ai/gpt-image-1.5") return "fal-ai/gpt-image-1.5/edit";
+  if (modelId === "imagineart-2.0") return "imagineart-2.0-edit";
   // Replicate FLUX text-to-image → Kontext edit model
   if (modelId.startsWith("black-forest-labs/flux") && !modelId.includes("kontext")) {
     return "black-forest-labs/flux-kontext-pro";

@@ -139,8 +139,8 @@ More runs from the same pipeline (Chinese talking-head & English UGC portable bl
 
 | Category | Curated Highlights | Platforms / Local |
 |---|---|---|
-| **Video & Hero Shot** | **Seedance 2.5** (4–30s native speech), **Wan 3.0 / Prime** (~$0.04/s), **MiniMax H3** (2K stereo), Kling O3, Veo 3.1 | Atlas Cloud, fal.ai, Volcengine, Bailian, Replicate, Custom Relay (`#59`), **Local WanGP / ComfyUI / LTX-2.5** |
-| **Product-Faithful Image** | **GPT Image 2.6 Flare**, **GPT Image 2** (+edit), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, OpenAI, Volcengine, SiliconFlow |
+| **Video & Hero Shot** | **Seedance 2.5** (4–30s native speech), **Wan 3.0 / Prime** (~$0.04/s), **MiniMax H3** (2K stereo), Kling O3, Veo 3.1 | Atlas Cloud, fal.ai, ImagineArt, Volcengine, Bailian, Replicate, Custom Relay (`#59`), **Local WanGP / ComfyUI / LTX-2.5** |
+| **Product-Faithful Image** | **GPT Image 2.6 Flare**, **GPT Image 2** (+edit), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, OpenAI, Volcengine, SiliconFlow |
 | **TTS, Lip-Sync & Foley** | **Edge TTS** (`zh/en/ja/ko/es/fr/de`, 403 retry), **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | Built-in keyless, local $0 GPU/CPU, fal.ai & Atlas Cloud |
 
 > **Stack**: Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ tests) · Electron + Docker CI.
@@ -199,7 +199,7 @@ flowchart LR
 
 ## 🗺️ Roadmap & Contributing
 
-**Shipped (`v0.13.1`)**: 5-judge script panel · 7 clouds + custom relay probe + WanGP/4 ComfyUI packs · 15–30s Hero Shot · 5 local TTS + SKU dict · cloud/local lip-sync · Foley SFX · 10 kinetic overlay cards + 3-layer depth matte · beat-sync · forensic `VIDEO.md` · VLM critic · offline `review.html` · N×M variant matrix · Jianying/CapCut/OTIO/EDL · canonical `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.1` (40 tools) · universal agent plugins + `install.md` · dependency/SSRF security hardening · 1,500+ Vitest tests · Desktop + Docker + Windows CI.
+**Shipped (`v0.13.1`)**: 5-judge script panel · 8 clouds + custom relay probe + WanGP/4 ComfyUI packs · 15–30s Hero Shot · 5 local TTS + SKU dict · cloud/local lip-sync · Foley SFX · 10 kinetic overlay cards + 3-layer depth matte · beat-sync · forensic `VIDEO.md` · VLM critic · offline `review.html` · N×M variant matrix · Jianying/CapCut/OTIO/EDL · canonical `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.1` (40 tools) · universal agent plugins + `install.md` · dependency/SSRF security hardening · 1,500+ Vitest tests · Desktop + Docker + Windows CI.
 
 **Up Next**:
 - [ ] In-app multi-track visual timeline editor (dialogue / BGM / SFX / overlays / captions)

@@ -102,6 +102,47 @@ describe("video control plan", () => {
     expect(plan.referenceCount).toBe(1);
   });
 
+  it("routes ImagineArt first frame + reference audio into reference mode, never frames+references", () => {
+    const plan = buildVideoControlPlan({
+      provider: "imagineart",
+      modelId: "seedance-2.5",
+      supportsAudio: true,
+      firstFrameUrl: "https://e.com/key.png",
+      audioReferenceUrl: "https://e.com/voice.wav",
+      locale: "en",
+    });
+    expect(plan).toMatchObject({ strategy: "reference-pack", mode: "video-to-video", warnings: [] });
+    expect(plan.firstFrameUrl).toBeUndefined();
+    expect(plan.referenceInputs.map((item) => item.role)).toEqual(["keyframe", "audio"]);
+  });
+
+  it("keeps ImagineArt character/product refs alongside a first frame instead of dropping them", () => {
+    const plan = buildVideoControlPlan({
+      provider: "imagineart",
+      modelId: "seedance-2.5-flash",
+      supportsAudio: true,
+      firstFrameUrl: "https://e.com/key.png",
+      characterReferenceUrl: "https://e.com/person.png",
+      productReferenceUrl: "https://e.com/product.png",
+      locale: "en",
+    });
+    expect(plan).toMatchObject({ strategy: "reference-pack", warnings: [] });
+    expect(plan.firstFrameUrl).toBeUndefined();
+    expect(plan.referenceInputs.map((item) => item.role)).toEqual(["keyframe", "character", "product"]);
+  });
+
+  it("drops an ImagineArt motion reference with a warning (no reference-video input)", () => {
+    const plan = buildVideoControlPlan({
+      provider: "imagineart",
+      modelId: "seedance-2.5",
+      firstFrameUrl: "https://e.com/key.png",
+      motionReferenceUrl: "https://e.com/motion.mp4",
+      locale: "en",
+    });
+    expect(plan.warnings).toContain("reference-pack-unsupported");
+    expect(plan.referenceInputs.map((item) => item.mediaType)).not.toContain("video");
+  });
+
   it("sanitizes persisted summaries and drops unknown fields", () => {
     expect(sanitizeVideoControlSummary({
       version: 1,

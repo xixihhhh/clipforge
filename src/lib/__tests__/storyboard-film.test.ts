@@ -303,6 +303,19 @@ describe("一键整片：模型解析与时长适配", () => {
     });
   });
 
+  it("resolveFilmModel: ImagineArt Seedance 2.5 curated ids are reference-capable, -frames swaps to -references", () => {
+    expect(resolveFilmModel("seedance-2.5")).toEqual({ model: "seedance-2.5" });
+    expect(resolveFilmModel("seedance-2.5-flash")).toEqual({ model: "seedance-2.5-flash" });
+    expect(resolveFilmModel("seedance-2.5-references")).toEqual({ model: "seedance-2.5-references" });
+    expect(resolveFilmModel("seedance-2.5-flash-references")).toEqual({ model: "seedance-2.5-flash-references" });
+    expect(resolveFilmModel("seedance-2.5-frames")).toEqual({
+      model: "seedance-2.5-references",
+      swappedFrom: "seedance-2.5-frames",
+    });
+    // passthrough flag does not turn a curated id into a custom alias
+    expect(resolveFilmModel("seedance-2.5", { allowCustomPassthrough: true })).toEqual({ model: "seedance-2.5" });
+  });
+
   it("modelMaxSeconds：读模型自己的时长上限，未知模型返回 undefined", () => {
     expect(modelMaxSeconds("bytedance/seedance-2.5/reference-to-video")).toBe(30);
     expect(modelMaxSeconds("minimax/h3/reference-to-video")).toBe(15);

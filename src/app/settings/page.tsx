@@ -161,6 +161,22 @@ const AI_PROVIDERS = [
     iconBg: "from-teal-600 to-green-700",
   },
   {
+    key: "imagineart",
+    name: "ImagineArt",
+    // API key is locked to api.imagine.art; a custom Base URL would be ignored
+    fixedHost: true,
+    descKey: "providerImagineArtDesc",
+    tipKey: "providerImagineArtTip",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <circle cx="9" cy="9" r="2" />
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+      </svg>
+    ),
+    iconBg: "from-fuchsia-500 to-violet-600",
+  },
+  {
     key: "local-video",
     name: "Local Video (ComfyUI / LTX-2.5)",
     descKey: "providerLocalVideoDesc",
@@ -659,7 +675,9 @@ export default function SettingsPage() {
                             </div>
                           </div>
 
-                          {/* custom endpoint (proxy/self-hosted, optional) — collapsed by default so beginners are not disturbed */}
+                          {/* custom endpoint (proxy/self-hosted, optional) — collapsed by default so beginners are not disturbed;
+                              hidden for fixed-host providers whose key only ever goes to the official host */}
+                          {!("fixedHost" in platform && platform.fixedHost) && (
                           <details className="mt-3">
                             <summary className="text-xs text-muted-foreground/70 cursor-pointer list-none select-none hover:text-muted-foreground">
                               {t("providerBaseUrlLabel")}
@@ -678,6 +696,7 @@ export default function SettingsPage() {
                               />
                             </div>
                           </details>
+                          )}
                         </>
                       )}
                     </CardContent>

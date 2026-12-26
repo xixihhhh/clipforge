@@ -11,6 +11,7 @@ import { ReplicateProvider } from './replicate'
 import { AlibabaProvider } from './alibaba'
 import { SiliconFlowProvider } from './siliconflow'
 import { OpenAIProvider } from './openai'
+import { ImagineArtProvider } from './imagineart'
 import { LocalVideoProvider, inferLocalVideoBackend } from './local-video'
 
 // ==================== Provider 注册表 ====================
@@ -74,6 +75,13 @@ registerProvider({
   displayName: 'OpenAI',
   description: 'OpenAI 与兼容服务，支持图片编辑及异步视频生成',
   factory: (config) => new OpenAIProvider(config),
+})
+
+registerProvider({
+  name: 'imagineart',
+  displayName: 'ImagineArt',
+  description: 'ImagineArt 平台，支持 ImagineArt 2.0 生图/编辑与 Seedance 2.5 视频生成',
+  factory: (config) => new ImagineArtProvider(config),
 })
 
 registerProvider({
@@ -175,6 +183,7 @@ export { VolcEngineProvider } from './volcengine'
 export { AlibabaProvider } from './alibaba'
 export { SiliconFlowProvider } from './siliconflow'
 export { OpenAIProvider } from './openai'
+export { ImagineArtProvider } from './imagineart'
 export {
   LocalVideoProvider,
   assertLocalVideoHostAllowed,
