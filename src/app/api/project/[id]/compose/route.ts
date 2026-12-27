@@ -12,7 +12,7 @@ import { hasTTSConfig } from "@/lib/tts-presets";
 import { generateSpeech, estimateSpeechSeconds, type TTSConfig } from "@/lib/tts";
 import { stripPauseMarks } from "@/lib/voice-markup";
 import { resolveUploadFilePath } from "@/lib/remote-image";
-import { SAAS_TEMPLATE_ID, PODCAST_TEMPLATE_ID } from "@/lib/examples";
+import { LOCAL_SHOWCASE_IDS, SAAS_TEMPLATE_ID, PODCAST_TEMPLATE_ID } from "@/lib/examples";
 import { shotEmotion, EMOTION_TTS } from "@/lib/emotion-acting";
 import { defaultVoiceForLang } from "@/lib/tts-voices";
 import { generateSpeechFreeDetailed, DEFAULT_FREE_VOICE, type TTSWord } from "@/lib/edge-tts";
@@ -483,10 +483,11 @@ export async function POST(
         };
       })
     );
-    // A silent quote or UI card holds a complete thought for its whole slot.
-    // Rapid word chunks make short phrases unreadable without narration.
-    const graphicPack = project.templateId === SAAS_TEMPLATE_ID || project.templateId === PODCAST_TEMPLATE_ID;
-    const subtitleTexts = graphicPack && !ttsConfig && !useFreeTts ? timeline.karaokeLines : timeline.cues;
+    // Hold each silent example's complete sentence, including the price and
+    // currency unit, for its full slot. Narrated clips keep their word timing.
+    const silentExample = LOCAL_SHOWCASE_IDS.includes(project.templateId ?? "") && !ttsConfig && !useFreeTts &&
+      rendered.every(r => !r.clip.hasAudio);
+    const subtitleTexts = silentExample ? timeline.karaokeLines : timeline.cues;
     const karaokeLines = timeline.karaokeLines;
     const overlays: { text: string; style: "title" | "highlight" | "price" | "badge"; startTime: number; endTime: number }[] = [
       ...timeline.overlays,
