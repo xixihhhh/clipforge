@@ -22,6 +22,36 @@ afterEach(async () => {
   }
 });
 
+it("round trips one logical CutBridge dialogue across two global-time subtitle fragments", () => {
+  const dialogue = { schema: "cutbridge.dialogues.v1", projectId: "lesson", revision: "r2",
+    fps: { num: 30, den: 1, dropFrame: false }, durationUs: 4000000,
+    cues: [{ dialogueId: "d1", text: "跨镜台词", semanticRevision: 1, startUs: 1600000, endUs: 2400000,
+      segments: [
+        { clipId: "a", assetId: "video", timelineUs: [1600000, 2000000], sourceUs: [11600000, 12000000] },
+        { clipId: "b", assetId: "video", timelineUs: [2000000, 2400000], sourceUs: [30000000, 30400000] },
+      ] }],
+  };
+  const clips = [10, 30].map((start, i) => ({
+    id: i ? "b" : "a", title: "Clip", source_uri: "lesson.mp4", source_in_s: start, source_out_s: start + 2,
+    timeline_in_s: 2 * i, timeline_out_s: 2 * i + 2, speed: 1,
+    subtitles: [{ dialogue_id: "d1", fragment_index: i, text: "跨镜台词", start_s: i ? 2 : 1.6, end_s: i ? 2.4 : 2 }],
+  }));
+  const draft = importManifestToClipForgeShots({ schema_version: "1.0", source_tool: "cutbridge", fps: 30,
+    aspect_ratio: "16:9", tracks: [{ id: "v1", kind: "video" }], shots: clips, dialogues: dialogue });
+  expect(draft.voiceovers.map(cue => cue.dialogue_id)).toEqual(["d1", "d1"]);
+  const shots: Shot[] = JSON.parse(JSON.stringify(draft.shots));
+  const output = exportClipForgeShotManifest({ shots });
+  expect(output.dialogues).toEqual(dialogue);
+  expect(output.shots.map(s => s.subtitles)).toEqual(clips.map(s => s.subtitles));
+  const retimed = exportClipForgeShotManifest({ shots: [{ ...shots[0], duration: 3 }, shots[1]] });
+  expect(retimed.dialogues).toBeUndefined();
+  expect(retimed.warnings?.join()).toContain("Rebuild dialogues.v1");
+  expect(retimed.shots[1].subtitles[0]).toMatchObject({ dialogue_id: "d1", fragment_index: 1, start_s: 3, end_s: 3.4 });
+  const revised = exportClipForgeShotManifest({ shots: [shots[0], { ...shots[1], voiceover: "修订" }] });
+  expect(revised.dialogues).toBeUndefined();
+  expect(revised.shots[1].subtitles[0]).toMatchObject({ dialogue_id: "d1", start_s: 2, end_s: 2.4, text: "修订" });
+});
+
 const SAMPLE_CLIPFORGE_SHOTS: Shot[] = [
   {
     shotId: 1,

@@ -17,6 +17,7 @@
  * Pure data + pure functions. Names/taglines are bilingual data, not i18n keys
  * (same convention as BUILTIN_STYLE_PACKS / camera-presets / look-presets).
  */
+import { COFFEE_TEMPLATE_ID } from "@/lib/examples";
 import type { Shot } from "@/lib/db/schema";
 import type { StylePackCompose } from "@/lib/style-packs";
 import { getCameraPreset } from "@/lib/camera-presets";
@@ -5419,6 +5420,20 @@ export const AD_TEMPLATES: AdTemplate[] = [
     cameraPlan: { hook: "push_then_hold", demo: "pull_reveal", product_reveal: "arc_quarter", cta: "slow_push" },
     compose: { captionPreset: "minimal", bgm: "chill", bgmDuck: true },
     scriptHint: { zh: "一张白底商品图孤立悬浮的钩子，场景从商品四周生长出来（厨房/露营地/梳妆台连换三场），定格最贴用户的场景挂车收尾；AI标识必打，生成场景不得虚构使用效果（如伪造防水实拍）" },
+  },
+  {
+    id: COFFEE_TEMPLATE_ID,
+    emoji: "☕",
+    name: { zh: "咖啡样片 · 四镜版", en: "Cold brew · Four shots" },
+    tagline: { zh: "开场、演示、体验和包装，15 秒介绍一款商品", en: "Open, demonstrate, try and show the pack in 15 seconds" },
+    group: "product_show",
+    goodFor: ["food"],
+    styleType: "talking_head",
+    videoMode: "product_closeup",
+    look: "warm_life",
+    cameraPlan: { hook: "slow_push", demo: "macro_glide", product_reveal: "focus_shift", cta: "push_then_hold" },
+    compose: { captionPreset: "minimal", bgm: "none", aspectRatio: "9:16", quality: "fast" },
+    scriptHint: { zh: "按开场、操作演示、使用体验和包装收尾拆成四镜，用真实商品信息写字幕。" },
   },
 ];
 

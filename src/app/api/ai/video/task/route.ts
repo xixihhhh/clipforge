@@ -1,3 +1,5 @@
+import { recoverGatewayVideo } from "@/lib/muxgate-orders";
+import { MuxGateProvider } from "@/lib/providers/muxgate";
 import { getDb } from "@/lib/db";
 import { aiTasks } from "@/lib/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -19,7 +21,8 @@ export async function POST(req: NextRequest) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return apiError(req, "请求体必须是 JSON 对象", "Request body must be a JSON object", 400);
   }
-  const { provider: providerName, apiKey, baseUrl, taskId, wait } = body;
+  const { provider: providerName, apiKey, baseUrl, wait } = body;
+  const taskId = body.taskId || body.jobId;
 
   if (!providerName || !taskId) {
     return apiError(req, "缺少必要参数（provider / taskId）", "Missing required parameters (provider / taskId)");
@@ -52,6 +55,7 @@ export async function POST(req: NextRequest) {
         : {}),
     });
 
+    if (provider instanceof MuxGateProvider) return await recoverGatewayVideo(req, provider, { ...body, taskId });
     if (body.attachReplica === true) {
       if (typeof body.projectId !== "string" || typeof taskId !== "string") return apiError(req, "无效项目或任务 ID", "Invalid project or task ID", 400);
       const job = attachReplicaTask(body.projectId, providerName, taskId);

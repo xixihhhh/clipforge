@@ -1,26 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, desc, eq } from "drizzle-orm";
-import { existsSync } from "fs";
-import { mkdir, writeFile } from "fs/promises";
-import { join } from "path";
-import { getDb } from "@/lib/db";
-import { compositions, projects, type Shot } from "@/lib/db/schema";
+import { makeZip } from "client-zip";
+import { createWriteStream } from "node:fs";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { Writable } from "node:stream";
+import { join } from "node:path";
 import { fileNameOf, getDataDir } from "@/lib/paths";
-import { scriptForProject } from "@/lib/shot-ownership";
+import { loadReview, reviewMetadata, SAFE_REVIEW_ID } from "@/lib/review-delivery";
 import { checkPublishReadiness } from "@/lib/publish-readiness";
 import { checkAiCommerceCompliance } from "@/lib/ai-commerce-compliance";
 import { runQc, expectedDimensions } from "@/lib/video-composer/qc";
-import {
-  renderOfflineReviewHtml,
-  sanitizeReviewMediaUrl,
-  type ReviewBadge,
-  type ReviewShotItem,
-} from "@/lib/review-page";
-import { apiError, errText } from "@/lib/api-error";
+import { renderOfflineReviewHtml, sanitizeReviewMediaUrl, type ReviewBadge } from "@/lib/review-page";
+import { apiError } from "@/lib/api-error";
 
 export const runtime = "nodejs";
-
-const SAFE_ID = /^[a-zA-Z0-9\-]+$/;
 
 async function buildProjectReviewPayload(opts: {
   projectId: string;
@@ -28,41 +20,11 @@ async function buildProjectReviewPayload(opts: {
   platform?: string;
   videoSrcOverride?: string;
   includeQc?: boolean;
+  portable: boolean;
 }) {
-  const db = getDb();
-  const [proj] = await db.select().from(projects).where(eq(projects.id, opts.projectId)).limit(1);
-  if (!proj) return null;
-
-  const [comp] = await db
-    .select()
-    .from(compositions)
-    .where(
-      opts.compositionId
-        ? and(eq(compositions.projectId, opts.projectId), eq(compositions.id, opts.compositionId))
-        : and(eq(compositions.projectId, opts.projectId), eq(compositions.status, "done")),
-    )
-    .orderBy(desc(compositions.createdAt))
-    .limit(1);
-
-  const script = scriptForProject(opts.projectId, comp?.scriptId);
-  const rawShots = script && Array.isArray(script.shots) ? (script.shots as Shot[]) : [];
-
-  let cursor = 0;
-  const reviewShots: ReviewShotItem[] = rawShots.map((shot, idx) => {
-    const dur = Number.isFinite(shot.duration) && shot.duration > 0 ? shot.duration : 3;
-    const startSec = Number(cursor.toFixed(3));
-    const endSec = Number((cursor + dur).toFixed(3));
-    cursor = endSec;
-    return {
-      shotId: typeof shot.shotId === "number" && shot.shotId > 0 ? shot.shotId : idx + 1,
-      startSec,
-      endSec,
-      role: shot.type,
-      description: shot.description || `Shot ${idx + 1}`,
-      ...(shot.voiceover?.trim() ? { voiceover: shot.voiceover.trim() } : {}),
-    };
-  });
-
+  const review = await loadReview(opts.projectId, opts.compositionId);
+  if (!review) return null;
+  const { proj, comp, script, rawShots, media, timeline, identity } = review;
   const badges: ReviewBadge[] = [];
 
   // 1) GB 45438-2025 explicit AIGC label badge
@@ -80,7 +42,7 @@ async function buildProjectReviewPayload(opts: {
 
   // 2) Script publish-readiness & ad-law checks
   if (rawShots.length > 0) {
-    const totalDur = script?.totalDuration ?? cursor;
+    const totalDur = script?.totalDuration ?? timeline.duration;
     const productName = proj.contentType === "product" ? (proj.productName ?? undefined) : undefined;
     const aigcLabel = comp?.status === "done" && typeof comp.aigcBadge === "boolean" ? comp.aigcBadge : undefined;
     const readiness = checkPublishReadiness(rawShots, totalDur, { productName, aigcLabel, locale: "en" });
@@ -119,179 +81,148 @@ async function buildProjectReviewPayload(opts: {
   }
 
   // 3) Optional FFmpeg video QC probe when explicitly requested
-  if (opts.includeQc && comp?.outputPath && comp.status === "done") {
-    const videoAbs = existsSync(comp.outputPath) ? comp.outputPath : join(getDataDir(), comp.outputPath);
-    if (existsSync(videoAbs)) {
-      const dims = expectedDimensions(comp.resolution, comp.aspectRatio);
-      const qc = await runQc(videoAbs, {
-        durationSec: comp.duration ? comp.duration / 1000 : undefined,
-        ...(dims ?? {}),
-      });
-      badges.push({
-        id: "video-qc",
-        label: qc.status === "ok" ? "Video QC: PASS" : qc.status === "warn" ? "Video QC: WARN" : "Video QC: FAIL",
-        status: qc.status === "ok" ? "pass" : qc.status === "warn" ? "warn" : "fail",
-        detail:
-          qc.checks
-            .filter((c) => c.level !== "ok")
-            .map((c) => c.message.en)
-            .join(" | ") || "Streams, loudness, silence, and black-frame checks passed.",
-      });
-    }
+  if (opts.includeQc && comp && media) {
+    const dims = expectedDimensions(comp.resolution, comp.aspectRatio);
+    const qc = await runQc(media.path, {
+      durationSec: comp.duration ? comp.duration / 1000 : undefined,
+      ...(dims ?? {}),
+    });
+    badges.push({
+      id: "video-qc",
+      label: qc.status === "ok" ? "Video QC: PASS" : qc.status === "warn" ? "Video QC: WARN" : "Video QC: FAIL",
+      status: qc.status === "ok" ? "pass" : qc.status === "warn" ? "warn" : "fail",
+      detail:
+        qc.checks
+          .filter((c) => c.level !== "ok")
+          .map((c) => c.message.en)
+          .join(" | ") || "Streams, loudness, silence, and black-frame checks passed.",
+    });
   }
 
-  const fileName = comp?.outputPath ? fileNameOf(comp.outputPath) : null;
-  const defaultVideoSrc = fileName ? `/api/output/${opts.projectId}/${fileName}` : "";
-  const safeOverride = sanitizeReviewMediaUrl(opts.videoSrcOverride);
-  const videoSrc = safeOverride || defaultVideoSrc;
-  const durationSec = comp?.duration ? Number((comp.duration / 1000).toFixed(2)) : Number(cursor.toFixed(2));
-  const platform = (opts.platform || "douyin").trim().toLowerCase();
-
+  const fileName = fileNameOf(comp?.outputPath);
+  const override = sanitizeReviewMediaUrl(opts.videoSrcOverride);
+  const videoSrc = opts.portable ? "./final.mp4" : override ||
+    (fileName ? `/api/output/${opts.projectId}/${encodeURIComponent(fileName)}` : "");
+  const platform = ["douyin", "tiktok", "xiaohongshu", "reels", "shorts", "off"].includes(opts.platform ?? "")
+    ? opts.platform! : "douyin";
+  const meta = reviewMetadata(review);
   const html = renderOfflineReviewHtml({
     projectId: opts.projectId,
-    projectName: proj.name || proj.productName || opts.projectId,
-    compositionId: comp?.id ?? null,
+    projectName: opts.portable ? "ClipForge Review" : proj.name,
+    compositionId: comp?.id,
+    identity: override && !opts.portable ? undefined : identity,
     videoSrc,
     defaultPlatform: platform,
-    aspectRatio: comp?.aspectRatio || "9:16",
-    resolution: comp?.resolution || "1080p",
-    durationSec,
-    aigcBadge: comp?.aigcBadge ?? null,
-    badges,
-    shots: reviewShots,
+    aspectRatio: comp?.aspectRatio ?? undefined,
+    resolution: comp?.resolution ?? undefined,
+    fps: media?.probe.frameRate,
+    durationSec: timeline.duration,
+    timing: timeline.timing,
+    badges: opts.portable ? badges.map(({ label, status, id }) => ({ label, status, id })) : badges,
+    shots: opts.portable ? meta.shots.map(s => ({ ...s, description: `Shot ${s.shotId}` })) : timeline.items,
   });
-
-  return {
-    projectId: opts.projectId,
-    compositionId: comp?.id ?? null,
-    platform,
-    videoSrc,
-    shotCount: reviewShots.length,
-    badges,
-    html,
+  const query = new URLSearchParams({ platform });
+  if (comp) query.set("compositionId", comp.id);
+  if (opts.includeQc) query.set("qc", "1");
+  const endpoint = `/api/project/${opts.projectId}/review-html`;
+  const packageUrl = `${endpoint}?${query}&format=zip`;
+  if (override && !opts.portable) query.set("videoSrc", override);
+  const info = {
+    ok: true, projectId: opts.projectId, compositionId: comp?.id ?? null, platform, videoSrc,
+    shotCount: timeline.items.length, timing: timeline.timing, badges,
+    reviewUrl: `${endpoint}?${query}`, packageUrl,
+    ...(!override || opts.portable ? identity : {}),
+    sizeBytes: Buffer.byteLength(html),
   };
+  return { info, html, media, metadata: JSON.stringify(meta, null, 2) };
 }
 
-/**
- * GET /api/project/[id]/review-html — serve the interactive offline phone-frame review page
- * directly as `text/html; charset=utf-8` (or JSON when `?format=json`).
- */
+function mediaMissing(req: NextRequest) {
+  return apiError(req, "找不到能播放的成片，请重新合成后再导出。", "Render a playable video before exporting a review.", 409);
+}
+
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!id || !SAFE_ID.test(id)) return apiError(req, "无效的项目ID", "Invalid project ID");
-
   const search = req.nextUrl.searchParams;
-  const compositionIdRaw = search.get("compositionId") || undefined;
-  const compositionId = compositionIdRaw && SAFE_ID.test(compositionIdRaw) ? compositionIdRaw : undefined;
-  const platform = search.get("platform") || "douyin";
-  const videoSrcOverride = search.get("videoSrc") || undefined;
-  const includeQc = search.get("qc") === "1" || search.get("qc") === "true";
-
+  const compositionId = search.get("compositionId") ?? undefined;
+  if (!SAFE_REVIEW_ID.test(id) || (compositionId !== undefined && !SAFE_REVIEW_ID.test(compositionId))) {
+    return apiError(req, "项目或成片编号无效", "Invalid project or composition");
+  }
+  const portable = search.get("format") === "zip" || search.get("download") === "1";
   try {
     const built = await buildProjectReviewPayload({
-      projectId: id,
-      compositionId,
-      platform,
-      videoSrcOverride,
-      includeQc,
+      projectId: id, compositionId, portable,
+      platform: search.get("platform") ?? undefined,
+      videoSrcOverride: search.get("videoSrc") ?? undefined,
+      includeQc: ["1", "true"].includes(search.get("qc") || ""),
     });
-    if (!built) return apiError(req, "项目不存在", "Project not found", 404);
-
-    if (search.get("format") === "json") {
-      return NextResponse.json({
-        ok: true,
-        projectId: built.projectId,
-        compositionId: built.compositionId,
-        platform: built.platform,
-        videoSrc: built.videoSrc,
-        shotCount: built.shotCount,
-        badges: built.badges,
-        reviewUrl: `/api/project/${id}/review-html?platform=${encodeURIComponent(built.platform)}${built.compositionId ? `&compositionId=${encodeURIComponent(built.compositionId)}` : ""}`,
-        sizeBytes: Buffer.byteLength(built.html, "utf8"),
-        html: built.html,
-      });
+    if (!built) return apiError(req, "找不到项目或成片", "Project or composition not found", 404);
+    if (portable) {
+      if (!built.media) return mediaMissing(req);
+      const stream = makeZip([
+        { name: "review.html", input: built.html },
+        { name: "review-meta.json", input: built.metadata },
+        { name: "final.mp4", input: built.media.blob },
+      ]);
+      return new Response(stream, { headers: {
+        "Content-Type": "application/zip",
+        "Content-Disposition": `attachment; filename="review-${built.info.deliveryId?.slice(0, 12)}.zip"`,
+        "Cache-Control": "private, no-store, no-transform",
+      } });
     }
-
-    const headers: Record<string, string> = {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-    };
-    if (search.get("download") === "1") {
-      headers["Content-Disposition"] = `attachment; filename="review-${id}.html"`;
-    }
-    return new NextResponse(built.html, { status: 200, headers });
-  } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : errText(req, "审片页生成失败", "Failed to build review page") },
-      { status: 500 },
-    );
+    if (search.get("format") === "json") return NextResponse.json({ ...built.info, html: built.html });
+    return new NextResponse(built.html, { headers: {
+      "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
+    } });
+  } catch {
+    return apiError(req, "审片包生成失败，请检查成片。", "Could not build the review. Check the video.", 500);
   }
 }
 
-/**
- * POST /api/project/[id]/review-html — generate and optionally persist an offline `review.html`
- * artifact for CLI / MCP callers.
- * body: { compositionId?, platform?, videoSrc?, save?: boolean (default true), includeHtml?: boolean (default true), includeQc?: boolean }
- */
+/** CLI/MCP saves an isolated directory by default. Explicit media overrides are preview-only. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!id || !SAFE_ID.test(id)) return apiError(req, "无效的项目ID", "Invalid project ID");
-
-  let body: Record<string, unknown> = {};
-  try {
-    body = await req.json();
-  } catch {
-    /* allow empty body */
+  const body = req.body ? await req.json().catch(() => null) : {};
+  if (!body || typeof body !== "object" || Array.isArray(body) || !SAFE_REVIEW_ID.test(id)
+    || (body.compositionId !== undefined && (typeof body.compositionId !== "string" || !SAFE_REVIEW_ID.test(body.compositionId)))) {
+    return apiError(req, "请检查项目和成片编号", "Check the project and composition");
   }
-
-  const compositionId =
-    typeof body.compositionId === "string" && SAFE_ID.test(body.compositionId) ? body.compositionId : undefined;
-  const platform = typeof body.platform === "string" && body.platform.trim() ? body.platform.trim() : "douyin";
-  const videoSrcOverride = typeof body.videoSrc === "string" ? body.videoSrc : undefined;
-  const shouldSave = body.save !== false;
-  const includeHtml = body.includeHtml !== false;
-  const includeQc = body.includeQc === true;
-
+  const override = typeof body.videoSrc === "string" ? body.videoSrc.trim() : "";
+  const portable = !override || override === "./final.mp4";
   try {
     const built = await buildProjectReviewPayload({
-      projectId: id,
-      compositionId,
-      platform,
-      videoSrcOverride,
-      includeQc,
+      projectId: id, compositionId: body.compositionId, portable,
+      platform: typeof body.platform === "string" ? body.platform : undefined,
+      videoSrcOverride: override, includeQc: body.includeQc === true,
     });
-    if (!built) return apiError(req, "项目不存在", "Project not found", 404);
-
-    let savedPath: string | null = null;
-    if (shouldSave) {
-      const dir = join(getDataDir(), "uploads", id);
-      await mkdir(dir, { recursive: true });
-      const fileName = `review-${Date.now()}.html`;
-      savedPath = join(dir, fileName);
-      await writeFile(savedPath, built.html, "utf8");
+    if (!built) return apiError(req, "找不到项目或成片", "Project or composition not found", 404);
+    if (portable && !built.media) return mediaMissing(req);
+    let filePath: string | undefined;
+    if (body.save !== false) {
+      const parent = join(getDataDir(), "reviews");
+      await mkdir(parent, { recursive: true });
+      const dir = await mkdtemp(join(parent, "review-"));
+      try {
+        if (portable && built.media) {
+          await built.media.blob.stream().pipeTo(Writable.toWeb(createWriteStream(join(dir, "final.mp4"), { flags: "wx" })));
+          await writeFile(join(dir, "review-meta.json"), built.metadata);
+        }
+        filePath = join(dir, "review.html");
+        await writeFile(filePath, built.html);
+      } catch (err) {
+        await rm(dir, { recursive: true, force: true });
+        throw err;
+      }
     }
-
-    const query = new URLSearchParams({ platform: built.platform });
-    if (built.compositionId) query.set("compositionId", built.compositionId);
-    const reviewUrl = `/api/project/${id}/review-html?${query.toString()}`;
-
     return NextResponse.json({
-      ok: true,
-      projectId: built.projectId,
-      compositionId: built.compositionId,
-      platform: built.platform,
-      videoSrc: built.videoSrc,
-      reviewUrl,
-      ...(savedPath ? { filePath: savedPath } : {}),
-      shotCount: built.shotCount,
-      badges: built.badges,
-      sizeBytes: Buffer.byteLength(built.html, "utf8"),
-      ...(includeHtml ? { html: built.html } : {}),
+      ...built.info, portable, filePath,
+      ...(portable && built.media && body.includeHtml !== false ? {
+        reviewMeta: JSON.parse(built.metadata),
+        mediaUrl: `/api/output/${id}/${encodeURIComponent(fileNameOf(built.media.path))}`,
+      } : {}),
+      ...(body.includeHtml === false ? {} : { html: built.html }),
     });
-  } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : errText(req, "审片页导出失败", "Failed to export review page") },
-      { status: 500 },
-    );
+  } catch {
+    return apiError(req, "无法保存审片包，请检查成片和磁盘空间。", "Check the video and available disk space.", 500);
   }
 }

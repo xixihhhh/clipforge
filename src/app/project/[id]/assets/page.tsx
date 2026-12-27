@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { COFFEE_TEMPLATE_ID } from "@/lib/examples";
 import { useSettingsStore, isProviderReady } from "@/lib/stores/settings-store";
 import { mergeCustomModels, buildImageOptions, buildVideoOptions, filmVideoRequest, toEditVariant } from "@/lib/gen-params";
 import type { FilmPreview } from "@/lib/storyboard-film";
@@ -104,6 +105,7 @@ export default function AssetsPage() {
   const uiMode = useSettingsStore((st) => st.uiMode);
 
   const [assets, setAssets] = useState<AssetItem[]>([]);
+  const [coffeeCopy, setCoffeeCopy] = useState(false);
   const [referencePath, setReferencePath] = useState("");
   const [versions, setVersions] = useState<{ id: string; version: number }[]>([]);
   const [productImages, setProductImages] = useState<string[]>([]);
@@ -134,6 +136,7 @@ export default function AssetsPage() {
   const [pendingTasks, setPendingTasks] = useState<PendingAiTask[]>([]);
   const [resumingTasks, setResumingTasks] = useState<Set<string>>(new Set());
   const [taskMsg, setTaskMsg] = useState<string | null>(null);
+  const [gatewayPreview, setGatewayPreview] = useState<string | null>(null);
   // per-shot camera editing (preset picker + inline free text): edits persist into the
   // selected script's shots via the scripts PATCH, so the next (re)generation uses them
   const [reuseRows, setReuseRows] = useState<{id: string; filePath: string; shotId: number; scriptId: string | null; scriptTitle?: string}[]>([]);
@@ -219,6 +222,7 @@ export default function AssetsPage() {
         if (project) {
           setProjectName(project.name ?? project.productName ?? "");
           setProductImages(imgs);
+          setCoffeeCopy(project.templateId === COFFEE_TEMPLATE_ID);
           setReferencePath(project.sourceVideoUrl ?? "");
           setContentType(typeof project.contentType === "string" ? project.contentType : "");
           setProjectCategory(typeof project.productCategory === "string" ? project.productCategory : "");
@@ -514,8 +518,8 @@ export default function AssetsPage() {
         task = await response.json();
       }
       const attachReplica = task.purpose === "replicate" && !task.taskId;
-      const taskId = attachReplica
-        ? window.prompt(locale === "zh" ? "填写在原模型平台核对过的复刻任务 ID，以恢复已有任务。" : "Enter the existing task ID verified in your provider history.")?.trim()
+      const taskId = attachReplica || (task.provider === "muxgate" && !task.taskId)
+        ? window.prompt(locale === "zh" ? "请填写在原平台核对过的订单号，以恢复已有任务。" : "Enter the existing task ID verified in your provider history.")?.trim()
         : task.taskId;
       if (!taskId) return;
       const prov = providers[task.provider];
@@ -533,12 +537,17 @@ export default function AssetsPage() {
             purpose: task.purpose, provider: task.provider,
             apiKey: prov.apiKey,
             baseUrl: prov.baseUrl,
-            taskId, attachReplica, projectId: id,
+            taskId, attachReplica, projectId: id, rowId: task.id,
             wait: true,
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || t("taskResumeFailed"));
+        if (data.status === "simulated") {
+          setGatewayPreview(data.previewUrls?.[0] || null);
+          await reloadPendingTasks();
+          return;
+        }
         if (data.compositionId && task.purpose === "replicate") {
           window.location.assign(`/project/${id}/export`);
           return;
@@ -557,7 +566,7 @@ export default function AssetsPage() {
             const asset = assets.find((a) => a.shotId === task.shotId);
             // best-effort keyframe provenance: the task was submitted from the shot's static frame
             const keyframe = asset && !asset.isVideo ? asset.thumbnailUrl : asset?.keyframeUrl;
-            await saveVideoAsset(task.shotId, data.videoUrls[0], asset?.prompt, task.provider, task.model, keyframe, task.controlPlan, task.scriptId ? task.taskId : undefined);
+            await saveVideoAsset(task.shotId, data.videoUrls[0], asset?.prompt, task.provider, task.model, keyframe, task.controlPlan, task.scriptId ? taskId : undefined);
           }
           setTaskMsg(t("taskResumeDone"));
         } else if (data.status === "failed" || data.status === "cancelled") {
@@ -598,7 +607,7 @@ export default function AssetsPage() {
       }
       // chain target: explicit override wins (null = explicitly no chain); otherwise the next shot's static keyframe
       const chainFrame =
-        chainMode !== "pin" || lastFrameOverride === null || !modelSupportsLastFrame(videoModelTarget.model)
+        videoModelTarget.provider === "muxgate" || chainMode !== "pin" || lastFrameOverride === null || !modelSupportsLastFrame(videoModelTarget.model)
           ? undefined
           : lastFrameOverride ??
             // demo-type shots skip auto-chaining (their ending IS the content); explicit override still chains
@@ -699,10 +708,7 @@ export default function AssetsPage() {
       const referenceAudioUrls = controlPlan.referenceInputs.filter((item) => item.mediaType === "audio").map((item) => item.url);
       const controlSummary = sanitizeVideoControlSummary(controlPlan);
       try {
-        const res = await fetch("/api/ai/video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        const request = {
             provider: videoModelTarget.provider,
             model: videoModelTarget.model,
             apiKey: videoModelTarget.apiKey,
@@ -722,14 +728,44 @@ export default function AssetsPage() {
             shotId,
             // user-defined video parameters (aspect ratio / resolution / duration / frame rate / motion / seed / negative prompt)
             options: videoOptions,
-          }),
+        };
+        const submit = (extra: Record<string, unknown>) => fetch("/api/ai/video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept-Language": locale },
+          body: JSON.stringify({ ...request, ...extra }),
         });
+        if (coffeeCopy && request.provider !== "muxgate" && request.provider !== "local-video") {
+          const destination = request.provider + " · " + request.model;
+          if (!window.confirm(locale === "zh"
+            ? destination + "\\n此步骤会将商品图和提示词发给外部模型，可能收费。请先向服务商核价。确认提交？"
+            : destination + "\\nThis sends your photo and prompt to an external model and may cost money. Have you checked the rate and want to continue?")) return;
+        }
+        let confirmation = {};
+        if (request.provider === "muxgate") {
+          const response = await submit({ dryRun: true, spendCapUsd });
+          const preview = await response.json();
+          if (!response.ok) throw new Error(preview.error || t("errorImageToVideoFailed"));
+          const estimate = typeof preview.estimatedUsd === "number" ? "$" + preview.estimatedUsd : (locale === "zh" ? "未知，请向网关核价" : "Unknown, check gateway rates");
+          const limit = spendCapUsd > 0 ? "$" + spendCapUsd : (locale === "zh" ? "未设置" : "None");
+          const summary = [preview.endpoint, preview.model, preview.size, preview.duration + "s"].join(" · ");
+          const text = preview.simulated
+            ? (locale === "zh" ? "模拟运行，不会替换素材。继续？" : "Simulation only. Your footage will not change. Continue?")
+            : (locale === "zh" ? "即将发给网关一张首帧和提示词。预估 " + estimate + "，单次上限 " + limit + "。确认提交？"
+              : "Send one frame and the prompt to the gateway? Estimate " + estimate + ", limit " + limit + ".");
+          if (!window.confirm(summary + "\\n" + text)) return;
+          confirmation = { spendCapUsd, requestId: preview.requestId, confirmedPreviewKey: preview.previewKey };
+        }
+        const res = await submit(confirmation);
         const data = await res.json();
+        if (data.status === "simulated") {
+          setGatewayPreview(data.previewUrls?.[0] || null);
+          return;
+        }
         if (!res.ok) {
           // the paid task may already exist in the cloud — surface its ID and the recovery
           // path instead of a bare failure that invites a duplicate (billed) resubmit
+          if (data.rowId || data.taskId) await reloadPendingTasks();
           if (data.taskId) {
-            await reloadPendingTasks();
             throw new Error(
               t("errorWithTaskId", { msg: data.error || t("errorImageToVideoFailed"), taskId: data.taskId })
             );
@@ -753,7 +789,7 @@ export default function AssetsPage() {
         });
       }
     },
-    [assets, videoModelTarget, id, scriptId, videoParams, motionIntensity, motionRealism, chainMode, projectCategory, projectCreativeIntent, projectVisualBible, visualLook, productSafe, productImages, presenterLib, presenterSheet, saveVideoAsset, reloadPendingTasks, t, locale]
+    [assets, videoModelTarget, id, scriptId, videoParams, spendCapUsd, coffeeCopy, motionIntensity, motionRealism, chainMode, projectCategory, projectCreativeIntent, projectVisualBible, visualLook, productSafe, productImages, presenterLib, presenterSheet, saveVideoAsset, reloadPendingTasks, t, locale]
   );
 
   // actually generate a single asset. Returns the saved static keyframe URL (undefined on failure) so
@@ -1433,6 +1469,13 @@ export default function AssetsPage() {
           }}>{locale === "zh" ? "将素材用于选中分镜" : "Use take for this shot"}</button>
           {reuseError && <p role="alert">{reuseError}</p>}
         </details>}
+        {gatewayPreview && <div className="mb-4 text-sm flex items-center gap-3" role="status">
+          <a href={gatewayPreview} target="_blank" rel="noopener noreferrer" className="underline">
+            {locale === "zh" ? "查看 MuxGate 模拟预览" : "View MuxGate simulation"}
+          </a>
+          <span>{locale === "zh" ? "正式素材未更改" : "Your footage is unchanged"}</span>
+          <Button size="sm" variant="ghost" onClick={() => setGatewayPreview(null)}>{locale === "zh" ? "关闭" : "Close"}</Button>
+        </div>}
         {pendingTasks.length > 0 && (
           <div className="mb-6 p-4 rounded-xl bg-blue-500/10 border border-blue-500/30">
             <div className="flex items-start gap-3">

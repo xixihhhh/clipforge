@@ -1,6 +1,13 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.13.3`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.14.0`)
 
-> Full per-version release notes: [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+> Full per-version release notes: [v0.14.0](releases/v0.14.0.md) · [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+
+## `v0.14.0` — Portable reviews and recoverable gateway orders
+
+- Download the review ZIP with the MP4, compare SHA-256 and project revisions, and import timestamped feedback without editing the project.
+- Edit the four-shot coffee sample with your own image. Local captions and rendering require no provider.
+- MuxGate submissions are recorded before dispatch. Read-only relay discovery reports model availability separately from video generation.
+- Preserve cross-cut dialogue IDs, scope OpenRouter attribution to its own host, and install `clipforge-mcp 0.3.4` from GitHub Releases.
 
 ## `v0.13.3` — Open manifest interchange
 

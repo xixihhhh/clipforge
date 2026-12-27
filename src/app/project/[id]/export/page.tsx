@@ -2,7 +2,7 @@
 
 import { DUB_LANGUAGES } from "@/lib/tts-voices";
 import { formatVersion } from "@/lib/script-version-label";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import { LuCheck, LuCircleCheck, LuFilm, LuDownload, LuLink2, LuFileText, LuPlus, LuHouse, LuShuffle, LuLoaderCircle, LuSparkles, LuImage, LuLayoutGrid, LuQrCode, LuScanLine, LuLanguages, LuShieldCheck, LuTriangleAlert, LuCircleX, LuClipboardCheck } from "react-icons/lu";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import { buildPublishPack, buildAiDeclaration, type CommentKit } from "@/lib/pub
 import { buildShopLink } from "@/lib/shop-link";
 import { useT, useLocale } from "@/lib/i18n";
 import { ProjectHeader } from "@/components/project-header";
+import { ReviewDelivery } from "@/components/review-delivery";
 import { PerformanceFeedback } from "@/components/performance-feedback";
 
 import { PlatformExportPanel } from "@/components/platform-export-panel";
@@ -63,6 +64,7 @@ export default function ExportPage() {
   const { id } = useParams<{ id: string }>();
   const [toast, setToast] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const player = useRef<HTMLVideoElement>(null);
   const [projectName, setProjectName] = useState("");
   const [composition, setComposition] = useState<Composition | null>(null);
   // full output history (variant-matrix renders carry a label) — the latest-only view hid variants
@@ -490,6 +492,7 @@ export default function ExportPage() {
             <div className="mx-auto max-w-xs">
               <div className="relative aspect-[9/16] bg-black flex items-center justify-center">
                 <video
+                  ref={player}
                   src={composition.url}
                   controls
                   playsInline
@@ -535,6 +538,14 @@ export default function ExportPage() {
             {t("copyShareLink")}
           </Button>
         </div>
+
+        <ReviewDelivery key={composition.id} projectId={id} compositionId={composition.id}
+          onSeek={time => {
+            if (!player.current) return;
+            player.current.pause();
+            player.current.currentTime = time;
+            player.current.scrollIntoView({ block: "center", behavior: "smooth" });
+          }} />
 
         {/* output history: every successful render, newest first — variant-matrix outputs
             show their combo label so A/B takes stay reachable after leaving the video page */}

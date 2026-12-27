@@ -116,6 +116,9 @@ export interface ImageResult {
 
 /** Video generation options */
 export interface VideoOptions {
+  /** MuxGate uses the persisted local order ID and the confirmed per-job cap. */
+  idempotencyKey?: string
+  maxCostUsd?: number
   /** Explicit size for OpenAI-compatible video servers; custom models omit it by default. */
   openaiSize?: string
   /** Model ID to use */

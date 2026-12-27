@@ -133,6 +133,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       omnimodalHero?: Partial<HeroShotPlanInput>;
     };
 
+    if (providerName === "muxgate") return apiError(req, "MuxGate 每次只能使用一张首帧，请在素材页逐镜生成。",
+      "MuxGate accepts one starting frame. Generate individual shots on the Assets page.", 400);
     const useHeroShot = heroShotMode === true || (Boolean(omnimodalHero) && typeof omnimodalHero === "object");
     if (useHeroShot) {
       return handleHeroShotFilm(req, {

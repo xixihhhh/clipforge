@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.3%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.3" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.4%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.4" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 **1. Docker (가장 빠른 셀프 호스팅 — FFmpeg + `drawtext` + 한중일 폰트 내장):**
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.13.3
+docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.14.0
 # http://localhost:3000 접속 — API 키 없이 바로 첫 번째 완성 영상을 렌더링하세요
 ```
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 또는 FFmpeg과 SQLite가 내장된 설치 파일을 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest)에서 바로 내려받으세요(Node.js 불필요). 처음 설치하신다면 단계별 [입문자 튜토리얼](TUTORIAL.en.md)을 참고하세요.
 
-**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.3.3` — 40개 도구) & Skills:**
+**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.3.4` — 40개 도구) & Skills:**
 
 ```bash
 # 저장소 클론 없이 Claude Code / Codex / Cursor / OpenClaw에 바로 연결 (검증된 GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.3/clipforge-mcp-0.3.3.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz clipforge-mcp
 
 # 70개 이상의 에이전트 호스트에 스킬(clipforge-video + script-judges) 일괄 설치
 npx skills add xixihhhh/clipforge
@@ -102,12 +102,12 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.13.3` 주요 신기능 및 핵심 역량
+## ✨ `v0.14.0` 주요 신기능 및 핵심 역량
 
-외부 `shot-manifest.json` 파일을 다시 내보내도 숏 ID, 속도, 타이밍, 자막 및 확장 정보가 유지됩니다. 미디어 연결과 미리보기 제한에 대한 경고를 확인하세요.
+`/examples/showcase`에서 직접 준비한 상품 이미지와 자막으로 네 장면의 영상을 무료로 만드세요. 원본 예시에는 유료 모델을 사용했습니다. 내보내기 화면에서 검토용 ZIP을 내려받아 압축을 풀고 `review.html`을 연 뒤 같은 폴더의 `final.mp4`를 선택하세요. 회신한 JSON을 가져오면 해당 시점으로 이동합니다. MuxGate 작업은 ID로 다시 조회할 수 있습니다.
 
 > 전체 기능표, 35+ 엄선 / 200+ 실시간 모델, CLI 레퍼런스: **[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.13.3` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.3 릴리스 노트](docs/releases/v0.13.3.md)**
+> `v0.8.90–v0.14.0` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.14.0 릴리스 노트](docs/releases/v0.14.0.md)**
 
 | 핵심 기능 | 왜 중요한가 |
 |---|---|
@@ -116,7 +116,7 @@ corepack enable && pnpm install && pnpm dev
 | 🎙️ **차세대 로컬 TTS 5종 + 립싱크 + 폴리 효과음** | API 비용 0원의 **IndexTTS-2.5, Qwen3-TTS, Kokoro-FastAPI, CosyVoice 2/3, MOSS-TTS-Nano** 및 브랜드 발음 사전 지원. 클라우드/로컬 **디지털 휴먼 립싱크(`30~90초+`)** 및 선택형 **MMAudio / HunyuanVideo-Foley** SFX 제공. |
 | 🖥️ **WanGP (VRAM 6~12 GB) + ComfyUI 4종 팩** | 양자화 `int8`/`fp8` 워크플로로 클라우드 비용 없이 로컬 실행. 내장 [`workflows/comfyui/`](workflows/comfyui/)는 누끼 리라이팅·가상 피팅·VACE 상품 영상·InfiniteTalk 립싱크를 지원하며 **커스텀 릴레이 패스스루 & 원클릭 진단(`#59`)** 포함. |
 | 🏷️ **10종 키네틱 오버레이 카드 + 3레이어 뎁스 매트** | 결정론적 SVG→PNG 코드 렌더링(`price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe` 등 10종)으로 AI 글자 깨짐 제로, 인물 어깨 뒤로 지나가는 3레이어 뎁스 매트 지원 — **[라이브 미리보기](https://xixihhhh.github.io/clipforge/gallery.html)**. |
-| 🔬 **비트 싱크, `VIDEO.md` 분석, VLM 검수 & `review.html`** | 순수 FFmpeg 비트 스냅, 원본 얼굴/브랜드를 제거한 Depth/Pose 제어 플랜, 합성 후 **VLM 비평**($0 자동 좌표 재배치 vs 제한적 재생성), 단일 오프라인 9:16 폰 프레임 **`review.html`** 검수팩 제공. |
+| 🔬 **비트 싱크, `VIDEO.md` 분석, VLM 검수 & `review.html`** | 순수 FFmpeg 비트 스냅, 원본 얼굴/브랜드를 제거한 Depth/Pose 제어 플랜, 합성 후 **VLM 비평**($0 자동 좌표 재배치 vs 제한적 재생성), MP4가 포함된 오프라인 9:16 폰 프레임 **`review.html`** 검수팩 제공. |
 | 📦 **N×M 변형 매트릭스 & NLE 편집 연동** | 예산 상한 내에서 `훅 × 보이스 × 언어 × CTA` 테스트 매트릭스를 컴파일. **CapCut / 젠잉 데스크톱 편집 드래프트**, 분리 WAV 스템 포함 **OTIO / EDL / CSV**, 초안 우선 **Postiz / `social-auto-upload`** 연동 지원. |
 | 🚦 **컴플라이언스 & 보안 기본 탑재** | GB 45438-2025 명시/암묵 AIGC 표기, 광고법 금지어 검사, 외부 유도 QR 차단, 실사/AI 비중 계량기, Next.js `16.4.6` + `sharp >= 0.35.6`, SSRF·SVG 방어 기본 적용 ([SECURITY.md](SECURITY.md) · [PRIVACY.md](PRIVACY.md)). |
 
@@ -191,7 +191,7 @@ flowchart LR
 
 ## ❓ 자주 묻는 질문 (FAQ)
 
-- **API 키 없이 정말 무료로 쓸 수 있나요?** 네. `Openverse` + `Wikimedia Commons` 실사 B-roll, `Edge TTS`(403 재시도 지원) / 5종 로컬 TTS, 로컬 FFmpeg 조합으로 **$0·워터마크 없는 영상**을 바로 만들 수 있습니다. AI 영상 생성이 필요할 때만 본인 키([Atlas Cloud](https://www.atlascloud.ai?ref=JPM683), fal.ai, 커스텀 릴레이 등)나 로컬 ComfyUI / WanGP를 연결하세요.
+- **API 키 없이 정말 무료로 쓸 수 있나요?** 네. `Openverse` + `Wikimedia Commons` 실사 B-roll, `Edge TTS`(403 재시도 지원) / 5종 로컬 TTS, 로컬 FFmpeg 조합으로 **$0·워터마크 없는 영상**을 바로 만들 수 있습니다. AI 영상 생성이 필요할 때만 본인 키([Atlas Cloud](https://www.atlascloud.ai/), fal.ai, 커스텀 릴레이 등)나 로컬 ComfyUI / WanGP를 연결하세요.
 - **데이터는 어디에 저장되나요? 외부 전송이 있나요?** 100% 로컬(`./data`, Docker `/data`, 또는 OS 앱 데이터 폴더)에 저장되며 ClipForge 자체 텔레메트리는 전혀 없습니다. 전체 네트워크 경계표는 **[PRIVACY.md](PRIVACY.md)**에서 확인하세요.
 - **CapCut / 젠잉 / Premiere / DaVinci에서 이어서 편집할 수 있나요?** 네. 편집 가능한 CapCut / 젠잉 드래프트(`clipforge_export_jianying_draft`)와 리듬 마커·자막·분리 WAV 스템이 담긴 OTIO / EDL / CSV 타임라인을 내보낼 수 있습니다.
 - **Claude Code, Codex, Cursor, OpenClaw에는 어떻게 연결하나요?** **[install.md](install.md)**를 따라 `npx skills add xixihhhh/clipforge`와 [mcp/README.md](mcp/README.md)의 검증된 GitHub Release tarball을 설정하세요.
@@ -201,7 +201,7 @@ flowchart LR
 
 ## 🗺️ 로드맵 & 기여 안내
 
-**출시 완료 (`v0.13.3`)**: 5인 심사위원 패널 · 8개 클라우드(**ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.3` (40도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
+**출시 완료 (`v0.14.0`)**: 5인 심사위원 패널 · 8개 클라우드(**ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.4` (40도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
 
 **다음 계획**:
 - [ ] 앱 내 멀티트랙 비주얼 타임라인 에디터 (대사 / BGM / SFX / 오버레이 / 자막)

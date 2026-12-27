@@ -149,9 +149,20 @@ export const videoClips = sqliteTable("video_clips", {
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
 
-// AI generation tasks table — every billable cloud task is persisted the moment the
-// provider acknowledges it (issue #16: a poll timeout used to silently drop tasks the
-// user had already paid for). Non-terminal rows can be resumed after a restart.
+export interface GatewayOrder {
+  endpoint: string;
+  previewKey: string;
+  duration: number;
+  size: string;
+  references: number;
+  maxCostUsd?: number;
+  mode?: string;
+  simulated?: boolean;
+  estimatedUsd?: number;
+  costUsd?: number;
+}
+
+// MuxGate reserves a unique submission before dispatch, then fills in the remote task ID.
 export const aiTasks = sqliteTable("ai_tasks", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   // nullable on purpose: generation can be triggered outside a project context
@@ -169,6 +180,8 @@ export const aiTasks = sqliteTable("ai_tasks", {
   mode: text("mode"),
   prompt: text("prompt"),
   controlPlan: text("control_plan", { mode: "json" }).$type<GenerationControlSummary>(),
+  submissionKey: text("submission_key"),
+  gatewayOrder: text("gateway_order", { mode: "json" }).$type<GatewayOrder>(),
   // provider-side task/prediction ID — the recovery handle for a paid task
   taskId: text("task_id").notNull(),
   // unknown = client lost contact (poll timeout / restart); the cloud task may still be running
@@ -177,7 +190,10 @@ export const aiTasks = sqliteTable("ai_tasks", {
   error: text("error"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
   updatedAt: integer("updated_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
-}, (table) => [uniqueIndex("ai_tasks_project_purpose").on(table.projectId, table.purpose)]);
+}, (table) => [
+  uniqueIndex("ai_tasks_project_purpose").on(table.projectId, table.purpose),
+  uniqueIndex("ai_tasks_submission_key").on(table.submissionKey),
+]);
 
 // Compositions table
 export const compositions = sqliteTable("compositions", {

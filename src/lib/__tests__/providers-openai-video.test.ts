@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OpenAIProvider } from "@/lib/providers/openai";
 import { downloadProviderVideo } from "@/lib/providers/video-download";
+vi.mock("@/lib/ssrf-guard", () => ({ assertPublicUrl: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/providers/video-download", () => ({ downloadProviderVideo: vi.fn() }));
 const fetchMock = vi.fn();
 const options = { modelId: "local-video", mode: "text-to-video" as const, prompt: "product", duration: 5, width: 720, height: 1280 };
@@ -70,14 +71,17 @@ describe("OpenAI-compatible video (#38)", () => {
   });
 });
 
-it("normalizes a legacy submission URL for the read-only connection probe", async () => {
+it("normalizes a legacy submission URL without treating a model list as verified video access", async () => {
   const { NextRequest } = await import("next/server");
   const { POST } = await import("@/app/api/ai/test-provider/route");
-  fetchMock.mockResolvedValue(json({}));
+  fetchMock.mockImplementation(async (_url: string, init: RequestInit) =>
+    init.method === "OPTIONS" ? new Response(null, { status: 204 }) : json({ data: [{ id: "sora-2" }] }));
   const response = await POST(new NextRequest("http://localhost/api/ai/test-provider", {
     method: "POST", body: JSON.stringify({ name: "openai", apiKey: "secret", baseUrl: "https://video.example/v1/video/generations" }),
   }));
-  expect((await response.json()).status).toBe("ok");
+  expect(await response.json()).toMatchObject({ status: "unknown", ok: false, authStatus: "unverified",
+    capabilities: { models: "models_listed", videoCreate: "unverified" } });
+  expect(fetchMock.mock.calls.every(([, init]) => ["OPTIONS", "GET"].includes(init.method))).toBe(true);
   expect(fetchMock.mock.calls[0][0]).toBe("https://video.example/v1/models");
   expect(fetchMock.mock.calls[0][1].method).toBe("GET");
 });

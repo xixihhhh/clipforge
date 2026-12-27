@@ -104,6 +104,8 @@ export function buildVideoControlPlan(input: {
   locale: "zh" | "en";
 }): VideoControlPlan {
   const capabilities = getVideoModelCapabilities(input.modelId, input.supportsAudio, input.provider);
+  const omitEndFrame = input.provider === "muxgate" && !!input.lastFrameUrl;
+  if (omitEndFrame) input = { ...input, lastFrameUrl: undefined };
   const optional: VideoReferenceInput[] = [
     ...(isNonEmpty(input.characterReferenceUrl) ? [{ url: input.characterReferenceUrl, role: "character" as const, mediaType: "image" as const, required: true }] : []),
     ...(isNonEmpty(input.productReferenceUrl) ? [{ url: input.productReferenceUrl, role: "product" as const, mediaType: "image" as const, required: true }] : []),
@@ -113,7 +115,7 @@ export function buildVideoControlPlan(input: {
     ...(isNonEmpty(input.motionReferenceUrl) ? [{ url: input.motionReferenceUrl, role: "motion" as const, mediaType: "video" as const, required: false }] : []),
     ...(isNonEmpty(input.audioReferenceUrl) ? [{ url: input.audioReferenceUrl, role: "audio" as const, mediaType: "audio" as const, required: false }] : []),
   ];
-  const warnings: VideoControlWarning[] = [];
+  const warnings: VideoControlWarning[] = omitEndFrame ? ["reference-pack-unsupported"] : [];
   const isImagineArt = input.provider === "imagineart";
   // A motion (reference-video) item alone is not a visual pack on ImagineArt,
   // whose Seedance 2.5 catalog has no reference-video input.

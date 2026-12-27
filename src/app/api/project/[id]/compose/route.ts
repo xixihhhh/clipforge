@@ -650,6 +650,7 @@ export async function POST(
           JSON.stringify({
             version: 1,
             boundaries,
+            shotIds: rendered.map(({ shot }) => shot.shotId),
             total: timeline.total,
             audioTracks,
             ...(exportAudioStems ? {

@@ -7,6 +7,8 @@
  * `qwen2.5:7b-instruct` while the app asked for `qwen2.5`, and all the user ever saw was a 404).
  */
 
+import { isOpenRouter, openRouterHeaders } from "@/lib/openrouter-headers";
+
 const MODELS_TIMEOUT_MS = 8000;
 
 /** Bilingual text, structurally identical to llm-error's LLMMessagePair (declared here to stay dep-free). */
@@ -51,7 +53,8 @@ export async function listModels(
 ): Promise<string[]> {
   try {
     const res = await fetchImpl(`${normalizeChatBase(baseUrl)}/models`, {
-      headers: { Authorization: `Bearer ${apiKey}` },
+      ...(isOpenRouter(baseUrl) && { redirect: "error" as const }),
+      headers: { ...openRouterHeaders(baseUrl), Authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.timeout(MODELS_TIMEOUT_MS),
     });
     if (!res.ok) return [];

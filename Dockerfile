@@ -9,7 +9,7 @@
 ARG APT_MIRROR=deb.debian.org
 
 # ---- 构建阶段 ----
-FROM node:22-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 ARG APT_MIRROR
 WORKDIR /app
 RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources
@@ -27,7 +27,7 @@ COPY . .
 RUN pnpm build
 
 # ---- 运行阶段 ----
-FROM node:22-bookworm-slim AS runner
+FROM node:24-bookworm-slim AS runner
 ARG APT_MIRROR
 WORKDIR /app
 ENV NODE_ENV=production

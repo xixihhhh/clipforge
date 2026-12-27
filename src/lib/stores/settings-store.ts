@@ -35,6 +35,7 @@ export function isProviderReady(
 ): boolean {
   if (!setting?.enabled) return false;
   if (name === "local-video") return Boolean(setting.baseUrl?.trim());
+  if (name === "muxgate" && !setting.baseUrl?.trim()) return false;
   return Boolean(setting.apiKey?.trim());
 }
 
@@ -186,6 +187,9 @@ export function migrateSettings(state: SettingsState): SettingsState {
   if (state?.providers && !state.providers["local-video"]) {
     state.providers["local-video"] = { enabled: false, apiKey: "", baseUrl: "" };
   }
+  if (state?.providers && !state.providers.muxgate) {
+    state.providers.muxgate = { enabled: false, apiKey: "", baseUrl: "" };
+  }
   if (state?.providers && !state.providers["imagineart"]) {
     state.providers["imagineart"] = { enabled: false, apiKey: "" };
   }
@@ -203,6 +207,7 @@ export const useSettingsStore = create<SettingsState>()(
         alibaba: { enabled: false, apiKey: "" },
         siliconflow: { enabled: false, apiKey: "" },
         openai: { enabled: false, apiKey: "" },
+        muxgate: { enabled: false, apiKey: "", baseUrl: "" },
         imagineart: { enabled: false, apiKey: "" },
         "local-video": { enabled: false, apiKey: "", baseUrl: "" },
       },
@@ -313,7 +318,8 @@ export const useSettingsStore = create<SettingsState>()(
       // v5：Atlas 一键接入曾把「素材网关」/api/v1 写进 LLM 地址，导致写脚本必 404（issue #24），
       // 迁到 OpenAI 兼容的聊天网关 /v1。
       // v6：新增 ImagineArt 平台（默认关闭）；旧设置补齐该平台条目（见 migrateSettings）。
-      version: 6,
+      // v7: existing settings receive the disabled MuxGate entry.
+      version: 7,
       migrate: (persisted) => migrateSettings(persisted as SettingsState),
     }
   )

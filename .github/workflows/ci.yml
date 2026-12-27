@@ -28,10 +28,10 @@ jobs:
       - name: 安装 pnpm
         uses: pnpm/action-setup@v6
 
-      - name: 配置 Node 22（启用 pnpm 缓存）
+      - name: 配置 Node 24（启用 pnpm 缓存）
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       # ffmpeg-static 的 linux-x64 静态包（johnvansickle 构建）自 FFmpeg 7.x 起缺 harfbuzz、
@@ -77,10 +77,10 @@ jobs:
       - name: 安装 pnpm
         uses: pnpm/action-setup@v6
 
-      - name: 配置 Node 22（启用 pnpm 缓存）
+      - name: 配置 Node 24（启用 pnpm 缓存）
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: 安装依赖

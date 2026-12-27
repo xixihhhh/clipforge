@@ -161,6 +161,14 @@ const AI_PROVIDERS = [
     iconBg: "from-teal-600 to-green-700",
   },
   {
+    key: "muxgate",
+    name: "MuxGate",
+    descKey: "providerMuxgateDesc",
+    tipKey: "providerMuxgateTip",
+    icon: <span className="text-base font-bold">M</span>,
+    iconBg: "from-slate-600 to-slate-800",
+  },
+  {
     key: "imagineart",
     name: "ImagineArt",
     // API key is locked to api.imagine.art; a custom Base URL would be ignored

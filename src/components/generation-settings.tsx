@@ -33,6 +33,7 @@ const PROVIDER_OPTIONS: { value: string; label: string }[] = [
   { value: "alibaba", label: "阿里百炼" },
   { value: "siliconflow", label: "硅基流动" },
   { value: "openai", label: "OpenAI / Compatible" },
+  { value: "muxgate", label: "MuxGate" },
   { value: "local-video", label: "Local Video (ComfyUI / LTX-2.5)" },
 ];
 
@@ -134,7 +135,7 @@ export function GenerationSettings() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{t("fieldProvider")}</Label>
-              <Select value={form.provider} onValueChange={(v) => setForm((f) => ({ ...f, provider: v ?? f.provider }))}>
+              <Select value={form.provider} onValueChange={(v) => setForm((f) => ({ ...f, provider: v ?? f.provider, ...(v === "muxgate" && { mediaType: "video" as const, supportsAudio: false }) }))}>
                 <SelectTrigger className="w-full">
                   <SelectValue>{(value: string) => labelOf(PROVIDER_OPTIONS, value)}</SelectValue>
                 </SelectTrigger>
@@ -145,7 +146,7 @@ export function GenerationSettings() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{t("fieldType")}</Label>
-              <Select value={form.mediaType} onValueChange={(v) => setForm((f) => ({ ...f, mediaType: (v ?? "image") as GenMediaType }))}>
+              <Select disabled={form.provider === "muxgate"} value={form.mediaType} onValueChange={(v) => setForm((f) => ({ ...f, mediaType: (v ?? "image") as GenMediaType }))}>
                 <SelectTrigger className="w-full">
                   <SelectValue>{(value: string) => labelOf(MEDIA_OPTIONS, value)}</SelectValue>
                 </SelectTrigger>

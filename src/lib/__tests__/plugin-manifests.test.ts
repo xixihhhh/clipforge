@@ -143,6 +143,9 @@ describe("Agent plugin, skill, and MCP manifest consistency", () => {
 
     const mcpServer = readJson("mcp/server.json");
     expect(mcpServer.version).toBe(mcpVersion);
+    expect(mcpServer.name).toBe(mcpPkg.mcpName);
+    expect(mcpServer.description).toMatch(/^.{1,100}$/u);
+    expect(mcpServer.packages).toMatchObject([{ version: mcpVersion, identifier: mcpPkg.name }]);
     const serverText = JSON.stringify(mcpServer);
     expect(serverText).not.toContain("deepseek-v3.2");
     expect(serverText).toContain("deepseek-v4-pro");

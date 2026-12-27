@@ -964,7 +964,7 @@ const TOOLS = [
   {
     name: "clipforge_export_review_page",
     description:
-      "导出自包含离线 9:16 手机框审片页（review.html）：内置抖音/TikTok/小红书/Reels/Shorts 安全区开关、QC 与 GB45438 合规徽章、分镜跳转列表与点击画面标柱生成可复制 Claude Code / clipforge-mcp 修订补丁。不需要 LLM。",
+      "导出离线审片包（review.html、final.mp4、review-meta.json）：内置抖音/TikTok/小红书/Reels/Shorts 安全区开关、QC 与 GB45438 合规徽章、分镜跳转列表与点击画面标柱生成可复制 Claude Code / clipforge-mcp 修订补丁。不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -975,8 +975,8 @@ const TOOLS = [
           enum: ["douyin", "tiktok", "xiaohongshu", "reels", "shorts", "off"],
           description: "默认开启的平台安全区叠加层，默认 douyin",
         },
-        videoSrc: { type: "string", description: "可选覆盖离线 HTML 内的视频地址（如 ./final.mp4）" },
-        save: { type: "boolean", description: "是否同时把离线 review-*.html 保存到项目 uploads 目录，默认 true" },
+        videoSrc: { type: "string", description: "默认 ./final.mp4。其他自定义地址仅供预览，不能签回" },
+        save: { type: "boolean", description: "是否保存独立的审片目录，默认 true" },
         includeQc: { type: "boolean", description: "是否在审片页头部附带实时 FFmpeg 视频 QC 检查结果，默认 false" },
       },
       required: ["projectId"],
@@ -1878,10 +1878,9 @@ async function handleProbeVideoRelay(args) {
 
   const res = await api("/api/settings/probe-video-relay", { method: "POST", body, timeoutMs: 30000 });
   return ok({
-    ok: res.ok !== false,
-    baseUrl,
     ...res,
-    note: "只读非破坏性探测（不提交任何计费视频任务、不回显 API Key）。",
+    baseUrl: res.normalizedBaseUrl,
+    note: "只读查询不提交计费任务。模型可见不代表可以生成、查单或下载视频。",
   });
 }
 
@@ -1895,7 +1894,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.3.3",
+    version: "0.3.4",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -1928,11 +1927,14 @@ async function handleExportReviewPage(args) {
     compositionId: res.compositionId ?? null,
     platform: res.platform ?? body.platform,
     reviewUrl,
+    ...(res.packageUrl ? { packageUrl: `${BASE_URL}${res.packageUrl}` } : {}),
+    portable: res.portable,
+    deliveryId: res.deliveryId, mediaSha256: res.mediaSha256, projectRevision: res.projectRevision,
     ...(res.filePath ? { filePath: res.filePath } : {}),
     shotCount: res.shotCount ?? 0,
     badges: res.badges ?? [],
     sizeBytes: res.sizeBytes ?? 0,
-    next: "在浏览器打开 reviewUrl 或本地 filePath，即可在 9:16 手机框中切换平台安全区、跳转分镜并点击画面生成可复制给 Claude Code 的修订补丁。",
+    next: "下载 packageUrl 并完整解压，或保留 filePath 所在目录。打开 review.html，选择同目录 final.mp4 核对本版，再导出 JSON 到导出页的导入审片意见入口。",
   });
 }
 
@@ -2412,7 +2414,7 @@ const TOOL_ALIASES = {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.3.3" },
+  { name: "clipforge", version: "0.3.4" },
   { capabilities: { tools: {} } },
 );
 

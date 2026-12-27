@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
+import { CoffeeCopy } from "./coffee-copy";
 import { LuPlus } from "react-icons/lu";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getExampleShowcase, getExampleTemplates } from "@/lib/examples";
+import { coffeeShowcase, getExampleShowcase, getExampleTemplates } from "@/lib/examples";
 import type { Shot } from "@/lib/db/schema";
 import { useT, useLocale } from "@/lib/i18n";
 
@@ -22,7 +24,11 @@ const shotTypeLabels: Record<Shot["type"], { labelKey: string; color: string }> 
 export default function ShowcasePage() {
   const t = useT("showcase");
   const locale = useLocale();
-  const sc = getExampleShowcase(locale);
+  const [coffee, setCoffee] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
+  const sc = coffee ? coffeeShowcase(locale) : getExampleShowcase(locale);
+  const zh = locale === "zh";
 
   return (
     <div className="min-h-screen grid-bg">
@@ -30,14 +36,30 @@ export default function ShowcasePage() {
 
       <main className="mx-auto max-w-5xl px-6 py-10">
         {/* Description */}
-        <div className="mb-8">
+        <div className="mb-6 space-y-3">
+          {!editing && <div className="flex items-center gap-2">
+            <Button variant={coffee ? "default" : "outline"} size="sm" aria-pressed={coffee} onClick={() => setCoffee(true)}>
+              {zh ? "冷萃咖啡" : "Cold brew"}
+            </Button>
+            <Button variant={!coffee ? "default" : "outline"} size="sm" aria-pressed={!coffee} onClick={() => setCoffee(false)}>
+              {zh ? "云柔抽纸" : "Tissues"}
+            </Button>
+          </div>}
           <h1 className="text-2xl font-bold tracking-tight mb-2">{sc.title}</h1>
-          <p className="text-sm text-muted-foreground">
+          {coffee ? <>
+            <p className="text-sm text-muted-foreground">{zh
+              ? "样片由 Seedance 2.5 生成。免费副本沿用四个镜头的节奏，字幕可改。人物动作和原声需另行生成，外部模型要自备密钥，按服务商报价确认后才提交。"
+              : "The Seedance 2.5 sample used a paid model. The free copy keeps the pacing and editable captions. Generating actors, motion or speech separately requires your own provider key and cost confirmation."}</p>
+            {!editing && <Button size="lg" className="brand-gradient text-white" onClick={() => setEditing(true)}>
+              {zh ? "用我的商品做这一版" : "Use my product in this version"}
+            </Button>}
+          </> : <p className="text-sm text-muted-foreground">
             {t("introLead")}{t("introMeta", { style: sc.styleLabel, shots: sc.shots.length, duration: sc.totalDuration, resolution: sc.resolution, aspectRatio: sc.aspectRatio })}
             {t("introTail")}
-          </p>
+          </p>}
         </div>
 
+        {editing ? <CoffeeCopy sample={sc} onBack={() => setEditing(false)} /> :
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* Left: finished video preview */}
           <div className="lg:col-span-2">
@@ -45,6 +67,8 @@ export default function ShowcasePage() {
               <CardContent className="p-0">
                 <div className="relative aspect-[9/16] bg-black flex items-center justify-center">
                   <video
+                    ref={player}
+                    key={sc.id}
                     src={sc.videoUrl}
                     poster={sc.cover}
                     controls
@@ -67,7 +91,7 @@ export default function ShowcasePage() {
 
           {/* Right: shot-by-shot script */}
           <div className="lg:col-span-3">
-            <h2 className="text-base font-semibold mb-4">{t("scriptTitle")}</h2>
+            <h2 className="text-base font-semibold mb-4">{coffee ? (zh ? "四镜结构与示例字幕" : "Shot structure and example captions") : t("scriptTitle")}</h2>
             <div className="space-y-3">
               {sc.shots.map((shot, idx) => {
                 // Pure cumulative time calculation — avoids mutating outer variables during render
@@ -79,7 +103,9 @@ export default function ShowcasePage() {
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-xs font-mono text-muted-foreground">{String(idx + 1).padStart(2, "0")}</span>
                       <Badge className={`${meta.color} border-0 text-[10px]`}>{t(meta.labelKey)}</Badge>
-                      <Badge variant="outline" className="text-[10px] font-mono">{start}-{end}s</Badge>
+                      <button type="button" className="font-mono text-xs underline underline-offset-4" onClick={() => {
+                        if (player.current) { player.current.pause(); player.current.currentTime = start; }
+                      }}>{Number(start.toFixed(2))}–{Number(end.toFixed(2))}s</button>
                       <span className="text-xs text-muted-foreground ml-auto">{shot.camera}</span>
                     </div>
                     <p className="text-sm mb-1">{shot.description}</p>
@@ -91,7 +117,7 @@ export default function ShowcasePage() {
               })}
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* Reference script structures */}
         <div className="mt-12">

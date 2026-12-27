@@ -71,6 +71,48 @@ describe("redactSecrets & isLikelyVideoModel", () => {
 });
 
 describe("probeVideoRelayEndpoint (issue #59)", () => {
+  it.each(["missing", "catalog", "cors", "generic-allow"])("does not turn generic 204 into a video claim (%s)", async scenario => {
+    const result = await probeVideoRelayEndpoint({
+      baseUrl: "https://relay.example.com/v1", apiKey: "mock-token",
+      fetchImpl: async (_, init) => {
+        if (init?.method === "OPTIONS") return new Response(null, {
+          status: 204, headers: scenario === "cors" ? { "Access-Control-Allow-Methods": "GET, POST" }
+            : scenario === "generic-allow" ? { Allow: "GET, POST" } : {},
+        });
+        return scenario === "missing" ? new Response(null, { status: 404 }) : Response.json({ data: [{ id: "sora-2" }] });
+      },
+    });
+    expect(result).toMatchObject({ ok: false, protocol: "unknown", authStatus: "unverified", recommendation: null,
+      status: scenario === "missing" ? "unverified" : "models_listed",
+      capabilities: { videoCreate: "unverified", videoStatus: "unverified", videoDownload: "unverified" } });
+    expect(result.endpointChecks.every(c => !c.reachable)).toBe(true);
+  });
+
+  it("recognizes a declared MuxGate protocol without claiming simulated videos are live", async () => {
+    const result = await probeVideoRelayEndpoint({
+      baseUrl: "https://relay.example.com/v1/media/jobs",
+      fetchImpl: async (url, init) => {
+        expect(init?.method).not.toBe("POST");
+        if (String(url).endsWith("/capabilities")) return Response.json({ object: "muxgate.capabilities", mode: "dry-run",
+          video: { create: "/v1/videos", retrieve: "/v1/videos/{id}", content: "/v1/videos/{id}/content" } });
+        if (String(url).endsWith("/models")) return Response.json({ data: [
+          { id: "alias", modality: "video", input_reference: true, configured: true },
+          { id: "sora-2", modality: "video", configured: false },
+        ] });
+        return new Response(null, { status: 204 });
+      },
+    });
+    expect(result).toMatchObject({ ok: false, protocol: "muxgate", gatewayMode: "dry-run",
+      capabilities: { protocol: "verified", videoCreate: "unverified" },
+      recommendation: { provider: "muxgate", suggestedModel: "alias", baseUrl: "https://relay.example.com/v1/media/jobs" } });
+    expect(result.videoModels).toHaveLength(1);
+  });
+
+  it("marks missing routes unsupported", async () => {
+    const result = await probeVideoRelayEndpoint({ baseUrl: "https://relay.example.com", fetchImpl: async () => new Response(null, { status: 404 }) });
+    expect(result).toMatchObject({ ok: false, protocol: "unknown", status: "unsupported" });
+  });
+
   it("detects OpenAI standard /v1/videos relay and lists discovered video aliases without billing POSTs", async () => {
     const methods: string[] = [];
     const fakeFetch: typeof fetch = vi.fn(async (input, init) => {
@@ -101,8 +143,10 @@ describe("probeVideoRelayEndpoint (issue #59)", () => {
     });
 
     expect(methods.every((m) => !m.startsWith("POST "))).toBe(true);
-    expect(result.ok).toBe(true);
-    expect(result.authStatus).toBe("valid");
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("models_listed");
+    expect(result.capabilities.videoCreate).toBe("unverified");
+    expect(result.authStatus).toBe("unverified");
     expect(result.protocol).toBe("openai-videos");
     expect(result.totalModelsDiscovered).toBe(4);
     expect(result.videoModels.map((m) => m.id)).toEqual(["sora-2", "seedance-2.5-r2v"]);
@@ -140,7 +184,9 @@ describe("probeVideoRelayEndpoint (issue #59)", () => {
       fetchImpl: fakeFetch,
     });
 
-    expect(result.ok).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("models_listed");
+    expect(result.capabilities.videoCreate).toBe("unverified");
     expect(result.protocol).toBe("openai-video-generations");
     expect(result.recommendation).toEqual({
       provider: "openai",
@@ -174,7 +220,9 @@ describe("probeVideoRelayEndpoint (issue #59)", () => {
       fetchImpl: fakeFetch,
     });
 
-    expect(result.ok).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("models_listed");
+    expect(result.capabilities.videoCreate).toBe("unverified");
     expect(result.protocol).toBe("atlas-cloud");
     expect(result.videoModels).toHaveLength(2);
     expect(result.videoModels[0].needsCustomPassthrough).toBe(false);

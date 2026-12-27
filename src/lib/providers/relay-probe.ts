@@ -12,7 +12,10 @@
  *   from all diagnostics, error strings, and discovered entries.
  */
 
+export type RelayCapability = "models_listed" | "verified" | "unverified" | "unsupported";
+
 export type RelayProtocolKind =
+  | "muxgate"
   | "openai-videos"
   | "openai-video-generations"
   | "atlas-cloud"
@@ -28,17 +31,19 @@ export interface DiscoveredVideoModel {
 }
 
 export interface EndpointShapeCheck {
-  path: "/v1/videos" | "/v1/video/generations" | "/api/v1/model/generateVideo";
+  path: "/v1/media/jobs" | "/v1/videos" | "/v1/video/generations" | "/api/v1/model/generateVideo";
   url: string;
   method: "OPTIONS";
   status?: number;
   allowHeader?: string;
+  capability: RelayCapability;
+  /** A route-specific Allow header, never a successful video submission. */
   reachable: boolean;
   note: string;
 }
 
 export interface RecommendedRelaySettings {
-  provider: "atlas-cloud" | "openai";
+  provider: "atlas-cloud" | "openai" | "muxgate";
   baseUrl: string;
   allowCustomModel: boolean;
   suggestedModel?: string;
@@ -63,7 +68,10 @@ export interface RelayProbeResult {
   videoModels: DiscoveredVideoModel[];
   endpointChecks: EndpointShapeCheck[];
   diagnostics: string[];
-  recommendation: RecommendedRelaySettings;
+  status: RelayCapability;
+  capabilities: { models: RelayCapability; protocol: RelayCapability; videoCreate: RelayCapability; videoStatus: RelayCapability; videoDownload: RelayCapability };
+  gatewayMode?: string;
+  recommendation: RecommendedRelaySettings | null;
 }
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -131,7 +139,10 @@ function normalizeRelayUrl(raw: string): { normalized: string; origin: string; r
 
   let explicitShape: RelayProtocolKind | undefined;
   let rootPath = cleanPath;
-  if (cleanPath.endsWith("/api/v1/model/generateVideo")) {
+  if (cleanPath.endsWith("/v1/media/jobs")) {
+    explicitShape = "muxgate";
+    rootPath = cleanPath.slice(0, -"/v1/media/jobs".length);
+  } else if (cleanPath.endsWith("/api/v1/model/generateVideo")) {
     explicitShape = "atlas-cloud";
     rootPath = cleanPath.slice(0, -"/api/v1/model/generateVideo".length);
   } else if (cleanPath.endsWith("/api/v1")) {
@@ -167,6 +178,8 @@ interface RawModelEntry {
   id: string;
   ownedBy?: string;
   type?: string;
+  configured?: boolean;
+  inputReference?: boolean;
 }
 
 /** Parse common OpenAI / Atlas / proxy `/models` JSON shapes into normalized entries. */
@@ -217,7 +230,11 @@ function parseModelsPayload(payload: unknown): RawModelEntry[] {
         : typeof rec.media_type === "string"
           ? rec.media_type
           : undefined;
-    out.push({ id, ownedBy, type });
+    out.push({
+      id, ownedBy, type: typeof rec.modality === "string" ? rec.modality : type,
+      configured: typeof rec.configured === "boolean" ? rec.configured : undefined,
+      inputReference: typeof rec.input_reference === "boolean" ? rec.input_reference : undefined,
+    });
   }
   return out;
 }
@@ -232,7 +249,7 @@ function buildModelsCandidates(normalized: string, rootPrefix: string): string[]
     push(normalized);
   } else {
     // Strip video leaf endpoints if the user pasted a full video URL
-    const stripped = normalized.replace(/\/(model\/generateVideo|video\/generations|videos)$/, "");
+    const stripped = normalized.replace(/\/(model\/generateVideo|media\/jobs|video\/generations|videos)$/, "");
     push(`${stripped}/models`);
   }
   push(`${rootPrefix}/v1/models`);
@@ -241,45 +258,24 @@ function buildModelsCandidates(normalized: string, rootPrefix: string): string[]
   return candidates;
 }
 
-/** Interpret an `OPTIONS` response as evidence of whether an endpoint route exists (without billing). */
-function evaluateOptionsResponse(
-  res: Response
-): { reachable: boolean; allowHeader?: string; note: string } {
-  const allow = res.headers.get("allow") ?? res.headers.get("access-control-allow-methods") ?? undefined;
-  if (res.status === 404 || res.status === 410 || res.status === 501) {
-    return { reachable: false, allowHeader: allow, note: `HTTP ${res.status} (route not present)` };
-  }
-  if (res.status === 401 || res.status === 403) {
-    return { reachable: true, allowHeader: allow, note: `HTTP ${res.status} (route exists, auth required/rejected)` };
-  }
-  if (res.status === 405) {
-    const allowsPost = allow ? /\bPOST\b/i.test(allow) : true;
-    return {
-      reachable: allowsPost,
-      allowHeader: allow,
-      note: allow ? `HTTP 405 (Allow: ${allow})` : "HTTP 405 (route exists, expects POST)",
-    };
-  }
-  if (res.status >= 200 && res.status < 300) {
-    return {
-      reachable: true,
-      allowHeader: allow,
-      note: allow ? `HTTP ${res.status} (Allow: ${allow})` : `HTTP ${res.status} (OPTIONS accepted)`,
-    };
-  }
-  if (res.status === 400 || res.status === 415 || res.status === 422) {
-    return { reachable: true, allowHeader: allow, note: `HTTP ${res.status} (route exists, validates payload)` };
-  }
-  return { reachable: false, allowHeader: allow, note: `HTTP ${res.status} (inconclusive)` };
+/** CORS headers and generic 204/405 responses say nothing about paid operations. */
+function evaluateOptionsResponse(res: Response): Pick<EndpointShapeCheck, "reachable" | "capability" | "note" | "allowHeader"> {
+  const allow = res.headers.get("allow") || undefined;
+  const post = !!allow && /(?:^|,)\s*POST\s*(?:,|$)/i.test(allow);
+  const unsupported = [404, 410, 501].includes(res.status) || (res.status === 405 && !!allow && !post);
+  const reachable = post && (res.ok || res.status === 405);
+  return {
+    reachable,
+    capability: unsupported ? "unsupported" : "unverified",
+    allowHeader: allow,
+    note: `HTTP ${res.status}. ${unsupported ? "Route not advertised." : "Video creation unverified."}`,
+  };
 }
 
 /**
  * Probe a video relay endpoint non-destructively:
- * 1. `GET /models` (or `/v1/models`, `/api/v1/models`) to check auth and discover video aliases.
- * 2. `OPTIONS` on `/v1/videos`, `/v1/video/generations`, and `/api/v1/model/generateVideo` to
- *    determine protocol shape without submitting any billable task.
- * 3. Emit clear diagnostics + recommended ClipForge settings (`provider`, `baseUrl`,
- *    `allowCustomModel`, `suggestedModel`).
+ * GET models and capability declarations, then inspect route hints with OPTIONS.
+ * A candidate configuration is separate from a successful video order.
  */
 export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<RelayProbeResult> {
   const fetchImpl = input.fetchImpl ?? fetch;
@@ -295,7 +291,7 @@ export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<R
   let modelsEndpoint: string | undefined;
   let allModels: RawModelEntry[] = [];
 
-  // Step 1: Discover models via safe GET /models
+  // Step 1: a listed model does not imply the key may submit it.
   const modelCandidates = buildModelsCandidates(normalized, rootPrefix);
   for (const url of modelCandidates) {
     try {
@@ -317,7 +313,8 @@ export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<R
         const json = await res.json().catch(() => undefined);
         const parsed = parseModelsPayload(json);
         modelsEndpoint = url;
-        authStatus = apiKey ? "valid" : "unverified";
+        // Many gateways publish their catalog without authenticating the key.
+        authStatus = "unverified";
         allModels = parsed;
         diagnostics.push(
           `GET ${url} succeeded (HTTP ${res.status}), discovered ${parsed.length} total model(s).`
@@ -333,14 +330,14 @@ export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<R
 
   // Filter video models and sanitize any accidental secret-like values
   const videoModels: DiscoveredVideoModel[] = allModels
-    .filter((m) => isLikelyVideoModel(m.id, m.type))
+    .filter((m) => m.configured !== false && isLikelyVideoModel(m.id, m.type))
     .map((m) => {
       const safeId = redactSecrets(m.id, apiKey);
       const safeOwner = m.ownedBy ? redactSecrets(m.ownedBy, apiKey) : undefined;
       return {
         id: safeId,
         ...(safeOwner ? { ownedBy: safeOwner } : {}),
-        supportsReference: REFERENCE_CAPABLE_RE.test(safeId),
+        supportsReference: m.inputReference ?? REFERENCE_CAPABLE_RE.test(safeId),
         needsCustomPassthrough: !safeId.includes("/reference-to-video"),
       };
     });
@@ -351,136 +348,73 @@ export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<R
     );
   }
 
-  // Step 2: Non-destructive OPTIONS inspection of the three video submission shapes
-  const shapePaths: EndpointShapeCheck["path"][] = [
-    "/v1/videos",
-    "/v1/video/generations",
-    "/api/v1/model/generateVideo",
-  ];
-
-  const endpointChecks: EndpointShapeCheck[] = [];
-  for (const path of shapePaths) {
-    const url = `${rootPrefix}${path}`;
+  // Explicit declarations can identify a protocol. They cannot prove video permissions.
+  let gatewayMode: string | undefined;
+  if (authStatus !== "invalid") {
     try {
-      const res = await fetchImpl(url, {
-        method: "OPTIONS",
-        headers,
-        redirect: "error",
-        signal: AbortSignal.timeout(timeoutMs),
+      const response = await fetchImpl(rootPrefix + "/v1/capabilities", {
+        method: "GET", headers, redirect: "error", signal: AbortSignal.timeout(timeoutMs),
       });
+      const info = response.ok ? await response.json() : undefined;
+      if (info?.object === "muxgate.capabilities" && info.video?.create === "/v1/videos"
+        && info.video.retrieve === "/v1/videos/{id}" && info.video.content === "/v1/videos/{id}/content") {
+        gatewayMode = ["live", "dry-run", "replay", "record"].includes(info.mode) ? info.mode : "unknown";
+      }
+    } catch { /* Other relays need not implement /capabilities. */ }
+  }
+  const paths: EndpointShapeCheck["path"][] = [
+    "/v1/videos", "/v1/video/generations", "/api/v1/model/generateVideo", "/v1/media/jobs",
+  ];
+  const endpointChecks = await Promise.all(paths.map(async (path): Promise<EndpointShapeCheck> => {
+    const url = rootPrefix + path;
+    const method = "OPTIONS";
+    try {
+      const res = await fetchImpl(url, { method, headers, redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
       const evaluated = evaluateOptionsResponse(res);
-      endpointChecks.push({
-        path,
-        url,
-        method: "OPTIONS",
-        status: res.status,
-        ...(evaluated.allowHeader ? { allowHeader: evaluated.allowHeader } : {}),
-        reachable: evaluated.reachable,
-        note: redactSecrets(evaluated.note, apiKey),
-      });
+      return { url, path, method, status: res.status, ...evaluated,
+        ...(evaluated.allowHeader && { allowHeader: redactSecrets(evaluated.allowHeader, apiKey) }) };
     } catch (err) {
-      const msg = redactSecrets(err instanceof Error ? err.message : String(err), apiKey);
-      endpointChecks.push({
-        path,
-        url,
-        method: "OPTIONS",
-        reachable: false,
-        note: `Request error: ${msg}`,
-      });
+      const note = redactSecrets(err instanceof Error ? err.message : String(err), apiKey);
+      return { url, path, method, reachable: false, capability: "unverified", note };
     }
+  }));
+  // Catch-all handlers sometimes emit the same Allow header for every path.
+  if (endpointChecks.every(c => c.reachable)) {
+    for (const check of endpointChecks) check.reachable = false;
   }
-
-  // Step 3: Classify protocol shape
-  const byPath = new Map(endpointChecks.map((c) => [c.path, c]));
-  const atlasReachable = byPath.get("/api/v1/model/generateVideo")?.reachable ?? false;
-  const legacyOpenAIReachable = byPath.get("/v1/video/generations")?.reachable ?? false;
-  const stdOpenAIReachable = byPath.get("/v1/videos")?.reachable ?? false;
-  const hasAtlasStyleModelIds = videoModels.some((m) => /^[^/]+\/[^/]+\/(?:text|image|reference)-to-video$/i.test(m.id));
-
-  let protocol: RelayProtocolKind = "unknown";
-  if (atlasReachable && (!stdOpenAIReachable || explicitShape === "atlas-cloud" || hasAtlasStyleModelIds)) {
-    protocol = "atlas-cloud";
-  } else if (explicitShape === "openai-video-generations" && legacyOpenAIReachable) {
-    protocol = "openai-video-generations";
-  } else if (stdOpenAIReachable) {
-    protocol = "openai-videos";
-  } else if (legacyOpenAIReachable) {
-    protocol = "openai-video-generations";
-  } else if (atlasReachable) {
-    protocol = "atlas-cloud";
-  } else if (explicitShape) {
-    protocol = explicitShape;
-  } else if (hasAtlasStyleModelIds) {
-    protocol = "atlas-cloud";
-  } else if (modelsEndpoint && videoModels.length > 0) {
-    protocol = "openai-videos";
-  }
-
-  // Pick a sensible suggested model (prefer reference-capable models first)
-  const suggestedModel =
-    videoModels.find((m) => m.supportsReference)?.id ?? videoModels[0]?.id;
-
-  const needsPassthrough = suggestedModel
-    ? !suggestedModel.includes("/reference-to-video")
-    : true;
-
-  let recommendation: RecommendedRelaySettings;
-  if (protocol === "atlas-cloud") {
-    recommendation = {
-      provider: "atlas-cloud",
-      baseUrl: `${rootPrefix}/api/v1`,
-      allowCustomModel: needsPassthrough,
-      ...(suggestedModel ? { suggestedModel } : {}),
-    };
-    diagnostics.push(
-      `Detected Atlas-style video API (/api/v1/model/generateVideo). Configure provider="atlas-cloud", baseUrl="${recommendation.baseUrl}"${needsPassthrough ? " with allowCustomModel=true" : ""}.`
-    );
-  } else if (protocol === "openai-video-generations") {
-    recommendation = {
-      provider: "openai",
-      baseUrl: `${rootPrefix}/v1/video/generations`,
-      allowCustomModel: true,
-      ...(suggestedModel ? { suggestedModel } : {}),
-    };
-    diagnostics.push(
-      `Detected OpenAI-compatible legacy video API (/v1/video/generations). Configure provider="openai", baseUrl="${recommendation.baseUrl}".`
-    );
-  } else if (protocol === "openai-videos") {
-    recommendation = {
-      provider: "openai",
-      baseUrl: `${rootPrefix}/v1`,
-      allowCustomModel: true,
-      ...(suggestedModel ? { suggestedModel } : {}),
-    };
-    diagnostics.push(
-      `Detected OpenAI standard video API (/v1/videos). Configure provider="openai", baseUrl="${recommendation.baseUrl}".`
-    );
-  } else {
-    recommendation = {
-      provider: "atlas-cloud",
-      baseUrl: normalized,
-      allowCustomModel: true,
-      ...(suggestedModel ? { suggestedModel } : {}),
-    };
-    diagnostics.push(
-      "Could not confirm a known video submission endpoint (/v1/videos, /v1/video/generations, or /api/v1/model/generateVideo). Verify the relay base URL and enable custom model passthrough if your relay uses custom aliases."
-    );
-  }
-
-  const ok =
-    authStatus !== "invalid" &&
-    (Boolean(modelsEndpoint) || endpointChecks.some((c) => c.reachable));
-
+  const hints = endpointChecks.filter(c => c.reachable);
+  const byPath: Record<EndpointShapeCheck["path"], Exclude<RelayProtocolKind, "unknown">> = {
+    "/v1/videos": "openai-videos", "/v1/video/generations": "openai-video-generations",
+    "/api/v1/model/generateVideo": "atlas-cloud", "/v1/media/jobs": "muxgate",
+  };
+  const protocol: RelayProtocolKind = gatewayMode ? "muxgate" :
+    hints.length === 1 ? byPath[hints[0].path] :
+    hints.find(c => byPath[c.path] === explicitShape) ? explicitShape! : "unknown";
+  const suggestedModel = videoModels.find(m => m.supportsReference)?.id ?? videoModels[0]?.id;
+  const recommendation = protocol === "unknown" || authStatus === "invalid" ? null : {
+    provider: protocol === "muxgate" || protocol === "atlas-cloud" ? protocol : "openai" as const,
+    baseUrl: rootPrefix + (protocol === "muxgate" ? (explicitShape === "openai-videos" ? "/v1/videos" : "/v1/media/jobs")
+      : protocol === "atlas-cloud" ? "/api/v1" : protocol === "openai-video-generations" ? "/v1/video/generations" : "/v1"),
+    allowCustomModel: protocol !== "atlas-cloud" || !suggestedModel?.includes("/reference-to-video"),
+    ...(suggestedModel && { suggestedModel }),
+  };
+  const unsupported = !gatewayMode && endpointChecks.every(c => c.capability === "unsupported");
+  const capabilities: RelayProbeResult["capabilities"] = {
+    models: allModels.length ? "models_listed" : "unverified",
+    protocol: gatewayMode ? "verified" : "unverified",
+    videoCreate: unsupported ? "unsupported" : "unverified",
+    videoStatus: "unverified",
+    videoDownload: "unverified",
+  };
+  diagnostics.push("No video was submitted. Catalog access and route declarations do not verify creation, status or download.");
   return {
-    ok,
-    normalizedBaseUrl: normalized,
-    protocol,
-    authStatus,
+    // Legacy consumers use ok as a green video light. Read-only discovery cannot supply that evidence.
+    ok: false,
+    status: unsupported ? "unsupported" : capabilities.models,
+    capabilities, gatewayMode,
+    normalizedBaseUrl: normalized, protocol, authStatus,
     ...(modelsEndpoint ? { modelsEndpoint } : {}),
     totalModelsDiscovered: allModels.length,
-    videoModels,
-    endpointChecks,
-    diagnostics,
-    recommendation,
+    videoModels, endpointChecks, diagnostics, recommendation,
   };
 }

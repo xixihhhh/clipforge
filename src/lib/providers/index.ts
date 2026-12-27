@@ -10,6 +10,7 @@ import { VolcEngineProvider } from './volcengine'
 import { ReplicateProvider } from './replicate'
 import { AlibabaProvider } from './alibaba'
 import { SiliconFlowProvider } from './siliconflow'
+import { MuxGateProvider } from './muxgate'
 import { OpenAIProvider } from './openai'
 import { ImagineArtProvider } from './imagineart'
 import { LocalVideoProvider, inferLocalVideoBackend } from './local-video'
@@ -75,6 +76,13 @@ registerProvider({
   displayName: 'OpenAI',
   description: 'OpenAI 与兼容服务，支持图片编辑及异步视频生成',
   factory: (config) => new OpenAIProvider(config),
+})
+
+registerProvider({
+  name: 'muxgate',
+  displayName: 'MuxGate',
+  description: 'MuxGate 异步视频，支持原生任务和 OpenAI 兼容视频接口',
+  factory: (config) => new MuxGateProvider(config),
 })
 
 registerProvider({

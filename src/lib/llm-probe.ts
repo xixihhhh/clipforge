@@ -18,6 +18,7 @@
  * the probe passes and carries a warning instead of a red cross.
  */
 
+import { isOpenRouter, openRouterHeaders } from "@/lib/openrouter-headers";
 import { explainLLMStatus, isLegacyPollinations, isTokenCapRejection, type LLMMessagePair } from "@/lib/llm-error";
 import { listModels, modelListHint, normalizeChatBase } from "@/lib/llm-models";
 
@@ -54,7 +55,8 @@ async function probeCompletion(
 ): Promise<{ res: Response; text: string }> {
   const res = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    ...(isOpenRouter(base) && { redirect: "error" as const }),
+    headers: { ...openRouterHeaders(base), Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model,
       messages: [{ role: "user", content: "hi" }],
@@ -83,10 +85,11 @@ export async function probeLLMEndpoint(input: ProbeInput): Promise<ProbeOutcome>
     return { ok: false, status: 402, error: explainLLMStatus(402, { baseUrl: base, model }) };
   }
 
-  // No model configured yet — fall back to key-level validation.
+  // OpenRouter lists models publicly. Use its authenticated key endpoint.
   if (!model) {
-    const res = await fetchImpl(`${base}/models`, {
-      headers: { Authorization: `Bearer ${input.apiKey}` },
+    const res = await fetchImpl(`${base}/${isOpenRouter(base) ? "key" : "models"}`, {
+      ...(isOpenRouter(base) && { redirect: "error" as const }),
+      headers: { ...openRouterHeaders(base), Authorization: `Bearer ${input.apiKey}` },
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
     if (res.ok) return { ok: true };

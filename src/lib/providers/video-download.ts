@@ -7,13 +7,15 @@ import { validateOrDelete } from "@/lib/media-validate";
 import { MAX_DOWNLOAD_BYTES } from "./stock-types";
 
 /** Authenticated content becomes a local URL; credentials and base64 never enter task rows. */
-export async function downloadProviderVideo(url: string, headers: Record<string, string>): Promise<string> {
+export async function downloadProviderVideo(url: string, headers: Record<string, string>, expectedMode?: string): Promise<string> {
   const directory = join(getUploadsDir(), "provider-videos");
-  const name = `${createHash("sha256").update(url).update(JSON.stringify(headers)).digest("hex")}.mp4`;
+  const name = `${createHash("sha256").update(url).update(JSON.stringify(headers)).update(expectedMode ?? "").digest("hex")}.mp4`;
   const target = join(directory, name);
   const localUrl = `/api/files/provider-videos/${name}`;
   if (existsSync(target)) return localUrl;
   const response = await fetch(url, { headers, signal: AbortSignal.timeout(120_000), redirect: "error" });
+  const mode = response.headers.get("X-MuxGate-Mode");
+  if (expectedMode && mode && expectedMode !== mode) throw new Error("成片与订单的运行模式不符，已停止下载");
   if (!response.ok) throw new Error(`视频下载失败: ${response.status}`);
   if (Number(response.headers.get("content-length")) > MAX_DOWNLOAD_BYTES || !response.body) throw new Error("视频下载为空或超过大小限制");
   const reader = response.body.getReader();

@@ -119,6 +119,12 @@ function inferredModes(modelId: string): Pick<VideoModelCapabilities, "textToVid
 
 /** Normalize provider-specific video metadata into one UI-facing capability contract. */
 export function getVideoModelCapabilities(modelId: string, supportsAudio?: boolean, provider?: string): VideoModelCapabilities {
+  if (provider === "muxgate") return {
+    confidence: "known", textToVideo: true, imageToVideo: true, lastFrame: false,
+    referenceImages: false, referenceAudio: false, referenceVideo: false, nativeAudio: false,
+    videoEdit: false, temporalRetake: false, regionMask: false, multiKeyframes: false,
+    performanceReference: false, maxReferenceImages: 1,
+  };
   // ImagineArt Seedance 2.5 routes text/frames/references by input; its catalog
   // has no reference-video field, and the audio toggle lives on -references.
   if (provider === "imagineart" && /^seedance-2\.5(-flash)?(-frames|-references)?$/.test(modelId)) {

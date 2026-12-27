@@ -1,3 +1,5 @@
+import { submitGatewayVideo } from "@/lib/muxgate-orders";
+import { MuxGateProvider } from "@/lib/providers/muxgate";
 import { writableShot, ShotConflict } from "@/lib/shot-ownership";
 import { recoverReplica, replicaForProject, submitReplica } from "@/lib/replicate-job";
 import { NextRequest, NextResponse } from "next/server";
@@ -23,6 +25,9 @@ export async function POST(req: NextRequest) {
     return apiError(req, "缺少必要参数", "Missing required parameters");
   }
 
+  if (providerName === "muxgate" && (typeof baseUrl !== "string" || !URL.canParse(baseUrl))) {
+    return apiError(req, "请先填写 MuxGate 地址", "Enter your MuxGate URL");
+  }
   const isLocalVideo = providerName === "local-video";
   if (isLocalVideo) {
     if (!baseUrl || typeof baseUrl !== "string" || !baseUrl.trim()) {
@@ -54,6 +59,7 @@ export async function POST(req: NextRequest) {
         : {}),
     });
 
+    if (providerName === "muxgate" && body.purpose === "replicate") return apiError(req, "复刻不支持单首帧网关", "This gateway accepts a single starting frame");
     if (body.purpose === "replicate") {
       if (!projectId || !/^[a-zA-Z0-9-]+$/.test(projectId)) return apiError(req, "复刻需要项目", "A project is required", 400);
       const existing = replicaForProject(projectId);
@@ -125,6 +131,9 @@ export async function POST(req: NextRequest) {
 
     if (body.purpose === "replicate") return NextResponse.json(await submitReplica(projectId, provider, videoOptions));
     if (owner) writableShot(projectId, owner, shotId);
+    if (provider instanceof MuxGateProvider) {
+      return await submitGatewayVideo(req, provider, body, owner, videoOptions, controlPlan);
+    }
     // legacy single-phase path for providers without two-phase task support
     if (!provider.submitVideoTask || !provider.waitForTask) {
       const result = await provider.generateVideo(videoOptions);

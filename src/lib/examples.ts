@@ -233,6 +233,33 @@ const exampleShowcaseByLocale: Record<Locale, ExampleShowcase> = {
   },
 };
 
+/** The reference is the four-shot 24 fps film, not the separate 12 s monologue.
+ * Frame boundaries 125, 200 and 298. The captions below are editable example copy. */
+export const COFFEE_TEMPLATE_ID = "coffee_four_shots_v1";
+export const COFFEE_CUTS = [0, 5.208, 8.333, 12.417, 15] as const;
+
+export function coffeeShowcase(locale: Locale): ExampleShowcase {
+  const zh = locale === "zh";
+  const descriptions = zh ? ["手持咖啡液开场", "倒入冰水，展示冲泡过程", "试喝，展示成品", "展示整盒包装"]
+    : ["Open with the coffee pod", "Pour over ice", "Taste the drink", "Show the full box"];
+  const captions = zh ? ["今天换个喝咖啡的方法", "往冰水里倒一颗", "搅一搅，尝尝这杯冷萃", "看看这一盒里有什么"]
+    : ["Try coffee a different way", "Pour a pod over ice", "Stir and taste the cold brew", "See what’s in the box"];
+  const roles: Shot["type"][] = ["hook", "demo", "product_reveal", "cta"];
+  const moves: Shot["motion"][] = ["zoom_in_slow", "pan_right", "ken_burns", "static"];
+  const cameras = zh ? ["推进", "平移", "近景", "定格"] : ["Push in", "Pan", "Close-up", "Hold"];
+  return {
+    id: COFFEE_TEMPLATE_ID, title: zh ? "冷萃咖啡液 · 四镜样片" : "Cold brew · Four-shot film",
+    productName: zh ? "冷萃咖啡液" : "Cold brew", category: "food",
+    styleLabel: zh ? "商品口播" : "Product demo", totalDuration: 15, resolution: "720p", aspectRatio: "9:16",
+    cover: "/examples/poster-coffee-film.jpg", videoUrl: "/examples/demo-coffee-film.mp4",
+    shots: roles.map((type, i) => ({
+      shotId: i + 1, type, duration: Number((COFFEE_CUTS[i + 1] - COFFEE_CUTS[i]).toFixed(3)),
+      camera: cameras[i], motion: moves[i], description: descriptions[i], voiceover: captions[i],
+      visualSource: "product_image", transition: "direct_concat",
+    })),
+  };
+}
+
 // ===== Accessors (by UI locale; falls back to Chinese if locale is missing) =====
 export function getExampleProducts(locale: Locale): ExampleProduct[] {
   return exampleProductsByLocale[locale] ?? exampleProductsByLocale.zh;

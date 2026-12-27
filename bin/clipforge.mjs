@@ -21,7 +21,9 @@
  *   CLIPFORGE_LLM_BASE_URL / CLIPFORGE_LLM_API_KEY / CLIPFORGE_LLM_MODEL (required for create, OpenAI-compatible)
  *   CLIPFORGE_PEXELS_KEY / CLIPFORGE_PIXABAY_KEY (optional, for supplemental paid high-quality video sources)
  */
-import { readFileSync, writeFileSync } from "fs";
+import { createHash } from "node:crypto";
+import { createReadStream, createWriteStream, existsSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
@@ -796,9 +798,46 @@ async function cmdReview(flags) {
   if (typeof flags.composition === "string" && flags.composition.trim()) body.compositionId = flags.composition.trim();
   if (typeof flags["video-src"] === "string" && flags["video-src"].trim()) body.videoSrc = flags["video-src"].trim();
 
+  if (outPath && /\.zip$/i.test(outPath)) {
+    const query = new URLSearchParams({ format: "zip", platform: body.platform });
+    if (body.compositionId) query.set("compositionId", body.compositionId);
+    if (body.includeQc) query.set("qc", "1");
+    const packageUrl = `${BASE_URL}/api/project/${encodeURIComponent(projectId)}/review-html?${query}`;
+    const response = await fetch(packageUrl, { redirect: "error" });
+    if (!response.ok || !response.body || response.headers.get("content-type") !== "application/zip") {
+      throw new Error("无法下载审片包，请检查成片和 ClipForge 版本");
+    }
+    await pipeline(response.body, createWriteStream(outPath, { flags: "wx" }));
+    step(`审片包已保存到 ${outPath}，完整解压后打开 review.html`);
+    return { ok: true, projectId, outputPath: outPath, packageUrl };
+  }
   const res = await api(`/api/project/${encodeURIComponent(projectId)}/review-html`, { method: "POST", body });
   const reviewUrl = res.reviewUrl ? `${BASE_URL}${res.reviewUrl}` : `${BASE_URL}/api/project/${encodeURIComponent(projectId)}/review-html`;
   if (outPath && typeof res.html === "string") {
+    // Preserve the original --out review.html workflow and bring the adjacent media along.
+    if (res.portable) {
+      const video = join(dirname(outPath), "final.mp4");
+      const meta = join(dirname(outPath), "review-meta.json");
+      if (!/\.html?$/i.test(outPath) || !res.mediaUrl?.startsWith("/api/output/") || !res.reviewMeta) {
+        throw new Error("请使用 --out review.zip 或 --out review.html");
+      }
+      if (existsSync(meta) && JSON.parse(readFileSync(meta, "utf8")).deliveryId !== res.deliveryId) {
+        throw new Error("此目录已有其他版本的审片包，请换一个目录");
+      }
+      const existing = existsSync(video);
+      if (!existing) {
+        const media = await fetch(BASE_URL + res.mediaUrl, { redirect: "error" });
+        if (!media.ok || !media.body) throw new Error("无法下载成片，请重新导出");
+        await pipeline(media.body, createWriteStream(video, { flags: "wx" }));
+      }
+      const hash = createHash("sha256");
+      for await (const bytes of createReadStream(video)) hash.update(bytes);
+      if (hash.digest("hex") !== res.mediaSha256) {
+        if (!existing) rmSync(video);
+        throw new Error("成片与本版不符，请换一个空目录重新导出");
+      }
+      if (!existsSync(meta)) writeFileSync(meta, JSON.stringify(res.reviewMeta, null, 2), { flag: "wx" });
+    }
     writeFileSync(outPath, res.html, "utf8");
     step(`离线手机框审片页已导出：${outPath}（${res.shotCount ?? 0} 镜 · 安全区默认 ${res.platform || body.platform}）`);
     return {
@@ -865,7 +904,7 @@ const HELP = `ClipForge CLI · 命令行一句话出片
                                 导出跨仓库 shot-manifest.json v1.0（HotClip / Dramake / ClipForge 互通）
   clipforge shot-manifest --project <id> --import shot-manifest.json [--title "..."]
                                 导入 shot-manifest.json v1.0 为新的选中脚本分镜并关联素材
-  clipforge review --project <id> [--composition <id>] [--platform douyin|tiktok|xiaohongshu|reels|shorts] [--out review.html] [--video-src ./final.mp4] [--qc]
+  clipforge review --project <id> [--composition <id>] [--platform douyin|tiktok|xiaohongshu|reels|shorts] [--out review.zip | --out review.html] [--qc]  解压或保留完整目录再审片
                                 导出离线 9:16 手机框审片页（平台安全区开关 + QC/合规徽章 + 分镜跳转 + 点击画面生成修订补丁）
   clipforge get --project <id>  查最新成片地址
   clipforge --help | --version

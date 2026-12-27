@@ -29,10 +29,10 @@ jobs:
       - name: 安装 pnpm
         uses: pnpm/action-setup@v6
 
-      - name: 配置 Node 22（启用 pnpm 缓存）
+      - name: 配置 Node 24（启用 pnpm 缓存）
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       # 注意：这里【不】跳过 electron 二进制下载——打包需要它
@@ -91,6 +91,10 @@ jobs:
       - name: 打包可选的 KittenTTS 本地配音适配器
         working-directory: integrations
         run: zip ../clipforge-kitten-tts.zip kitten-tts/README.md kitten-tts/requirements.txt kitten-tts/server.py
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
 
       - name: 打包 MCP 安装包
         working-directory: mcp

@@ -30,7 +30,15 @@ export interface ReviewShotItem {
   overlayPreset?: string;
 }
 
+export interface ReviewIdentity {
+  deliveryId: string;
+  mediaSha256: string;
+  projectRevision: string;
+}
+
 export interface ReviewPageInput {
+  identity?: ReviewIdentity;
+  timing?: string;
   projectId: string;
   projectName: string;
   compositionId?: string | null;
@@ -130,7 +138,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   const normalizedShots: ReviewShotItem[] = (Array.isArray(input.shots) ? input.shots : []).map((shot, idx) => ({
     shotId: typeof shot.shotId === "number" && shot.shotId > 0 ? Math.round(shot.shotId) : idx + 1,
     startSec: Number((Number.isFinite(shot.startSec) ? Math.max(0, shot.startSec) : 0).toFixed(3)),
-    endSec: Number((Number.isFinite(shot.endSec) ? Math.max(shot.startSec + 0.1, shot.endSec) : 3).toFixed(3)),
+    endSec: Number((Number.isFinite(shot.endSec) ? Math.max(shot.startSec + 0.001, shot.endSec) : 3).toFixed(3)),
     ...(shot.role ? { role: shot.role } : {}),
     description: (shot.description || `Shot ${idx + 1}`).trim(),
     ...(shot.voiceover?.trim() ? { voiceover: shot.voiceover.trim() } : {}),
@@ -170,6 +178,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
     projectId,
     projectName,
     compositionId,
+    identity: input.identity,
     defaultPlatform,
     aspectRatio: input.aspectRatio || "9:16",
     resolution: input.resolution || "1080p",
@@ -240,7 +249,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
     top: 0;
     z-index: 20;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
   .brand-mark {
     width: 30px; height: 30px; border-radius: 8px;
     background: linear-gradient(135deg, #ff5c1a, #f97316);
@@ -271,7 +280,8 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
     padding: 20px 22px 40px;
   }
   @media (max-width: 960px) {
-    main { grid-template-columns: 1fr; }
+    main { grid-template-columns: minmax(0, 1fr); }
+    header { position: static; }
   }
   .phone-col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .sz-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
@@ -350,14 +360,17 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
     border-radius: 14px; padding: 10px 12px;
   }
   .tc { font-family: var(--mono); font-size: 12px; font-weight: 700; color: #f8fafc; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn-row { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
   .btn {
     background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .btn:hover { border-color: rgba(255, 255, 255, 0.28); }
   .btn-primary { background: var(--accent); color: #0c0e12; border-color: var(--accent); }
-  .right-col { display: flex; flex-direction: column; gap: 16px; }
+  .btn:disabled, textarea:disabled { opacity: 0.45; cursor: not-allowed; }
+  #verify-status { font-size: 13px; line-height: 1.55; margin: 0 0 10px; }
+  #verify-file { max-width: 100%; font-size: 12px; margin-bottom: 12px; }
+  .right-col { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 16px; }
   .card {
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 16px; padding: 16px;
@@ -423,7 +436,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
     <div class="brand-mark">CF</div>
     <div class="title-wrap">
       <h1>${escapeHtml(projectName)}</h1>
-      <p>project=${escapeHtml(projectId)} · comp=${escapeHtml(compositionId)} · ${escapeHtml(input.aspectRatio || "9:16")} · ${escapeHtml(input.resolution || "1080p")}</p>
+      <p>${escapeHtml(input.identity?.deliveryId.slice(0, 12) || compositionId)} · ${escapeHtml(input.aspectRatio || "9:16")} · ${escapeHtml(input.resolution || "1080p")}</p>
     </div>
   </div>
   <div class="badges">${badgeHtml}</div>
@@ -466,9 +479,20 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
 
   <section class="right-col">
     <div class="card">
+      <h2>Review decision · 审片意见</h2>
+      <p id="verify-status" role="status">Checking video… 正在核对成片</p>
+      <input type="file" id="verify-file" accept="video/mp4,.mp4" aria-label="Verify final.mp4 / 核对成片" hidden>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btn-approve" disabled>Approve · 通过</button>
+        <button type="button" class="btn" id="btn-changes" disabled>Request changes · 退回修改</button>
+        <button type="button" class="btn btn-primary" id="btn-download-json" disabled>Download JSON · 导出意见</button>
+        <span id="decision" role="status"></span>
+      </div>
+    </div>
+    <div class="card">
       <h2>
         <span>Shot Timeline Jump List</span>
-        <span class="muted">${normalizedShots.length} shot(s)</span>
+        <span class="muted">${normalizedShots.length} shot(s)${input.timing === "script" ? " · Estimated times" : ""}</span>
       </h2>
       <div class="shots-list" id="shots-list"></div>
     </div>
@@ -480,13 +504,13 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
       </h2>
       <div class="form-grid">
         <select id="ann-category">
-          <option value="overlay_reposition">overlay_reposition ($0 nudge)</option>
-          <option value="safe_zone_fix">safe_zone_fix ($0 nudge)</option>
-          <option value="caption_fix">caption_fix ($0 subtitle)</option>
-          <option value="shot_retake">shot_retake (bounded repair)</option>
-          <option value="product_fidelity">product_fidelity (label morph)</option>
-          <option value="audio_pacing">audio_pacing (beat / VO)</option>
-          <option value="compliance">compliance (ad-law / AIGC)</option>
+          <option value="overlay_reposition">Move overlay · 移动贴片</option>
+          <option value="safe_zone_fix">Safe area · 安全区</option>
+          <option value="caption_fix">Caption · 字幕</option>
+          <option value="shot_retake">Reshoot · 重做镜头</option>
+          <option value="product_fidelity">Product detail · 商品细节</option>
+          <option value="audio_pacing">Audio timing · 声音节奏</option>
+          <option value="compliance">Compliance · 合规</option>
         </select>
         <select id="ann-severity">
           <option value="high">Severity: High</option>
@@ -495,10 +519,10 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
           <option value="low">Severity: Low</option>
         </select>
       </div>
-      <textarea id="ann-note" placeholder="Describe the exact fix (e.g., move price-drop card up 120px to clear Douyin cart bar)..."></textarea>
+      <textarea id="ann-note" maxlength="2000" disabled placeholder="Describe the exact fix (e.g., move price-drop card up 120px to clear Douyin cart bar)..."></textarea>
       <div class="btn-row" style="margin-top:8px">
-        <button type="button" class="btn btn-primary" id="btn-add-ann">Save Revision Pin</button>
-        <button type="button" class="btn" id="btn-clear-anns">Clear All</button>
+        <button type="button" class="btn btn-primary" id="btn-add-ann" disabled>Save Revision Pin · 保存批注</button>
+        <button type="button" class="btn" id="btn-clear-anns" disabled>Clear All</button>
       </div>
       <div class="ann-list" id="ann-list"></div>
     </div>
@@ -507,8 +531,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
       <h2>
         <span>Copyable Patch for Claude Code / clipforge-mcp</span>
         <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="btn-copy-patch">Copy Active Tab</button>
-          <button type="button" class="btn" id="btn-download-json">Download JSON</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-patch" disabled>Copy Active Tab</button>
         </div>
       </h2>
       <div class="tabs">
@@ -532,7 +555,8 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
 (function () {
   var dataEl = document.getElementById("review-data");
   var state = JSON.parse(dataEl ? dataEl.textContent || "{}" : "{}");
-  var storageKey = "clipforge-review:" + state.projectId + ":" + state.compositionId;
+  var identity = state.identity;
+  var storageKey = identity && ["clipforge-review-v1", identity.deliveryId, identity.mediaSha256, identity.projectRevision].join(":");
   var video = document.getElementById("review-video");
   var stage = document.getElementById("phone-stage");
   var szLayer = document.getElementById("sz-layer");
@@ -548,10 +572,94 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   var activeTab = "prompt";
   var pendingPoint = { timeSec: 0, xPct: 50, yPct: 50 };
   var annotations = [];
-  try {
-    var saved = localStorage.getItem(storageKey);
-    if (saved) annotations = JSON.parse(saved) || [];
-  } catch (e) {}
+  var verified = false;
+  var decision = "pending";
+  var verifyStatus = document.getElementById("verify-status");
+  var picker = document.getElementById("verify-file");
+  var verifiedURL = "";
+  var attempt = 0;
+
+  function lockReview(message) {
+    verified = false;
+    annotations = [];
+    decision = "pending";
+    document.getElementById("ann-note").value = "";
+    pendingPoint = { timeSec: 0, xPct: 50, yPct: 50 };
+    verifyStatus.textContent = message;
+    renderAnnotationsAndPatch();
+  }
+
+  // file:// permits <video> playback but not programmatic reads of adjacent files.
+  // Select the MP4 once to verify the bytes and review that exact in-memory snapshot.
+  async function verifyMedia(source) {
+    var ticket = ++attempt;
+    lockReview("Checking video… 正在核对成片");
+    try {
+      var bytes = await source.arrayBuffer();
+      var hash = await crypto.subtle.digest("SHA-256", bytes);
+      if (ticket !== attempt) return;
+      var hex = Array.from(new Uint8Array(hash), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      if (hex !== identity.mediaSha256) {
+        lockReview("Different video. Choose this delivery’s final.mp4. 文件与本版不符，请重新选择。");
+        return;
+      }
+      if (verifiedURL) URL.revokeObjectURL(verifiedURL);
+      var time = video.currentTime;
+      verifiedURL = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+      video.addEventListener("loadeddata", function () {
+        if (ticket !== attempt || video.currentSrc !== verifiedURL || video.error || !video.videoWidth) return;
+        video.currentTime = Math.min(time, video.duration);
+        verified = true;
+        picker.hidden = true;
+        verifyStatus.textContent = "Video verified · 成片核对通过 · " + identity.deliveryId.slice(0, 12);
+        try {
+          var saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+          if (saved && saved.deliveryId === identity.deliveryId && saved.mediaSha256 === identity.mediaSha256 &&
+              saved.projectRevision === identity.projectRevision && Array.isArray(saved.annotations) &&
+              saved.annotations.every(function (a) { return a && Number.isFinite(a.timeSec) && typeof a.note === "string" && typeof a.severity === "string"; })) {
+            annotations = saved.annotations;
+            decision = saved.decision === "approved" || saved.decision === "changes_requested" ? saved.decision : "pending";
+          }
+        } catch (e) {}
+        renderAnnotationsAndPatch();
+      }, { once: true });
+      video.preload = "auto";
+      video.src = verifiedURL;
+    } catch (e) {
+      if (ticket === attempt) lockReview("Unable to check video. 请重新选择同目录的 final.mp4。");
+    }
+  }
+
+  function prepareReview() {
+    if (!identity || !video) {
+      lockReview("Preview only. Export a review package to leave feedback. 仅供预览，请导出审片包后批注。");
+      return;
+    }
+    function unavailable() {
+      ++attempt;
+      picker.hidden = true;
+      lockReview("Video missing or unplayable. 请解压整个审片包，确保 final.mp4 和审片页在同一目录。");
+    }
+    video.addEventListener("error", unavailable);
+    video.addEventListener("emptied", function () {
+      if (verified) unavailable();
+    });
+    if (video.error) return unavailable();
+    if (location.protocol === "file:") {
+      lockReview("To annotate or approve, select final.mp4 below. 批注或通过前，请选择同目录的 final.mp4，文件仅在本机读取。");
+      picker.hidden = false;
+      picker.addEventListener("change", function () {
+        var file = picker.files[0];
+        picker.value = "";
+        if (file && !video.error) verifyMedia(file);
+      });
+    } else {
+      fetch(video.src, { cache: "no-store", redirect: "error" }).then(function (res) {
+        if (!res.ok) return unavailable();
+        return verifyMedia(res);
+      }).catch(unavailable);
+    }
+  }
 
   function fmtTime(sec) {
     var s = Math.max(0, Number(sec) || 0);
@@ -569,9 +677,9 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   function shotAtTime(t) {
     var shots = state.shots || [];
     for (var i = 0; i < shots.length; i++) {
-      if (t >= shots[i].startSec - 0.05 && t <= shots[i].endSec + 0.05) return shots[i];
+      if (t >= shots[i].startSec && (t < shots[i].endSec || (i === shots.length - 1 && t <= shots[i].endSec + 0.001))) return shots[i];
     }
-    return shots[0] || null;
+    return null;
   }
 
   function renderSafeZone() {
@@ -658,6 +766,11 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
 
   function buildJsonPatch() {
     return {
+      schema: "clipforge.feedback.v1",
+      deliveryId: identity.deliveryId,
+      mediaSha256: identity.mediaSha256,
+      projectRevision: identity.projectRevision,
+      decision: decision,
       projectId: state.projectId,
       compositionId: state.compositionId,
       platform: activePlatform === "off" ? "douyin" : activePlatform,
@@ -696,7 +809,14 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   }
 
   function renderAnnotationsAndPatch() {
-    try { localStorage.setItem(storageKey, JSON.stringify(annotations)); } catch (e) {}
+    ["ann-note", "btn-pin-now", "btn-add-ann", "btn-clear-anns", "btn-copy-patch", "btn-download-json", "btn-approve", "btn-changes"].forEach(function (id) {
+      document.getElementById(id).disabled = !verified;
+    });
+    document.getElementById("decision").textContent = !verified ? "" :
+      decision === "approved" ? "Approved · 已通过" : decision === "changes_requested" ? "Changes requested · 待修改" : "";
+    if (verified) {
+      try { localStorage.setItem(storageKey, JSON.stringify(buildJsonPatch())); } catch (e) {}
+    }
     annList.innerHTML = "";
     annotations.forEach(function (ann, idx) {
       var row = document.createElement("div");
@@ -715,6 +835,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
       del.className = "btn";
       del.textContent = "×";
       del.addEventListener("click", function () {
+        decision = "pending";
         annotations.splice(idx, 1);
         renderAnnotationsAndPatch();
       });
@@ -723,7 +844,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
       annList.appendChild(row);
     });
 
-    patchOut.textContent = activeTab === "prompt" ? buildClaudePrompt() : JSON.stringify(buildJsonPatch(), null, 2);
+    patchOut.textContent = !verified ? "" : activeTab === "prompt" ? buildClaudePrompt() : JSON.stringify(buildJsonPatch(), null, 2);
     renderPins(video ? video.currentTime : 0);
   }
 
@@ -736,10 +857,11 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   });
 
   stage.addEventListener("click", function (ev) {
+    if (!verified) return;
     var rect = stage.getBoundingClientRect();
     var xPct = Math.max(0, Math.min(100, Math.round(((ev.clientX - rect.left) / rect.width) * 100)));
     var yPct = Math.max(0, Math.min(100, Math.round(((ev.clientY - rect.top) / rect.height) * 100)));
-    var timeSec = video ? Number((video.currentTime || 0).toFixed(2)) : 0;
+    var timeSec = video ? Number((video.currentTime || 0).toFixed(3)) : 0;
     if (video && !video.paused) video.pause();
     pendingPoint = { timeSec: timeSec, xPct: xPct, yPct: yPct };
     pinCoordsEl.textContent = "Pinned @" + timeSec.toFixed(2) + "s · (" + xPct + "%, " + yPct + "%)";
@@ -747,7 +869,8 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   });
 
   document.getElementById("btn-pin-now").addEventListener("click", function () {
-    var timeSec = video ? Number((video.currentTime || 0).toFixed(2)) : 0;
+    if (!verified) return;
+    var timeSec = video ? Number((video.currentTime || 0).toFixed(3)) : 0;
     if (video && !video.paused) video.pause();
     pendingPoint = { timeSec: timeSec, xPct: 50, yPct: 50 };
     pinCoordsEl.textContent = "Pinned @" + timeSec.toFixed(2) + "s · (50%, 50%)";
@@ -755,6 +878,8 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   });
 
   document.getElementById("btn-add-ann").addEventListener("click", function () {
+    if (!verified) return;
+    if (annotations.length >= 500) return showToast("500 pins per delivery");
     var noteEl = document.getElementById("ann-note");
     var note = (noteEl.value || "").trim();
     if (!note) {
@@ -762,8 +887,9 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
       return;
     }
     var shot = shotAtTime(pendingPoint.timeSec);
+    decision = "pending";
     annotations.push({
-      id: "rev-" + (annotations.length + 1),
+      id: crypto.randomUUID(),
       timeSec: pendingPoint.timeSec,
       xPct: pendingPoint.xPct,
       yPct: pendingPoint.yPct,
@@ -779,6 +905,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
 
   document.getElementById("btn-clear-anns").addEventListener("click", function () {
     annotations = [];
+    decision = "pending";
     renderAnnotationsAndPatch();
   });
 
@@ -801,15 +928,29 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
     }
   });
 
-  document.getElementById("btn-download-json").addEventListener("click", function () {
+  document.getElementById("btn-approve").addEventListener("click", function () {
+    if (!verified) return;
+    decision = decision === "approved" ? "pending" : "approved";
+    renderAnnotationsAndPatch();
+  });
+  document.getElementById("btn-changes").addEventListener("click", function () {
+    if (!verified) return;
+    decision = "changes_requested";
+    renderAnnotationsAndPatch();
+    downloadFeedback();
+  });
+  document.getElementById("btn-download-json").addEventListener("click", downloadFeedback);
+  function downloadFeedback() {
+    if (!verified || video.error || video.currentSrc !== verifiedURL) return;
     var blob = new Blob([JSON.stringify(buildJsonPatch(), null, 2)], { type: "application/json" });
+    if (blob.size > 1048576) return showToast("File exceeds 1 MB. Shorten the notes. 请精简批注。");
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "review-patch-" + state.projectId + ".json";
+    a.download = "review-patch-" + identity.deliveryId.slice(0, 12) + ".json";
     a.click();
-    URL.revokeObjectURL(url);
-  });
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
 
   var frameStep = 1 / (state.fps || 30);
   function seekBy(delta) {
@@ -845,7 +986,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
 
   renderSafeZone();
   renderShots();
-  renderAnnotationsAndPatch();
+  prepareReview();
 })();
 </script>
 </body>

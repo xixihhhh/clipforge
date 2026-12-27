@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isExplicitlyAllowedRelayHost } from "@/lib/providers/relay-host";
+import { assertPublicUrl } from "@/lib/ssrf-guard";
+import { probeVideoRelayEndpoint } from "@/lib/providers/relay-probe";
+import { errText } from "@/lib/api-error";
 import { normalizeChatBase } from "@/lib/llm-models";
 import { assertLocalVideoHostAllowed, inferLocalVideoBackend } from "@/lib/providers/local-video";
 
@@ -185,6 +189,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: "unknown", message: "缺少平台或 Key" }, { status: 400 });
   }
 
+  if (name === "muxgate" || (name === "openai" && baseUrl && !/^https:\/\/api\.openai\.com\/v1\/?$/i.test(baseUrl))) {
+    try {
+      const url = new URL(baseUrl || "");
+      if (!isExplicitlyAllowedRelayHost(url.hostname)) {
+        if (url.protocol !== "https:") throw new Error();
+        await assertPublicUrl(url.href);
+      }
+      const result = await probeVideoRelayEndpoint({ baseUrl: url.href, apiKey, timeoutMs: 4000 });
+      const invalid = result.authStatus === "invalid";
+      const listed = result.capabilities.models === "models_listed";
+      const message = invalid ? errText(req, "密钥无效或无权限", "Key rejected") :
+        listed ? errText(req, "可读取模型列表，视频创建、查询和下载尚未验证。", "Models listed. Video creation, status and download remain unverified.") :
+        errText(req, "未读到模型列表，请检查网关地址和权限。", "No catalog found. Check your gateway URL and permissions.");
+      return NextResponse.json({ ...result, status: invalid ? "invalid" : "unknown", message });
+    } catch {
+      return NextResponse.json({ status: "unknown", message: errText(req, "请检查网关地址和允许列表", "Check the gateway URL and allowlist") });
+    }
+  }
   const probe = buildProbe(name, apiKey, baseUrl);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);

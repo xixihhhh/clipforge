@@ -29,6 +29,9 @@ export interface ShotManifestTrack {
 }
 
 export interface ShotManifestSubtitle {
+  /** Global seconds on each visual fragment, one identity across cuts. */
+  dialogue_id?: string;
+  fragment_index?: number;
   start_s: number;
   end_s: number;
   text: string;
@@ -57,6 +60,8 @@ export interface ShotManifestShot {
 }
 
 export interface UnifiedShotManifest {
+  /** Optional CutBridge logical cues. Never derive identity by comparing text. */
+  dialogues?: Record<string, unknown>;
   schema_version: typeof SHOT_MANIFEST_SCHEMA_VERSION;
   source_tool: ShotManifestSourceTool;
   source?: string | Record<string, unknown>;
@@ -101,6 +106,8 @@ export interface ExportShotManifestInput {
 }
 
 export interface ImportedVoiceoverDraftItem {
+  dialogue_id?: string;
+  fragment_index?: number;
   shotId: number;
   manifestShotId: string;
   startSec: number;
@@ -295,13 +302,15 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
       "";
 
     const priorText = prior?.subtitles.map((cue) => cue.text).join(" ").trim() || prior?.hook || "";
-    const preserveCues = prior && priorText === shot.voiceover;
+    const singleFragment = prior?.subtitles.length === 1 && !!prior.subtitles[0].dialogue_id;
+    const preserveCues = prior && (priorText === shot.voiceover || (singleFragment && !!shot.voiceover?.trim()));
     const explicitSubs = input.subtitlesByShotId?.[shot.shotId] ?? (preserveCues
       ? prior.subtitles.flatMap((cue) => {
-          if (keepTiming) return [cue];
+          const fragment = singleFragment ? { ...cue, text: shot.voiceover.trim() } : cue;
+          if (keepTiming) return [fragment];
           const start_s = round3(Math.max(timelineIn, timelineIn + cue.start_s - prior.timeline_in_s));
           const end_s = round3(Math.min(timelineOut, timelineIn + cue.end_s - prior.timeline_in_s));
-          return end_s > start_s ? [{ ...cue, start_s, end_s }] : [];
+          return end_s > start_s ? [{ ...fragment, start_s, end_s }] : [];
         })
       : undefined);
     const subtitles: ShotManifestSubtitle[] =
@@ -382,8 +391,22 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
     }
   }
 
+  const header = { ...original };
+  // The sidecar contains absolute microsecond and source ranges, plus a semantic
+  // revision. A retime or edit must never silently assert the old ranges or text.
+  if (header.dialogues?.schema === "cutbridge.dialogues.v1" &&
+      (!keepTiming || fps !== original?.fps || manifestShots.some((shot, i) => {
+        const prior = input.shots[i].manifestOrigin?.entry;
+        return !prior || shot.source_uri !== prior.source_uri || shot.speed !== prior.speed ||
+          shot.source_in_s !== prior.source_in_s || shot.source_out_s !== prior.source_out_s ||
+          JSON.stringify(shot.subtitles) !== JSON.stringify(prior.subtitles);
+      }))) {
+    delete header.dialogues;
+    warnings.add("Rebuild dialogues.v1 after editing timing, footage or captions. Original dialogue metadata remains in the imported script.");
+  }
+
   return {
-    ...original,
+    ...header,
     schema_version: SHOT_MANIFEST_SCHEMA_VERSION,
     source_tool: original?.source_tool ?? "clipforge",
     ...(warnings.size ? { warnings: [...warnings] } : {}),
@@ -765,6 +788,8 @@ export function importManifestToClipForgeShots(manifestOrRaw: UnifiedShotManifes
       voiceovers.push({
         shotId,
         manifestShotId: mShot.id,
+        ...(typeof sub.dialogue_id === "string" && { dialogue_id: sub.dialogue_id }),
+        ...(Number.isInteger(sub.fragment_index) && { fragment_index: sub.fragment_index }),
         startSec: sub.start_s,
         endSec: sub.end_s,
         text: sub.text,

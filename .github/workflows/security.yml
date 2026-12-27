@@ -32,10 +32,10 @@ jobs:
       - name: 安装 pnpm
         uses: pnpm/action-setup@v6
 
-      - name: 配置 Node 22
+      - name: 配置 Node 24
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: 生产依赖高危/严重漏洞门禁（high/critical）
         run: pnpm audit --prod --audit-level=high
