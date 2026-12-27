@@ -1,4 +1,5 @@
 import type { GenAspectRatio, GenResolution } from "@/lib/gen-params";
+import { openRouterVideoSpec } from "@/lib/openrouter-models";
 import { videoSize } from "@/lib/gen-params";
 import {
   getVideoParamSpec,
@@ -119,6 +120,15 @@ function inferredModes(modelId: string): Pick<VideoModelCapabilities, "textToVid
 
 /** Normalize provider-specific video metadata into one UI-facing capability contract. */
 export function getVideoModelCapabilities(modelId: string, supportsAudio?: boolean, provider?: string): VideoModelCapabilities {
+  if (provider === "openrouter") {
+    const spec = openRouterVideoSpec(modelId);
+    return {
+      confidence: spec.maxSeconds ? "known" : "unknown", textToVideo: true, imageToVideo: true,
+      lastFrame: spec.lastFrame, referenceImages: spec.seedance, referenceAudio: false, referenceVideo: false,
+      nativeAudio: supportsAudio ?? !!spec.maxSeconds, videoEdit: false, temporalRetake: false,
+      regionMask: false, multiKeyframes: false, performanceReference: false, maxReferenceImages: spec.maxReferenceImages,
+    };
+  }
   if (provider === "muxgate") return {
     confidence: "known", textToVideo: true, imageToVideo: true, lastFrame: false,
     referenceImages: false, referenceAudio: false, referenceVideo: false, nativeAudio: false,

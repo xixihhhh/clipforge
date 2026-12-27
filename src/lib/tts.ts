@@ -38,6 +38,7 @@ import {
 } from "@/lib/pronunciation-dict";
 import { assertLocalVideoHostAllowed } from "@/lib/providers/local-video";
 import { ProviderError } from "@/lib/providers/base";
+import { isOpenRouter, OPENROUTER_BASE_URL, openRouterHeaders } from "@/lib/openrouter-headers";
 
 export interface TTSWordTimestamp {
   word: string;
@@ -158,14 +159,15 @@ export function isRetryableTTSError(err: unknown): boolean {
 }
 
 /** Run a TTS call with up to 2 retries (1s apart) on transient failures only. */
-async function withTTSRetry<T>(fn: () => Promise<T>): Promise<T> {
+async function withTTSRetry<T>(fn: () => Promise<T>, onlyRateLimit = false): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       return await fn();
     } catch (e) {
       lastErr = e;
-      if (!isRetryableTTSError(e) || attempt === 2) throw e;
+      const retry = onlyRateLimit ? e instanceof ProviderError && e.statusCode === 429 : isRetryableTTSError(e);
+      if (!retry || attempt === 2) throw e;
       await sleep(1000);
     }
   }
@@ -250,7 +252,8 @@ export async function generateSpeechWithMetadata(
   try {
     // Retries live INSIDE one breaker-accounted call: the breaker judges the final outcome, so a
     // wobble that recovers on retry doesn't burn a failure toward the 2-strike trip threshold.
-    const out = await withTTSRetry(() => dispatchTTS(effectiveText, clean, config));
+    const out = await withTTSRetry(() => dispatchTTS(effectiveText, clean, config),
+      provider === "openrouter" || (provider === "openai" && isOpenRouter(config.baseUrl)));
     breaker.recordSuccess();
     // Write-through on success only (failures are never cached); cache errors degrade silently
     await writeTtsCache(cacheKey, out.audio);
@@ -364,14 +367,17 @@ async function audioToBuffer(input: string): Promise<Buffer> {
 
 async function generateSpeechOpenAI(text: string, config: TTSConfig): Promise<Buffer> {
   const local = config.provider === "kitten";
-  const base = local ? KITTEN_TTS_URL : config.baseUrl.replace(/\/$/, "");
+  const base = local ? KITTEN_TTS_URL : config.provider === "openrouter" ? OPENROUTER_BASE_URL : config.baseUrl.replace(/\/$/, "");
+  const router = isOpenRouter(base);
   const resp = await fetch(`${base}/audio/speech`, {
     method: "POST",
     headers: {
       ...(!local && { Authorization: `Bearer ${config.apiKey}` }),
+      ...openRouterHeaders(base),
       "Content-Type": "application/json",
     },
-    ...(local && { redirect: "error" as const }),
+    ...((local || router) && { redirect: "error" as const }),
+    ...(router && { signal: AbortSignal.timeout(120_000) }),
     body: JSON.stringify({
       model: config.model,
       input: text,
@@ -379,10 +385,11 @@ async function generateSpeechOpenAI(text: string, config: TTSConfig): Promise<Bu
       response_format: "mp3",
       ...(config.speed != null && { speed: config.speed }),
       // delivery note only for models that accept it — others 400 on unknown params
-      ...(config.instruction && OPENAI_INSTRUCTION_MODELS.test(config.model) && { instructions: config.instruction }),
+      ...(!router && config.instruction && OPENAI_INSTRUCTION_MODELS.test(config.model) && { instructions: config.instruction }),
     }),
   });
   if (!resp.ok) {
+    if (router) throw new ProviderError("OpenRouter 配音请求失败 (HTTP " + resp.status + ")", "API_ERROR", "openrouter", resp.status);
     const errText = await resp.text().catch(() => "");
     throw new Error(`TTS 请求失败: ${resp.status} ${resp.statusText} - ${clipErr(errText)}`);
   }

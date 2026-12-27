@@ -12,6 +12,7 @@ import { AlibabaProvider } from './alibaba'
 import { SiliconFlowProvider } from './siliconflow'
 import { MuxGateProvider } from './muxgate'
 import { OpenAIProvider } from './openai'
+import { OpenRouterProvider } from './openrouter'
 import { ImagineArtProvider } from './imagineart'
 import { LocalVideoProvider, inferLocalVideoBackend } from './local-video'
 
@@ -76,6 +77,13 @@ registerProvider({
   displayName: 'OpenAI',
   description: 'OpenAI 与兼容服务，支持图片编辑及异步视频生成',
   factory: (config) => new OpenAIProvider(config),
+})
+
+registerProvider({
+  name: 'openrouter',
+  displayName: 'OpenRouter',
+  description: 'OpenRouter 图片生成、编辑和异步视频生成',
+  factory: (config) => new OpenRouterProvider(config),
 })
 
 registerProvider({
@@ -191,6 +199,7 @@ export { VolcEngineProvider } from './volcengine'
 export { AlibabaProvider } from './alibaba'
 export { SiliconFlowProvider } from './siliconflow'
 export { OpenAIProvider } from './openai'
+export { OpenRouterProvider } from './openrouter'
 export { ImagineArtProvider } from './imagineart'
 export {
   LocalVideoProvider,

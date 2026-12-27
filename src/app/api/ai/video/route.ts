@@ -1,4 +1,6 @@
 import { submitGatewayVideo } from "@/lib/muxgate-orders";
+import { submitOpenRouterVideo } from "@/lib/openrouter-orders";
+import { OpenRouterProvider } from "@/lib/providers/openrouter";
 import { MuxGateProvider } from "@/lib/providers/muxgate";
 import { writableShot, ShotConflict } from "@/lib/shot-ownership";
 import { recoverReplica, replicaForProject, submitReplica } from "@/lib/replicate-job";
@@ -37,7 +39,7 @@ export async function POST(req: NextRequest) {
         "Missing local video server baseUrl; configure your ComfyUI or LTX-2.5 URL in settings first"
       );
     }
-  } else if (!apiKey) {
+  } else if (!apiKey && !(providerName === "openrouter" && body.dryRun === true)) {
     return apiError(req, "缺少 API Key，请先在设置中配置对应平台", "Missing API Key, please configure the corresponding platform in settings first");
   }
 
@@ -60,6 +62,9 @@ export async function POST(req: NextRequest) {
     });
 
     if (providerName === "muxgate" && body.purpose === "replicate") return apiError(req, "复刻不支持单首帧网关", "This gateway accepts a single starting frame");
+    if (providerName === "openrouter" && body.purpose === "replicate") {
+      return apiError(req, "OpenRouter 请在素材页逐镜生成或使用多图整片", "Use individual shots or a multi-image film for OpenRouter");
+    }
     if (body.purpose === "replicate") {
       if (!projectId || !/^[a-zA-Z0-9-]+$/.test(projectId)) return apiError(req, "复刻需要项目", "A project is required", 400);
       const existing = replicaForProject(projectId);
@@ -131,6 +136,9 @@ export async function POST(req: NextRequest) {
 
     if (body.purpose === "replicate") return NextResponse.json(await submitReplica(projectId, provider, videoOptions));
     if (owner) writableShot(projectId, owner, shotId);
+    if (provider instanceof OpenRouterProvider) {
+      return await submitOpenRouterVideo(req, provider, body, owner, { ...videoOptions, modelId: model }, controlPlan);
+    }
     if (provider instanceof MuxGateProvider) {
       return await submitGatewayVideo(req, provider, body, owner, videoOptions, controlPlan);
     }
@@ -208,7 +216,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : errText(req, "生视频失败", "Video generation failed"),
         ...(body.purpose === "replicate" && { terminal: error instanceof ProviderError && error.code === "TASK_FAILED", projectId }) },
-      { status: error instanceof ShotConflict ? 409 : 500 }
+      { status: error instanceof ShotConflict ? 409 : error instanceof ProviderError && error.provider === "openrouter" ? error.statusCode ?? 502 : 500 }
     );
   }
 }

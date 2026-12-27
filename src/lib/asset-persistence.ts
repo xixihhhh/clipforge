@@ -239,6 +239,9 @@ export async function saveAssetCandidate(input: SaveAssetCandidateInput) {
     const task = input.providerTaskId && transaction.select().from(aiTasks).where(and(eq(aiTasks.provider, input.provider ?? ""), eq(aiTasks.taskId, input.providerTaskId), eq(aiTasks.projectId, input.projectId))).get();
     if (input.providerTaskId && !task) throw new Error("未找到此项目的生成任务");
     if (task && (task.shotId !== input.shotId || task.scriptId !== input.scriptId)) throw new Error("任务不属于此脚本分镜");
+    if (task && task.provider === "openrouter" && (task.status !== "completed" || !task.resultUrls?.includes(input.filePath))) {
+      throw new Error("请先查询并使用此任务对应的 OpenRouter 成片");
+    }
     if (task && task.gatewayOrder && (task.gatewayOrder.simulated || task.status !== "completed" ||
       !task.resultUrls?.includes(input.filePath))) throw new Error("网关成片与这笔订单不符，模拟预览不能作为正式素材");
     if (task && task.deliveredAssetId) {

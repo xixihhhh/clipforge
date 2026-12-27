@@ -9,6 +9,7 @@
  *   duration / fps / seed / negative prompt) into the ImageOptions/VideoOptions fields that providers understand,
  *   and attaches them to generation request options.
  */
+import { openRouterModelId } from "./openrouter-models";
 
 export type GenAspectRatio = "9:16" | "16:9" | "1:1";
 export type GenResolution = "720p" | "1080p";
@@ -241,7 +242,7 @@ export interface ModelLike {
 /** Custom model → model list entry (reused by the dropdown and generation logic to resolve the platform Key/baseUrl) */
 export function customModelToModelLike(cm: CustomModel): ModelLike {
   return {
-    id: cm.modelId,
+    id: cm.provider === "openrouter" ? openRouterModelId(cm.modelId) : cm.modelId,
     name: cm.name,
     provider: cm.provider,
     mediaType: cm.mediaType,

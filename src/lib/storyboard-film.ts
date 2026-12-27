@@ -11,6 +11,7 @@
  *
  * Pure functions only (prompt building + duration math); the route does the I/O.
  */
+import { openRouterVideoSpec } from "./openrouter-models";
 import type { Shot, ScriptCharacter } from "@/lib/db/schema";
 import { stripPauseMarks } from "@/lib/voice-markup";
 import { getVideoParamSpec } from "@/lib/providers/atlas-video-params";
@@ -66,6 +67,7 @@ export function resolveFilmModel(
   opts?: { allowCustomPassthrough?: boolean }
 ): FilmModelChoice {
   const model = configured?.trim();
+  if (model?.startsWith("openrouter:")) return { model };
   if (model && model.includes("/reference-to-video")) return { model };
   // ImagineArt Seedance 2.5 curated ids carry no "/reference-to-video" suffix:
   // the provider routes reference inputs to its -references catalog model, so
@@ -86,6 +88,7 @@ export function resolveFilmModel(
 
 /** The model's own longest single generation, when its schema declares a duration enum. */
 export function modelMaxSeconds(modelId?: string | null): number | undefined {
+  if (modelId?.startsWith("openrouter:")) return openRouterVideoSpec(modelId).maxSeconds;
   const durations = modelId ? getVideoParamSpec(modelId)?.durationEnum : undefined;
   return durations?.length ? Math.max(...durations) : undefined;
 }
@@ -296,7 +299,7 @@ export interface ReferenceQuotaCheck {
  * sheet = 10 refs against Seedance's 9-image cap.
  */
 export function referenceQuotaCheck(referenceImageCount: number, modelId: string): ReferenceQuotaCheck {
-  const limit = getVideoParamSpec(modelId)?.maxReferenceImages;
+  const limit = modelId.startsWith("openrouter:") ? openRouterVideoSpec(modelId).maxReferenceImages : getVideoParamSpec(modelId)?.maxReferenceImages;
   if (limit === undefined) return { ok: true, count: referenceImageCount };
   return { ok: referenceImageCount <= limit, count: referenceImageCount, limit };
 }

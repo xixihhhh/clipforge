@@ -92,6 +92,24 @@ interface PendingAiTask {
 // shot types that "feature the product": when product fidelity is enabled, these AI shots use image-to-image (redraw with product photo to lock in the subject)
 const PRODUCT_SHOT_TYPES = new Set(["product_reveal", "demo", "cta"]);
 
+async function confirmOpenRouter(submit: (extra: Record<string, unknown>) => Promise<Response>, spendCapUsd: number, locale: string) {
+  const res = await submit({ dryRun: true, spendCapUsd });
+  const plan = await res.json();
+  if (!res.ok) throw new Error(plan.error);
+  const zh = locale === "zh";
+  const unknown = typeof plan.estimatedUsd !== "number";
+  const limit = spendCapUsd > 0 ? " $" + spendCapUsd : zh ? "未设置" : " none";
+  if (!unknown && spendCapUsd > 0 && plan.estimatedUsd > spendCapUsd) {
+    throw new Error(zh ? "预估费用超过单次上限，未提交。" : "Estimate exceeds your cap. Nothing submitted.");
+  }
+  const units = plan.duration ? plan.duration + "s" : plan.count + (zh ? " 张" : " images");
+  const price = unknown ? (zh ? "无法预估，确认已核价并允许本次按实际用量收费？" : "Unknown rate. Have you checked it and agree to pay for actual usage?")
+    : (zh ? "预估 $" : "Estimate $") + plan.estimatedUsd;
+  if (!window.confirm(["OpenRouter", plan.model, plan.size, units].join(" · ") + "\n" +
+    (zh ? "将向平台发送提示词及所选素材。单次上限" : "Send prompt and selected media to the provider. Limit") + limit + "\n" + price)) return;
+  return { spendCapUsd, requestId: plan.requestId, confirmedPreviewKey: plan.previewKey, acknowledgeUnknownPrice: unknown };
+}
+
 export default function AssetsPage() {
   const t = useT("assets");
   const tc = useT("common");
@@ -518,7 +536,7 @@ export default function AssetsPage() {
         task = await response.json();
       }
       const attachReplica = task.purpose === "replicate" && !task.taskId;
-      const taskId = attachReplica || (task.provider === "muxgate" && !task.taskId)
+      const taskId = attachReplica || (["muxgate", "openrouter"].includes(task.provider) && !task.taskId)
         ? window.prompt(locale === "zh" ? "请填写在原平台核对过的订单号，以恢复已有任务。" : "Enter the existing task ID verified in your provider history.")?.trim()
         : task.taskId;
       if (!taskId) return;
@@ -734,13 +752,18 @@ export default function AssetsPage() {
           headers: { "Content-Type": "application/json", "Accept-Language": locale },
           body: JSON.stringify({ ...request, ...extra }),
         });
-        if (coffeeCopy && request.provider !== "muxgate" && request.provider !== "local-video") {
+        if (coffeeCopy && !["muxgate", "openrouter", "local-video"].includes(request.provider)) {
           const destination = request.provider + " · " + request.model;
           if (!window.confirm(locale === "zh"
             ? destination + "\\n此步骤会将商品图和提示词发给外部模型，可能收费。请先向服务商核价。确认提交？"
             : destination + "\\nThis sends your photo and prompt to an external model and may cost money. Have you checked the rate and want to continue?")) return;
         }
         let confirmation = {};
+        if (request.provider === "openrouter") {
+          const review = await confirmOpenRouter(submit, spendCapUsd, locale);
+          if (!review) return;
+          confirmation = review;
+        }
         if (request.provider === "muxgate") {
           const response = await submit({ dryRun: true, spendCapUsd });
           const preview = await response.json();
@@ -840,7 +863,7 @@ export default function AssetsPage() {
         (productSafe || Boolean(opts?.referenceFrame)) && !!productRef && PRODUCT_SHOT_TYPES.has(asset.type);
       const genModel = useProductSafe ? toEditVariant(modelTarget.model) : modelTarget.model;
       const genMode = useProductSafe ? "image-to-image" : "text-to-image";
-      if (opts?.referenceFrame && !(modelTarget.provider === "atlas-cloud" || modelTarget.provider === "volcengine" || modelTarget.provider === "imagineart" ||
+      if (opts?.referenceFrame && !(modelTarget.provider === "atlas-cloud" || modelTarget.provider === "volcengine" || modelTarget.provider === "imagineart" || modelTarget.provider === "openrouter" ||
           (modelTarget.provider === "openai" && genModel.startsWith("gpt-image")) ||
           (modelTarget.provider === "fal-ai" && (genModel.includes("/edit") || genModel.includes("/image-to-image") || genModel.includes("/flare/"))))) {
         setAssets((prev) => prev.map((a) => a.shotId === shotId ? { ...a, error: locale === "en" ? "Choose an image model with multi-reference editing." : "请先选择支持多图编辑的图像模型。" } : a));
@@ -876,13 +899,14 @@ export default function AssetsPage() {
       }
 
       try {
-        const res = await fetch("/api/ai/image", {
+        const submit = (extra: Record<string, unknown>) => fetch("/api/ai/image", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             projectId: id, scriptId, shotId,
             provider: modelTarget.provider,
             model: genModel,
+            ...extra,
             apiKey: modelTarget.apiKey,
             baseUrl: modelTarget.baseUrl,
             mode: genMode,
@@ -896,6 +920,12 @@ export default function AssetsPage() {
             })(),
           }),
         });
+        const confirmation = modelTarget.provider === "openrouter" ? await confirmOpenRouter(submit, spendCapUsd, locale) : {};
+        if (!confirmation) {
+          setAssets(prev => prev.map(a => a.shotId === shotId ? asset : a));
+          return undefined;
+        }
+        const res = await submit(confirmation);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || t("errorGenerateFailed"));
         const url = data.imageUrls?.[0];
@@ -930,7 +960,7 @@ export default function AssetsPage() {
         return undefined;
       }
     },
-    [id, scriptId, assets, modelTarget, productImages, productSafe, imageParams, autoMotion, videoModelTarget, projectCreativeIntent, projectVisualBible, visualLook, generateMotion, locale, t]
+    [id, scriptId, assets, modelTarget, productImages, productSafe, imageParams, autoMotion, videoModelTarget, projectCreativeIntent, projectVisualBible, visualLook, generateMotion, locale, t, spendCapUsd]
   );
 
   // storyboard grid: ONE image generation renders every shot as a 3x3 grid cell (person /

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
-import { writeFile, mkdir } from "fs/promises";
+import { writeFile, mkdir, copyFile } from "fs/promises";
 import { join } from "path";
 import { getDataDir } from "@/lib/paths";
 import { getDb } from "@/lib/db";
@@ -30,7 +30,9 @@ import {
 } from "@/lib/omnimodal-hero";
 import { fetchAtlasCatalog } from "@/lib/providers/atlas-catalog";
 import { ATLAS_BASE_URL } from "@/lib/atlas-onekey";
-import { toRemoteUsableImage } from "@/lib/remote-image";
+import { resolveUploadFilePath, toRemoteUsableImage } from "@/lib/remote-image";
+import { openRouterModelId, openRouterVideoSpec } from "@/lib/openrouter-models";
+import { OPENROUTER_BASE_URL } from "@/lib/openrouter-headers";
 import { probeMedia } from "@/lib/media-probe";
 import { recordAiTask, updateAiTask } from "@/lib/ai-tasks";
 import { apiError, errText } from "@/lib/api-error";
@@ -136,6 +138,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (providerName === "muxgate") return apiError(req, "MuxGate 每次只能使用一张首帧，请在素材页逐镜生成。",
       "MuxGate accepts one starting frame. Generate individual shots on the Assets page.", 400);
     const useHeroShot = heroShotMode === true || (Boolean(omnimodalHero) && typeof omnimodalHero === "object");
+    if (providerName === "openrouter" && (useHeroShot || !model || !openRouterVideoSpec(model).seedance)) {
+      return apiError(req, "OpenRouter 整片需要支持多张参考图的 Seedance 2.0 或 2.5，其他模型请逐镜生成。",
+        "Choose OpenRouter Seedance 2.0 or 2.5 for multi-image films. Use individual shots for other models.");
+    }
     if (useHeroShot) {
       return handleHeroShotFilm(req, {
         projectId: id,
@@ -190,7 +196,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // the model that will actually be billed — resolved identically on both branches, so the
     // preview names the same model the paid submit uses (issue #28, #59)
     const allowCustomPassthrough = await resolveRelayPassthrough(db, allowCustomModel);
-    const choice = resolveFilmModel(model, { allowCustomPassthrough });
+    const choice = resolveFilmModel(providerName === "openrouter" ? openRouterModelId(model!) : model, { allowCustomPassthrough });
     const fit = filmDurationFit(shots, choice.model);
 
     if (providerName === "openai") {
@@ -198,7 +204,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         "This OpenAI-compatible video adapter accepts a single input image. Generate individual shots on the Assets page and compose them there.", 400);
     }
     const platform = providerName || "atlas-cloud";
-    const configuredEndpoint = baseUrl?.trim() || (platform === "atlas-cloud" ? ATLAS_BASE_URL : "");
+    const configuredEndpoint = platform === "openrouter" ? OPENROUTER_BASE_URL : baseUrl?.trim() || (platform === "atlas-cloud" ? ATLAS_BASE_URL : "");
     const url = URL.canParse(configuredEndpoint) ? new URL(configuredEndpoint) : undefined;
     if (url) url.pathname = url.pathname.replace(/\/+$/, "");
     const endpoint = url?.href || configuredEndpoint;
@@ -206,7 +212,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const size = { width: opts.width ?? 720, height: opts.height ?? 1280 };
     const prompt = buildStoryboardFilmPrompt(shots, script.characters, { characterSheet: !!characterSheetUrl });
     const dialogueWarnings = dialogueDensityWarnings(shots);
-    const rawCap = Number(spendCapUsd);
+    const caps = [spendCapUsd, body.budgetCapUsd, options?.maxCostUsd].filter(value => value !== undefined);
+    if (platform === "openrouter" && caps.some(value => !Number.isFinite(value) || value < 0)) {
+      return apiError(req, "单次预算无效", "Invalid spending cap");
+    }
+    const rawCap = platform === "openrouter" ? Math.min(...caps.filter(value => value > 0)) : Number(spendCapUsd);
     const cap = Number.isFinite(rawCap) && rawCap > 0 ? rawCap : 0;
     const checkCap = cap > 0 && acknowledgeOverCap !== true;
     if (dryRun || confirmedPreviewKey !== undefined || checkCap) {
@@ -356,6 +366,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       taskId,
     });
 
+    if (!rowId && providerName === "openrouter") {
+      return NextResponse.json({ taskId, modelId, recoverable: true, error: errText(req,
+        "任务未能保存，请保留编号并到 OpenRouter 查询，勿重新提交。", "Save this ID and check OpenRouter. Do not resubmit.") }, { status: 503 });
+    }
     // Phase 2: wait; a lost poll marks the row "unknown" but never drops the paid task
     try {
       const finalStatus = await provider.waitForTask(taskId, { interval: 5000 });
@@ -403,14 +417,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 /** Download the generated film into the project's output dir and register it as a composition. */
 async function persistFilm(projectId: string, scriptId: string, videoUrl: string | undefined, model: string) {
   if (!videoUrl) throw new Error("生成完成但未返回视频地址");
-  const resp = await fetch(videoUrl);
-  if (!resp.ok) throw new Error(`下载成片失败: ${resp.status}`);
-  const buf = Buffer.from(await resp.arrayBuffer());
   const outputDir = join(getDataDir(), "output", projectId);
   await mkdir(outputDir, { recursive: true });
   const fileName = `film_${Date.now()}.mp4`;
   const outputPath = join(outputDir, fileName);
-  await writeFile(outputPath, buf);
+  if (/^\/api\/files\/provider-videos\/[a-f0-9]{64}\.mp4$/.test(videoUrl)) {
+    const local = resolveUploadFilePath(videoUrl);
+    if (!local) throw new Error("无法读取本地视频");
+    await copyFile(local, outputPath);
+  } else {
+    const resp = await fetch(videoUrl);
+    if (!resp.ok) throw new Error(`下载成片失败: ${resp.status}`);
+    await writeFile(outputPath, Buffer.from(await resp.arrayBuffer()));
+  }
 
   const probe = await probeMedia(outputPath).catch(() => undefined);
   const db = getDb();

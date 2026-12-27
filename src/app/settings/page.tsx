@@ -1,6 +1,7 @@
 "use client";
 
 import { useModelCatalog } from "@/lib/hooks/use-model-catalog";
+import { isOpenRouter } from "@/lib/openrouter-headers";
 import { ModelCatalogStatus } from "@/components/model-catalog-status";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -159,6 +160,15 @@ const AI_PROVIDERS = [
       </svg>
     ),
     iconBg: "from-teal-600 to-green-700",
+  },
+  {
+    key: "openrouter",
+    name: "OpenRouter",
+    fixedHost: true,
+    descKey: "providerOpenRouterDesc",
+    tipKey: "providerOpenRouterTip",
+    icon: <span className="text-sm font-bold">OR</span>,
+    iconBg: "from-sky-600 to-indigo-700",
   },
   {
     key: "muxgate",
@@ -329,7 +339,7 @@ export default function SettingsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // send the fully resolved config (including per-platform reused Key / default baseUrl / model)
-        body: JSON.stringify({ text: tts.provider === "kitten" ? (tts.voice === "de" ? "Diese Flasche kostet neunzehn Euro." : "Cette gourde coûte dix-neuf euros.") : t("ttsSample"), ttsConfig: resolveTTSConfig(tts, providers) }),
+        body: JSON.stringify({ text: tts.provider === "kitten" ? (tts.voice === "de" ? "Diese Flasche kostet neunzehn Euro." : "Cette gourde coûte dix-neuf euros.") : t("ttsSample"), ttsConfig: resolveTTSConfig(tts, providers, llm) }),
       });
       if (!res.ok) throw new Error();
       const blob = await res.blob();
@@ -362,7 +372,7 @@ export default function SettingsPage() {
 
   // TTS provider metadata / ready state / reset model, voice, and baseUrl to provider defaults when switching providers
   const ttsMeta = getTTSProviderMeta(tts.provider);
-  const ttsReady = isPaidTTSReady(tts, providers);
+  const ttsReady = isPaidTTSReady(tts, providers, llm);
   const onChangeTTSProvider = (provider: TTSProvider) => {
     const meta = getTTSProviderMeta(provider);
     if (provider === (tts.provider ?? "openai")) return;
@@ -663,6 +673,9 @@ export default function SettingsPage() {
                               placeholder={t("apiKeyPlaceholder", { name: platform.name })}
                             />
                             {/* Key connectivity test: real auth probe ✓/✗/⚠ */}
+                            {platform.key === "openrouter" && !provider.apiKey && llm.apiKey && isOpenRouter(llm.baseUrl) && (
+                              <Button size="sm" variant="link" onClick={() => setProvider(platform.key, { ...provider, apiKey: llm.apiKey })}>{t("useRouterKey")}</Button>
+                            )}
                             <div className="mt-2 flex items-center gap-2">
                               <Button
                                 variant="outline"
@@ -972,7 +985,7 @@ export default function SettingsPage() {
                             </div>
                           ) : ttsMeta.keySource !== "local" && (
                             <div className="text-xs rounded-md border border-border/60 bg-muted/20 px-3 py-2">
-                              {providers[ttsMeta.keySource]?.apiKey ? (
+                              {resolveTTSConfig(tts, providers, llm).apiKey ? (
                                 <span className="text-emerald-500">{t("ttsKeyReused")}</span>
                               ) : (
                                 <span className="text-amber-500">{t("ttsKeyMissing")}</span>

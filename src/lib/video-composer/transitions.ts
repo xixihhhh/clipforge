@@ -104,6 +104,7 @@ export function getTransitionList(): TransitionConfig[] {
  */
 export function modelSupportsLastFrame(modelId: string): boolean {
   if (!modelId) return false;
+  if (/^openrouter:google\/veo-3\.1(-fast)?$/.test(modelId)) return true;
   if (TRANSITIONS.ai_start_end.supportedModels.includes(modelId)) return true;
   return /seedance-2\.[05]/.test(modelId);
 }

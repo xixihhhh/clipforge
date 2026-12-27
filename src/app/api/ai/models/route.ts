@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createProvider } from "@/lib/providers";
+import { openRouterModelId } from "@/lib/openrouter-models";
 import type { CatalogProvider, ModelCatalogStatus } from "@/lib/model-catalog";
 import type { Model } from "@/lib/providers/types";
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
       ]);
       const metadata = provider.catalogMetadata;
       const status: ModelCatalogStatus = { provider: p.name, mediaType: type, status: metadata?.fallback ? "fallback" : models.length ? "ready" : "empty", checkedAt: new Date().toISOString(), durationMs: Date.now() - started, count: models.length, source: metadata?.source ?? "static", catalogUpdatedAt: metadata?.updatedAt, ...(metadata?.fallback ? { errorCode: "CATALOG_UNAVAILABLE" as const } : {}) };
-      return { models, status };
+      return { models: p.name === "openrouter" ? models.map(m => ({ ...m, id: openRouterModelId(m.id) })) : models, status };
     } catch (error) {
       // Raw upstream errors can contain request URLs or credentials. Return only a stable code.
       const status: ModelCatalogStatus = { provider: p.name, mediaType: type, status: "error", checkedAt: new Date().toISOString(), durationMs: Date.now() - started, count: 0, errorCode: error instanceof Error && error.message === "CATALOG_TIMEOUT" ? "CATALOG_TIMEOUT" : "CATALOG_UNAVAILABLE" };

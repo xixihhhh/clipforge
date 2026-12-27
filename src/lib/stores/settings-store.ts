@@ -193,6 +193,9 @@ export function migrateSettings(state: SettingsState): SettingsState {
   if (state?.providers && !state.providers["imagineart"]) {
     state.providers["imagineart"] = { enabled: false, apiKey: "" };
   }
+  if (state?.providers && !state.providers.openrouter) {
+    state.providers.openrouter = { enabled: false, apiKey: "" };
+  }
   return state;
 }
 
@@ -207,6 +210,7 @@ export const useSettingsStore = create<SettingsState>()(
         alibaba: { enabled: false, apiKey: "" },
         siliconflow: { enabled: false, apiKey: "" },
         openai: { enabled: false, apiKey: "" },
+        openrouter: { enabled: false, apiKey: "" },
         muxgate: { enabled: false, apiKey: "", baseUrl: "" },
         imagineart: { enabled: false, apiKey: "" },
         "local-video": { enabled: false, apiKey: "", baseUrl: "" },
@@ -319,7 +323,7 @@ export const useSettingsStore = create<SettingsState>()(
       // 迁到 OpenAI 兼容的聊天网关 /v1。
       // v6：新增 ImagineArt 平台（默认关闭）；旧设置补齐该平台条目（见 migrateSettings）。
       // v7: existing settings receive the disabled MuxGate entry.
-      version: 7,
+      version: 8,
       migrate: (persisted) => migrateSettings(persisted as SettingsState),
     }
   )

@@ -9,9 +9,11 @@
  */
 
 import type { PronunciationEntry } from "./pronunciation-dict";
+import { isOpenRouter, OPENROUTER_BASE_URL } from "./openrouter-headers";
 
 export type TTSProvider =
   | "openai"
+  | "openrouter"
   | "atlas"
   | "minimax"
   | "falai"
@@ -45,7 +47,7 @@ export interface TTSProviderMeta {
    * - "tts": use the apiKey stored in the TTS config itself (OpenAI-compatible / MiniMax)
    * - others: reuse the apiKey of the matching provider in the "AI Platform" store (atlas-cloud / fal-ai)
    */
-  keySource: "tts" | "atlas-cloud" | "fal-ai" | "local";
+  keySource: "tts" | "atlas-cloud" | "fal-ai" | "openrouter" | "local";
   /** Whether a GroupId is required (needed for the MiniMax domestic endpoint api.minimax.chat) */
   needsGroupId?: boolean;
   /** Whether to expose a baseUrl input field (OpenAI-compatible, MiniMax, and self-hosted local TTS support custom endpoints) */
@@ -107,6 +109,17 @@ export const TTS_PROVIDERS: TTSProviderMeta[] = [
     keySource: "tts",
     editableBaseUrl: true,
     hint: "兼容 OpenAI tts-1、硅基流动 CosyVoice、火山方舟等所有 /audio/speech 端点。",
+  },
+  {
+    value: "openrouter",
+    label: "OpenRouter",
+    baseUrl: OPENROUTER_BASE_URL,
+    defaultModel: "x-ai/grok-voice-tts-1.0",
+    models: [{ value: "x-ai/grok-voice-tts-1.0", label: "Grok Voice TTS 1.0" }],
+    defaultVoice: "eve",
+    voices: ["Eve", "Ara", "Rex", "Sal", "Leo"].map(label => ({ label, value: label.toLowerCase() })),
+    keySource: "openrouter",
+    hint: "优先使用 OpenRouter 平台密钥，留空时可复用 OpenRouter 语言模型的密钥。配音按服务商费率计费。",
   },
   {
     value: "atlas",
@@ -362,12 +375,14 @@ export interface ResolvedTTSConfig {
  * Atlas/fal keys are taken from the providers store; OpenAI-compatible/MiniMax use the TTS's own key;
  * local self-hosted TTS engines never forward paid API keys.
  */
-export function resolveTTSConfig(tts: TTSSettingLike | undefined, providers: ProvidersLike): ResolvedTTSConfig {
+export function resolveTTSConfig(tts: TTSSettingLike | undefined, providers: ProvidersLike, llm?: ProvidersLike[string]): ResolvedTTSConfig {
   const meta = getTTSProviderMeta(tts?.provider);
   // baseUrl: for editable platforms use the user-provided value (fall back to default if blank); otherwise force the platform default
   const baseUrl = meta.editableBaseUrl ? (tts?.baseUrl || meta.baseUrl) : meta.baseUrl;
   // apiKey: reuse the AI platform key or use the TTS-specific key; never forward stale paid keys to local engines
-  const apiKey = meta.keySource === "local" ? "" : meta.keySource === "tts" ? (tts?.apiKey || "") : (providers?.[meta.keySource]?.apiKey || "");
+  const apiKey = meta.keySource === "openrouter"
+    ? providers?.openrouter?.apiKey?.trim() || (isOpenRouter(llm?.baseUrl) ? llm?.apiKey?.trim() : "") || ""
+    : meta.keySource === "local" ? "" : meta.keySource === "tts" ? (tts?.apiKey || "") : (providers?.[meta.keySource]?.apiKey || "");
   return {
     provider: meta.value,
     baseUrl,
@@ -395,9 +410,9 @@ export function resolveTTSConfig(tts: TTSSettingLike | undefined, providers: Pro
 }
 
 /** Whether paid/configured TTS is ready (switch enabled + resolved key/model/voice all present) */
-export function isPaidTTSReady(tts: TTSSettingLike | undefined, providers: ProvidersLike): boolean {
+export function isPaidTTSReady(tts: TTSSettingLike | undefined, providers: ProvidersLike, llm?: ProvidersLike[string]): boolean {
   if (!tts?.enabled) return false;
-  const c = resolveTTSConfig(tts, providers);
+  const c = resolveTTSConfig(tts, providers, llm);
   return hasTTSConfig(c);
 }
 

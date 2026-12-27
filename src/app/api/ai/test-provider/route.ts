@@ -4,6 +4,7 @@ import { assertPublicUrl } from "@/lib/ssrf-guard";
 import { probeVideoRelayEndpoint } from "@/lib/providers/relay-probe";
 import { errText } from "@/lib/api-error";
 import { normalizeChatBase } from "@/lib/llm-models";
+import { OPENROUTER_BASE_URL, openRouterHeaders } from "@/lib/openrouter-headers";
 import { assertLocalVideoHostAllowed, inferLocalVideoBackend } from "@/lib/providers/local-video";
 
 /**
@@ -29,6 +30,11 @@ const DEFAULT_BASE: Record<string, string> = {
 type Probe = { url: string; headers: Record<string, string>; authFirst?: boolean; method?: "GET" | "POST"; body?: string };
 
 function buildProbe(name: string, apiKey: string, baseUrl?: string): Probe {
+  // The catalog is public. Only the private /key endpoint proves authentication.
+  if (name === "openrouter") return {
+    url: OPENROUTER_BASE_URL + "/key",
+    headers: { ...openRouterHeaders(OPENROUTER_BASE_URL), Authorization: "Bearer " + apiKey },
+  };
   // ImagineArt keys only ever go to api.imagine.art; ignore any custom baseUrl.
   // Its GET /models answers 401 for an invalid key, so the default probe below works.
   const rawBase = (name === "imagineart" ? DEFAULT_BASE[name] : baseUrl || DEFAULT_BASE[name] || "").replace(/\/+$/, "");
@@ -211,7 +217,11 @@ export async function POST(req: NextRequest) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const r = await fetch(probe.url, { method: probe.method ?? "GET", headers: probe.headers, body: probe.body, signal: controller.signal });
+    const r = await fetch(probe.url, { method: probe.method ?? "GET", headers: probe.headers, body: probe.body, signal: controller.signal,
+      ...(name === "openrouter" && { redirect: "error" as const, cache: "no-store" as const }) });
+    if (name === "openrouter" && (r.status === 401 || r.status === 403)) {
+      return NextResponse.json({ status: "invalid", message: errText(req, "密钥无效或无权限", "Key rejected or missing permissions") }, { status: r.status });
+    }
     if (name === "volcengine") {
       if (r.status === 401 || r.status === 403) {
         return NextResponse.json({ status: "invalid", message: "Ark rejected this key or its permissions. Use an Ark image/video API key and check its project permissions; Agent Plan credentials are separate." });

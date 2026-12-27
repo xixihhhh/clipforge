@@ -86,6 +86,7 @@ export abstract class BaseProvider implements AIProvider {
        * server rejected the request without processing it.
        */
       idempotent?: boolean
+      redirect?: 'error'
     } = {}
   ): Promise<T> {
     const { method = 'GET', body, headers = {}, timeout } = options
@@ -115,6 +116,7 @@ export abstract class BaseProvider implements AIProvider {
           headers: mergedHeaders,
           body: body ? JSON.stringify(body) : undefined,
           signal: controller.signal,
+          ...(options.redirect && { redirect: options.redirect }),
         })
 
         if (!response.ok) {

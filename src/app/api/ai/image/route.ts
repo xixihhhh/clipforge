@@ -1,6 +1,9 @@
 import { writableShot, ShotConflict } from "@/lib/shot-ownership";
 import { NextRequest, NextResponse } from "next/server";
 import { createProvider } from "@/lib/providers";
+import { checkOpenRouterSpend } from "@/lib/openrouter-orders";
+import { OpenRouterProvider } from "@/lib/providers/openrouter";
+import { ProviderError } from "@/lib/providers/base";
 import { toRemoteUsableImage } from "@/lib/remote-image";
 import { apiError, errText } from "@/lib/api-error";
 
@@ -13,7 +16,7 @@ export async function POST(req: NextRequest) {
     return apiError(req, "缺少必要参数", "Missing required parameters");
   }
 
-  if (!apiKey) {
+  if (!apiKey && !(providerName === "openrouter" && body.dryRun === true)) {
     return apiError(req, "缺少 API Key，请先在设置中配置对应平台", "Missing API Key, please configure the corresponding platform in settings first");
   }
 
@@ -29,20 +32,26 @@ export async function POST(req: NextRequest) {
       : undefined;
 
     if (body.projectId && body.shotId != null) writableShot(body.projectId, body.scriptId, body.shotId);
-    const result = await provider.generateImage({
+    const input = {
       modelId: model,
       mode: mode || "text-to-image",
       prompt,
       referenceImageUrl,
       ...(referenceImageUrls?.length && { referenceImageUrls }),
       ...options,
-    });
+    };
+    if (provider instanceof OpenRouterProvider) {
+      input.modelId = model;
+      const check = await checkOpenRouterSpend(req, provider, "image", body, input);
+      if (check) return check;
+    }
+    const result = await provider.generateImage(input);
     return NextResponse.json(result);
   } catch (error) {
     console.error("生图失败:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : errText(req, "生图失败", "Image generation failed") },
-      { status: error instanceof ShotConflict ? 409 : 500 }
+      { status: error instanceof ShotConflict ? 409 : error instanceof ProviderError && error.provider === "openrouter" ? error.statusCode ?? 502 : 500 }
     );
   }
 }
