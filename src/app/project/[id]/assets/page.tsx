@@ -10,7 +10,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { COFFEE_TEMPLATE_ID } from "@/lib/examples";
+import { LOCAL_SHOWCASE_IDS } from "@/lib/examples";
 import { useSettingsStore, isProviderReady } from "@/lib/stores/settings-store";
 import { mergeCustomModels, buildImageOptions, buildVideoOptions, filmVideoRequest, toEditVariant } from "@/lib/gen-params";
 import type { FilmPreview } from "@/lib/storyboard-film";
@@ -123,7 +123,7 @@ export default function AssetsPage() {
   const uiMode = useSettingsStore((st) => st.uiMode);
 
   const [assets, setAssets] = useState<AssetItem[]>([]);
-  const [coffeeCopy, setCoffeeCopy] = useState(false);
+  const [exampleCopy, setExampleCopy] = useState(false);
   const [referencePath, setReferencePath] = useState("");
   const [versions, setVersions] = useState<{ id: string; version: number }[]>([]);
   const [productImages, setProductImages] = useState<string[]>([]);
@@ -240,7 +240,7 @@ export default function AssetsPage() {
         if (project) {
           setProjectName(project.name ?? project.productName ?? "");
           setProductImages(imgs);
-          setCoffeeCopy(project.templateId === COFFEE_TEMPLATE_ID);
+          setExampleCopy(LOCAL_SHOWCASE_IDS.includes(project.templateId));
           setReferencePath(project.sourceVideoUrl ?? "");
           setContentType(typeof project.contentType === "string" ? project.contentType : "");
           setProjectCategory(typeof project.productCategory === "string" ? project.productCategory : "");
@@ -752,7 +752,7 @@ export default function AssetsPage() {
           headers: { "Content-Type": "application/json", "Accept-Language": locale },
           body: JSON.stringify({ ...request, ...extra }),
         });
-        if (coffeeCopy && !["muxgate", "openrouter", "local-video"].includes(request.provider)) {
+        if (exampleCopy && !["muxgate", "openrouter", "local-video"].includes(request.provider)) {
           const destination = request.provider + " · " + request.model;
           if (!window.confirm(locale === "zh"
             ? destination + "\\n此步骤会将商品图和提示词发给外部模型，可能收费。请先向服务商核价。确认提交？"
@@ -812,7 +812,7 @@ export default function AssetsPage() {
         });
       }
     },
-    [assets, videoModelTarget, id, scriptId, videoParams, spendCapUsd, coffeeCopy, motionIntensity, motionRealism, chainMode, projectCategory, projectCreativeIntent, projectVisualBible, visualLook, productSafe, productImages, presenterLib, presenterSheet, saveVideoAsset, reloadPendingTasks, t, locale]
+    [assets, videoModelTarget, id, scriptId, videoParams, spendCapUsd, exampleCopy, motionIntensity, motionRealism, chainMode, projectCategory, projectCreativeIntent, projectVisualBible, visualLook, productSafe, productImages, presenterLib, presenterSheet, saveVideoAsset, reloadPendingTasks, t, locale]
   );
 
   // actually generate a single asset. Returns the saved static keyframe URL (undefined on failure) so

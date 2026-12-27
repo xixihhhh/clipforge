@@ -3,7 +3,7 @@ import { mkdir, rm, writeFile } from "fs/promises";
 import { dirname } from "path";
 import { promisify } from "util";
 import { buildAigcMetadataArgv } from "@/lib/compliance-metadata";
-import { ffmpegBin } from "@/lib/ffmpeg-path";
+import { ffmpegBin, filterScriptFlag } from "@/lib/ffmpeg-path";
 import { probeMedia } from "@/lib/media-probe";
 import { validateMediaFile } from "@/lib/media-validate";
 import type { RepairWindow } from "@/lib/video-repair-plan";
@@ -33,6 +33,7 @@ export function buildVideoRepairInvocation(input: {
   sourceHasAudio: boolean;
   window: RepairWindow;
   contentId: string;
+  filterFlag?: string;
 }): VideoRepairInvocation {
   const sourceDuration = Math.max(0.5, input.sourceDuration);
   const start = Math.max(0, Math.min(sourceDuration - 0.01, input.window.start));
@@ -63,7 +64,7 @@ export function buildVideoRepairInvocation(input: {
     "-nostdin", "-v", "error", "-y",
     "-i", input.sourcePath,
     "-i", input.replacementPath,
-    "-filter_complex_script", filterFile,
+    input.filterFlag ?? "-filter_complex_script", filterFile,
     "-map", "[vout]",
     ...(input.sourceHasAudio ? ["-map", "0:a:0"] : []),
     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -93,6 +94,7 @@ export async function renderVideoRepair(input: {
   await mkdir(dirname(input.outputPath), { recursive: true });
   const invocation = buildVideoRepairInvocation({
     ...input,
+    filterFlag: await filterScriptFlag(),
     sourceDuration: source.duration,
     sourceWidth: source.width,
     sourceHeight: source.height,

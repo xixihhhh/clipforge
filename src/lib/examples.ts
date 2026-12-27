@@ -191,6 +191,7 @@ export interface ExampleShowcase {
   aspectRatio: string;
   cover: string; // Cover image
   videoUrl: string; // Bundled demo clip
+  pack?: "coffee" | "saas" | "podcast";
   shots: Shot[];
 }
 
@@ -236,6 +237,9 @@ const exampleShowcaseByLocale: Record<Locale, ExampleShowcase> = {
 /** The reference is the four-shot 24 fps film, not the separate 12 s monologue.
  * Frame boundaries 125, 200 and 298. The captions below are editable example copy. */
 export const COFFEE_TEMPLATE_ID = "coffee_four_shots_v1";
+export const SAAS_TEMPLATE_ID = "saas_launch_v1";
+export const PODCAST_TEMPLATE_ID = "podcast_quote_v1";
+export const LOCAL_SHOWCASE_IDS = [COFFEE_TEMPLATE_ID, SAAS_TEMPLATE_ID, PODCAST_TEMPLATE_ID];
 export const COFFEE_CUTS = [0, 5.208, 8.333, 12.417, 15] as const;
 
 export function coffeeShowcase(locale: Locale): ExampleShowcase {
@@ -248,7 +252,7 @@ export function coffeeShowcase(locale: Locale): ExampleShowcase {
   const moves: Shot["motion"][] = ["zoom_in_slow", "pan_right", "ken_burns", "static"];
   const cameras = zh ? ["推进", "平移", "近景", "定格"] : ["Push in", "Pan", "Close-up", "Hold"];
   return {
-    id: COFFEE_TEMPLATE_ID, title: zh ? "冷萃咖啡液 · 四镜样片" : "Cold brew · Four-shot film",
+    id: COFFEE_TEMPLATE_ID, pack: "coffee", title: zh ? "冷萃咖啡液 · 四镜样片" : "Cold brew · Four-shot film",
     productName: zh ? "冷萃咖啡液" : "Cold brew", category: "food",
     styleLabel: zh ? "商品口播" : "Product demo", totalDuration: 15, resolution: "720p", aspectRatio: "9:16",
     cover: "/examples/poster-coffee-film.jpg", videoUrl: "/examples/demo-coffee-film.mp4",
@@ -256,6 +260,37 @@ export function coffeeShowcase(locale: Locale): ExampleShowcase {
       shotId: i + 1, type, duration: Number((COFFEE_CUTS[i + 1] - COFFEE_CUTS[i]).toFixed(3)),
       camera: cameras[i], motion: moves[i], description: descriptions[i], voiceover: captions[i],
       visualSource: "product_image", transition: "direct_concat",
+    })),
+  };
+}
+
+/** The two graphic packs use original, silent, bundled footage. All timings
+ * are cut boundaries in seconds, not provider generation requests. */
+export function localShowcase(pack: "saas" | "podcast", locale: Locale): ExampleShowcase {
+  const zh = locale === "zh";
+  const saas = pack === "saas";
+  const descriptions = saas
+    ? zh ? ["消息散在三个地方", "把任务收进一个列表", "点选负责人和交付日", "发布前一起核对进度"]
+      : ["Scattered messages", "One shared inbox", "Set the owner and date", "Check the launch plan"]
+    : zh ? ["问题开场", "停顿后的回答", "留给听众的一句话"] : ["Opening question", "A moment of pause", "A thought to take away"];
+  const lines = saas
+    ? zh ? ["发布前，谁还在翻群聊？", "把消息变成待办", "每件事，都有负责人", "打开看板，一起上线"]
+      : ["Still searching chats on launch day?", "Turn messages into tasks.", "Give every task an owner.", "See what’s ready. Ship together."]
+    : zh ? ["每天写作，怎么坚持？", "我从不把最后一句写完", "这样，明天就有了开头"]
+      : ["How do I write every day?", "I leave one sentence unfinished.", "Tomorrow starts right there."];
+  const types: Shot["type"][] = saas ? ["hook", "demo", "product_reveal", "cta"] : ["hook", "demo", "cta"];
+  const moves: Shot["motion"][] = saas ? ["zoom_in_slow", "static", "pan_left", "static"] : ["static", "zoom_in_slow", "static"];
+  return {
+    id: saas ? SAAS_TEMPLATE_ID : PODCAST_TEMPLATE_ID, pack,
+    title: saas ? zh ? "SaaS 产品发布预告" : "SaaS product launch" : zh ? "播客金句竖屏卡" : "Podcast quote card",
+    productName: saas ? "Daybeam" : "Quiet Hours", category: saas ? "digital" : "podcast",
+    styleLabel: saas ? zh ? "产品演示" : "Product tour" : zh ? "声音摘录" : "Quote",
+    totalDuration: 12, resolution: "720p", aspectRatio: saas ? "16:9" : "9:16",
+    cover: "/examples/" + pack + "/cover.jpg", videoUrl: "/examples/" + pack + "/demo.mp4",
+    shots: lines.map((voiceover, i) => ({
+      shotId: i + 1, type: types[i], voiceover, description: descriptions[i], duration: saas ? 3 : 4,
+      camera: saas ? zh ? "界面动效" : "UI motion" : zh ? "声波卡片" : "Waveform",
+      motion: moves[i], visualSource: "user_upload", transition: "direct_concat",
     })),
   };
 }

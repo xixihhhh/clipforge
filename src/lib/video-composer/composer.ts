@@ -1,6 +1,6 @@
 import { join, dirname } from "path";
 import { getDataDir } from "@/lib/paths";
-import { ffmpegBin } from "@/lib/ffmpeg-path";
+import { ffmpegBin, filterScriptFlag } from "@/lib/ffmpeg-path";
 import { mkdir, writeFile, rm } from "fs/promises";
 import { existsSync } from "fs";
 import { TRANSITIONS, type TransitionMode } from "./transitions";
@@ -367,6 +367,8 @@ export interface ComposeConfig {
     /** background box behind each caption: false = none, or a boxcolor string (default black@0.45) */
     box?: false | { color: string };
     position?: "bottom" | "center" | "top";
+    /** Reserved lower caption area for local graphic templates. */
+    bottomInset?: number;
     /** karaoke per-character subtitles (opt-in): providing a pre-built ASS file path switches to libass burn-in instead of per-sentence drawtext */
     karaokeAssPath?: string;
   };
@@ -706,7 +708,7 @@ function assembleComposeGraph(config: ComposeConfig): ComposeGraph {
     // the shopping-cart button / progress bar). with product card: pinned to 0.17 by the "card above, subtitle below" stack
     // (any higher and two-line subtitles would collide with the card); without card: raised to 0.22 to clear the 2026 UI zone.
     const hasProductCard = !!config.productCard?.imagePath;
-    const bottomRatio = hasProductCard ? CAPTION_SAFE_BOTTOM_RATIO : CAPTION_SAFE_BOTTOM_RATIO_NOCARD;
+    const bottomRatio = hasProductCard ? CAPTION_SAFE_BOTTOM_RATIO : config.subtitle.bottomInset ?? CAPTION_SAFE_BOTTOM_RATIO_NOCARD;
     const bottomY = (1 - bottomRatio).toFixed(2); // with card: 0.83 / without card: 0.78
     const yPos = config.subtitle.position === "top" ? "h*0.08" : config.subtitle.position === "center" ? "(h-text_h)/2" : `h*${bottomY}-text_h`;
     const lineSpacing = Math.round(fontSize * 0.28);
@@ -1016,7 +1018,7 @@ export async function composeVideo(config: ComposeConfig): Promise<string> {
   // cap, no quoting/backslash issues) and the script file keeps the argv small regardless of project size.
   const filterFile = join(outputDir, `filter_${Date.now()}.txt`);
   await writeFile(filterFile, inv.filterComplex, "utf8");
-  const args = [...inv.inputArgs, "-filter_complex_script", filterFile, ...inv.outputArgs];
+  const args = [...inv.inputArgs, await filterScriptFlag(), filterFile, ...inv.outputArgs];
 
   const { execFile } = await import("child_process");
   const { promisify } = await import("util");

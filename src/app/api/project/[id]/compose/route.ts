@@ -4,12 +4,15 @@ import { getDataDir, fileNameOf } from "@/lib/paths";
 import { ffprobeBin, ffmpegBin } from "@/lib/ffmpeg-path";
 import { join } from "path";
 import { existsSync } from "fs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { mkdir, rm, writeFile } from "fs/promises";
 import { apiError } from "@/lib/api-error";
 import { hasTTSConfig } from "@/lib/tts-presets";
 import { generateSpeech, estimateSpeechSeconds, type TTSConfig } from "@/lib/tts";
 import { stripPauseMarks } from "@/lib/voice-markup";
 import { resolveUploadFilePath } from "@/lib/remote-image";
+import { SAAS_TEMPLATE_ID, PODCAST_TEMPLATE_ID } from "@/lib/examples";
 import { shotEmotion, EMOTION_TTS } from "@/lib/emotion-acting";
 import { defaultVoiceForLang } from "@/lib/tts-voices";
 import { generateSpeechFreeDetailed, DEFAULT_FREE_VOICE, type TTSWord } from "@/lib/edge-tts";
@@ -217,21 +220,15 @@ export async function POST(
     const ttsDir = join(getDataDir(), "uploads", id, "tts", shots[0].dubLanguage ? selected.id : "");
     if (ttsConfig || useFreeTts) await mkdir(ttsDir, { recursive: true });
 
+    const probeFile = promisify(execFile);
     /** 探测视频文件是否带「可听见」的音轨（自带语音/音效）；仅静音/空轨不算，让免费 TTS 旁白照常生效 */
     async function videoHasAudio(filePath: string): Promise<boolean> {
       try {
-        const { exec } = await import("child_process");
-        const { promisify } = await import("util");
-        const execAsync = promisify(exec);
         // 1) 先看有没有音频流
-        const { stdout } = await execAsync(
-          `"${ffprobeBin()}" -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "${filePath}"`
-        );
+        const { stdout } = await probeFile(ffprobeBin(), ["-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type", "-of", "csv=p=0", filePath]);
         if (stdout.trim().length === 0) return false;
         // 2) 有流再用 volumedetect 看是否真有声音（静音轨按无音频处理，避免吞掉 TTS 旁白）
-        const { stderr } = await execAsync(
-          `"${ffmpegBin()}" -i "${filePath}" -af volumedetect -f null -`
-        );
+        const { stderr } = await probeFile(ffmpegBin(), ["-i", filePath, "-af", "volumedetect", "-f", "null", "-"]);
         return isAudibleFromVolumedetect(stderr);
       } catch {
         return false;
@@ -241,12 +238,7 @@ export async function POST(
     /** 探测媒体时长（秒），失败返回 0 */
     async function probeDuration(filePath: string): Promise<number> {
       try {
-        const { exec } = await import("child_process");
-        const { promisify } = await import("util");
-        const execAsync = promisify(exec);
-        const { stdout } = await execAsync(
-          `"${ffprobeBin()}" -v error -show_entries format=duration -of csv=p=0 "${filePath}"`
-        );
+        const { stdout } = await probeFile(ffprobeBin(), ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", filePath]);
         return parseFloat(stdout.trim()) || 0;
       } catch {
         return 0;
@@ -490,7 +482,10 @@ export async function POST(
         };
       })
     );
-    const subtitleTexts = timeline.cues;
+    // A silent quote or UI card holds a complete thought for its whole slot.
+    // Rapid word chunks make short phrases unreadable without narration.
+    const graphicPack = project.templateId === SAAS_TEMPLATE_ID || project.templateId === PODCAST_TEMPLATE_ID;
+    const subtitleTexts = graphicPack && !ttsConfig && !useFreeTts ? timeline.karaokeLines : timeline.cues;
     const karaokeLines = timeline.karaokeLines;
     const overlays: { text: string; style: "title" | "highlight" | "price" | "badge"; startTime: number; endTime: number }[] = [
       ...timeline.overlays,
@@ -538,7 +533,9 @@ export async function POST(
       },
       subtitle:
         subtitleTexts.length > 0
-          ? { texts: subtitleTexts, position: "bottom", ...captionPresetOverrides(captionPreset) }
+          ? { texts: subtitleTexts, position: "bottom", ...captionPresetOverrides(captionPreset),
+            ...(project.templateId === SAAS_TEMPLATE_ID && { bottomInset: 0.09, fontSizeRatio: 0.033 }),
+            ...(project.templateId === PODCAST_TEMPLATE_ID && { bottomInset: 0.1, fontSizeRatio: 0.055 }) }
           : undefined,
       overlays: overlays.length > 0 ? overlays : undefined,
     };

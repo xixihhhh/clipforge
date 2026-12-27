@@ -17,7 +17,7 @@
  * Pure data + pure functions. Names/taglines are bilingual data, not i18n keys
  * (same convention as BUILTIN_STYLE_PACKS / camera-presets / look-presets).
  */
-import { COFFEE_TEMPLATE_ID } from "@/lib/examples";
+import { COFFEE_TEMPLATE_ID, PODCAST_TEMPLATE_ID, SAAS_TEMPLATE_ID } from "@/lib/examples";
 import type { Shot } from "@/lib/db/schema";
 import type { StylePackCompose } from "@/lib/style-packs";
 import { getCameraPreset } from "@/lib/camera-presets";
@@ -5420,6 +5420,24 @@ export const AD_TEMPLATES: AdTemplate[] = [
     cameraPlan: { hook: "push_then_hold", demo: "pull_reveal", product_reveal: "arc_quarter", cta: "slow_push" },
     compose: { captionPreset: "minimal", bgm: "chill", bgmDuck: true },
     scriptHint: { zh: "一张白底商品图孤立悬浮的钩子，场景从商品四周生长出来（厨房/露营地/梳妆台连换三场），定格最贴用户的场景挂车收尾；AI标识必打，生成场景不得虚构使用效果（如伪造防水实拍）" },
+  },
+  {
+    id: SAAS_TEMPLATE_ID, emoji: "🖥️",
+    name: { zh: "SaaS 产品发布预告", en: "SaaS product launch" },
+    tagline: { zh: "从用户遇到的问题讲到上线，12 秒横屏预告", en: "A 12-second widescreen product tour" },
+    group: "product_show", goodFor: ["digital"], styleType: "comparison", videoMode: "graphic_montage",
+    look: "studio_product", cameraPlan: { hook: "slow_push", demo: "focus_shift", cta: "push_then_hold" },
+    compose: { captionPreset: "minimal", bgm: "none", aspectRatio: "16:9", quality: "fast" },
+    scriptHint: { zh: "用四镜讲清一个问题、一次操作、一个变化和一个行动。只写真实功能。" },
+  },
+  {
+    id: PODCAST_TEMPLATE_ID, emoji: "🎙️",
+    name: { zh: "播客金句竖屏卡", en: "Podcast quote card" },
+    tagline: { zh: "一个提问、两句回答，12 秒竖屏摘录", en: "One question and two lines of reflection in 12 seconds" },
+    group: "story", styleType: "interview", videoMode: "graphic_montage", look: "warm_life",
+    cameraPlan: { hook: "slow_push", demo: "push_then_hold", cta: "pull_reveal" },
+    compose: { captionPreset: "bold", bgm: "none", aspectRatio: "9:16", quality: "fast" },
+    scriptHint: { zh: "用一个问题开场，分两句呈现回答，不虚构嘉宾或出处。" },
   },
   {
     id: COFFEE_TEMPLATE_ID,

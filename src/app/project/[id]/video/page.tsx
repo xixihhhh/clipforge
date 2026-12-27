@@ -6,6 +6,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { LuArrowLeft, LuPlay, LuChevronDown, LuArrowRight, LuLoaderCircle } from "react-icons/lu";
 import { useSettingsStore } from "@/lib/stores/settings-store";
+import { PODCAST_TEMPLATE_ID, SAAS_TEMPLATE_ID } from "@/lib/examples";
 import { resolveTTSConfig, isPaidTTSReady, getTTSProviderMeta } from "@/lib/tts-presets";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
@@ -225,6 +226,11 @@ export default function VideoPage() {
         const assets = assetsRes.ok ? await assetsRes.json() : [];
         if (cancelled) return;
         if (project) {
+          if (project.templateId === PODCAST_TEMPLATE_ID || project.templateId === SAAS_TEMPLATE_ID) {
+            const wide = project.templateId === SAAS_TEMPLATE_ID;
+            setConfig(current => ({ ...current, ttsEnabled: false, bgm: "none", resolution: "720p",
+              aspectRatio: wide ? "16:9" : "9:16", renderPreset: "fast", captionPreset: wide ? "minimal" : "bold" }));
+          }
           setProjectName(project.name ?? project.productName ?? "");
           setProjectCategory(typeof project.productCategory === "string" ? project.productCategory : "");
           if (Array.isArray(project.productionWorkflow)) {

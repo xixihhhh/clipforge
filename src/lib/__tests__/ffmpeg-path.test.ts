@@ -1,6 +1,12 @@
-import { describe, it, expect, afterEach } from "vitest";
-import { ffmpegBin, ffprobeBin } from "@/lib/ffmpeg-path";
 import { buildComposeCommand, type ComposeConfig } from "@/lib/video-composer/composer";
+import { describe, it, expect, afterEach } from "vitest";
+import { ffmpegBin, ffprobeBin, filterScriptFlagForVersion } from "@/lib/ffmpeg-path";
+
+it("loads filter scripts on both bundled and modern FFmpeg", () => {
+  expect(filterScriptFlagForVersion("ffmpeg version 6.0")).toBe("-filter_complex_script");
+  expect(filterScriptFlagForVersion("ffmpeg version n9.1")).toBe("-/filter_complex");
+  expect(filterScriptFlagForVersion("ffmpeg version git-abc\nlibavformat    63. 16.100")).toBe("-/filter_complex");
+});
 
 const origFf = process.env.FFMPEG_PATH;
 const origFp = process.env.FFPROBE_PATH;
