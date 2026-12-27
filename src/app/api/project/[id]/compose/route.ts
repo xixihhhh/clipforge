@@ -29,6 +29,7 @@ import {
 import { extractFirstFrame } from "@/lib/video-composer/frame-extract";
 import { buildSubtitleTimeline, padDurationsForFade, segmentBoundaries, type TimelineSegment } from "@/lib/video-composer/timeline";
 import { buildKaraokeAss } from "@/lib/video-composer/karaoke";
+import { buildFallbackAss, needsAssFallback } from "@/lib/video-composer/ass-fallback";
 import { isAudibleFromVolumedetect } from "@/lib/video-composer/audio-probe";
 import { buildComplianceOverlays } from "@/lib/compliance-overlays";
 import { fetchFreeBgm, moodQueryForCategory, moodQueryForMood } from "@/lib/free-bgm";
@@ -543,13 +544,16 @@ export async function POST(
     // karaoke per-character subtitles (opt-in via the karaoke flag or captionPreset=karaoke):
     // whole-sentence ASS \k burn-in via libass, replacing the rapid short caption cards
     const wantKaraoke = body.karaoke === true || (captionPreset && CAPTION_PRESETS[captionPreset].karaoke === true);
-    if (wantKaraoke && karaokeLines.length > 0) {
-      const ass = buildKaraokeAss(karaokeLines, { fontName: resolveChineseFontFamily() });
+    const useAss = (subtitleTexts.length > 0 || overlays.length > 0) && await needsAssFallback();
+    if (useAss || (wantKaraoke && karaokeLines.length > 0)) {
+      const ass = useAss ? buildFallbackAss(config, wantKaraoke ? karaokeLines : undefined)
+        : buildKaraokeAss(karaokeLines, { fontName: resolveChineseFontFamily() });
       const assDir = join(getDataDir(), "output", id);
       await mkdir(assDir, { recursive: true });
       const assPath = join(assDir, `karaoke_${comp.id}.ass`);
       await writeFile(assPath, ass, "utf8");
       config.subtitle = { texts: [], karaokeAssPath: assPath };
+      if (useAss) config.overlays = undefined; // The fallback already contains these, including the badge.
     }
 
     // 商品卡贴片（opt-in）：用商品图首图 + 商品名做左下角挂车卡
