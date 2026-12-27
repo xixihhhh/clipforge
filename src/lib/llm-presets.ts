@@ -24,6 +24,7 @@ export const LLM_PRESETS: LLMPreset[] = [
   // 2026-08; the v3.2 default before it leaked thinking text into JSON and broke generation)
   { label: "Atlas Cloud", baseUrl: "https://api.atlascloud.ai/v1", model: "deepseek-ai/deepseek-v4-pro", tipKey: "presetAtlasTip" },
   { label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-4o", tipKey: "presetOpenrouterTip" },
+  { label: "TrustedRouter", baseUrl: "https://api.trustedrouter.com/v1", model: "openai/gpt-4o", tipKey: "presetTrustedrouterTip" },
   { label: "DeepSeek", baseUrl: "https://api.deepseek.com", model: "deepseek-v4-flash", tipKey: "presetDeepseekTip" },
   { label: "Kimi", baseUrl: "https://api.moonshot.cn/v1", model: "kimi-k2.5", tipKey: "presetKimiTip" },
   { label: "智谱 GLM", baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-5-turbo", tipKey: "presetGlmTip" },

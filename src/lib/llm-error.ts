@@ -18,6 +18,7 @@
  */
 
 import { isOpenRouter, openRouterHeaders } from "@/lib/openrouter-headers";
+import { trustedRouterHeaders } from "@/lib/trustedrouter-headers";
 import OpenAI, { APIConnectionError, APIConnectionTimeoutError } from "openai";
 import { listModels, modelListHint, normalizeChatBase } from "@/lib/llm-models";
 
@@ -214,7 +215,7 @@ export function createLLMClient(config: LLMClientConfig): OpenAI {
     // normalized so Atlas' media base pasted into the LLM field still reaches the chat gateway
     baseURL: config.baseUrl ? normalizeChatBase(config.baseUrl) : config.baseUrl,
     apiKey: config.apiKey || "no-key",
-    defaultHeaders: openRouterHeaders(config.baseUrl),
+    defaultHeaders: { ...openRouterHeaders(config.baseUrl), ...trustedRouterHeaders(config.baseUrl) },
     fetchOptions: isOpenRouter(config.baseUrl) ? { redirect: "error" } : undefined,
     // SDK default is 2; free/shared endpoints flap enough to be worth one more attempt.
     maxRetries: 3,

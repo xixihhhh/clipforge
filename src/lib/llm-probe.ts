@@ -19,6 +19,7 @@
  */
 
 import { isOpenRouter, openRouterHeaders } from "@/lib/openrouter-headers";
+import { trustedRouterHeaders } from "@/lib/trustedrouter-headers";
 import { explainLLMStatus, isLegacyPollinations, isTokenCapRejection, type LLMMessagePair } from "@/lib/llm-error";
 import { listModels, modelListHint, normalizeChatBase } from "@/lib/llm-models";
 
@@ -56,7 +57,7 @@ async function probeCompletion(
   const res = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
     ...(isOpenRouter(base) && { redirect: "error" as const }),
-    headers: { ...openRouterHeaders(base), Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { ...openRouterHeaders(base), ...trustedRouterHeaders(base), Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model,
       messages: [{ role: "user", content: "hi" }],
@@ -89,7 +90,7 @@ export async function probeLLMEndpoint(input: ProbeInput): Promise<ProbeOutcome>
   if (!model) {
     const res = await fetchImpl(`${base}/${isOpenRouter(base) ? "key" : "models"}`, {
       ...(isOpenRouter(base) && { redirect: "error" as const }),
-      headers: { ...openRouterHeaders(base), Authorization: `Bearer ${input.apiKey}` },
+      headers: { ...openRouterHeaders(base), ...trustedRouterHeaders(base), Authorization: `Bearer ${input.apiKey}` },
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
     if (res.ok) return { ok: true };

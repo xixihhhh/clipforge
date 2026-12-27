@@ -8,6 +8,7 @@
  */
 
 import { isOpenRouter, openRouterHeaders } from "@/lib/openrouter-headers";
+import { trustedRouterHeaders } from "@/lib/trustedrouter-headers";
 
 const MODELS_TIMEOUT_MS = 8000;
 
@@ -54,7 +55,7 @@ export async function listModels(
   try {
     const res = await fetchImpl(`${normalizeChatBase(baseUrl)}/models`, {
       ...(isOpenRouter(baseUrl) && { redirect: "error" as const }),
-      headers: { ...openRouterHeaders(baseUrl), Authorization: `Bearer ${apiKey}` },
+      headers: { ...openRouterHeaders(baseUrl), ...trustedRouterHeaders(baseUrl), Authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.timeout(MODELS_TIMEOUT_MS),
     });
     if (!res.ok) return [];
