@@ -1,5 +1,5 @@
 # 把 ClipForge 打成自托管 Docker 镜像，冒烟测试通过后发布到 GitHub Container Registry (ghcr.io)。
-# 触发：发布 Release 时自动出 vX.Y.Z + latest；也可在 Actions 页手动 workflow_dispatch。
+# 触发：发布 Release 时自动出 X.Y.Z（不带 v）+ latest；也可在 Actions 页手动 workflow_dispatch。
 # 发布后镜像出现在仓库 Packages 页：ghcr.io/xixihhhh/clipforge
 name: Publish Docker image (ghcr.io)
 

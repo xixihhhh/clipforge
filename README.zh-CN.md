@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-视频合成-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B精选%20%2F%20200%2B动态模型-FF6F00?style=flat-square" alt="AI 多模型聚合" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.2%20(40工具)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.2" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.3%20(40工具)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.3" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill 安装量" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 **方式 1 — Docker 自托管（最快，内置 FFmpeg `drawtext` 与中文字体）：**
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest
+docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.13.3
 # 打开 http://localhost:3000 —— 免任何 Key 就能出第一条完整成片
 ```
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 或前往 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) 下载对应安装包，内置 FFmpeg 与 SQLite，免装 Node.js。非技术用户请直接看逐步图解 [**小白使用教程 TUTORIAL.md**](TUTORIAL.md)。
 
-**方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.3.2`，40 个工具）与 Skills：**
+**方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.3.3`，40 个工具）与 Skills：**
 
 ```bash
 # Claude Code / Codex / Cursor / OpenClaw 零克隆直连（GitHub Release 归档包，开箱即用）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.3/clipforge-mcp-0.3.3.tgz clipforge-mcp
 
 # 跨 70+ Agent 宿主一键安装 clipforge-video + script-judges 技能
 npx skills add xixihhhh/clipforge
@@ -102,10 +102,12 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.13.2` 核心亮点与独家能力
+## ✨ `v0.13.3` 核心亮点与独家能力
+
+导入外部 `shot-manifest.json` 后，再次导出会保留原始镜头编号、速度、时间轴、字幕和扩展信息。请检查需要重新关联的素材与预览限制。
 
 > 完整功能细表、35+ 精选 / 200+ 动态模型价格表、免费素材源与 CLI 命令大全：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.13.2` 完整版本演进：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.2 发布说明](docs/releases/v0.13.2.md)**
+> `v0.8.90–v0.13.3` 完整版本演进：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.3 发布说明](docs/releases/v0.13.3.md)**
 
 | 独家能力 | 一句话说清 |
 |---|---|
@@ -187,7 +189,7 @@ flowchart LR
 
 **配套开源工程工具（原生兼容 `shot-manifest.json` v1.0）：**
 - 🛡️ [**MuxGate**](https://github.com/xixihhhh/muxgate)（[官网](https://xixihhhh.github.io/muxgate/)）—— 单二进制 Go 异步媒体网关：为 Seedance / 可灵 Kling / 万相 Wan / Veo 提供**零重复计费 SHA-256 缓存**、**资产自动镜像金库**、`shot-manifest.json` 并发批渲染与**美元预算硬熔断**（`brew install xixihhhh/tap/muxgate`）。
-- 🎞️ [**CutBridge**](https://github.com/xixihhhh/cutbridge)（[官网](https://xixihhhh.github.io/cutbridge/)）—— 无损双向剪辑工程转换器：打通 **`shot-manifest.json` ↔ DaVinci Resolve（FCPXML v1.10）/ Premiere Pro / 剪映与 CapCut / OTIO**，附带时间轴可视化 `git diff` 与 8 条交付前预审（`npx cutbridge`）。
+- 🎞️ [**CutBridge**](https://github.com/xixihhhh/cutbridge)（[官网](https://xixihhhh.github.io/cutbridge/)）—— 双向剪辑工程转换器：打通 **`shot-manifest.json` ↔ DaVinci Resolve（FCPXML v1.10）/ Premiere Pro / 剪映与 CapCut / OTIO**，附带时间轴可视化 `git diff` 与 8 条交付前预审（[CLI](https://github.com/xixihhhh/cutbridge#readme)）。
 
 ---
 
@@ -203,7 +205,7 @@ flowchart LR
 
 ## 🗺️ Roadmap 与参与贡献
 
-**已交付（`v0.13.2`）**：五位判官脚本引擎 · 8 平台（含 **ImagineArt 2.0 与 Seedance 2.5**，`#67`）+ 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.2`（40 工具）· 全生态 Agent 插件清单 + `install.md` · 0 Critical / 0 High 依赖安全 + 每周审计 · 5 语 README + Homebrew/Scoop · 1,550+ 单测与桌面/Docker/Node 24/Windows CI。
+**已交付（`v0.13.3`）**：五位判官脚本引擎 · 8 平台（含 **ImagineArt 2.0 与 Seedance 2.5**，`#67`）+ 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.3`（40 工具）· 全生态 Agent 插件清单 + `install.md` · 0 Critical / 0 High 依赖安全 + 每周审计 · 5 语 README + Homebrew/Scoop · 1,550+ 单测与桌面/Docker/Node 24/Windows CI。
 
 **下一步规划**：
 - [ ] 应用内多轨可视化时间线编辑器（对白 / BGM / 音效 / 贴片 / 字幕分轨）

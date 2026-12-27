@@ -163,16 +163,24 @@ const SHOT_MANIFEST_V1_SPEC = {
     "xixihhhh/hotclip",
     "xixihhhh/ai-short-drama-skill",
     "xixihhhh/clipforge",
+    "xixihhhh/screenforge",
+    "xixihhhh/nodereel",
+    "xixihhhh/muxgate",
+    "xixihhhh/cutbridge",
   ],
   description:
     "Unified portable shot-level manifest for handing clips, storyboards, voiceover timings, prompts, and hooks across HotClip, Dramake, and ClipForge without local absolute paths.",
   topLevelFields: {
     schema_version: 'Literal "1.0"',
-    source_tool: '"clipforge" | "hotclip" | "dramake"',
+    source_tool: "Non-empty producer identifier. Any valid v1.0 producer is accepted.",
+    source: "Original source string or object, preserved on round-trip",
+    extensions: "Producer-specific data retained for export",
+    metadata: "Project metadata retained for export",
+    warnings: "Review unrendered fields, transitions, speed and unlinked media",
     fps: "Nominal timeline frame rate (default 30)",
     aspect_ratio: '"9:16" | "16:9" | "1:1" | "3:4"',
     tracks: "Array of track entries ({ id, kind: video|audio|subtitle|overlay, role?, name?, uri? })",
-    shots: "Ordered array of main visual (video) shot entries",
+    shots: "Ordered array of primary video and still-image shots",
     project_id: "Optional source project identifier",
     title: "Human-readable cut or episode title",
     created_at: "Optional ISO-8601 timestamp",
@@ -191,7 +199,7 @@ const SHOT_MANIFEST_V1_SPEC = {
     prompt: "Optional visual generation prompt or null",
     hook: "Optional opening hook text or null",
     score: "Optional viral/quality score number or null",
-    subtitles: "Array of { start_s, end_s, text, speaker?, language? }",
+    subtitles: "Final timeline seconds: { start_s, end_s, text, speaker?, language? }[]",
   },
 };
 
@@ -1068,7 +1076,7 @@ const TOOLS = [
   {
     name: "clipforge_export_shot_manifest",
     description:
-      "把项目的当前选中脚本分镜与关联素材导出为跨仓库统一 shot-manifest.json v1.0（支持 HotClip / Dramake / ClipForge 互通，无本机绝对路径）。只读操作，不需要 LLM。",
+      "把项目的当前选中脚本分镜与关联素材导出为跨仓库统一 shot-manifest.json v1.0（保留来源和扩展，分享前请检查本地素材路径与导出提示）。只读操作，不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -1083,7 +1091,7 @@ const TOOLS = [
   {
     name: "clipforge_import_shot_manifest",
     description:
-      "把跨仓库 shot-manifest.json v1.0（来自 HotClip、Dramake 或 ClipForge）校验并导入为项目的新选中脚本分镜，同时自动关联便携式素材 URI（/api/files/... 或 https://...）。不需要 LLM。",
+      "把跨仓库 shot-manifest.json v1.0（支持符合 v1.0 的外部来源）校验并导入为项目的新选中脚本分镜，同时自动关联便携式素材 URI（/api/files/... 或 https://...）。不需要 LLM。",
     inputSchema: {
       type: "object",
       properties: {
@@ -1887,7 +1895,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.3.2",
+    version: "0.3.3",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -2322,7 +2330,8 @@ async function handleExportShotManifest(args) {
     projectId,
     shotsCount: Array.isArray(manifest?.shots) ? manifest.shots.length : 0,
     manifest,
-    next: "可将 manifest 保存为 shot-manifest.json，直接交给 HotClip / Dramake 或另一 ClipForge 项目通过 clipforge_import_shot_manifest 导入。",
+    warnings: manifest.warnings ?? [],
+    next: "可将 manifest 保存为 shot-manifest.json。请先检查素材关联与导出提示，再交给其他编辑器。",
   });
 }
 
@@ -2403,7 +2412,7 @@ const TOOL_ALIASES = {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.3.2" },
+  { name: "clipforge", version: "0.3.3" },
   { capabilities: { tools: {} } },
 );
 

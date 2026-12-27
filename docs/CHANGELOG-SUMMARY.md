@@ -1,6 +1,11 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.13.2`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.13.3`)
 
-> Full per-version release notes: [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+> Full per-version release notes: [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+
+## `v0.13.3` — Open manifest interchange
+
+- Import any compliant v1.0 producer. Preserve original IDs, speeds, overlaps, cue times, metadata and extensions when exporting again.
+- Review unlinked media and unsupported fields in the API and `clipforge-mcp v0.3.3` warnings.
 
 ## `v0.13.2` — ImagineArt 2.0 & Seedance 2.5 Provider (`#67`), Zero High/Critical Security Advisories, Node 24 CI & 5-Language Docs
 - **ImagineArt Provider (Community PR `#67` by `@sx4im`)**: opt-in BYOK card (off by default, settings store v6 migration) adding **`ImagineArt 2.0` / `2.0 Edit`** (product-locked multi-image editing, 1–3 refs) and **`Seedance 2.5` / `Seedance 2.5 Flash`** (4–30s video with native audio), wired into two-phase spend protection, one-shot **`storyboard-film`** resolution, mutually-exclusive **`video-control-plan`** frames/references routing (with explicit audio-off guard outside reference mode), multi-image edit allowlist, and strict `api.imagine.art` URL/key/redirect isolation.

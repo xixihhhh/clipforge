@@ -445,6 +445,49 @@ describe("cross-repo import from hotclip & dramake", () => {
     ).toThrow(/at least one video shot/i);
   });
 
+  it.each(["screenforge", "nodereel", "muxgate", "cutbridge", "revcut", "vendor.editor/v2", "dramake", "hotclip"])(
+    "retains %s timing, opaque fields and warnings after JSON persistence", (source_tool) => {
+      const source = { name: source_tool, revision: "prod-1" };
+      const extensions = { dramake: { approved: ["E01"] } };
+      const metadata = { [source_tool]: { crop: 0.8 } };
+      const entry = { id: "E01", source_uri: "a.mp4", source_in_s: 0, source_out_s: 6,
+        timeline_in_s: 0, timeline_out_s: 3, speed: 2, transition_out: "dissolve:0.5",
+        metadata: { artist: "Alex" }, notes: [1, 2], extensions: { effects: ["glow"] } };
+      const second = { id: "E02", media_kind: "image", source_uri: "b.png", source_in_s: 0, source_out_s: 5,
+        timeline_in_s: 2.5, timeline_out_s: 7.5, transition_in: "dissolve:0.5",
+        subtitles: [{ start_s: 3, end_s: 4, text: "two", language: "en" }] };
+      const draft = importManifestToClipForgeShots({ schema_version: "1.0", source_tool, source,
+        fps: 24, aspect_ratio: "16:9", extensions, metadata, audio_events: ["ambience"],
+        warnings: ["producer warning"], tracks: [{ id: "v1", kind: "video" }], shots: [entry, second] });
+      const persisted = JSON.parse(JSON.stringify(draft.shots));
+      const output = exportClipForgeShotManifest({ shots: persisted });
+      expect(output).toMatchObject({ source_tool, source, extensions, metadata, fps: 24, aspect_ratio: "16:9",
+        audio_events: ["ambience"], shots: [entry, second] });
+      expect(output.warnings).toEqual(expect.arrayContaining(["producer warning", expect.stringMatching(/speed/),
+        expect.stringMatching(/dissolve/), expect.stringMatching(/audio_events/), expect.stringMatching(/notes/)]));
+      const edited = exportClipForgeShotManifest({ shots: persisted.reverse() });
+      expect(edited.shots[1]).toMatchObject({ id: "E01", speed: 2, timeline_in_s: 5 });
+      expect(edited.shots[0].subtitles[0]).toMatchObject({ start_s: 0.5, end_s: 1.5 });
+      expect(edited.warnings?.join()).toContain("order or duration");
+    },
+  );
+
+  it("keeps sub-millisecond cue precision, source fields and unsupported track details", () => {
+    const cue = { start_s: 0.000123, end_s: 0.995451, text: "cue", extensions: { cueStyle: "hidden" } };
+    const source = { schema_version: "1.0", source_tool: "revcut", source: "revcut",
+      fps: 30000 / 1001, aspect_ratio: "4:3",
+      tracks: [{ id: "v1", kind: "video" }, { id: "z", kind: "camera", extensions: { zoom: 2 } }],
+      shots: [{ id: "s1", source_uri: "/api/files/p/1.mp4", source_in_s: 0.123456, source_out_s: 1.123456,
+        timeline_in_s: 0, timeline_out_s: 1, subtitles: [cue] }] };
+    const draft = importManifestToClipForgeShots(source);
+    const back = exportClipForgeShotManifest({ shots: draft.shots });
+    expect(back.fps).toBe(source.fps);
+    expect(back.shots[0]).toMatchObject(source.shots[0]!);
+    expect(back.tracks[1]).toMatchObject({ id: "z", kind: "overlay", role: "camera", extensions: { zoom: 2 } });
+    expect(back.warnings?.join()).toContain("camera");
+    expect(back.warnings?.join()).toContain("Subtitle");
+  });
+
   it("rejects malformed manifests with descriptive ShotManifestError", () => {
     expect(() => parseUnifiedShotManifest("{not-json")).toThrow(ShotManifestError);
     expect(() =>
@@ -460,7 +503,7 @@ describe("cross-repo import from hotclip & dramake", () => {
     expect(() =>
       parseUnifiedShotManifest({
         schema_version: "1.0",
-        source_tool: "unknown-tool",
+        source_tool: "   ",
         fps: 30,
         aspect_ratio: "9:16",
         tracks: [],

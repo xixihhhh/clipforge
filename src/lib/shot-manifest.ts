@@ -12,7 +12,7 @@ import type { Shot } from "@/lib/db/schema";
 
 export const SHOT_MANIFEST_SCHEMA_VERSION = "1.0" as const;
 
-export type ShotManifestSourceTool = "clipforge" | "hotclip" | "dramake";
+export type ShotManifestSourceTool = string;
 
 export type ShotManifestTrackKind = "video" | "audio" | "subtitle" | "overlay";
 
@@ -37,6 +37,9 @@ export interface ShotManifestSubtitle {
 }
 
 export interface ShotManifestShot {
+  media_kind?: string;
+  metadata?: Record<string, unknown>;
+  extensions?: Record<string, unknown>;
   id: string;
   title: string;
   source_uri: string;
@@ -56,6 +59,9 @@ export interface ShotManifestShot {
 export interface UnifiedShotManifest {
   schema_version: typeof SHOT_MANIFEST_SCHEMA_VERSION;
   source_tool: ShotManifestSourceTool;
+  source?: string | Record<string, unknown>;
+  extensions?: Record<string, unknown>;
+  warnings?: string[];
   fps: number;
   aspect_ratio: string;
   tracks: ShotManifestTrack[];
@@ -64,6 +70,14 @@ export interface UnifiedShotManifest {
   title?: string;
   created_at?: string;
   metadata?: Record<string, unknown>;
+}
+
+/** Each visual carries its source entry. Store the envelope only once per script. */
+export interface ShotManifestOrigin {
+  entry: ShotManifestShot;
+  index: number;
+  count: number;
+  header?: Omit<UnifiedShotManifest, "shots">;
 }
 
 export interface ExportShotManifestInput {
@@ -99,6 +113,9 @@ export interface ImportedVoiceoverDraftItem {
 export interface ImportedClipForgeDraft {
   schemaVersion: typeof SHOT_MANIFEST_SCHEMA_VERSION;
   sourceTool: ShotManifestSourceTool;
+  source?: UnifiedShotManifest["source"];
+  metadata?: UnifiedShotManifest["metadata"];
+  extensions?: UnifiedShotManifest["extensions"];
   fps: number;
   aspectRatio: string;
   totalDurationSec: number;
@@ -115,7 +132,6 @@ export class ShotManifestError extends Error {
   }
 }
 
-const VALID_SOURCE_TOOLS = new Set<ShotManifestSourceTool>(["clipforge", "hotclip", "dramake"]);
 const CANONICAL_TRACK_KINDS = new Set<ShotManifestTrackKind>([
   "video",
   "audio",
@@ -154,8 +170,8 @@ function getNonVideoFilterReason(
   rawShot: Record<string, unknown>,
   trackKindById: Map<string, ShotManifestTrackKind>,
 ): string | null {
-  const rawMediaKind = rawShot.media_kind ?? rawShot.mediaKind ?? rawShot.media_type ?? rawShot.kind;
-  if (typeof rawMediaKind === "string") {
+  for (const rawMediaKind of [rawShot.media_kind, rawShot.mediaKind, rawShot.media_type, rawShot.kind, rawShot.track_kind, rawShot.track_type]) {
+    if (typeof rawMediaKind !== "string") continue;
     const mk = rawMediaKind.trim().toLowerCase();
     if (NON_VIDEO_MEDIA_KINDS.has(mk)) {
       return `media_kind=${mk}`;
@@ -241,27 +257,36 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
     throw new ShotManifestError("Cannot export shot manifest: shots array must be non-empty");
   }
 
-  const fps =
-    typeof input.fps === "number" && Number.isFinite(input.fps) && input.fps > 0 && input.fps <= 240
-      ? Number(input.fps.toFixed(3))
-      : 30;
-  const aspectRatio = (input.aspectRatio || "9:16").trim() || "9:16";
-
+  const original = input.shots.find((s) => s.manifestOrigin?.header)?.manifestOrigin?.header;
+  const warnings = new Set(original?.warnings ?? []);
+  if (!original && input.shots.some((s) => s.manifestOrigin)) {
+    warnings.add("The shot containing the original project settings was removed. Check the original manifest for tracks and extensions.");
+  }
+  const fps = typeof input.fps === "number" && Number.isFinite(input.fps) && input.fps > 0 && input.fps <= 240
+    ? input.fps : original?.fps ?? 30;
+  const aspectRatio = input.aspectRatio?.trim() || original?.aspect_ratio || "9:16";
+  const keepTiming = input.shots.every(({ manifestOrigin: origin, duration }, index) =>
+    origin && origin.index === index && origin.count === input.shots.length &&
+    round3(origin.entry.timeline_out_s - origin.entry.timeline_in_s) === duration);
+  if (!keepTiming && input.shots.some((shot) => shot.manifestOrigin)) {
+    warnings.add("The edit order or duration changed. Recheck transition overlaps, subtitles and linked tracks on the rebuilt timeline.");
+  }
   let cursor = 0;
   const manifestShots: ShotManifestShot[] = input.shots.map((shot, idx) => {
+    const prior = shot.manifestOrigin?.entry;
     const duration = Number.isFinite(shot.duration) && shot.duration > 0 ? round3(shot.duration) : 3;
-    const timelineIn = round3(cursor);
-    const timelineOut = round3(cursor + duration);
+    const timelineIn = keepTiming && prior ? prior.timeline_in_s : round3(cursor);
+    const timelineOut = keepTiming && prior ? prior.timeline_out_s : round3(timelineIn + duration);
     cursor = timelineOut;
 
     const refStart = shot.referenceCut?.start;
     const refEnd = shot.referenceCut?.end;
     const sourceIn =
-      typeof refStart === "number" && Number.isFinite(refStart) && refStart >= 0 ? round3(refStart) : 0;
+      typeof refStart === "number" && Number.isFinite(refStart) && refStart >= 0 ? refStart : 0;
     const sourceOut =
       typeof refEnd === "number" && Number.isFinite(refEnd) && refEnd > sourceIn
-        ? round3(refEnd)
-        : round3(sourceIn + duration);
+        ? refEnd
+        : prior?.source_out_s ?? round3(sourceIn + duration * (shot.speed ?? 1));
 
     const sourceUri =
       input.sourceUriByShotId?.[shot.shotId] ??
@@ -269,16 +294,19 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
       shot.referenceCut?.productImage ??
       "";
 
-    const explicitSubs = input.subtitlesByShotId?.[shot.shotId];
+    const priorText = prior?.subtitles.map((cue) => cue.text).join(" ").trim() || prior?.hook || "";
+    const preserveCues = prior && priorText === shot.voiceover;
+    const explicitSubs = input.subtitlesByShotId?.[shot.shotId] ?? (preserveCues
+      ? prior.subtitles.flatMap((cue) => {
+          if (keepTiming) return [cue];
+          const start_s = round3(Math.max(timelineIn, timelineIn + cue.start_s - prior.timeline_in_s));
+          const end_s = round3(Math.min(timelineOut, timelineIn + cue.end_s - prior.timeline_in_s));
+          return end_s > start_s ? [{ ...cue, start_s, end_s }] : [];
+        })
+      : undefined);
     const subtitles: ShotManifestSubtitle[] =
-      Array.isArray(explicitSubs) && explicitSubs.length > 0
-        ? explicitSubs.map((s) => ({
-            start_s: round3(s.start_s),
-            end_s: round3(s.end_s),
-            text: s.text,
-            ...(s.speaker ? { speaker: s.speaker } : {}),
-            ...(s.language ? { language: s.language } : {}),
-          }))
+      Array.isArray(explicitSubs)
+        ? explicitSubs.map((s) => ({ ...s }))
         : shot.voiceover?.trim()
           ? [
               {
@@ -295,28 +323,31 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
         ? (shot.textOverlay?.text?.trim() || shot.voiceover?.trim() || null)
         : null;
 
-    const scoreRaw = input.scoreByShotId?.[shot.shotId];
+    const scoreRaw = input.scoreByShotId?.[shot.shotId] ?? prior?.score;
     const score = typeof scoreRaw === "number" && Number.isFinite(scoreRaw) ? scoreRaw : null;
 
+    const keepTransitions = prior && shot.transition === mapManifestTransitionToClipForge(prior.transition_in, prior.transition_out);
     return {
-      id: `shot-${String(shot.shotId ?? idx + 1).padStart(3, "0")}`,
+      ...prior,
+      id: prior?.id ?? `shot-${String(shot.shotId ?? idx + 1).padStart(3, "0")}`,
       title: shot.description?.trim() || `Shot ${shot.shotId ?? idx + 1}`,
       source_uri: sourceUri,
       source_in_s: sourceIn,
       source_out_s: sourceOut,
       timeline_in_s: timelineIn,
       timeline_out_s: timelineOut,
-      speed: 1,
-      transition_in: idx === 0 ? null : mapClipForgeTransition(shot.transition),
-      transition_out: idx === input.shots.length - 1 ? null : mapClipForgeTransition(shot.transition),
+      speed: shot.speed ?? prior?.speed ?? 1,
+      transition_in: keepTransitions ? prior.transition_in : idx === 0 ? null : mapClipForgeTransition(shot.transition),
+      transition_out: keepTransitions ? prior.transition_out : idx === input.shots.length - 1 ? null : mapClipForgeTransition(shot.transition),
       prompt: shot.prompt?.trim() || null,
-      hook: hookText,
+      hook: prior ? (shot.textOverlay?.text ?? prior.hook) : hookText,
       score,
       subtitles,
     };
   });
 
-  const tracks: ShotManifestTrack[] = [{ id: "v1", kind: "video", name: "Main Video" }];
+  const tracks: ShotManifestTrack[] = original?.tracks.length
+    ? [...original.tracks] : [{ id: "v1", kind: "video", name: "Main Video" }];
   if (input.voiceoverTrackUri) {
     tracks.push({
       id: "a1-vo",
@@ -337,7 +368,7 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
       volume: 0.25,
     });
   }
-  if (manifestShots.some((s) => s.subtitles.length > 0)) {
+  if (!tracks.some((t) => t.kind === "subtitle") && manifestShots.some((s) => s.subtitles.length > 0)) {
     tracks.push({ id: "t1-sub", kind: "subtitle", name: "Subtitles" });
   }
   if (Array.isArray(input.extraTracks)) {
@@ -352,8 +383,10 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
   }
 
   return {
+    ...original,
     schema_version: SHOT_MANIFEST_SCHEMA_VERSION,
-    source_tool: "clipforge",
+    source_tool: original?.source_tool ?? "clipforge",
+    ...(warnings.size ? { warnings: [...warnings] } : {}),
     fps,
     aspect_ratio: aspectRatio,
     tracks,
@@ -361,7 +394,7 @@ export function exportClipForgeShotManifest(input: ExportShotManifestInput): Uni
     ...(input.projectId ? { project_id: input.projectId } : {}),
     ...(input.title ? { title: input.title } : {}),
     ...(input.createdAt ? { created_at: input.createdAt } : {}),
-    ...(input.metadata ? { metadata: input.metadata } : {}),
+    ...(input.metadata ? { metadata: { ...input.metadata, ...original?.metadata } } : {}),
   };
 }
 
@@ -376,18 +409,38 @@ export async function writeClipForgeShotManifest(
   return manifest;
 }
 
-function parseTracks(rawTracks: unknown): ShotManifestTrack[] {
+function retainedFields(record: Record<string, unknown>, known: string, scope: string, warnings?: Set<string>) {
+  const excluded = new Set(known.split(" "));
+  const extra = Object.entries(record).filter(([key]) => !excluded.has(key));
+  if (extra.length) {
+    warnings?.add(`${scope}: preserved for export only, not applied to the script: ${extra.map(([key]) => key).join(", ")}`);
+  }
+  return Object.fromEntries(extra);
+}
+
+function parseTracks(rawTracks: unknown, warnings?: Set<string>): ShotManifestTrack[] {
+  function trackKind(value: unknown, path: string) {
+    try {
+      return normalizeTrackKind(value, path);
+    } catch (err) {
+      if (typeof value !== "string") throw err;
+      warnings?.add(`${path}: unsupported track "${value}" preserved as an overlay, not rendered`);
+      return { kind: "overlay" as const, inferredRole: value };
+    }
+  }
+  const knownTrackFields = "id track_id kind type track_type name role uri muted volume language metadata";
   if (Array.isArray(rawTracks)) {
     return rawTracks.map((entry, idx) => {
       if (!isRecord(entry)) {
         throw new ShotManifestError(`tracks[${idx}] must be an object`);
       }
       const rawKind = entry.kind ?? entry.type ?? entry.track_type;
-      const { kind, inferredRole } = normalizeTrackKind(rawKind, `tracks[${idx}].kind`);
+      const { kind, inferredRole } = trackKind(rawKind, `tracks[${idx}].kind`);
       const rawId = entry.id ?? entry.track_id;
       const id = typeof rawId === "string" && rawId.trim() ? rawId.trim() : `track-${idx + 1}`;
       const role = typeof entry.role === "string" && entry.role.trim() ? entry.role.trim() : inferredRole;
       return {
+        ...retainedFields(entry, knownTrackFields, `Track ${id}`, warnings),
         id,
         kind,
         ...(typeof entry.name === "string" ? { name: entry.name } : {}),
@@ -409,7 +462,7 @@ function parseTracks(rawTracks: unknown): ShotManifestTrack[] {
         let kind: ShotManifestTrackKind = "video";
         let inferredRole: string | undefined;
         try {
-          const normalized = normalizeTrackKind(rawKind, `tracks.${key}.kind`);
+          const normalized = trackKind(rawKind, `tracks.${key}.kind`);
           kind = normalized.kind;
           inferredRole = normalized.inferredRole;
         } catch {
@@ -419,6 +472,7 @@ function parseTracks(rawTracks: unknown): ShotManifestTrack[] {
         const id = typeof rawId === "string" && rawId.trim() ? rawId.trim() : key;
         const role = typeof val.role === "string" && val.role.trim() ? val.role.trim() : inferredRole;
         out.push({
+          ...retainedFields(val, knownTrackFields, `Track ${id}`, warnings),
           id,
           kind,
           ...(typeof val.name === "string" ? { name: val.name } : { name: key }),
@@ -448,7 +502,7 @@ function parseTracks(rawTracks: unknown): ShotManifestTrack[] {
   throw new ShotManifestError("Manifest must include a 'tracks' array or object");
 }
 
-function parseSubtitles(rawSubs: unknown, shotIdx: number, fallbackStart: number, fallbackEnd: number): ShotManifestSubtitle[] {
+function parseSubtitles(rawSubs: unknown, shotIdx: number, fallbackStart: number, fallbackEnd: number, warnings: Set<string>): ShotManifestSubtitle[] {
   if (rawSubs === undefined || rawSubs === null) return [];
   if (!Array.isArray(rawSubs)) {
     throw new ShotManifestError(`shots[${shotIdx}].subtitles must be an array`);
@@ -470,8 +524,9 @@ function parseSubtitles(rawSubs: unknown, shotIdx: number, fallbackStart: number
         throw new ShotManifestError(`shots[${shotIdx}].subtitles[${subIdx}] has invalid start_s/end_s`);
       }
       return {
-        start_s: round3(startVal),
-        end_s: round3(endVal),
+        ...retainedFields(item, "start start_s end end_s text speaker language", `Subtitle ${shotIdx + 1}.${subIdx + 1}`, warnings),
+        start_s: startVal,
+        end_s: endVal,
         text,
         ...(typeof item.speaker === "string" && item.speaker.trim() ? { speaker: item.speaker.trim() } : {}),
         ...(typeof item.language === "string" && item.language.trim() ? { language: item.language.trim() } : {}),
@@ -510,12 +565,20 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
     );
   }
 
-  if (typeof obj.source_tool !== "string" || !VALID_SOURCE_TOOLS.has(obj.source_tool as ShotManifestSourceTool)) {
-    throw new ShotManifestError(
-      `Unsupported source_tool "${String(obj.source_tool)}"; expected one of clipforge, hotclip, dramake`,
-    );
+  // An origin identifies the authoring tool. It never grants capabilities or execution rights.
+  if (typeof obj.source_tool !== "string" || !obj.source_tool.trim() || /[\u0000-\u001f\u007f]/.test(obj.source_tool)) {
+    throw new ShotManifestError("Unsupported source_tool: expected a non-empty producer name");
   }
-  const sourceTool = obj.source_tool as ShotManifestSourceTool;
+  const sourceTool = obj.source_tool.trim();
+  const warnings = new Set<string>(Array.isArray(obj.warnings)
+    ? obj.warnings.filter((w): w is string => typeof w === "string" && !!w.trim()) : []);
+  const extra = retainedFields(obj, "schema_version source_tool source fps aspect_ratio tracks shots project_id title created_at generated_at warnings metadata extensions", "Manifest", warnings);
+  for (const key of ["metadata", "extensions"]) {
+    const data = obj[key];
+    if (isRecord(data) && Object.keys(data).length > 0) {
+      warnings.add(`Preserved ${key} for export only: ${Object.keys(data).join(", ")}`);
+    }
+  }
 
   const fps = requireFiniteNumber(obj.fps, "fps");
   if (fps <= 0 || fps > 240) {
@@ -527,7 +590,7 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
   }
   const aspectRatio = obj.aspect_ratio.trim();
 
-  const tracks = parseTracks(obj.tracks);
+  const tracks = parseTracks(obj.tracks, warnings);
   const trackKindById = new Map<string, ShotManifestTrackKind>(tracks.map((t) => [t.id, t.kind]));
 
   if (!Array.isArray(obj.shots) || obj.shots.length === 0) {
@@ -541,7 +604,10 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
       throw new ShotManifestError(`shots[${idx}] must be an object`);
     }
     // Filter out non-video track entries (e.g. legacy Dramake / third-party audio or subtitle items mixed into shots[])
-    if (getNonVideoFilterReason(rawShot, trackKindById) !== null) {
+    const reason = getNonVideoFilterReason(rawShot, trackKindById);
+    if (reason) {
+      const label = typeof rawShot.id === "string" && rawShot.id.trim() ? rawShot.id.trim() : `shots[${idx}]`;
+      warnings.add(`Filtered non-video manifest entry "${label}" (${reason})`);
       continue;
     }
     const id = typeof rawShot.id === "string" && rawShot.id.trim() ? rawShot.id.trim() : "";
@@ -607,16 +673,27 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
         ? null
         : requireFiniteNumber(rawShot.score, `shots[${idx}].score`);
 
-    const subtitles = parseSubtitles(rawShot.subtitles, idx, timelineIn, timelineOut);
+    const subtitles = parseSubtitles(rawShot.subtitles, idx, timelineIn, timelineOut, warnings);
 
+    if (speed !== 1) warnings.add(`Shot ${id}: ${speed}× speed is preserved for export only, not applied to the script preview`);
+    const priorEnd = shots.at(-1)?.timeline_out_s ?? 0;
+    if (Math.abs(priorEnd - timelineIn) > 0.0005) {
+      warnings.add(`Shot ${id}: timeline gap or overlap is preserved, but the script preview may differ`);
+    }
+    for (const transition of [transitionIn, transitionOut]) {
+      if (transition && !["cut", "none", "direct_concat", "fade", "ai_start_end", "ai_reference"].includes(transition)) {
+        warnings.add(`Shot ${id}: transition "${transition}" is approximated in the script and retained on export`);
+      }
+    }
     shots.push({
+      ...retainedFields(rawShot, "id title source_uri source_in_s source_out_s timeline_in_s timeline_out_s speed transition_in transition_out prompt hook score subtitles", `Shot ${id}`, warnings),
       id,
       title: title || id,
       source_uri: sourceUri,
-      source_in_s: round3(sourceIn),
-      source_out_s: round3(sourceOut),
-      timeline_in_s: round3(timelineIn),
-      timeline_out_s: round3(timelineOut),
+      source_in_s: sourceIn,
+      source_out_s: sourceOut,
+      timeline_in_s: timelineIn,
+      timeline_out_s: timelineOut,
       speed,
       transition_in: transitionIn,
       transition_out: transitionOut,
@@ -633,7 +710,12 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
 
   return {
     schema_version: SHOT_MANIFEST_SCHEMA_VERSION,
+    ...extra,
     source_tool: sourceTool,
+    ...(typeof obj.source === "string" || isRecord(obj.source) ? { source: obj.source } : {}),
+    ...(isRecord(obj.extensions) ? { extensions: obj.extensions } : {}),
+    ...(typeof obj.generated_at === "string" ? { generated_at: obj.generated_at } : {}),
+    ...(warnings.size ? { warnings: [...warnings] } : {}),
     fps,
     aspect_ratio: aspectRatio,
     tracks,
@@ -646,52 +728,30 @@ export function parseUnifiedShotManifest(raw: unknown): UnifiedShotManifest {
 }
 
 /**
- * Import a validated `UnifiedShotManifest` v1.0 (from `hotclip`, `dramake`, or `clipforge`)
+ * Import a validated `UnifiedShotManifest` v1.0 from any compliant producer
  * into ClipForge-compatible `Shot[]` and voiceover draft items.
  */
 export function importManifestToClipForgeShots(manifestOrRaw: UnifiedShotManifest | unknown): ImportedClipForgeDraft {
-  const warnings: string[] = [];
-
-  // Record any non-video entries (audio/subtitle/overlay tracks) that will be filtered out during parsing
-  let rawObj: unknown = manifestOrRaw;
-  if (typeof manifestOrRaw === "string") {
-    try {
-      rawObj = JSON.parse(manifestOrRaw);
-    } catch {
-      rawObj = null;
-    }
-  }
-  if (isRecord(rawObj) && Array.isArray(rawObj.shots)) {
-    let rawTrackKinds = new Map<string, ShotManifestTrackKind>();
-    try {
-      rawTrackKinds = new Map(parseTracks(rawObj.tracks).map((t) => [t.id, t.kind]));
-    } catch {
-      // parseUnifiedShotManifest will surface the canonical track validation error below
-    }
-    for (const [idx, entry] of rawObj.shots.entries()) {
-      if (!isRecord(entry)) continue;
-      const reason = getNonVideoFilterReason(entry, rawTrackKinds);
-      if (reason) {
-        const label = typeof entry.id === "string" && entry.id.trim() ? entry.id.trim() : `shots[${idx}]`;
-        warnings.push(`Filtered non-video manifest entry "${label}" (${reason})`);
-      }
-    }
-  }
-
   const manifest = parseUnifiedShotManifest(manifestOrRaw);
+  const warnings = [...(manifest.warnings ?? [])];
+  for (const track of manifest.tracks) {
+    if (track.kind === "overlay" || (track.kind !== "video" && track.uri) || track.metadata) {
+      const message = `Track ${track.id} (${track.kind}) is retained, but its media and settings are not automatically composed`;
+      if (!warnings.includes(message)) warnings.push(message);
+    }
+  }
+
+  const { shots: entries, ...header } = manifest;
+  header.warnings = warnings;
   const voiceovers: ImportedVoiceoverDraftItem[] = [];
 
-  const shots: Shot[] = manifest.shots.map((mShot, idx) => {
+  const shots: Shot[] = entries.map((mShot, idx) => {
     const shotId = idx + 1;
     const duration = round3(mShot.timeline_out_s - mShot.timeline_in_s);
     const type = inferClipForgeShotType(mShot, idx, manifest.shots.length, manifest.source_tool);
 
     const hasSourceUri = Boolean(mShot.source_uri);
-    const visualSource: Shot["visualSource"] = hasSourceUri
-      ? "user_upload"
-      : mShot.prompt
-        ? "ai_generate"
-        : "ai_generate";
+    const visualSource: Shot["visualSource"] = hasSourceUri ? "user_upload" : "ai_generate";
 
     if (!hasSourceUri && !mShot.prompt) {
       warnings.push(`Shot ${mShot.id} has neither source_uri nor prompt; defaulted to ai_generate`);
@@ -725,6 +785,8 @@ export function importManifestToClipForgeShots(manifestOrRaw: UnifiedShotManifes
 
     const shot: Shot = {
       shotId,
+      speed: mShot.speed,
+      manifestOrigin: { entry: mShot, index: idx, count: entries.length, ...(idx === 0 ? { header } : {}) },
       type,
       duration,
       description: mShot.title || mShot.prompt || `Shot ${shotId}`,
@@ -759,6 +821,9 @@ export function importManifestToClipForgeShots(manifestOrRaw: UnifiedShotManifes
   return {
     schemaVersion: manifest.schema_version,
     sourceTool: manifest.source_tool,
+    source: manifest.source,
+    extensions: manifest.extensions,
+    metadata: manifest.metadata,
     fps: manifest.fps,
     aspectRatio: manifest.aspect_ratio,
     totalDurationSec,

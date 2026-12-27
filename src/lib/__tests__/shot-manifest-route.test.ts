@@ -191,6 +191,32 @@ describe("GET & POST /api/project/[id]/shot-manifest", () => {
     expect(rtManifest.shots[0].source_uri).toBe("/api/files/proj-manifest-1/clip-a.mp4");
   });
 
+  it("persists external project metadata, stills, warnings and retiming across POST / GET", async () => {
+    const url = `http://localhost/api/project/${projectId}/shot-manifest`;
+    const source = { app: "screenforge", take: 2 };
+    const metadata = { screenforge: { zoom: [1, 2] } };
+    const extensions = { dramake: { accepted: "yes" } };
+    const shots = [
+      { id: "S1", source_uri: "screenforge://demo/clip.mp4", source_in_s: 0, source_out_s: 6,
+        timeline_in_s: 0, timeline_out_s: 3, speed: 2, transition_out: "dissolve:0.5" },
+      { id: "S2", source_uri: "still.png", source_in_s: 0, source_out_s: 5, media_kind: "image",
+        timeline_in_s: 2.5, timeline_out_s: 7.5, metadata: { nodereel: { shot: 1 } } },
+    ];
+    const ctx = { params: Promise.resolve({ id: projectId }) };
+    const response = await importManifestPost(new NextRequest(url, { method: "POST",
+      body: JSON.stringify({ schema_version: "1.0", source_tool: "screenforge", source, metadata, extensions,
+        tracks: [{ id: "v", kind: "video" }], shots, fps: 24, aspect_ratio: "16:9", warnings: ["source note"] }),
+    }), ctx);
+    expect(response.status).toBe(201);
+    const result = await response.json();
+    expect(result).toMatchObject({ source, metadata, extensions, linkedAssetsCount: 0, totalDurationSec: 7.5 });
+    expect(result.warnings).toEqual(expect.arrayContaining(["source note", expect.stringMatching(/not a portable/)]));
+    const downloaded = await exportManifestGet(new NextRequest(url), ctx);
+    expect(downloaded.status).toBe(200);
+    expect(await downloaded.json()).toMatchObject({ source_tool: "screenforge", source, extensions, metadata,
+      warnings: result.warnings, shots, fps: 24, aspect_ratio: "16:9" });
+  });
+
   it("rejects invalid schema_version or non-portable traversal paths cleanly", async () => {
     const badSchemaReq = new NextRequest(`http://localhost/api/project/${projectId}/shot-manifest`, {
       method: "POST",

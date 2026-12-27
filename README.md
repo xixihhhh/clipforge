@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.2%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.2" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.3%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.3" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 **1. Docker (fastest self-host — FFmpeg + `drawtext` + CJK fonts bundled):**
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest
+docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.13.3
 # Open http://localhost:3000 — render your first full video with zero API keys
 ```
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 Or download pre-built installers with FFmpeg & SQLite bundled from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) — no Node.js required. New to self-hosting? Follow the click-by-click [Beginner Tutorial](TUTORIAL.en.md).
 
-**3. Zero-Clone AI Agent MCP (`clipforge-mcp v0.3.2` — 40 tools) & Skills:**
+**3. Zero-Clone AI Agent MCP (`clipforge-mcp v0.3.3` — 40 tools) & Skills:**
 
 ```bash
 # Connect Claude Code / Codex / Cursor / OpenClaw without cloning (verified GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.3/clipforge-mcp-0.3.3.tgz clipforge-mcp
 
 # Install agent skills (`clipforge-video` + `script-judges`) across 70+ hosts
 npx skills add xixihhhh/clipforge
@@ -102,10 +102,12 @@ More runs from the same pipeline (Chinese talking-head & English UGC portable bl
 
 ---
 
-## ✨ What's New in `v0.13.2` & Core Highlights
+## ✨ What's New in `v0.13.3` & Core Highlights
+
+Re-exporting an external `shot-manifest.json` preserves shot IDs, speed, timing, subtitles and extensions. Check the warnings for media to relink and preview limitations.
 
 > Full feature tables, all 35+ curated / 200+ live models, and CLI reference: **[docs/FEATURES.md](docs/FEATURES.md)**
-> Full `v0.8.90–v0.13.2` release history: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.2 Release Notes](docs/releases/v0.13.2.md)**
+> Full `v0.8.90–v0.13.3` release history: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.13.3 Release Notes](docs/releases/v0.13.3.md)**
 
 | Capability | Why It Matters |
 |---|---|
@@ -187,7 +189,7 @@ flowchart LR
 
 **Companion Open-Source DevTools (`shot-manifest.json` v1.0 native):**
 - 🛡️ [**MuxGate**](https://github.com/xixihhhh/muxgate) ([Website](https://xixihhhh.github.io/muxgate/)) — Single static Go media gateway with **zero double-billing SHA-256 dedup cache**, **auto-mirror asset vault**, `shot-manifest.json` batch engine & **hard USD budget circuit breaker** for Seedance / Kling / Wan / Veo (`brew install xixihhhh/tap/muxgate`).
-- 🎞️ [**CutBridge**](https://github.com/xixihhhh/cutbridge) ([Website](https://xixihhhh.github.io/cutbridge/)) — Lossless bidirectional converter for **`shot-manifest.json` ↔ DaVinci Resolve (FCPXML v1.10) / Premiere Pro / CapCut & Jianying / OTIO** + visual timeline `git diff` & 8-rule pre-delivery linter (`npx cutbridge`).
+- 🎞️ [**CutBridge**](https://github.com/xixihhhh/cutbridge) ([Website](https://xixihhhh.github.io/cutbridge/)) — Bidirectional converter for **`shot-manifest.json` ↔ DaVinci Resolve (FCPXML v1.10) / Premiere Pro / CapCut & Jianying / OTIO** + visual timeline `git diff` & 8-rule pre-delivery linter ([CLI](https://github.com/xixihhhh/cutbridge#readme)).
 
 ---
 
@@ -203,7 +205,7 @@ flowchart LR
 
 ## 🗺️ Roadmap & Contributing
 
-**Shipped (`v0.13.2`)**: 5-judge script panel · 8 clouds (incl. **ImagineArt 2.0 & Seedance 2.5**, `#67`) + custom relay probe + WanGP/4 ComfyUI packs · 15–30s Hero Shot · 5 local TTS + SKU dict · cloud/local lip-sync · Foley SFX · 10 kinetic overlay cards + 3-layer depth matte · beat-sync · forensic `VIDEO.md` · VLM critic · offline `review.html` · N×M variant matrix · Jianying/CapCut/OTIO/EDL · canonical `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.2` (40 tools) · universal agent plugins + `install.md` · 0 Critical / 0 High security advisories + weekly audit · 5-language READMEs + Homebrew/Scoop · 1,550+ Vitest tests · Desktop + Docker + Node 24 / Windows CI.
+**Shipped (`v0.13.3`)**: 5-judge script panel · 8 clouds (incl. **ImagineArt 2.0 & Seedance 2.5**, `#67`) + custom relay probe + WanGP/4 ComfyUI packs · 15–30s Hero Shot · 5 local TTS + SKU dict · cloud/local lip-sync · Foley SFX · 10 kinetic overlay cards + 3-layer depth matte · beat-sync · forensic `VIDEO.md` · VLM critic · offline `review.html` · N×M variant matrix · Jianying/CapCut/OTIO/EDL · canonical `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.3` (40 tools) · universal agent plugins + `install.md` · 0 Critical / 0 High security advisories + weekly audit · 5-language READMEs + Homebrew/Scoop · 1,550+ Vitest tests · Desktop + Docker + Node 24 / Windows CI.
 
 **Up Next**:
 - [ ] In-app multi-track visual timeline editor (dialogue / BGM / SFX / overlays / captions)

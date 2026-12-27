@@ -90,10 +90,11 @@ export async function GET(
       .orderBy(desc(compositions.createdAt))
       .limit(1);
 
+    const imported = script.shots.find((shot) => shot.manifestOrigin?.header)?.manifestOrigin?.header;
     const fpsParam = Number(req.nextUrl.searchParams.get("fps"));
-    const fps = Number.isFinite(fpsParam) && fpsParam > 0 && fpsParam <= 240 ? fpsParam : 30;
+    const fps = Number.isFinite(fpsParam) && fpsParam > 0 && fpsParam <= 240 ? fpsParam : imported?.fps ?? 30;
     const aspectParam = req.nextUrl.searchParams.get("aspectRatio")?.trim();
-    const aspectRatio = aspectParam || latestComp?.aspectRatio || "9:16";
+    const aspectRatio = aspectParam || imported?.aspect_ratio || latestComp?.aspectRatio || "9:16";
 
     const manifest = exportClipForgeShotManifest({
       shots: script.shots,
@@ -130,7 +131,7 @@ export async function GET(
 
 /**
  * POST /api/project/[id]/shot-manifest — validate and import a cross-repo `shot-manifest.json` v1.0
- * (from HotClip, Dramake, or ClipForge) into the project as a newly selected script variant,
+ * from any compliant producer into the project as a newly selected script variant,
  * linking any portable shot `source_uri` assets into the project's assets table.
  *
  * Accepts either the raw manifest JSON directly or `{ manifest, title? }`.
@@ -181,6 +182,15 @@ export async function POST(
     const title = titleRaw.slice(0, 80);
     const totalDuration = Math.max(1, Math.round(draft.totalDurationSec));
 
+    // Persist the same warnings we return, including local-only media still needing relink.
+    const warnings = draft.warnings;
+    for (const shot of manifest.shots) {
+      const uri = shot.source_uri;
+      if (uri && !isPortableAssetUri(uri)) {
+        const message = `Shot ${shot.id} source_uri "${uri}" is not a portable /api/files, /api/output, or http(s) URI; kept on referenceCut without creating an asset row`;
+        if (!warnings.includes(message)) warnings.push(message);
+      }
+    }
     const [createdScript] = appendScriptVariants(id, [
       {
         styleType: "custom",
@@ -190,7 +200,6 @@ export async function POST(
       },
     ]);
 
-    const warnings = [...draft.warnings];
     let linkedAssetsCount = 0;
 
     for (let i = 0; i < manifest.shots.length; i++) {
@@ -210,10 +219,6 @@ export async function POST(
           status: "done",
         });
         linkedAssetsCount++;
-      } else {
-        warnings.push(
-          `Shot ${mShot.id} source_uri "${uri}" is not a portable /api/files, /api/output, or http(s) URI; kept on referenceCut without creating an asset row`
-        );
       }
     }
 
@@ -226,6 +231,9 @@ export async function POST(
         title: createdScript.title,
         schemaVersion: draft.schemaVersion,
         sourceTool: draft.sourceTool,
+        source: draft.source,
+        extensions: draft.extensions,
+        metadata: draft.metadata,
         fps: draft.fps,
         aspectRatio: draft.aspectRatio,
         shotsCount: draft.shots.length,

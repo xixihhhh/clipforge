@@ -6,6 +6,7 @@ import type {
   VisualBible,
   WorkflowStagePlan,
 } from "@/lib/production-system";
+import type { ShotManifestOrigin } from "@/lib/shot-manifest";
 import type { TimeRange, TranscriptDocument, TranscriptEditPlan } from "@/lib/transcript-editor";
 import type { TranscriptEditSummary } from "@/lib/transcript-edit-protocol";
 import type { TranscriptCheckpoint } from "@/lib/transcript-checkpoint";
@@ -409,6 +410,9 @@ export interface ScriptCharacter {
 }
 
 export interface Shot {
+  /** Stored in the existing script JSON. Rendering only uses supported native fields. */
+  manifestOrigin?: ShotManifestOrigin;
+  speed?: number;
   /** Original edit interval; independent of the duration supported by a generation model. */
   referenceCut?: { start: number; end: number; locked: boolean; productImage?: string; segment?: { path: string; offset: number } };
   shotId: number;
