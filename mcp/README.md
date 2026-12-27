@@ -16,7 +16,7 @@ Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Cod
 
 Requires **Node.js ≥ 18** and a running ClipForge instance (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`).
 
-> **Note:** Until `clipforge-mcp` is published to the public npm registry, use the versioned GitHub Release tarball URL below (works immediately with zero repo cloning). Once published to npm, the shorter `npx -y clipforge-mcp` form will also work directly.
+> Use the versioned GitHub Release tarball below to run `clipforge-mcp` without cloning the repository.
 
 ### 1. Claude Code
 
@@ -92,10 +92,6 @@ ClipForge ships [`.clawhub/manifest.json`](../.clawhub/manifest.json), [`.claude
 # Install skills across 70+ agent hosts (OpenClaw, Claude Code, Codex, Cursor, Windsurf, Antigravity, ...)
 npx skills add xixihhhh/clipforge
 ```
-
-### npm Shorthand (Once Published to npm)
-
-Once `clipforge-mcp` is published to npm, you can replace the tarball args above with the shorter form `["-y", "clipforge-mcp"]`.
 
 ### Local Clone / Dev Mode
 

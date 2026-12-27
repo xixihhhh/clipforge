@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -25,6 +25,16 @@ describe("Agent plugin, skill, and MCP manifest consistency", () => {
   const appVersion = String(rootPkg.version);
   const mcpVersion = String(mcpPkg.version);
   const expectedTarball = `https://github.com/xixihhhh/clipforge/releases/download/v${appVersion}/clipforge-mcp-${mcpVersion}.tgz`;
+
+  it("pins copyable MCP installation instructions to the release tarball", () => {
+    const surfaces = ["install.md", "mcp/README.md", "skills/clipforge-video/SKILL.md",
+      ...readdirSync(ROOT).filter((name) => /^README.*\.md$/.test(name))];
+    for (const file of surfaces) {
+      const text = readFileSync(resolve(ROOT, file), "utf8");
+      expect(text, file).toContain(expectedTarball);
+      expect(text, file).not.toMatch(/(?:\bnpx\s+(?:(?:-y|--yes)\s+)?(?:--package[= ])?|["']-y["']\s*,\s*["'])clipforge-mcp\b/i);
+    }
+  });
 
   it("keeps root package.json and mcp/package.json metadata and SDK versions aligned", () => {
     expect(appVersion).toMatch(/^\d+\.\d+\.\d+/);

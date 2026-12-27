@@ -158,7 +158,7 @@ Only AI script generation requires an OpenAI-compatible LLM (or keyless local Ol
 | `ECONNREFUSED 127.0.0.1:3000` | ClipForge server is not running | Start Docker (`docker start clipforge`), Desktop app, or `pnpm dev` |
 | `No such filter: 'drawtext'` | Linux static FFmpeg missing `harfbuzz` | Install system `ffmpeg` (`apt-get install -y ffmpeg`) or use Docker image |
 | `npm install` fails on symlinks | Repo uses `pnpm` (`packageManager: pnpm@10.33.0`) | Use `corepack enable && pnpm install`, never `npm install` |
-| `404` on `npx -y clipforge-mcp` | Bare package name not yet on npm registry | Use the GitHub Release tarball URL in Section 3 |
+| npm reports `404` for `clipforge-mcp` | The client tried to install by package name | Use the GitHub Release tarball URL in Section 3 |
 | Script JSON parse error | Legacy reasoning model leaking `<think>` | Set `CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro` |
 | Paid model call blocked | Spend cap or duration overflow guard triggered | Preview with `dryRun: true` first; adjust `spendCapUsd` or pick 720p / Wan 3.0 |
 
