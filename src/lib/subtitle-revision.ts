@@ -43,7 +43,7 @@ async function source(projectId: string, compositionId: string) {
       await realpath(mediaPath) !== join(await realpath(getOutputDir()), projectId, fileNameOf(mediaPath))) throw new RevisionConflict();
   const stat = await lstat(mediaPath);
   if (!stat.isFile() || !stat.size) throw new RevisionConflict();
-  let sidecar: { total?: number; boundaries?: number[]; captionSources?: CaptionSource[] } | undefined;
+  let sidecar: { total?: number; boundaries?: number[]; captionSources?: CaptionSource[]; audioTracks?: unknown[] } | undefined;
   try {
     sidecar = JSON.parse(await readLocal(mediaPath + ".timeline.json"));
   } catch (e) {
@@ -53,6 +53,9 @@ async function source(projectId: string, compositionId: string) {
   if (!timeline.items.length || (sidecar?.boundaries && timeline.timing !== "rendered") ||
     new Set(timeline.items.map(i => i.shotId)).size !== timeline.items.length) throw new RevisionConflict();
   const saved = new Map(sidecar?.captionSources?.map(s => [s.shotId, s]));
+  // Link the original mix rather than re-synthesizing narration, re-mixing
+  // music, or playing the source audio a second time under the edited titles.
+  const useMix = Boolean(sidecar?.audioTracks?.length);
   const takes = db.select().from(assets).where(and(eq(assets.projectId, projectId),
     eq(assets.scriptId, script.id), eq(assets.status, "done"))).all();
   const clips: JianyingVideoClipInput[] = [];
@@ -88,7 +91,7 @@ async function source(projectId: string, compositionId: string) {
     clips.push({ id: "shot-" + shotId, name: "Shot " + shotId, path, kind: kind === "image" ? "photo" : "video",
       durationSec: (endMs - startMs) / 1000, timelineStartSec: startMs / 1000,
       sourceStartSec: kind === "composition" ? startMs / 1000 : snapshot?.sourceStart ?? 0,
-      hasAudio: kind !== "image", ...dimensions });
+      hasAudio: kind !== "image", volume: useMix ? 0 : 1, ...dimensions });
   }
   const sourceKey = hash([projectId, compositionId, script.id, comp.outputPath, stat.size, stat.mtimeMs,
     original, current, mediaVersions, clips]);
@@ -96,6 +99,8 @@ async function source(projectId: string, compositionId: string) {
     buildDraft: () => buildClipForgeJianyingDraft({
       draftId: compositionId, draftName: project.name + " · ClipForge", nowMicros: (comp.createdAt?.getTime() ?? 0) * 1000,
       clips, ...dimensions,
+      ...(useMix && { voiceovers: [{ id: "original-mix", name: "Original mix", path: mediaPath,
+        startSec: 0, durationSec: timeline.duration }] }),
       captions: original.map(s => ({ id: "caption-" + s.shotId, text: slotText(s), startSec: s.startMs / 1000, endSec: s.endMs / 1000 })),
     }) };
 }

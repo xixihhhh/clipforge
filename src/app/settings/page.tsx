@@ -936,7 +936,7 @@ export default function SettingsPage() {
                             {t("kittenSetup")}
                           </a>
                         )}
-                        {ttsMeta.hint && <p className="text-[11px] text-muted-foreground/80">{ttsMeta.hint}</p>}
+                        {ttsMeta.hint && <p className="text-[11px] text-muted-foreground/80">{ttsMeta.value === "openrouter" ? t("ttsRouterHint") : ttsMeta.hint}</p>}
                       </div>
 
                       {ttsMeta.value === "openai" ? (
@@ -986,7 +986,7 @@ export default function SettingsPage() {
                           ) : ttsMeta.keySource !== "local" && (
                             <div className="text-xs rounded-md border border-border/60 bg-muted/20 px-3 py-2">
                               {resolveTTSConfig(tts, providers, llm).apiKey ? (
-                                <span className="text-emerald-500">{t("ttsKeyReused")}</span>
+                                <span className="text-emerald-500">{t(ttsMeta.value === "openrouter" && !providers.openrouter?.apiKey?.trim() ? "ttsRouterLlmKey" : "ttsKeyReused")}</span>
                               ) : (
                                 <span className="text-amber-500">{t("ttsKeyMissing")}</span>
                               )}

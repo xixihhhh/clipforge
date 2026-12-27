@@ -189,6 +189,16 @@ describe("billable media and persistent recovery", () => {
     await provider().getTaskStatus("job");
     expect(calls()[1].headers.has("Authorization")).toBe(false);
   });
+  it("falls back to a separate signed URL when the authenticated response redirects", async () => {
+    const content = base + "/videos/job/content";
+    fetchMock.mockResolvedValueOnce(Response.json({ status: "completed", unsigned_urls: [content], urls: [content + "?sig=private"] }))
+      .mockRejectedValueOnce(new TypeError("unexpected redirect"))
+      .mockResolvedValueOnce(new Response(null, { status: 302, headers: { location: "https://cdn.example/film" } }))
+      .mockResolvedValueOnce(new Response("video"));
+    expect((await provider().getTaskStatus("job")).status).toBe("completed");
+    expect(calls().slice(1).map(c => [c.headers.has("authorization"), c.redirect]))
+      .toEqual([[true, "error"], [false, "manual"], [false, "error"]]);
+  });
   it("blocks a changed quote, unknown capped images and over-budget videos before any spend", async () => {
     fetchMock.mockImplementation(async () => Response.json({ data: [{ id: "google/veo-3.1-fast", pricing_skus: { duration_seconds_with_audio_720p: "0.10" } }] }));
     const body = { ...request, model: "google/veo-3.1-fast", budgetCapUsd: 0.1, options: { duration: 4 } };

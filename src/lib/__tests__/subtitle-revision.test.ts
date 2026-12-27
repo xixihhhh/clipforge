@@ -152,6 +152,14 @@ describe("caption revision routes", () => {
     writeFileSync(join(project, "final.mp4"), "replaced video");
     expect((await run({ baseRevisionId: fresh.revisionId, edits: [] })).status).toBe(409);
   });
+  it("links the finished audio mix once without recreating speech or background music", async () => {
+    writeFileSync(join(project, "final.mp4.timeline.json"), JSON.stringify({ ...sidecar, audioTracks: [{ role: "dialogue" }, { role: "bgm" }] }));
+    const result = await (await run({ edits: [{ shotId: 7, text: "New caption" }] })).json();
+    const content = JSON.parse(disk(result.revisionId, "draft_content.json"));
+    expect(content.materials.audios).toMatchObject([{ id: "original-mix", path: join(project, "final.mp4"), duration: 5150000 }]);
+    expect(content.tracks[0].segments.every((s: { volume: number }) => s.volume === 0)).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it("keeps variant copy and omits dropped shots; falls back to a timed composition slice on missing takes", async () => {
     writeFileSync(join(project, "final.mp4.timeline.json"), JSON.stringify({ ...sidecar, boundaries: [1.25], shotIds: [7, 23],
       captionSources: [{ ...sidecar.captionSources[0], text: "B variant" }, sidecar.captionSources[1]] }));

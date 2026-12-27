@@ -104,7 +104,13 @@ async function download(job: Job, taskId: string, headers: Record<string, string
     const url = new URL(raw);
     if (url.origin === new URL(BASE).origin && url.pathname === new URL(content).pathname &&
         !url.username && !url.password && !url.hash && (!url.search || /^\?index=\d+$/.test(url.search))) {
-      return downloadProviderVideo(url.href, headers);
+      try {
+        return await downloadProviderVideo(url.href, headers);
+      } catch (error) {
+        // redirect:"error" remains mandatory for authenticated downloads.
+        // Only use a separately signed output as a credential-free alternative.
+        if (!job.urls?.[0]) throw error;
+      }
     }
   }
   const link = new URL(job.urls?.[0] || raw!);
