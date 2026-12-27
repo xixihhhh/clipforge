@@ -9,6 +9,7 @@ import { apiError } from "@/lib/api-error";
 import { hasTTSConfig } from "@/lib/tts-presets";
 import { generateSpeech, estimateSpeechSeconds, type TTSConfig } from "@/lib/tts";
 import { stripPauseMarks } from "@/lib/voice-markup";
+import { resolveUploadFilePath } from "@/lib/remote-image";
 import { shotEmotion, EMOTION_TTS } from "@/lib/emotion-acting";
 import { defaultVoiceForLang } from "@/lib/tts-voices";
 import { generateSpeechFreeDetailed, DEFAULT_FREE_VOICE, type TTSWord } from "@/lib/edge-tts";
@@ -113,10 +114,8 @@ class ReferenceExportError extends Error {}
 /** 把 /api/files/{pid}/{file} 形式的访问路径还原为本地磁盘绝对路径 */
 function toLocalPath(fileRef: string | undefined): string | undefined {
   if (!fileRef) return undefined;
-  const m = fileRef.match(/\/api\/files\/(.+)/);
-  if (!m) return undefined;
-  const p = join(getDataDir(), "uploads", m[1]);
-  return existsSync(p) ? p : undefined;
+  const p = resolveUploadFilePath(fileRef);
+  return p && existsSync(p) ? p : undefined;
 }
 
 /** 按镜头类型给商品原图分镜分配一个默认运镜 */
@@ -651,6 +650,16 @@ export async function POST(
             version: 1,
             boundaries,
             shotIds: rendered.map(({ shot }) => shot.shotId),
+            // Keep the original copy and take for later caption-only exports,
+            // including A/B overrides. No absolute source paths in the sidecar.
+            captionSources: rendered.map(({ shot, clip }) => ({
+              shotId: shot.shotId,
+              text: stripPauseMarks(shot.voiceover || ""),
+              scriptText: stripPauseMarks(selected.shots?.find(s => s.shotId === shot.shotId)?.voiceover || ""),
+              price: shot.textOverlay?.style === "price" ? shot.textOverlay.text : "",
+              assetId: assetRows.find(a => a.shotId === shot.shotId && toLocalPath(a.filePath ?? undefined) === clip.filePath)?.id,
+              sourceStart: clip.sourceStart ?? 0,
+            })),
             total: timeline.total,
             audioTracks,
             ...(exportAudioStems ? {

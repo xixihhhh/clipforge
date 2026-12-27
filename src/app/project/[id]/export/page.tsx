@@ -15,6 +15,7 @@ import { buildShopLink } from "@/lib/shop-link";
 import { useT, useLocale } from "@/lib/i18n";
 import { ProjectHeader } from "@/components/project-header";
 import { ReviewDelivery } from "@/components/review-delivery";
+import { CaptionRevision } from "@/components/caption-revision";
 import { PerformanceFeedback } from "@/components/performance-feedback";
 
 import { PlatformExportPanel } from "@/components/platform-export-panel";
@@ -539,6 +540,7 @@ export default function ExportPage() {
           </Button>
         </div>
 
+        {composition.scriptId && <CaptionRevision key={"captions-" + composition.id} projectId={id} compositionId={composition.id} />}
         <ReviewDelivery key={composition.id} projectId={id} compositionId={composition.id}
           onSeek={time => {
             if (!player.current) return;

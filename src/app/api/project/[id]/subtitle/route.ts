@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { scripts as scriptsTable } from "@/lib/db/schema";
 import { shotsToSrt, shotsToVtt } from "@/lib/subtitle-export";
 import { apiError } from "@/lib/api-error";
+import { exportCaptionRevision, readCaptionRevision } from "@/lib/subtitle-revision";
 
 const SAFE_ID = /^[a-zA-Z0-9\-]+$/;
 
@@ -15,14 +16,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params;
   if (!id || !SAFE_ID.test(id)) return apiError(req, "无效的项目ID", "Invalid project ID");
 
-  const format = new URL(req.url).searchParams.get("format") === "vtt" ? "vtt" : "srt";
+  const search = new URL(req.url).searchParams;
+  if (search.get("format") === "revision" || search.get("format") === "zip") return readCaptionRevision(req, id);
+  const format = search.get("format") === "vtt" ? "vtt" : "srt";
+  const scriptId = search.get("scriptId");
 
   const db = getDb();
   const [script] = await db
     .select({ shots: scriptsTable.shots })
     .from(scriptsTable)
-    .where(eq(scriptsTable.projectId, id))
-    .orderBy(desc(scriptsTable.version))
+    .where(and(eq(scriptsTable.projectId, id), scriptId ? eq(scriptsTable.id, scriptId) : undefined))
+    .orderBy(desc(scriptsTable.selected), desc(scriptsTable.version))
     .limit(1);
 
   if (!script) return apiError(req, "该项目还没有脚本，先生成脚本再导出字幕", "This project has no script yet; generate a script before exporting subtitles", 404);
@@ -40,4 +44,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       "Content-Disposition": `attachment; filename="subtitle-${id}.${format}"`,
     },
   });
+}
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") return apiError(req, "请检查字幕修改内容", "Check your caption edits");
+  return exportCaptionRevision(req, id, body);
 }

@@ -803,6 +803,29 @@ const TOOLS = [
     },
   },
   {
+    name: "clipforge_revise_subtitles",
+    description: "按成片的实际剪点改字幕或价格，复用原镜头，新增模型费用 $0.00。返回 SRT、VTT、剪映草稿与 revision-diff.json。不会更改原片、配音或脚本。先 dryRun=true 预览，edits=[] 可读取当前字幕。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "要修改的已完成成片 ID" },
+        baseRevisionId: { type: "string", description: "可选，在上次导出的字幕版本上继续修改" },
+        sourceKey: { type: "string", description: "预览返回的版本标识，用于检测冲突" },
+        dryRun: { type: "boolean", description: "只预览变更，不写文件" },
+        edits: { type: "array", items: {
+          type: "object", additionalProperties: false, required: ["shotId"],
+          properties: {
+            shotId: { type: "integer", description: "原分镜 ID，非字幕序号" },
+            text: { type: "string", maxLength: 1000, description: "替换字幕，空串删除" },
+            price: { type: "string", maxLength: 80, description: "独立价格行，空串删除" },
+          },
+        } },
+      },
+      required: ["projectId", "compositionId", "edits"],
+    },
+  },
+  {
     name: "clipforge_find_clips",
     description: "从已转写素材按原话、句末和停顿查找短片段。纯本地只读，不调用模型、不生成视频。返回每段原话、sourceRange、plan 和 latestRevision；可把候选 plan 交给 clipforge_transcript_edit 预演，确认后生成新版本。按字面匹配原话并使用时间规则整理建议。",
     inputSchema: {
@@ -1691,6 +1714,17 @@ async function handleExportSubtitle(args) {
   return ok({ ok: true, projectId, format, subtitle });
 }
 
+async function handleReviseSubtitles(args) {
+  const { projectId, compositionId, baseRevisionId, sourceKey, edits, dryRun } = args;
+  if (![projectId, compositionId].every(id => typeof id === "string" && /^[a-zA-Z0-9-]{1,128}$/.test(id)) || !Array.isArray(edits))
+    throw new Error("请提供 projectId、compositionId 和 edits");
+  const result = await api(`/api/project/${projectId}/subtitle`, { method: "POST",
+    body: { compositionId, baseRevisionId, sourceKey, edits, dryRun } });
+  if (result.downloadUrl) result.downloadUrl = BASE_URL + result.downloadUrl;
+  if (result.files) result.files = Object.fromEntries(Object.entries(result.files).map(([name, path]) => [name, BASE_URL + path]));
+  return ok({ ok: true, projectId, ...result });
+}
+
 async function handleFindClips(args) {
   const projectId = String(args.projectId || "").trim();
   const mediaId = String(args.mediaId || "").trim();
@@ -2381,6 +2415,7 @@ const HANDLERS = {
   clipforge_preview_gif: handlePreviewGif,
   clipforge_contact_sheet: handleContactSheet,
   clipforge_export_subtitle: handleExportSubtitle,
+  clipforge_revise_subtitles: handleReviseSubtitles,
   clipforge_transcript_inspect: handleTranscriptInspect,
   clipforge_find_clips: handleFindClips,
   clipforge_transcript_edit: handleTranscriptEdit,

@@ -10,6 +10,8 @@
  * (which snaps to actual TTS durations) is expected but acceptable as an editable draft.
  */
 
+import { stripPauseMarks } from "./voice-markup";
+
 export interface SubtitleCue {
   index: number; // 1-based index
   startMs: number;
@@ -97,4 +99,102 @@ export function shotsToSrt(shots: ShotLike[], opts?: { gapMs?: number }): string
 }
 export function shotsToVtt(shots: ShotLike[], opts?: { gapMs?: number }): string {
   return buildVtt(shotsToCues(shots, opts));
+}
+
+/** A slot survives even when its caption is deleted. IDs refer to the original
+ * storyboard, never a cue index (silent or skipped scenes would shift indices). */
+export interface CaptionSlot {
+  shotId: number;
+  startMs: number;
+  endMs: number;
+  text: string;
+  price: string;
+  source: "video" | "image" | "composition";
+}
+
+export interface CaptionEdit {
+  shotId: number;
+  text?: string;
+  price?: string;
+}
+
+export function slotText(slot: Pick<CaptionSlot, "text" | "price">) {
+  return [slot.text, slot.price].filter(Boolean).join("\n");
+}
+
+export interface CaptionBlock {
+  shotId: number;
+  srt: string;
+  vtt: string;
+}
+
+/** The numeric cue index is only a file-level prefix. Keep it outside each
+ * cached block so inserting or deleting a line never retimes later shots. */
+export function revisionSubtitleFiles(slots: CaptionSlot[], previous: CaptionBlock[] = [], changed: Set<number> = new Set()) {
+  const cached = new Map(previous.map(b => [b.shotId, b]));
+  const blocks = slots.flatMap(slot => {
+    const { shotId, startMs, endMs } = slot;
+    const prior = cached.get(shotId);
+    if (prior && !changed.has(shotId)) return [prior];
+    const text = slotText(slot);
+    if (!text) return [];
+    const vttText = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    return [{
+      shotId,
+      srt: formatSrtTime(startMs) + " --> " + formatSrtTime(endMs) + "\n" + text,
+      vtt: formatVttTime(startMs) + " --> " + formatVttTime(endMs) + "\n" + vttText,
+    }];
+  });
+  const file = (format: "srt" | "vtt") => blocks.map((block, i) => (i + 1) + "\n" + block[format] + "\n").join("\n");
+  return { blocks, srt: file("srt"), vtt: "WEBVTT\n\n" + file("vtt") };
+}
+
+export class CaptionEditError extends Error {}
+
+/** Only edited slots are replaced. Source range and media identity are immutable. */
+export function reviseSubtitles(original: CaptionSlot[], edits: CaptionEdit[]) {
+  if (!Array.isArray(edits) || edits.length > original.length) throw new CaptionEditError("请核对要修改的分镜");
+  const valid = new Set(original.map(s => s.shotId));
+  const byId = new Map<number, CaptionEdit>();
+  for (const edit of edits) {
+    if (!edit || !Number.isSafeInteger(edit.shotId) || !valid.has(edit.shotId) || byId.has(edit.shotId) ||
+        (edit.text === undefined && edit.price === undefined) ||
+        Object.keys(edit).some(key => !["shotId", "text", "price"].includes(key))) {
+      throw new CaptionEditError("请检查分镜编号，每个镜头只能修改一次字幕或价格");
+    }
+    for (const [value, max] of [[edit.text, 1000], [edit.price, 80]] as const) {
+      if (value !== undefined && (typeof value !== "string" || value.length > max || value.includes("\0"))) {
+        throw new CaptionEditError("请检查字幕和价格的格式或长度");
+      }
+    }
+    byId.set(edit.shotId, edit);
+  }
+  const changes: Array<{
+    shotId: number; startMs: number; endMs: number; oldText: string; newText: string;
+    oldCaption: string; newCaption: string; oldPrice: string; newPrice: string;
+  }> = [];
+  const slots = original.map(slot => {
+    const edit = byId.get(slot.shotId);
+    if (!edit) return slot;
+    const text = edit.text == null ? slot.text : stripPauseMarks(edit.text.replace(/[\r\n]+/g, " "));
+    const price = edit.price == null ? slot.price : edit.price.replace(/[\r\n]+/g, " ").trim();
+    if (text === slot.text && price === slot.price) return slot;
+    const next = { ...slot, text, price };
+    changes.push({
+      shotId: slot.shotId, startMs: slot.startMs, endMs: slot.endMs,
+      oldText: slotText(slot), newText: slotText(next),
+      oldCaption: slot.text, newCaption: text, oldPrice: slot.price, newPrice: price,
+    });
+    return next;
+  });
+  return {
+    slots,
+    diff: {
+      schema: "clipforge.revision-diff.v1", changes, affectedShotIds: changes.map(c => c.shotId),
+      reusableVideoShotIds: slots.filter(s => s.source !== "image").map(s => s.shotId),
+      reusableImageShotIds: slots.filter(s => s.source === "image").map(s => s.shotId),
+      compositionFallbackShotIds: slots.filter(s => s.source === "composition").map(s => s.shotId),
+      estimatedAdditionalModelCostUsd: 0, estimatedAdditionalModelCost: "$0.00", videoGenerationRequests: 0,
+    },
+  };
 }

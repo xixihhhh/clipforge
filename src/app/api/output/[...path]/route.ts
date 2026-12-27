@@ -46,6 +46,8 @@ export async function GET(
     png: "image/png",
     wav: "audio/wav",
     json: "application/json; charset=utf-8",
+    srt: "application/x-subrip; charset=utf-8",
+    vtt: "text/vtt; charset=utf-8",
   };
 
   // Optional download: when ?download=1 is present, instruct the browser to download the file

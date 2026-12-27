@@ -6,6 +6,7 @@ import { assets, compositions, projects, scripts, videoClips } from "@/lib/db/sc
 import { getOutputDir } from "@/lib/paths";
 import { getPlatformSpec } from "@/lib/platform-specs";
 import { apiError, errText } from "@/lib/api-error";
+import { exportCaptionRevision } from "@/lib/subtitle-revision";
 import {
   buildClipForgeJianyingDraft,
   writeClipForgeJianyingDraft,
@@ -60,6 +61,7 @@ export async function POST(
       /* allow empty POST body to export directly from SQLite project state */
     }
 
+    if ("edits" in body || "baseRevisionId" in body) return exportCaptionRevision(req, id, body);
     const platform = typeof body.platform === "string" ? body.platform : undefined;
     const platformSpec = platform ? getPlatformSpec(platform) : undefined;
     const width =

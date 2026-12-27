@@ -7,10 +7,12 @@
  */
 import { mkdir, writeFile } from "fs/promises";
 import { basename, join } from "path";
+import { slotText, type CaptionSlot } from "./subtitle-export";
 
 export const JIANYING_TIMEBASE_US = 1_000_000;
 
 export interface JianyingVideoClipInput {
+  kind?: "video" | "photo";
   id?: string;
   name?: string;
   path: string;
@@ -175,7 +177,7 @@ export interface JianyingDraftContent {
   materials: {
     videos: Array<{
       id: string;
-      type: "video";
+      type: "video" | "photo";
       path: string;
       material_name: string;
       duration: number;
@@ -390,6 +392,50 @@ function buildBgmDucking(
   return { metadata, keyframes };
 }
 
+function makeCaption(cap: JianyingCaptionInput, nextId: ReturnType<typeof makeDeterministicIdFactory>) {
+  const text = (cap.text || "").trim();
+  if (!text) return;
+  const startUs = secondsToMicros(cap.startSec);
+  const endUs = secondsToMicros(cap.endSec);
+  const durationUs = endUs - startUs;
+  if (durationUs <= 0) return;
+
+  const fontSize =
+    typeof cap.fontSize === "number" && Number.isFinite(cap.fontSize) && cap.fontSize > 0 ? cap.fontSize : 8;
+  const textColor = cap.color?.trim() || "#FFFFFF";
+  const materialId = nextId("txt", cap.id);
+
+  const material: JianyingDraftContent["materials"]["texts"][number] = {
+    id: materialId,
+    type: "subtitle",
+    content: buildTextContentPayload(text, fontSize, textColor),
+    base_content: text,
+    font_size: fontSize,
+    text_color: textColor,
+    alignment: 1,
+  };
+  const segment: JianyingSegment = {
+    id: nextId("txtseg"),
+    material_id: materialId,
+    target_timerange: { start: startUs, duration: durationUs },
+    source_timerange: { start: 0, duration: durationUs },
+    speed: 1.0,
+    volume: 1.0,
+    visible: true,
+    render_index: 14000,
+    extra_material_refs: [],
+    common_keyframes: [],
+    clip: {
+      alpha: 1.0,
+      flip: { horizontal: false, vertical: false },
+      rotation: 0.0,
+      scale: { x: 1.0, y: 1.0 },
+      transform: { x: 0.0, y: -0.75 },
+    },
+  };
+  return { material, segment, endUs };
+}
+
 /**
  * Build a complete Jianying / CapCut editable draft bundle (`draft_content.json` + `draft_meta_info.json`).
  */
@@ -447,7 +493,7 @@ export function buildClipForgeJianyingDraft(input: JianyingDraftInput): Jianying
 
     videos.push({
       id: materialId,
-      type: "video",
+      type: clip.kind ?? "video",
       path: clip.path,
       material_name: clip.name?.trim() || basename(clip.path) || "clip.mp4",
       duration: sourceStartUs + sourceDurationUs,
@@ -615,46 +661,11 @@ export function buildClipForgeJianyingDraft(input: JianyingDraftInput): Jianying
   // 4. Editable caption text track
   const captionSegments: JianyingSegment[] = [];
   for (const cap of input.captions ?? []) {
-    const text = (cap.text || "").trim();
-    if (!text) continue;
-    const startUs = secondsToMicros(cap.startSec);
-    const endUs = secondsToMicros(cap.endSec);
-    const durationUs = endUs - startUs;
-    if (durationUs <= 0) continue;
-
-    const fontSize =
-      typeof cap.fontSize === "number" && Number.isFinite(cap.fontSize) && cap.fontSize > 0 ? cap.fontSize : 8;
-    const textColor = cap.color?.trim() || "#FFFFFF";
-    const materialId = nextId("txt", cap.id);
-
-    texts.push({
-      id: materialId,
-      type: "subtitle",
-      content: buildTextContentPayload(text, fontSize, textColor),
-      base_content: text,
-      font_size: fontSize,
-      text_color: textColor,
-      alignment: 1,
-    });
-    captionSegments.push({
-      id: nextId("txtseg"),
-      material_id: materialId,
-      target_timerange: { start: startUs, duration: durationUs },
-      source_timerange: { start: 0, duration: durationUs },
-      speed: 1.0,
-      volume: 1.0,
-      visible: true,
-      render_index: 14000,
-      extra_material_refs: [],
-      common_keyframes: [],
-      clip: {
-        alpha: 1.0,
-        flip: { horizontal: false, vertical: false },
-        rotation: 0.0,
-        scale: { x: 1.0, y: 1.0 },
-        transform: { x: 0.0, y: -0.75 },
-      },
-    });
+    const caption = makeCaption(cap, nextId);
+    if (!caption) continue;
+    texts.push(caption.material);
+    captionSegments.push(caption.segment);
+    const { endUs } = caption;
     timelineCursorUs = Math.max(timelineCursorUs, endUs);
   }
 
@@ -726,7 +737,7 @@ export function buildClipForgeJianyingDraft(input: JianyingDraftInput): Jianying
           extra_info: v.material_name,
           duration: v.duration,
           type: 0,
-          metetype: "video",
+          metetype: v.type,
         })),
       },
       {
@@ -770,6 +781,52 @@ export function buildClipForgeJianyingDraft(input: JianyingDraftInput): Jianying
       captionSegments: captionSegments.length,
       bgmDuckingEnabled,
       bgmDuckingWindows,
+    },
+  };
+}
+
+/** Patch only the named caption materials. Untouched segments, timing, video,
+ * voice, music, automation and all their IDs survive unchanged. */
+export function reviseJianyingCaptions(
+  draft: Pick<JianyingDraftBundle, "draftContent" | "draftMetaInfo">, changed: CaptionSlot[],
+) {
+  if (!changed.length) return draft;
+  const { draftContent: content, draftMetaInfo: meta } = draft;
+  const track = content.tracks.find(t => t.type === "text" && t.name === "captions");
+  const segments = new Map(track?.segments.map(s => [s.material_id, s]));
+  const texts = new Map(content.materials.texts.map(t => [t.id, t]));
+  const entries = new Map(meta.draft_materials.find(g => g.type === 8)?.value.map(v => [v.id, v]));
+  for (const slot of changed) {
+    const id = "caption-" + slot.shotId;
+    const text = slotText(slot);
+    const current = texts.get(id);
+    if (!text) {
+      segments.delete(id);
+      texts.delete(id);
+      entries.delete(id);
+      continue;
+    }
+    if (current) {
+      texts.set(id, { ...current, base_content: text, content: buildTextContentPayload(text, current.font_size, current.text_color) });
+    } else {
+      const item = makeCaption({ id, text, startSec: slot.startMs / 1000, endSec: slot.endMs / 1000 }, makeDeterministicIdFactory(id));
+      if (!item) throw new Error("Invalid caption interval");
+      segments.set(id, item.segment);
+      texts.set(id, item.material);
+    }
+    entries.set(id, { id, extra_info: text, duration: 0, file_Path: "", type: 8, metetype: "text" });
+  }
+  const nextTrack: JianyingTrack = {
+    id: content.id + "-captions", type: "text", name: "captions", attribute: 0, flag: 0, ...track,
+    segments: [...segments.values()].sort((a, b) => a.target_timerange.start - b.target_timerange.start),
+  };
+  const tracks = content.tracks.filter(t => t !== track);
+  if (nextTrack.segments.length) tracks.push(nextTrack);
+  return {
+    draftContent: { ...content, tracks, materials: { ...content.materials, texts: [...texts.values()] } },
+    draftMetaInfo: { ...meta,
+      draft_timeline_materials_size_: meta.draft_timeline_materials_size_ + texts.size - content.materials.texts.length,
+      draft_materials: meta.draft_materials.map(g => g.type === 8 ? { ...g, value: [...entries.values()] } : g),
     },
   };
 }
