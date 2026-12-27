@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.xixihhhh/clipforge",
-  "description": "Create and edit short videos, export drafts and share offline review packages with ClipForge.",
+  "description": "Create short videos, revise captions and prices, export drafts and review edits offline.",
   "repository": {
     "url": "https://github.com/xixihhhh/clipforge",
     "source": "github"
   },
-  "version": "0.3.4",
+  "version": "0.3.5",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "clipforge-mcp",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "transport": {
         "type": "stdio"
       },

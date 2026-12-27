@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.4%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.4" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.5%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.5" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 **1. Docker（最速のセルフホスト — FFmpeg・`drawtext`・日中韓フォント同梱）：**
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.14.0
+docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.0
 # http://localhost:3000 を開くだけで、API キーなしですぐに最初の 1 本を書き出せます
 ```
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 または FFmpeg と SQLite を同梱したインストーラーを [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) から直接ダウンロードできます（Node.js 不要）。初めてセルフホストされる方は画面付き手順の [初心者チュートリアル](TUTORIAL.en.md) をご覧ください。
 
-**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.3.4` — 全 40 ツール）＆ Skills：**
+**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.3.5` — 全 41 ツール）＆ Skills：**
 
 ```bash
 # リポジトリのクローン不要で Claude Code / Codex / Cursor / OpenClaw に即接続（検証済み GitHub Release tarball）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
 
 # 70 以上のエージェントホストへスキル（clipforge-video + script-judges）を一括導入
 npx skills add xixihhhh/clipforge
@@ -102,12 +102,12 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.14.0` の新機能とコアハイライト
+## ✨ `v0.15.0` の新機能とコアハイライト
 
-`/examples/showcase` から手元の商品画像と字幕で 4 カットの動画を無料で作れます。見本には有料モデルを使用しました。書き出し画面でレビュー用 ZIP を保存し、展開して `review.html` を開き、同じフォルダーの `final.mp4` を選択してください。返送された JSON を読み込むと該当箇所に移動できます。MuxGate のジョブは ID で再確認できます。
+`/examples/showcase` でコーヒー、横長の SaaS 発表動画、縦長のポッドキャスト引用カードを選べます。キーなしで画像と字幕を差し替え、ローカルで書き出せます。書き出し画面で字幕や価格を修正すると、元動画と音声を維持したまま、字幕、編集用下書き、ショット別の変更履歴 `revision-diff.json` を生成します。追加のモデル費用は $0.00 です。画像、動画、音声生成の OpenRouter は任意で、利用料が発生する場合があります。
 
 > 全機能一覧・35 以上の厳選モデル / 200 以上の動的モデル・CLI リファレンス：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.14.0` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.14.0 リリースノート](docs/releases/v0.14.0.md)**
+> `v0.8.90–v0.15.0` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.15.0 リリースノート](docs/releases/v0.15.0.md)**
 
 | 機能 | 選ばれる理由 |
 |---|---|
@@ -159,7 +159,7 @@ corepack enable && pnpm install && pnpm dev
 | **モーションカード ＆ N×M 検証** | ✅ 10 種コード描画 + 深度マット + 予算上限付き N×M マトリクス | ❌ | ⚠️ テンプレート固定 | ➖ 手動キーフレーム |
 | **コンプライアンス ＆ 予算ガード** | ✅ GB 45438 + 広告表現検査 + 720p 標準 + `spendCapUsd` | ❌ | ❌ 海外向けのみ | ⚠️ 人力チェック |
 | **コスト・プライバシー・NLE 連携** | ✅ **¥0 無料パス**・AGPL-3.0 ローカル・CapCut/剪映/OTIO/EDL | ✅ ローカル | ❌ 従量課金・透かし・クラウド送信 | ❌ 1 本あたりの外注費が高額 |
-| **エージェントエコシステム** | ✅ `clipforge-mcp`（40 ツール）+ CLI + 各種プラグイン対応 | ⚠️ 限定 API | ⚠️ 限定 API | ❌ |
+| **エージェントエコシステム** | ✅ `clipforge-mcp`（41 ツール）+ CLI + 各種プラグイン対応 | ⚠️ 限定 API | ⚠️ 限定 API | ❌ |
 
 ---
 
@@ -201,7 +201,7 @@ flowchart LR
 
 ## 🗺️ ロードマップ ＆ コントリビューション
 
-**実装済み（`v0.14.0`）**：5 審査員台本パネル · 8 クラウド（**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.4`（40 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
+**実装済み（`v0.15.0`）**：5 審査員台本パネル · 9 クラウド（OpenRouter、**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.5`（41 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
 
 **今後の予定**：
 - [ ] アプリ内マルチトラック・ビジュアルタイムラインエディタ（セリフ / BGM / 効果音 / カード / 字幕）

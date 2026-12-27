@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.4%20(40%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.4" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.5%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.5" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 **1. Docker (가장 빠른 셀프 호스팅 — FFmpeg + `drawtext` + 한중일 폰트 내장):**
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.14.0
+docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.0
 # http://localhost:3000 접속 — API 키 없이 바로 첫 번째 완성 영상을 렌더링하세요
 ```
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 또는 FFmpeg과 SQLite가 내장된 설치 파일을 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest)에서 바로 내려받으세요(Node.js 불필요). 처음 설치하신다면 단계별 [입문자 튜토리얼](TUTORIAL.en.md)을 참고하세요.
 
-**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.3.4` — 40개 도구) & Skills:**
+**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.3.5` — 41개 도구) & Skills:**
 
 ```bash
 # 저장소 클론 없이 Claude Code / Codex / Cursor / OpenClaw에 바로 연결 (검증된 GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
 
 # 70개 이상의 에이전트 호스트에 스킬(clipforge-video + script-judges) 일괄 설치
 npx skills add xixihhhh/clipforge
@@ -102,12 +102,12 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.14.0` 주요 신기능 및 핵심 역량
+## ✨ `v0.15.0` 주요 신기능 및 핵심 역량
 
-`/examples/showcase`에서 직접 준비한 상품 이미지와 자막으로 네 장면의 영상을 무료로 만드세요. 원본 예시에는 유료 모델을 사용했습니다. 내보내기 화면에서 검토용 ZIP을 내려받아 압축을 풀고 `review.html`을 연 뒤 같은 폴더의 `final.mp4`를 선택하세요. 회신한 JSON을 가져오면 해당 시점으로 이동합니다. MuxGate 작업은 ID로 다시 조회할 수 있습니다.
+`/examples/showcase`에서 커피, 가로형 SaaS 출시 예고편, 세로형 팟캐스트 인용 카드 중 하나를 고르세요. 키 없이 이미지와 자막을 바꿔 로컬에서 내보낼 수 있습니다. 내보내기 화면에서 자막이나 가격을 바꾸면 원본 영상과 음성을 유지한 채 자막, 편집용 초안, `revision-diff.json`을 만듭니다. 추가 모델 비용은 $0.00입니다. OpenRouter 이미지·영상·음성 생성은 별도로 켜야 하며 요금이 발생할 수 있습니다.
 
 > 전체 기능표, 35+ 엄선 / 200+ 실시간 모델, CLI 레퍼런스: **[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.14.0` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.14.0 릴리스 노트](docs/releases/v0.14.0.md)**
+> `v0.8.90–v0.15.0` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.15.0 릴리스 노트](docs/releases/v0.15.0.md)**
 
 | 핵심 기능 | 왜 중요한가 |
 |---|---|
@@ -159,7 +159,7 @@ corepack enable && pnpm install && pnpm dev
 | **키네틱 카드 & N×M 매트릭스** | ✅ 10종 코드 카드 + 뎁스 매트 + 예산 제한 N×M 매트릭스 | ❌ | ⚠️ 고정 템플릿 | ➖ 수동 키프레임 |
 | **컴플라이언스 & 비용 제어** | ✅ GB 45438 + 광고법 스캔 + 720p 기본 + `spendCapUsd` | ❌ | ❌ 해외 기준 위주 | ⚠️ 수동 확인 |
 | **비용·프라이버시·NLE 연동** | ✅ **$0 무료 경로**, AGPL-3.0 로컬, CapCut/젠잉/OTIO/EDL | ✅ 로컬 | ❌ 건당 과금 / 워터마크 / 클라우드 | ❌ 편당 높은 외주비 |
-| **에이전트 생태계** | ✅ `clipforge-mcp` (40도구) + CLI + 전 플랫폼 플러그인 | ⚠️ 제한적 API | ⚠️ 제한적 API | ❌ |
+| **에이전트 생태계** | ✅ `clipforge-mcp` (41개 도구) + CLI + 전 플랫폼 플러그인 | ⚠️ 제한적 API | ⚠️ 제한적 API | ❌ |
 
 ---
 
@@ -201,7 +201,7 @@ flowchart LR
 
 ## 🗺️ 로드맵 & 기여 안내
 
-**출시 완료 (`v0.14.0`)**: 5인 심사위원 패널 · 8개 클라우드(**ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.4` (40도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
+**출시 완료 (`v0.15.0`)**: 5인 심사위원 패널 · 9개 클라우드(OpenRouter, **ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.5` (41개 도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
 
 **다음 계획**:
 - [ ] 앱 내 멀티트랙 비주얼 타임라인 에디터 (대사 / BGM / SFX / 오버레이 / 자막)

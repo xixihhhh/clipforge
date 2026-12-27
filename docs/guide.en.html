@@ -98,7 +98,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.14.0 · User Guide</em></span>
+  <span class="name">ClipForge<em>v0.15.0 · User Guide</em></span>
   <span class="spacer"></span>
   <a class="plain" href="en.html">Home</a>
   <a class="plain" href="gallery.html">Gallery</a>
@@ -125,7 +125,7 @@
   <a href="#pro">6. Easy & Director modes</a>
   <a href="#production">6B. Media analysis & production console</a>
   <a href="#text-edit">6C. Edit imported footage by text</a>
-  <a href="#v013">6E. v0.14.0 workflow upgrades</a>
+  <a href="#v013">6E. v0.15.0 workflow upgrades</a>
   <a href="#clone">7. Viral cloning & trends</a>
   <a href="#batch">8. Batch / MCP / CLI</a>
   <a href="#publish">9. Export & publishing</a>
@@ -238,7 +238,10 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
   <li><b>Fill empty shots locally</b> reads only this project's library, without model calls or online stock sources. Selected ready or in-progress assets and product-image shots are protected; failed attempts and inactive historical takes do not block filling.</li>
 </ol>
 
-<h2 id="v013">6E. v0.14.0 Production Workflow Upgrades</h2>
+<h2 id="v013">6E. v0.15.0 Production Workflow Upgrades</h2>
+<p>In Start, try the widescreen SaaS launch and portrait podcast quote card alongside the coffee demo. Clone a pack or replace its image and captions. Local rendering is keyless.</p>
+<p>Under Export, choose Revise captions and prices. Download SRT, VTT, a Jianying draft and <code>revision-diff.json</code>. The draft links to local originals. The MP4 and audio stay unchanged.</p>
+<p>Enable OpenRouter media and voice separately in Settings. Check provider charges before submitting. After a timeout, recover the original job in Assets. <a href="https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.15.0.md">Usage and recovery</a></p>
 <ul>
   <li><b>10 Kinetic E-Commerce Overlays + 3-Layer Depth Matte</b>: deterministic SVG→PNG code overlays (<code>price-drop-slam</code>, <code>live-comment-box</code>, <code>ticking-checklist</code>, <code>tactile-receipt</code>, <code>before-after-wipe</code> + 5 core cards) clamped to 5-platform safe zones with zero garbled AI text — <a href="gallery.html">preview live in the Visual Gallery</a>;</li>
   <li><b>Beat-Sync, Forensic <code>VIDEO.md</code> &amp; VLM Critic</b>: pure-FFmpeg beat snapping, brand-safe Depth / OpenPose / Canny control plans for Seedance 2.5 / MiniMax H3 / Wan VACE, and post-compose VLM frame checks ($0 auto-reposition patches vs bounded generative repair);</li>
@@ -257,7 +260,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="batch">8. Batch / MCP / CLI</h2>
 <ul>
   <li><b>Batch mode</b> (Director): queue 10 products before a sale;</li>
-  <li><b>MCP Server (<code>clipforge-mcp v0.3.4</code> · 40 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
+  <li><b>MCP Server (<code>clipforge-mcp v0.3.5</code> · 41 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
   <li><b>CLI</b>: <code>node bin/clipforge.mjs create --topic "..."</code> for scripted or scheduled runs.</li>
 </ul>
 

@@ -1,4 +1,4 @@
-# ClipForge MCP Server (`clipforge-mcp v0.3.4`)
+# ClipForge MCP Server (`clipforge-mcp v0.3.5`)
 
 Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variants, or Jianying/CapCut editable drafts out.
 
@@ -27,10 +27,10 @@ claude mcp add clipforge \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
 ```
 
-Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.3.4` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.3.5` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -47,7 +47,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz",
   "clipforge-mcp",
 ]
 
@@ -70,7 +70,7 @@ Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Des
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -101,9 +101,19 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.3.4` — 40 MCP Tools)
+## Tools (`v0.3.5` — 41 MCP Tools)
 
-> **`v0.3.4` (ClipForge v0.14.0)** returns an offline review package and distinguishes catalog access from verified video generation. The package also includes the MCP server manifest.
+### New in 0.3.5
+
+Use `clipforge_revise_subtitles` to correct a caption or a price on an existing cut. The tool runs locally, sends no model requests and preserves the original video, speech and script. Start with a read-only preview.
+
+```json
+{"projectId":"PROJECT-ID","compositionId":"CUT-ID","dryRun":true,"edits":[{"shotId":2,"text":"This week only","price":"$19.90"}]}
+```
+
+Use `edits: []` to inspect the available shots. Use the original shot ID, independent of the caption index. Omitted fields stay unchanged and an empty string clears the corresponding field. To export, send the same arguments with the returned `sourceKey` and `dryRun: false`. Download the ZIP or one of the five files from the returned URLs. To continue from an exported revision, pass its `revisionId` as `baseRevisionId`.
+
+The draft links to local media. A legacy cut without separate sources may contain burned-in text. Check `compositionFallbackShotIds` before editing. This tool cannot erase pixels or replace a spoken price.
 
 ### Added in `v0.3.0` (`ClipForge v0.13.0`)
 
@@ -152,6 +162,7 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 | `clipforge_export_platform` | Multi-platform export (`douyin/kuaishou/xiaohongshu/shipinhao/tiktok/reels/shorts`) with `blur`/`fit`/`crop` preview & bitrate budget report | — |
 | `clipforge_native_feel` | Hand-shot realism post-process (deterministic micro-shake, grain, optional vignette) | — |
 | `clipforge_cover` / `clipforge_carousel` / `clipforge_preview_gif` | Thumbnail cover PNG, Xiaohongshu 3:4 image-card carousel, looping preview GIF | — |
+| `clipforge_revise_subtitles` | Revise timed captions or price lines. Returns SRT, WebVTT, an editable draft and `revision-diff.json` | — |
 | `clipforge_shop_qr` / `clipforge_end_card` / `clipforge_export_subtitle` | UTM-tagged shop QR PNG, policy-guarded scan-to-buy end-card, SRT/WebVTT subtitle export | — |
 | `clipforge_transcript_inspect` / `clipforge_find_clips` / `clipforge_transcript_edit` / `clipforge_timeline_export` | Local word-level transcript inspection, clip finder, review-first text editing (`apply: false` default), and OTIO / EDL / CSV export | — |
 
@@ -175,7 +186,7 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ## Publishing to npm & Official MCP Registry (Maintainers)
 
-`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.3.4`:
+`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.3.5`:
 
 ```bash
 # 1) Publish npm package

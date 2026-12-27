@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-视频合成-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B精选%20%2F%20200%2B动态模型-FF6F00?style=flat-square" alt="AI 多模型聚合" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.4%20(40工具)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.4" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.5%20(41工具)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.5" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill 安装量" /></a>
 </p>
 
@@ -32,7 +32,7 @@
 **方式 1 — Docker 自托管（最快，内置 FFmpeg `drawtext` 与中文字体）：**
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.14.0
+docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.0
 # 打开 http://localhost:3000 —— 免任何 Key 就能出第一条完整成片
 ```
 
@@ -48,11 +48,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 或前往 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) 下载对应安装包，内置 FFmpeg 与 SQLite，免装 Node.js。非技术用户请直接看逐步图解 [**小白使用教程 TUTORIAL.md**](TUTORIAL.md)。
 
-**方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.3.4`，40 个工具）与 Skills：**
+**方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.3.5`，41 个工具）与 Skills：**
 
 ```bash
 # Claude Code / Codex / Cursor / OpenClaw 零克隆直连（GitHub Release 归档包，开箱即用）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
 
 # 跨 70+ Agent 宿主一键安装 clipforge-video + script-judges 技能
 npx skills add xixihhhh/clipforge
@@ -102,12 +102,12 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.14.0` 核心亮点与独家能力
+## ✨ `v0.15.0` 核心亮点与独家能力
 
-在工作台点「试改咖啡样片」，用自有或授权商品图和四句字幕免费合成。原样片使用付费模型。导出页可下载审片包，完整解压后打开 `review.html`，选择同目录的 `final.mp4` 核对版本。把审片人导出的 JSON 导回同一版成片即可逐条定位。MuxGate 可按订单号恢复，能读取模型列表不代表视频生成已验证。
+在工作台点「免费试改 3 套样片」，从咖啡、横屏 SaaS 预告、竖屏播客金句中选一套。无需密钥即可换图、改字幕并在本地合成。在导出页点「改字幕和价格」，只重导字幕和剪映草稿，`revision-diff.json` 逐镜列出修改和复用素材，新增模型费用 $0.00。原片和配音保持不变。设置中可选 OpenRouter 生图、生视频和配音，需自备密钥并核对费用。
 
 > 完整功能细表、35+ 精选 / 200+ 动态模型价格表、免费素材源与 CLI 命令大全：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.14.0` 完整版本演进：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.14.0 发布说明](docs/releases/v0.14.0.md)**
+> `v0.8.90–v0.15.0` 完整版本演进：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.15.0 发布说明](docs/releases/v0.15.0.md)**
 
 | 独家能力 | 一句话说清 |
 |---|---|
@@ -159,7 +159,7 @@ corepack enable && pnpm install && pnpm dev
 | **动效贴片与 N×M 矩阵** | ✅ 10 款代码贴片 + 景深遮罩 + 预算封顶矩阵 | ❌ | ⚠️ 模板锁死 | ➖ 手工 K 帧 |
 | **国内平台合规与防超支** | ✅ GB 45438 + 违禁词 + 默认 720p + 花费上限 | ❌ | ❌ 偏海外 | ⚠️ 靠人工记忆 |
 | **成本、隐私与剪辑交付** | ✅ **¥0 免费路径**、开源全本地、剪映/CapCut/OTIO/EDL | ✅ 本地 | ❌ 订阅/水印/上传云端 | ❌ 单条数百至数千元 |
-| **Agent 生态集成** | ✅ `clipforge-mcp`（40 工具）+ CLI + 全平台插件清单 | ⚠️ 少量 API | ⚠️ 少量 API | ❌ |
+| **Agent 生态集成** | ✅ `clipforge-mcp`（41 工具）+ CLI + 全平台插件清单 | ⚠️ 少量 API | ⚠️ 少量 API | ❌ |
 
 ---
 
@@ -205,7 +205,7 @@ flowchart LR
 
 ## 🗺️ Roadmap 与参与贡献
 
-**已交付（`v0.14.0`）**：五位判官脚本引擎 · 8 平台（含 **ImagineArt 2.0 与 Seedance 2.5**，`#67`）+ 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.4`（40 工具）· 全生态 Agent 插件清单 + `install.md` · 0 Critical / 0 High 依赖安全 + 每周审计 · 5 语 README + Homebrew/Scoop · 1,550+ 单测与桌面/Docker/Node 24/Windows CI。
+**已交付（`v0.15.0`）**：五位判官脚本引擎 · 9 平台（含 OpenRouter、 **ImagineArt 2.0 与 Seedance 2.5**，`#67`）+ 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.5`（41 工具）· 全生态 Agent 插件清单 + `install.md` · 0 Critical / 0 High 依赖安全 + 每周审计 · 5 语 README + Homebrew/Scoop · 1,550+ 单测与桌面/Docker/Node 24/Windows CI。
 
 **下一步规划**：
 - [ ] 应用内多轨可视化时间线编辑器（对白 / BGM / 音效 / 贴片 / 字幕分轨）

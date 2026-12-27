@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "clipforge",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Open-source AI short-video & e-commerce production suite: turn a product photo, URL, topic, or shot-manifest.json v1.0 into finished vertical videos, 10 kinetic overlay cards (+ 3-layer depth matte), 5 local TTS engines + digital-human lip-sync, offline review.html, N×M A/B variant matrices, and editable Jianying/CapCut drafts — keyless by default.",
   "author": {
     "name": "xixihhhh",
@@ -37,7 +37,7 @@
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.14.0/clipforge-mcp-0.3.4.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz",
         "clipforge-mcp"
       ]
     }
@@ -46,7 +46,7 @@
     "com.openai": {
       "interface": {
         "displayName": "ClipForge",
-        "shortDescription": "Keyless AI short-video & e-commerce production suite (40 MCP tools + 2 skills).",
+        "shortDescription": "Keyless AI short-video & e-commerce production suite (41 MCP tools + 2 skills).",
         "longDescription": "Turn one product photo, product URL, topic, or cross-repo shot-manifest.json v1.0 into selling vertical short videos with photo-faithful products, 5-judge script review, 10 kinetic code-rendered overlay cards, 5 local TTS engines, digital-human lip-sync, offline phone-frame review.html, N×M A/B variant matrices, and editable Jianying/CapCut drafts.",
         "developerName": "xixihhhh",
         "category": "Media",

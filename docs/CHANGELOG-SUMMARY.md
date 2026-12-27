@@ -1,6 +1,13 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.14.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.15.0`)
 
-> Full per-version release notes: [v0.14.0](releases/v0.14.0.md) · [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+> Full per-version release notes: [v0.15.0](releases/v0.15.0.md) · [v0.14.0](releases/v0.14.0.md) · [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+
+## `v0.15.0` — Local sample packs, caption revisions and opt-in OpenRouter
+
+- Clone a widescreen SaaS launch or a portrait podcast quote card alongside the coffee demo. Replace images and copy offline.
+- Revise captions and prices without another generation. Export SRT, VTT, a Jianying draft and a per-shot receipt using the UI or `clipforge_revise_subtitles` in MCP 0.3.5.
+- Add disabled-by-default OpenRouter media and speech, authenticated key checks, persistent video recovery and credential-free signed downloads.
+- Support both the bundled FFmpeg and FFmpeg 9 filter-script syntax.
 
 ## `v0.14.0` — Portable reviews and recoverable gateway orders
 
