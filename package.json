@@ -148,7 +148,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.10",
-    "electron": "^42.11.18",
+    "electron": "^45.8.2",
     "electron-builder": "^26.15.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
