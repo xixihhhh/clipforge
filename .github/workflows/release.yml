@@ -53,23 +53,15 @@ jobs:
           draft: true
           # 双语发布说明（中文优先 + 英文），国际化友好；品牌统一为 ClipForge、数据目录与 build.productName 一致
           body: |
-            ClipForge 桌面版 —— 双击即用，内置 ffmpeg / sqlite，无需安装 Node。
+            ClipForge 桌面版内置 FFmpeg 和 SQLite。可在本地免密钥试改样片字幕，使用外部模型生成内容可能收费。
 
-            - **macOS (Apple Silicon)**：下载 `.dmg`。未签名，首次打开右键「打开」绕过 Gatekeeper。
-            - **Windows (x64)**：下载 `.exe` 安装。未签名，SmartScreen 提示时点「更多信息 → 仍要运行」。⚠️ 自动构建、未经实测，欢迎反馈。
-            - **Linux (x64)**：下载 `.AppImage`，`chmod +x` 后直接运行。⚠️ 自动构建、未经实测，欢迎反馈。
-
-            首次启动后数据存于系统用户目录（macOS：`~/Library/Application Support/ClipForge`）。
+            macOS arm64 的 `.dmg` 未使用 Developer ID 签名且未经公证。Windows x64 的 `.exe` 未签名。若 Gatekeeper 或 SmartScreen 拦截，请停止安装并核对来源。Linux x64 提供 `.AppImage`。自动构建未覆盖各平台实机首开。
 
             ---
 
-            ClipForge Desktop — double-click to run. FFmpeg / SQLite bundled, no Node install required.
+            ClipForge Desktop includes FFmpeg and SQLite. Try local sample caption edits without a key. External model providers may charge for generation.
 
-            - **macOS (Apple Silicon)**: download the `.dmg`. Unsigned — on first launch, right-click → "Open" to bypass Gatekeeper.
-            - **Windows (x64)**: download the `.exe` installer. Unsigned — if SmartScreen appears, click "More info → Run anyway". ⚠️ Auto-built and untested — feedback welcome.
-            - **Linux (x64)**: download the `.AppImage`, `chmod +x` it and run. ⚠️ Auto-built and untested — feedback welcome.
-
-            On first launch, app data is stored under your user directory (macOS: `~/Library/Application Support/ClipForge`).
+            The macOS arm64 `.dmg` has no Developer ID signature or notarization. The Windows x64 `.exe` is unsigned. If Gatekeeper or SmartScreen blocks launch, stop and verify the source. Linux x64 uses an `.AppImage`. Automated builds do not verify first launch on each operating system.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

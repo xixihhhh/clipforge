@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>免费 AI 视频生成:0 元无水印出整片 — ClipForge 开源短视频工具</title>
-<meta name="description" content="免费 AI 视频生成工具 ClipForge:开源 AGPL-3.0,免费素材+Edge TTS 配音+本地 FFmpeg 合成,0 元出 1080p 竖屏无水印整片,不限条数、数据全在本机;脚本只需一个 LLM Key(DeepSeek 约 0.001 元/次),2~3 分钟出可发布短视频,附在线工具对比与三步上手。">
+<title>ClipForge — 免密钥在本地试改视频字幕与价格</title>
+<meta name="description" content="ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。">
 <link rel="canonical" href="https://xixihhhh.github.io/clipforge/feature-free.html">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <meta property="og:type" content="article">
-<meta property="og:title" content="免费 AI 视频生成:0 元无水印出整片 — ClipForge">
-<meta property="og:description" content="免费素材 + 免费 Edge TTS 配音 + 本地 FFmpeg 合成 = 全程 0 元;1080p 竖屏无水印、不限条数、数据全在本机。开源 AGPL-3.0,2~3 分钟出一条。">
+<meta property="og:title" content="ClipForge — 免费试改本地字幕和草稿">
+<meta property="og:description" content="ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。">
 <meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/feature-free.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,14 +28,14 @@
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "免费 AI 视频生成:0 元无水印出整片",
-  "description": "开源工具 ClipForge 的免费快剪链路拆解:免费图库素材 + 免费微软 Edge TTS 配音 + 本地 FFmpeg 合成,0 元产出 1080p 竖屏无水印短视频,不限条数,数据全在本机;唯一前置是一个写脚本的 LLM Key(DeepSeek 单次约 0.001 元)。",
+  "headline": "免密钥试改本地字幕与价格",
+  "description": "ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。",
   "image": "https://xixihhhh.github.io/clipforge/social-preview.png",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "ClipForge", "url": "https://github.com/xixihhhh/clipforge" },
   "publisher": { "@type": "Organization", "name": "ClipForge", "url": "https://xixihhhh.github.io/clipforge/" },
   "datePublished": "2026-08-12",
-  "dateModified": "2026-12-25",
+  "dateModified": "2026-12-28",
   "mainEntityOfPage": "https://xixihhhh.github.io/clipforge/feature-free.html"
 }
 </script>
@@ -44,10 +44,10 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "ClipForge 真的完全免费吗?", "acceptedAnswer": { "@type": "Answer", "text": "免费出片链路全程 0 元:免费图库素材 + 免费微软 Edge TTS 配音 + 本地 FFmpeg 合成,不需要任何视频/生图 Key。唯一前置是写脚本用的一个 LLM Key(如 DeepSeek,单次约 0.001 元),这笔钱付给模型平台而不是 ClipForge。" } },
-    { "@type": "Question", "name": "为什么 ClipForge 能免费?会不会以后收费?", "acceptedAnswer": { "@type": "Answer", "text": "因为它是开源软件(AGPL-3.0)而不是 SaaS:代码公开,可自部署,软件本身不收费。采用 BYOK(自带 Key)模式,想用 AI 生成时费用按量直接付给你自己选的模型平台,ClipForge 不加价不抽成,也没有会员或订阅。" } },
-    { "@type": "Question", "name": "免费生成的视频有水印吗?有条数限制吗?", "acceptedAnswer": { "@type": "Answer", "text": "没有水印,也不限条数。免费快剪链路在本机用 FFmpeg 合成 1080p 竖屏 MP4,成片就是干净的原始文件;唯一默认写入的是对齐国标 GB 45438-2025 的 AIGC 标识——按平台规则标识的 AI 内容属于有条件允许。" } },
-    { "@type": "Question", "name": "和在线免费 AI 视频工具有什么区别?", "acceptedAnswer": { "@type": "Answer", "text": "多数在线工具的免费档带水印、限条数或限时长,素材要上传云端,想去水印得付费订阅。ClipForge 开源免费、无水印、不限条数,视频在本机合成,商品图和成片数据全部留在自己电脑上(SQLite + 本地文件)。" } }
+    {"@type":"Question","name":"ClipForge 真的完全免费吗?","acceptedAnswer":{"@type":"Answer","text":"本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}},
+    {"@type":"Question","name":"为什么 ClipForge 能免费?会不会以后收费?","acceptedAnswer":{"@type":"Answer","text":"ClipForge 使用 AGPL-3.0 开源许可，本地改字幕不需要调用外部模型。接入模型后费用以服务商报价为准。"}},
+    {"@type":"Question","name":"免费生成的视频有水印吗?有条数限制吗?","acceptedAnswer":{"@type":"Answer","text":"本地合成不会添加 ClipForge 品牌水印。请单独核对素材授权和 AI 标识要求。"}},
+    {"@type":"Question","name":"和在线免费 AI 视频工具有什么区别?","acceptedAnswer":{"@type":"Answer","text":"ClipForge 支持本地部署。素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。"}}
   ]
 }
 </script>
@@ -106,40 +106,32 @@
 </nav>
 
 <article class="doc">
-<h1>免费 AI 视频生成:0 元、无水印,出完整短视频</h1>
-<p class="lead"><b>先说结论:ClipForge 的免费快剪链路全程 0 元,2~3 分钟出一条 1080p 竖屏无水印成片,不限条数。</b>它是开源(AGPL-3.0)的短视频工具:上传商品图或说一句话主题,AI 写脚本,免费图库素材配画面,免费配音,本地合成——图文成片这条路完全免费。本页拆解「免费」是怎么做到的、唯一的成本在哪、和在线免费工具差在哪,完整操作见<a href="guide.html">使用手册</a>。</p>
+<h1>免密钥试改字幕与价格</h1>
+<p class="lead">ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。 <a href="guide.html#first">试改本地样片</a> · <a href="guide.html#keys">可选模型设置</a></p>
 
 <div class="toc">
   <b>目录</b>
-  <a href="#how-free">一、0 元是怎么做到的</a>
-  <a href="#only-cost">二、唯一的成本:一个 LLM Key</a>
+  <a href="#how-free">一、免费试改的范围</a>
+  <a href="#only-cost">二、哪些操作可能计费</a>
   <a href="#spec">三、出片规格与数据安全</a>
   <a href="#compare">四、和在线「免费」工具的区别</a>
   <a href="#steps">五、三步上手</a>
   <a href="#faq">六、常见问题</a>
 </div>
 
-<h2 id="how-free">一、免费 AI 视频生成,0 元是怎么做到的</h2>
-<p><b>答案:整条链路的三个环节都不产生费用。</b>ClipForge 的「免费快剪」档把出片拆成画面、声音、合成三段,每一段都选了免费方案:</p>
-<ul>
-  <li><b>画面:免费图库素材</b>——按脚本内容自动匹配真实图库素材做混剪,不调用任何付费生图/视频模型;</li>
-  <li><b>声音:免费微软 Edge TTS（7 语种含 403 自动重试）+ 5 款新一代本地 TTS</b>——内置接入 <code>IndexTTS-2.5</code> / <code>Qwen3-TTS</code> / <code>Kokoro-FastAPI</code> / <code>CosyVoice 2-3</code> / <code>MOSS-TTS-Nano</code>，AI 配音不花钱，口播与字幕自动对齐;</li>
-  <li><b>合成:本地 FFmpeg</b>——在你自己的电脑上合成视频,不经过任何云端渲染服务,自然也没有渲染费。</li>
-</ul>
-<p>没有付费环节,所以不需要靠水印、条数限制或会员订阅来「变现」——这是开源短视频工具和在线免费工具最根本的差别。</p>
-<figure><img class="shot" src="screenshots/01-home.png" alt="ClipForge 工作台截图:上传商品图,免费快剪档 0 元出片,AI 生成成片费用标在选项上" loading="lazy"><figcaption>工作台:出片方式二选一,「免费快剪」全程 ¥0,AI 档费用直接标在选项上</figcaption></figure>
+<h2 id="how-free">一、哪些操作免密钥？</h2>
+<p>在本机打开 ClipForge，复制 SaaS 预告或播客卡片，换图、改字并合成。导出页的「改字幕和价格」可直接复用已有镜头。无需再次生成 AI 视频。</p>
+<p>这些本地样片为无声视频。官网咖啡广告中的真人动作和口播使用了付费模型。</p>
 
-<h2 id="only-cost">二、唯一的成本:一个写脚本的 LLM Key</h2>
-<p><b>答案:只有「写脚本」这一步需要一个 LLM Key,DeepSeek 单次约 ¥0.001。</b>ClipForge 是 BYOK(自带 Key)模式:你在任何 OpenAI 协议的平台注册一个 Key 粘贴进设置即可,费用按量付给模型平台,ClipForge 不加价不抽成。</p>
-<div class="tip"><p>一条视频的脚本调用成本约 <b>¥0.001</b>(DeepSeek)，或者直接接本地 Ollama 做到完全 0 元。之后若想解锁 AI 生成成片，同一个 Atlas Cloud Key 可以覆盖 <b>35+ 精选 / 200+ 动态模型</b>的生图和视频，也可以连接本地 <b>WanGP（6–12 GB 显存）</b> 或 4 套内置 <b>ComfyUI</b> 工作流以 ¥0 云端成本生成画面，详见<a href="guide.html#keys">使用手册第三节</a>。</p></div>
+<h2 id="only-cost">二、哪些操作可能计费？</h2>
+<p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。 需要自动写脚本时，可以配置本地文本模型或自行选择云端服务。</p>
+<div class="tip"><p>中断后先核对服务商订单，在素材页恢复原任务。重复提交可能再次产生费用。</p></div>
 
-<h2 id="spec">三、出片规格:1080p 竖屏、无水印、不限条数</h2>
-<p><b>答案:免费档的成片就是干净的 1080p 竖屏 MP4 原始文件,没有水印,想出多少条出多少条。</b></p>
+<h2 id="spec">三、交付文件和数据</h2>
+<p>字幕包有六个文件，包含 SRT、WebVTT、两份剪映草稿、变更回执和重链清单。</p>
 <ul>
-  <li><b>耗时</b>:单条约 2~3 分钟,从脚本到成片一张进度卡全托管;</li>
-  <li><b>无水印不限条数</b>:开源软件没有「免费额度」概念,本地合成的文件不打任何标记性水印;</li>
-  <li><b>数据全在本机</b>:商品图、脚本、成片都存在本地(SQLite + 本地文件),不上传任何服务器;</li>
-  <li><b>合规默认开</b>:成片默认写入对齐国标 GB 45438-2025 的 AIGC 标识——按平台规则标识的 AI 内容属于有条件允许。</li>
+  <li>ZIP 不含素材。异机请按 relink-manifest.json 核对 SHA-256 并重链。旧口播和画面烧录字不变，需人工听校、修正后重导新 MP4 并重新审片。</li>
+  <li>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</li>
 </ul>
 <figure><img class="shot" src="screenshots/05-export.png" alt="ClipForge 成片导出页截图:1080p 无水印 MP4,抖音、小红书多平台规格一键切换" loading="lazy"><figcaption>导出页:1080p 无水印成片 + 多平台规格 + 文案包</figcaption></figure>
 
@@ -150,7 +142,7 @@
   <tbody>
     <tr><td>水印</td><td><b>无水印</b>,成片即干净文件</td><td>免费档常带水印,去水印需付费</td></tr>
     <tr><td>条数 / 时长</td><td><b>不限条数</b></td><td>每天 / 每月限额,超出要订阅</td></tr>
-    <tr><td>数据</td><td><b>全在本机</b>,本地合成</td><td>素材上传云端处理</td></tr>
+    <tr><td>数据</td><td>本地或自托管实例，按需接入云服务</td><td>视服务商而定</td></tr>
     <tr><td>费用去向</td><td>软件免费;AI 用量按量付给模型平台,不加价</td><td>订阅费付给平台,价格随套餐变化</td></tr>
     <tr><td>代码</td><td>开源 AGPL-3.0,可审计可自部署(Docker)</td><td>闭源,服务随时可能调整</td></tr>
   </tbody>
@@ -159,26 +151,26 @@
 
 <h2 id="steps">五、三步上手,今天就出第一条</h2>
 <ol>
-  <li><b>安装</b>:macOS 一行 <code>brew install --cask xixihhhh/tap/clipforge</code>、Windows 一行 <code>scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket &amp;&amp; scoop install clipforge</code>，或到 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> 下载安装包 / Docker 一行拉起 <code>ghcr.io/xixihhhh/clipforge:latest</code>;</li>
-  <li><b>把商品丢进来</b>:上传商品图或点「一句话成片」说个主题,出片方式保持默认的「🆓 免费快剪」;</li>
-  <li><b>点开始生成</b>:AI 写好脚本后自动开跑,2~3 分钟直达成片页下载发布。</li>
+  <li>按<a href="guide.html#install">安装指引</a>启动实例，选择「免费试改 3 套样片」。</li>
+  <li>选择一个样片并克隆合成。</li>
+  <li>在「导出 → 改字幕和价格」同时核对原字幕和价格行，下载 ZIP 并逐镜检查变更。</li>
 </ol>
 <p>更完整的安装与进阶玩法(AI 生成成片、真人口播、批量出片)见<a href="guide.html">使用手册</a>;费用、质量、合规相关的更多疑问见<a href="faq.html">常见问题大全</a>。</p>
 
 <h2 id="faq">六、常见问题</h2>
 <div class="faq-list">
-  <details open><summary>真的完全免费吗?</summary><p>免费出片链路全程 0 元:免费素材 + 免费 Edge TTS 配音 + 本地 FFmpeg 合成,不需要任何视频/生图 Key。唯一前置是写脚本用的一个 LLM Key(DeepSeek 单次约 ¥0.001),这笔钱付给模型平台而不是 ClipForge。</p></details>
-  <details><summary>为什么能免费?会不会以后收费?</summary><p>因为它是开源软件(AGPL-3.0)而不是 SaaS:代码公开、可自部署,软件本身不收费。BYOK 模式下,想用 AI 生成时费用按量直接付给你自己选的模型平台,ClipForge 不加价不抽成,也没有会员或订阅。</p></details>
-  <details><summary>有水印吗?有条数限制吗?</summary><p>没有水印,也不限条数。本机 FFmpeg 合成的 1080p 竖屏 MP4 就是干净的原始文件;唯一默认写入的是对齐国标 GB 45438-2025 的 AIGC 标识——按平台规则标识的 AI 内容属于有条件允许。</p></details>
-  <details><summary>和在线免费 AI 视频工具的区别?</summary><p>在线工具的免费档常带水印、限条数,素材要上传云端;ClipForge 开源、无水印、不限条数、数据全在本机,详见上方对比表。更多问题见 <a href="faq.html">FAQ 大全</a>。</p></details>
+  <details open><summary>真的完全免费吗?</summary><p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
+  <details><summary>为什么能免费?会不会以后收费?</summary><p>ClipForge 使用 AGPL-3.0 开源许可，本地改字幕不需要调用外部模型。接入模型后费用以服务商报价为准。</p></details>
+  <details><summary>有水印吗?有条数限制吗?</summary><p>本地合成不会添加 ClipForge 品牌水印。请单独核对素材授权和 AI 标识要求。</p></details>
+  <details><summary>和在线免费 AI 视频工具的区别?</summary><p>ClipForge 支持本地部署。素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p></details>
 </div>
 
 <div class="last-call reveal" style="margin-top:48px">
-  <h2>0 元出你的<span class="hl">第一条无水印成片</span></h2>
-  <p>免费 · 开源 · 无水印,数据全在本机。</p>
+  <h2>从一段<span class="hl">本地样片</span>开始</h2>
+  <p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
   <div class="cta">
-    <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">免费下载 Windows / macOS</a>
-    <a class="btn btn-ghost" href="guide.html">看三分钟上手教程</a>
+    <a class="btn btn-primary" href="guide.html#install">查看安装方式</a>
+    <a class="btn btn-ghost" href="guide.html#first">试改教程</a>
   </div>
 </div>
 </article>

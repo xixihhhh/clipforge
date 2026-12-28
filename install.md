@@ -23,15 +23,19 @@ ffmpeg -version && ffmpeg -hide_banner -filters 2>/dev/null | grep " drawtext "
 
 ## 2. Start a ClipForge Backend Instance
 
-The MCP server (`clipforge-mcp v0.3.5`, 41 tools) is a thin stdio bridge over a running ClipForge HTTP server (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`). Start **one** of:
+The MCP server (`clipforge-mcp v0.3.6`, 41 tools) is a thin stdio bridge over a running ClipForge HTTP server (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`). Start **one** of:
 
-### Option A — Docker (recommended, fastest, zero local deps)
+### Option A — Docker
+
+The GHCR image is about 308 MB compressed and ships for `linux/amd64` only. Apple Silicon requires emulation. First launch depends on network speed and hardware.
 
 ```bash
-docker run -d --name clipforge -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.0
+docker run -d --name clipforge --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.1
 ```
 
 ### Option B — Desktop App via Package Manager (Homebrew / Scoop, FFmpeg & SQLite bundled)
+
+The macOS arm64 and Windows x64 installers are unsigned. If the OS blocks launch, stop and verify the source or choose Docker or a source build.
 
 ```bash
 # macOS (Homebrew Cask)
@@ -58,17 +62,17 @@ curl -sf http://localhost:3000/start >/dev/null && echo "ClipForge backend OK"
 
 ---
 
-## 3. Connect `clipforge-mcp v0.3.5` (Zero-Clone GitHub Release Tarball)
+## 3. Connect `clipforge-mcp v0.3.6` (Zero-Clone GitHub Release Tarball)
 
 > **Verified Release Tarball (works immediately, zero repo clone):**
-> `https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz`
+> `https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz`
 
 ### Claude Code
 
 ```bash
 claude mcp add clipforge \
   -e CLIPFORGE_BASE_URL=http://localhost:3000 \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp
 ```
 
 Or install Skills + MCP together via plugin marketplace:
@@ -86,7 +90,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz",
   "clipforge-mcp",
 ]
 
@@ -108,7 +112,7 @@ CLIPFORGE_BASE_URL = "http://localhost:3000"
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz",
         "clipforge-mcp"
       ],
       "env": {

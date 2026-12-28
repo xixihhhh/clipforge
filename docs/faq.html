@@ -29,10 +29,10 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "ClipForge 真的免费吗?", "acceptedAnswer": { "@type": "Answer", "text": "免费。开源(AGPL-3.0)、无水印、不限条数:免费快剪链路 = 免费图库素材 + 免费微软 Edge TTS 配音 + 本地 FFmpeg 合成,全程 0 元出 1080p 竖屏整片;只有写脚本需要一个 LLM Key(DeepSeek 单次约 0.001 元),费用付给模型平台。" } },
-    { "@type": "Question", "name": "AI 生成一条视频要多少钱?", "acceptedAnswer": { "@type": "Answer", "text": "按秒计费、标在选项上:九宫格分镜一次生图约 1.3 元;Seedance 2.5 一键整片 12 秒实测约 26 元;换 Mini 档约 0.28 元/秒。脚本免费生成,确认后一次点击才开始计费,费用按量付给你选的模型平台。" } },
-    { "@type": "Question", "name": "为什么要自带 Key(BYOK)?", "acceptedAnswer": { "@type": "Answer", "text": "因为 ClipForge 是开源工具而不是 SaaS:软件永远免费,AI 用量直接付给你自己选的模型平台(Atlas Cloud、火山方舟、fal.ai、OpenAI、DeepSeek 等),ClipForge 不加价不抽成。好处是价格透明、不被套餐绑架,数据也全在本机。" } },
-    { "@type": "Question", "name": "免费快剪和 AI 生成成片怎么选?", "acceptedAnswer": { "@type": "Answer", "text": "出片方式二选一,费用直接标在选项上:免费快剪 = 免费素材混剪 + 免费配音,全程 0 元,约 2~3 分钟;AI 生成成片 = AI 按分镜生成画面,按秒计费,脚本确认后一次点击才计费。建议先用免费档跑通流程,再决定是否上 AI 档。" } },
+    {"@type":"Question","name":"ClipForge 真的免费吗?","acceptedAnswer":{"@type":"Answer","text":"本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}},
+    {"@type":"Question","name":"AI 生成一条视频要多少钱?","acceptedAnswer":{"@type":"Answer","text":"费用取决于模型、时长、分辨率和实际用量。脚本、配音和视频可能分别计费，提交前请核对服务商报价。"}},
+    {"@type":"Question","name":"为什么要自带 Key(BYOK)?","acceptedAnswer":{"@type":"Answer","text":"使用外部模型时，由你选择服务商并承担实际用量费用。只试改本地样片无需密钥。"}},
+    {"@type":"Question","name":"免费快剪和 AI 生成成片怎么选?","acceptedAnswer":{"@type":"Answer","text":"已有镜头只改字时，请在导出页选择「改字幕和价格」。快剪可以使用现有素材，新镜头需要另选模型。调用外部服务可能收费。"}},
     { "@type": "Question", "name": "不会剪辑能用吗?", "acceptedAnswer": { "@type": "Answer", "text": "能,这是默认体验。小白模式全托管:丢商品图或说一句话主题 → 看一眼脚本 → 直达成片,全程一张进度卡,不见分镜不见术语;想要专业控制再切导演模式,解锁分镜编辑、判官团、18 款运镜预设、九宫格、一键整片、变体矩阵。" } },
     { "@type": "Question", "name": "需要真人出镜吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。带货形式四选:智能推荐、真人口播、情景短剧、图文混剪——选真人口播时由 AI 生成素人形象对镜口播,免费档则是无真人脸的图文混剪,全程不用自己出镜或拍摄。" } },
     { "@type": "Question", "name": "支持英文视频吗?", "acceptedAnswer": { "@type": "Answer", "text": "支持。界面与成片都是中英双语:界面可切英文,同一条流程直接产出英文口播成片,适合 TikTok 等出海场景。" } },
@@ -42,14 +42,14 @@
     { "@type": "Question", "name": "AI 生成的人脸会不会一眼假?", "acceptedAnswer": { "@type": "Answer", "text": "有两层约束:一是素人真实感规则(口语台词、生活痕迹背景、行为节拍),不出「网红假脸」;二是主播库四视图定妆照——正/侧/背/特写一次生成保证同一个人,之后生成都拿定妆照当身份锚,跨镜头、跨条视频不换脸。" } },
     { "@type": "Question", "name": "有现成模板吗?", "acceptedAnswer": { "@type": "Answer", "text": "有。391 款成片模板,按商品自动推荐;导演模式的高级新建里可对品类、人群、平台、模板逐项调整。" } },
     { "@type": "Question", "name": "发 AI 视频会被限流吗?", "acceptedAnswer": { "@type": "Answer", "text": "按平台规则标识的 AI 内容属于有条件允许,刻意隐瞒 AI 属性才是高风险行为。ClipForge 合规默认开:成片默认写入对齐国标 GB 45438-2025 的 AIGC 标识,发布前有限流自检(风险词/钩子/时长/字幕/CTA 逐项检查)和广告法违禁词扫描。" } },
-    { "@type": "Question", "name": "数据存在哪里?", "acceptedAnswer": { "@type": "Answer", "text": "全在本机:项目数据存本地 SQLite,素材与成片存本地文件,不上传任何服务器;Docker 自部署同理,数据留在你自己的机器上。" } },
+    {"@type":"Question","name":"数据存在哪里?","acceptedAnswer":{"@type":"Answer","text":"素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。"}},
     { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、fal.ai、ImagineArt（ImagineArt 2.0 与 Seedance 2.5）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转探活，并支持本地 WanGP 与 4 套 ComfyUI 工作流零云端费出片。" } },
-    { "@type": "Question", "name": "生成失败会白扣费吗?", "acceptedAnswer": { "@type": "Answer", "text": "不会白扣。付费任务走两阶段任务表:已提交的云端任务记录在案,可在素材页恢复领取结果,不会因为页面关闭或中断而重复提交扣费;免费链路则可以随便重试。" } },
+    {"@type":"Question","name":"生成失败会白扣费吗?","acceptedAnswer":{"@type":"Answer","text":"中断后先核对服务商订单，在素材页恢复原任务。重复提交可能再次产生费用。"}},
     { "@type": "Question", "name": "怎么控制 AI 生成成本并保持跨镜头一致?", "acceptedAnswer": { "@type": "Answer", "text": "导演模式的生产控制台会在执行前展示真实价格区间、预计耗时与模型推荐;视觉记忆会作为角色、商品和风格约束进入实际生成请求。每个分镜保留多个候选,质量闸门按画面、动作、时序、连续性和文字给出可核对证据,人工采用后才进入合成。系统不会静默触发付费重做。" } },
     { "@type": "Question", "name": "一个镜头只有几秒有问题,需要整段重做吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。精准修复会根据质检证据建议问题时间窗,也可手动调整并追加人物、商品、构图或连续性时间锚点。免费预演先展示实际区间、模型计费时长、费用与降级方式,确认后才提交;结果只替换对应片段,原声和旧候选都会保留。" } },
     { "@type": "Question", "name": "可以导入自己拍的视频按文字剪吗?", "acceptedAnswer": { "@type": "Answer", "text": "可以。最长 2 小时原片按固定 5 分钟分块本地转写,可取消并从检查点继续,旧稿在新稿完成前保持可用;删文字即删画面,渲染前先看修改摘要。还可导出 OTIO、EDL、CSV 继续专业精修,原片与旧版本都不覆盖。" } },
     { "@type": "Question", "name": "怎么发现成片切点跳色或响度不统一?", "acceptedAnswer": { "@type": "Answer", "text": "生产控制台的成片连续性与母版会读取真实拼接点,比较切点前后亮度、色度和饱和度,并测量整片 EBU R128 响度。默认只分析、不调用模型;需要时可显式创建两遍响度标准化或去闪烁的新版本,原片不覆盖。" } },
-    { "@type": "Question", "name": "怎么自动化批量出片?", "acceptedAnswer": { "@type": "Answer", "text": "三个入口：clipforge-mcp v0.3.5（41 个 MCP 工具，支持在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片）、CLI（脚本化出片，配 cron 即全自动日更机）、跨宿主 Agent Skill。项目有 1,550+ 个单元测试保障链路稳定。" } }
+    { "@type": "Question", "name": "怎么自动化批量出片?", "acceptedAnswer": { "@type": "Answer", "text": "三个入口：clipforge-mcp v0.3.6（41 个 MCP 工具，支持在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片）、CLI（脚本化出片，配 cron 即全自动日更机）、跨宿主 Agent Skill。项目有 1,550+ 个单元测试保障链路稳定。" } }
   ]
 }
 </script>
@@ -109,7 +109,7 @@
 
 <article class="doc">
 <h1>ClipForge 常见问题大全:费用、上手、质量、合规、技术 17 问</h1>
-<p class="lead"><b>先说最常被问的三件事:ClipForge 免费(开源 AGPL-3.0、无水印、不限条数);AI 生成按秒计费且标在选项上,脚本确认后一次点击才花钱;不会剪辑也能用(小白模式全托管)。</b>本页把 17 个高频问题按费用、上手、质量、合规、技术五组一次讲清。想看完整操作流程去<a href="guide.html">使用手册</a>,想了解 0 元出片链路去<a href="feature-free.html">免费 AI 视频生成</a>,产品全貌见<a href="index.html">首页</a>。</p>
+<p class="lead">ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。</p>
 
 <div class="toc">
   <b>目录</b>
@@ -122,10 +122,10 @@
 
 <h2 id="cost">一、费用与开源</h2>
 <div class="faq-list">
-  <details open><summary>ClipForge 真的免费吗?</summary><p>免费。开源(AGPL-3.0)、无水印、不限条数:免费快剪链路 = 免费图库素材 + 免费微软 Edge TTS 配音 + 本地 FFmpeg 合成,全程 ¥0 出 1080p 竖屏整片;只有写脚本需要一个 LLM Key(DeepSeek 单次约 ¥0.001),费用付给模型平台。0 元链路的完整拆解见<a href="feature-free.html">免费 AI 视频生成</a>。</p></details>
-  <details><summary>AI 生成一条视频要多少钱?</summary><p>按秒计费、标在选项上:<b>九宫格分镜一次生图约 ¥1.3</b>;<b>Seedance 2.5 一键整片 12 秒实测约 ¥26</b>;换 <b>Mini 档约 ¥0.28/秒</b>。脚本免费生成,确认后一次点击才开始计费,费用按量付给你选的模型平台。</p></details>
-  <details><summary>为什么要自带 Key(BYOK)?</summary><p>因为 ClipForge 是开源工具而不是 SaaS:软件永远免费,AI 用量直接付给你自己选的模型平台(Atlas Cloud、火山方舟、fal.ai、OpenAI、DeepSeek 等),ClipForge 不加价不抽成。好处是价格透明、不被套餐绑架,数据也全在本机。</p></details>
-  <details><summary>免费快剪和 AI 生成成片怎么选?</summary><p>出片方式二选一,费用直接标在选项上:<b>免费快剪</b> = 免费素材混剪 + 免费配音,全程 ¥0,约 2~3 分钟;<b>AI 生成成片</b> = AI 按分镜生成画面,按秒计费,脚本确认后一次点击才计费。建议先用免费档跑通流程,再决定是否上 AI 档,详见<a href="guide.html#modes">使用手册第四节</a>。</p></details>
+  <details open><summary>ClipForge 真的免费吗?</summary><p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
+  <details><summary>AI 生成一条视频要多少钱?</summary><p>费用取决于模型、时长、分辨率和实际用量。脚本、配音和视频可能分别计费，提交前请核对服务商报价。</p></details>
+  <details><summary>为什么要自带 Key(BYOK)?</summary><p>使用外部模型时，由你选择服务商并承担实际用量费用。只试改本地样片无需密钥。</p></details>
+  <details><summary>免费快剪和 AI 生成成片怎么选?</summary><p>已有镜头只改字时，请在导出页选择「改字幕和价格」。快剪可以使用现有素材，新镜头需要另选模型。调用外部服务可能收费。</p></details>
 </div>
 
 <h2 id="start">二、上手</h2>
@@ -151,21 +151,21 @@
 
 <h2 id="tech">五、技术</h2>
 <div class="faq-list">
-  <details><summary>数据存在哪里?</summary><p>全在本机:项目数据存<b>本地 SQLite</b>,素材与成片存本地文件,不上传任何服务器;Docker 自部署同理,数据留在你自己的机器上。</p></details>
+  <details><summary>数据存在哪里?</summary><p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p></details>
   <details><summary>支持哪些 AI 模型平台?</summary><p>一个接口聚合 <b>35+ 精选 / 200+ 动态模型</b>:<a href="https://www.atlascloud.ai/" target="_blank" rel="noopener">Atlas Cloud</a>(推荐,一个 Key 覆盖脚本+生图+视频+配音)、fal.ai、ImagineArt（<code>ImagineArt 2.0</code> 与 <code>Seedance 2.5</code>）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），并支持本地 <b>WanGP</b> 与 4 套 <b>ComfyUI</b> 工作流零云端费生成，配置方法见<a href="guide.html#keys">使用手册第三节</a>。</p></details>
-  <details><summary>生成失败会白扣费吗?</summary><p>不会白扣。付费任务走<b>两阶段任务表</b>:已提交的云端任务记录在案,可在素材页<b>恢复领取</b>结果,不会因为页面关闭或中断而重复提交扣费;免费链路则可以随便重试。</p></details>
+  <details><summary>生成失败会白扣费吗?</summary><p>中断后先核对服务商订单，在素材页恢复原任务。重复提交可能再次产生费用。</p></details>
   <details><summary>怎么控制 AI 生成成本并保持跨镜头一致?</summary><p>导演模式的<b>生产控制台</b>会在执行前展示真实价格区间、预计耗时与模型推荐;角色、商品和风格等<b>视觉记忆</b>会进入实际生成请求。每个分镜会保留多个候选,<b>镜头质量闸门</b>按画面、动作、时序、连续性和文字给出可核对证据,人工采用后才进入合成。系统<b>不会静默触发付费重做</b>。</p></details>
   <details><summary>一个镜头只有几秒有问题,需要整段重做吗?</summary><p>不需要。<b>精准修复</b>会根据质检证据建议问题时间窗,也可手动调整并追加人物、商品、构图或连续性时间锚点。免费预演先展示实际区间、模型计费时长、费用与降级方式,确认后才提交;结果<b>只替换对应片段</b>,原声和旧候选都会保留。</p></details>
   <details><summary>可以导入自己拍的视频按文字剪吗?</summary><p>可以。最长 2 小时原片按固定 5 分钟分块本地转写,<b>可取消并从检查点继续</b>,旧稿在新稿完成前保持可用;<b>删文字即删画面</b>,渲染前先看修改摘要。还可导出 OTIO / EDL / CSV 继续专业精修,<b>原片与旧版本都不覆盖</b>。</p></details>
   <details><summary>怎么发现成片切点跳色或响度不统一?</summary><p>生产控制台的<b>成片连续性与母版</b>会读取真实拼接点,比较切点前后的亮度、色度与饱和度,并测量整片 EBU R128 响度。默认只分析、不调用模型;需要时可显式创建<b>两遍响度标准化</b>或去闪烁的新版本,<b>原片不覆盖</b>。</p></details>
-  <details><summary>怎么自动化批量出片?</summary><p>三个入口:<b><code>clipforge-mcp v0.3.5</code>（41 个 MCP 工具）</b>（在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片，详见 <a href="mcp.html">MCP 指南</a>）、<b>CLI</b>（脚本化出片，配 cron 就是全自动日更机）、跨宿主 <b>Agent Skill</b>。项目有 <b>1,550+ 个单元测试</b>保障链路稳定。</p></details>
+  <details><summary>怎么自动化批量出片?</summary><p>三个入口:<b><code>clipforge-mcp v0.3.6</code>（41 个 MCP 工具）</b>（在 Claude Code / Codex / Cursor / OpenClaw 里零克隆一句话出片，详见 <a href="mcp.html">MCP 指南</a>）、<b>CLI</b>（脚本化出片，配 cron 就是全自动日更机）、跨宿主 <b>Agent Skill</b>。项目有 <b>1,550+ 个单元测试</b>保障链路稳定。</p></details>
 </div>
 
 <div class="tip" style="margin-top:28px"><p>没找到你的问题?去 <a href="https://github.com/xixihhhh/clipforge/issues" rel="noopener">GitHub Issues</a> 或 <a href="https://github.com/xixihhhh/clipforge/discussions" rel="noopener">Discussions</a> 提问,中英文都可以。</p></div>
 
 <div class="last-call reveal" style="margin-top:48px">
   <h2>问题都清楚了?<span class="hl">现在就试试</span></h2>
-  <p>免费 · 开源 · 无水印,0 元也能出整片。</p>
+  <p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
   <div class="cta">
     <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">免费下载 Windows / macOS</a>
     <a class="btn btn-ghost" href="guide.html">看使用手册</a>

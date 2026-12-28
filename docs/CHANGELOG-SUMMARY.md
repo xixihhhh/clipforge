@@ -1,6 +1,12 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.15.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.15.1`)
 
-> Full per-version release notes: [v0.15.0](releases/v0.15.0.md) · [v0.14.0](releases/v0.14.0.md) · [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+> Full per-version release notes: [v0.15.1](releases/v0.15.1.md) · [v0.15.0](releases/v0.15.0.md) · [v0.14.0](releases/v0.14.0.md) · [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
+
+## `v0.15.1` — Portable caption drafts and review scope
+
+- Export a relative-path draft and a SHA-256 relink manifest with each caption revision. The six-file ZIP does not include media.
+- Fix conflicting price lines before export. Check the original speech and burned-in text by hand, then render and review a new MP4. Approval for the source cut stays with that MP4.
+- MCP 0.3.6 returns the manifest link. The local sample workflow needs no key. Generating new shots with an API may incur provider fees.
 
 ## `v0.15.0` — Local sample packs, caption revisions and opt-in OpenRouter
 

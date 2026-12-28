@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.5%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.5" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.6%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.6" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -21,22 +21,26 @@
 
 # ClipForge — オープンソース AI EC ショート動画ファクトリー
 
-> **商品写真 1 枚、商品 URL、テーマ 1 行、または `shot-manifest.json` v1.0 から、売れるショート動画を自動制作。** AI が訴求ポイントを抽出し、**5 人の辛口審査員パネル**が磨き上げた 10 スタイルの販促・ミニドラマ台本を作成。**商品写真の実物をロックして崩さず**、リアルな動画カット（または 15〜30 秒の音声付きワンコール本編）を生成し、ナレーション・10 種のモーション付きコード描画オーバーレイカード・字幕・BGM を自動合成します。**TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu** 向け書き出し、**N×M A/B バリアントマトリクス**、オフラインのスマホ枠付き **`review.html`** レビュー画面、さらに**編集可能な CapCut / 剪映ドラフト**まで一貫対応。**デフォルト 0 キー・完全無料パス・透かしなし・データ 100% ローカル保存。**
->
+**1. キー不要の無料体験。** `/examples/showcase` でサンプルを複製し、字幕や価格と編集用下書きをローカルで修正できます。AI 動画の再生成は不要です。
+
+**2. 任意のモデル API で新しいカットを生成。** 入力は選択したサービスに送信され、料金が発生する場合があります。
+
 > <sub>旧称『**带货剪手** / daihuo-jianshou』— リポジトリ・Star・履歴はすべてそのまま引き継がれています。</sub>
 
 ---
 
-## 🚀 30 秒で起動
+## ClipForge の起動方法
 
-**1. Docker（最速のセルフホスト — FFmpeg・`drawtext`・日中韓フォント同梱）：**
+**Docker** は FFmpeg 同梱。GHCR イメージは `linux/amd64` のみ、圧縮時約 **308 MB**。Apple Silicon ではエミュレーションが必要です。初回の所要時間は回線と環境により変わります。
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.0
-# http://localhost:3000 を開くだけで、API キーなしですぐに最初の 1 本を書き出せます
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.1
+# http://localhost:3000/examples/showcase
 ```
 
-**2. デスクトップアプリ（Homebrew・Scoop・macOS `.dmg`・Windows `.exe`・Linux `.AppImage`）：**
+**2. デスクトップアプリ（Homebrew・Scoop・macOS `.dmg`・Windows `.exe`・Linux `.AppImage`）**
+
+macOS arm64 と Windows x64 の配布物には発行元の署名がありません。警告が出たらインストールを止め、配布元を確認してください。
 
 ```bash
 # macOS (Homebrew Cask)
@@ -48,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 または FFmpeg と SQLite を同梱したインストーラーを [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) から直接ダウンロードできます（Node.js 不要）。初めてセルフホストされる方は画面付き手順の [初心者チュートリアル](TUTORIAL.en.md) をご覧ください。
 
-**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.3.5` — 全 41 ツール）＆ Skills：**
+**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.3.6` — 全 41 ツール）＆ Skills：**
 
 ```bash
 # リポジトリのクローン不要で Claude Code / Codex / Cursor / OpenClaw に即接続（検証済み GitHub Release tarball）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp
 
 # 70 以上のエージェントホストへスキル（clipforge-video + script-judges）を一括導入
 npx skills add xixihhhh/clipforge
@@ -69,7 +73,7 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## 🎬 実測サンプル：商品写真 1 枚 → そのまま投稿できる動画（Seedance 2.5 実証）
+## 有料モデルの作例 · Seedance 2.5
 
 **入力は商品写真 1 枚＋ひとことだけ。** 5 人の審査員パネルが「皆さんこんにちは、今日ご紹介するのは…」という広告臭い初稿を「これのおかげでスタバ代が本当に助かった」へ書き直し → 3×3 絵コンテグリッド 1 回の生成で人物・部屋・商品を固定 → 4 カット構成＆自然な肉声セリフの本編を 1 コールで生成しました。
 
@@ -102,16 +106,16 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.15.0` の新機能とコアハイライト
+## ✨ `v0.15.1` の新機能とコアハイライト
 
-`/examples/showcase` でコーヒー、横長の SaaS 発表動画、縦長のポッドキャスト引用カードを選べます。キーなしで画像と字幕を差し替え、ローカルで書き出せます。書き出し画面で字幕や価格を修正すると、元動画と音声を維持したまま、字幕、編集用下書き、ショット別の変更履歴 `revision-diff.json` を生成します。追加のモデル費用は $0.00 です。画像、動画、音声生成の OpenRouter は任意で、利用料が発生する場合があります。
+ZIP には SRT、VTT、編集用下書き、`revision-diff.json`、`relink-manifest.json` が含まれます。素材は別途用意し、SHA-256 を照合して再リンクしてください。元の音声と焼き付け文字を必ず確認し、新しい MP4 を書き出して再承認を受けてください。
 
 > 全機能一覧・35 以上の厳選モデル / 200 以上の動的モデル・CLI リファレンス：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.15.0` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.15.0 リリースノート](docs/releases/v0.15.0.md)**
+> `v0.8.90–v0.15.1` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.15.1 リリースノート](docs/releases/v0.15.1.md)**
 
 | 機能 | 選ばれる理由 |
 |---|---|
-| 🚀 **無料 / AI の 2 パス（¥0 または BYOK）** | キー不要素材（`Openverse` / `Wikimedia`）＋ Edge / ローカル TTS ＋ローカル FFmpeg で **¥0 書き出し**。AI 動画生成は秒単価を事前明示し（デフォルト **720p** ＋ `spendCapUsd` 上限）、1 回の確認クリックのみで課金。 |
+| 🚀 **無料 / AI の 2 パス（¥0 または BYOK）** | ローカルでの字幕修正は無料です。外部 API の料金は事前にご確認ください。 |
 | 🔒 **商品実物ロック ＆ 15〜30 秒ヒーローショット** | Image-to-Image で実物 SKU を忠実に保持（`GPT Image 2`, `GPT Image 2.6 Flare`, `Seedream 5.0`）。3×3 グリッド＋4 方向キャラ設定シートから **Seedance 2.5 / Wan 3.0 / MiniMax H3** が自然なカット割り付き本編を生成。 |
 | 🎙️ **次世代ローカル TTS 5 種 ＋ リップシンク ＋ 効果音** | API 課金ゼロの **IndexTTS-2.5 / Qwen3-TTS / Kokoro-FastAPI / CosyVoice 2・3 / MOSS-TTS-Nano** と商品名読み辞書に対応。クラウド／ローカル両対応の **30〜90 秒超リップシンク**、任意で **MMAudio / HunyuanVideo-Foley** の環境音生成も利用可能。 |
 | 🖥️ **WanGP（VRAM 6〜12 GB）＆ ComfyUI 4 パック** | 量子化 `int8`/`fp8` ワークフローでクラウド費 ¥0 のローカル生成を実現。同梱 [`workflows/comfyui/`](workflows/comfyui/) は切り抜き再ライティング・バーチャル試着・VACE 商品動画・InfiniteTalk に対応。**カスタムリレー直透＆ワンクリック疎通診断（`#59`）**も搭載。 |
@@ -122,7 +126,7 @@ corepack enable && pnpm install && pnpm dev
 
 ### UI プレビュー
 
-| スタジオ · 無料 / AI 選択 | 台本ゲート · 確認後のみ課金 | ディレクターモード · 391 テンプレート |
+| スタジオ · 無料 / AI 選択 | 台本ゲート · 料金を確認 | ディレクターモード · 391 テンプレート |
 |:---:|:---:|:---:|
 | ![Studio](docs/screenshots/01-home.en.png) | ![Script gate](docs/screenshots/04-script.en.png) | ![Director form](docs/screenshots/03-new.en.png) |
 | **合成 · 音声 / 字幕 / オーバーレイ** | **書き出し · マルチプラットフォーム** | **バッチ生成 ＆ バリアントマトリクス** |
@@ -191,8 +195,8 @@ flowchart LR
 
 ## ❓ よくある質問（FAQ）
 
-- **本当に API キーなし・無料で使えますか？** はい。`Openverse` + `Wikimedia Commons` の実写素材、`Edge TTS`（403 リトライ対応）/ 5 種のローカル TTS、ローカル FFmpeg の組み合わせにより **¥0・透かしなし** で書き出せます。AI 映像を使いたい時だけご自身のキー（[Atlas Cloud](https://www.atlascloud.ai/)、fal.ai、カスタムリレーなど）またはローカル ComfyUI / WanGP を接続してください。
-- **データはどこに保存されますか？外部送信はありますか？** 100% ローカル保存（`./data`、Docker `/data`、または OS のアプリデータ領域）で、ClipForge 自身のテレメトリはゼロです。ネットワーク境界の詳細は **[PRIVACY.md](PRIVACY.md)** をご覧ください。
+- **無料の範囲。** ローカルの字幕修正にはキー不要です。外部モデルは有料の場合があります。
+- **保存先。** 選択したインスタンスに保存されます。オンラインサービスを使うと入力が送信されます。[詳細](PRIVACY.md)。
 - **CapCut / 剪映 / Premiere / DaVinci で仕上げ編集できますか？** 可能です。編集可能な CapCut / 剪映ドラフト（`clipforge_export_jianying_draft`）や、マーカー・字幕・分離 WAV ステム付きの OTIO / EDL / CSV を書き出せます。
 - **Claude Code / Codex / Cursor / OpenClaw への接続方法は？** **[install.md](install.md)** の手順に従い、`npx skills add xixihhhh/clipforge` と [mcp/README.md](mcp/README.md) 記載の GitHub Release tarball を設定してください。
 - **対応プラットフォームと言語は？** TikTok Shop / Reels / Shorts (9:16)、Xiaohongshu (3:4)、Douyin、Kuaishou、WeChat Channels に対応。無料 TTS と吹き替えは **`zh / en / ja / ko / es / fr / de`** の 7 言語をサポートしています。
@@ -201,7 +205,7 @@ flowchart LR
 
 ## 🗺️ ロードマップ ＆ コントリビューション
 
-**実装済み（`v0.15.0`）**：5 審査員台本パネル · 9 クラウド（OpenRouter、**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.5`（41 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
+**実装済み（`v0.15.1`）**：5 審査員台本パネル · 9 クラウド（OpenRouter、**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.3.6`（41 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
 
 **今後の予定**：
 - [ ] アプリ内マルチトラック・ビジュアルタイムラインエディタ（セリフ / BGM / 効果音 / カード / 字幕）

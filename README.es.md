@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.5%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.5" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.6%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.6" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -21,22 +21,26 @@
 
 # ClipForge — Fábrica Open-Source de Videos Cortos de E-Commerce con IA
 
-> **Convierte una foto de producto, un enlace, una idea o un `shot-manifest.json` v1.0 en un video corto que convierte ventas.** La IA extrae los argumentos clave, redacta guiones en 10 estilos de venta y minidrama revisados por un **panel de 5 jueces**, **bloquea tu foto real de producto para que nunca se deforme**, genera planos con movimiento real (o piezas completas de 15–30 s con voz nativa), añade locución + 10 tarjetas dinámicas renderizadas por código + subtítulos + BGM y exporta videos listos para **TikTok Shop / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu**, **matrices A/B N×M**, páginas offline de revisión **`review.html`** o **borradores editables de CapCut / Jianying**. **Sin claves por defecto · Ruta gratuita de $0 · Sin marca de agua · 100% datos locales.**
->
+**1. Prueba local gratuita sin clave.** Abre `/examples/showcase`, copia un ejemplo y edita los subtítulos y el precio sin volver a generar el vídeo con IA.
+
+**2. Generación opcional con API.** Para crear planos nuevos, configura un proveedor. Recibirá tus entradas y puede cobrar por el uso.
+
 > <sub>Anteriormente 『**带货剪手** / daihuo-jianshou』— el repositorio, las estrellas y el historial completo continúan aquí.</sub>
 
 ---
 
-## 🚀 Arranca en 30 Segundos
+## Cómo iniciar ClipForge
 
-**1. Docker (autoalojamiento más rápido — incluye FFmpeg, `drawtext` y fuentes CJK):**
+**Docker** incluye FFmpeg. La imagen GHCR de `linux/amd64` ocupa unos **308 MB** comprimida. Apple Silicon requiere emulación. El tiempo depende de la conexión y del equipo.
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.0
-# Abre http://localhost:3000 — renderiza tu primer video completo sin ninguna API key
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.1
+# http://localhost:3000/examples/showcase
 ```
 
-**2. Aplicación de Escritorio (Homebrew · Scoop · macOS `.dmg` · Windows `.exe` · Linux `.AppImage`):**
+**2. Aplicación de Escritorio (Homebrew · Scoop · macOS `.dmg` · Windows `.exe` · Linux `.AppImage`)**
+
+Los instaladores de macOS arm64 y Windows x64 no tienen firma de editor verificada. Si el sistema los bloquea, detén la instalación y comprueba el origen.
 
 ```bash
 # macOS (Homebrew Cask)
@@ -48,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 También puedes descargar los instaladores con FFmpeg y SQLite incluidos desde [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) sin instalar Node.js. ¿Primera vez desplegando en local? Sigue paso a paso el [Tutorial para Principiantes](TUTORIAL.en.md).
 
-**3. MCP para Agentes de IA sin Clonar (`clipforge-mcp v0.3.5` — 41 herramientas) y Skills:**
+**3. MCP para Agentes de IA sin Clonar (`clipforge-mcp v0.3.6` — 41 herramientas) y Skills:**
 
 ```bash
 # Conecta Claude Code / Codex / Cursor / OpenClaw sin clonar (tarball verificado en GitHub Releases)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp
 
 # Instala las skills (`clipforge-video` + `script-judges`) en más de 70 hosts de agentes
 npx skills add xixihhhh/clipforge
@@ -69,7 +73,7 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## 🎬 Resultado Real: Una Foto de Producto → Video Listo para Publicar (Prueba Seedance 2.5)
+## Ejemplo de pago con Seedance 2.5
 
 **Entrada: una sola foto de producto + una frase.** El panel de 5 jueces reescribió el clásico *"hola a todos, hoy les recomiendo…"* a *"esto literalmente salvó mi presupuesto de Starbucks"* → una cuadrícula storyboard 3×3 fijó persona, habitación y producto en una sola generación → una llamada produjo la pieza de 4 cortes nativos con voz sincronizada:
 
@@ -102,16 +106,16 @@ Más resultados del mismo flujo (presentadora en chino y UGC en inglés para lic
 
 ---
 
-## ✨ Novedades en `v0.15.0` y Capacidades Clave
+## ✨ Novedades en `v0.15.1` y Capacidades Clave
 
-En `/examples/showcase` puedes adaptar sin clave el anuncio de café, el lanzamiento de SaaS horizontal y la tarjeta de pódcast vertical. En Exportar, corrige subtítulos y precios locales sin regenerar vídeo ni voz. El ZIP incluye un borrador editable y `revision-diff.json` con los cambios por plano. Coste adicional de modelos de $0.00. OpenRouter es opcional para imágenes, vídeo y voz, con tu propia clave y tarifas del proveedor.
+El ZIP contiene SRT, VTT, el borrador editable, `revision-diff.json` y `relink-manifest.json`. Los medios se entregan por separado. Verifica SHA-256 y vuelve a vincularlos. Comprueba la voz y el texto incrustado. Exporta y revisa un MP4 nuevo. La aprobación anterior solo cubre el original.
 
 > Tabla completa de funciones, los 35+ modelos curados / 200+ en vivo y referencia CLI: **[docs/FEATURES.md](docs/FEATURES.md)**
-> Historial completo `v0.8.90–v0.15.0`: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[Notas de versión v0.15.0](docs/releases/v0.15.0.md)**
+> Historial completo `v0.8.90–v0.15.1`: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[Notas de versión v0.15.1](docs/releases/v0.15.1.md)**
 
 | Capacidad | Por qué importa |
 |---|---|
-| 🚀 **Doble Ruta Gratis / IA ($0 o BYOK)** | Renderiza a **$0** con stock sin clave (`Openverse` / `Wikimedia`), Edge/TTS local y FFmpeg local — o confirma el costo exacto por segundo antes de gastar (**720p** por defecto + límite `spendCapUsd`). |
+| 🚀 **Doble Ruta Gratis / IA ($0 o BYOK)** | Los cambios de subtítulos locales son gratuitos. Comprueba las tarifas antes de usar una API externa. |
 | 🔒 **Fidelidad de Producto y Hero Shot 15–30 s** | Image-to-image bloquea tu SKU real (`GPT Image 2`, `GPT Image 2.6 Flare`, `Seedream 5.0`); cuadrícula 3×3 + hoja de 4 vistas alimentan a **Seedance 2.5 / Wan 3.0 / MiniMax H3** para piezas con cortes nativos. |
 | 🎙️ **5 TTS Locales + Lip-Sync + Foley** | **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro-FastAPI**, **CosyVoice 2/3** y **MOSS-TTS-Nano** sin costo de API + diccionario de pronunciación de marcas; **lip-sync nube/local** (`30–90 s+`) y SFX opcional con **MMAudio / HunyuanVideo-Foley**. |
 | 🖥️ **WanGP (6–12 GB VRAM) + 4 Packs ComfyUI** | Ejecuta flujos cuantizados `int8`/`fp8` en local a $0 de nube — [`workflows/comfyui/`](workflows/comfyui/) cubre recorte+iluminación, probador virtual, video VACE e InfiniteTalk; además incluye **Relay Personalizado y diagnóstico en 1 clic (`#59`)**. |
@@ -122,7 +126,7 @@ En `/examples/showcase` puedes adaptar sin clave el anuncio de café, el lanzami
 
 ### Vista Previa de la Interfaz
 
-| Estudio · Ruta Gratis vs IA | Puerta de Guion · Un Solo Clic Pago | Modo Director · 391 Recetas |
+| Estudio · Ruta Gratis vs IA | Puerta de Guion · Revisa el precio | Modo Director · 391 Recetas |
 |:---:|:---:|:---:|
 | ![Studio](docs/screenshots/01-home.en.png) | ![Script gate](docs/screenshots/04-script.en.png) | ![Director form](docs/screenshots/03-new.en.png) |
 | **Composición · TTS / Subtítulos / Tarjetas** | **Exportación · Multiplataforma** | **Lotes y Matriz de Variantes** |
@@ -191,8 +195,8 @@ flowchart LR
 
 ## ❓ Preguntas Frecuentes (FAQ)
 
-- **¿Realmente es gratis sin claves de API?** Sí: `Openverse` + `Wikimedia Commons` (B-roll real) + `Edge TTS` (con reintento 403) o 5 motores TTS locales + FFmpeg local generan videos sin marca de agua a **$0**. Añade tu propia clave (por ejemplo [Atlas Cloud](https://www.atlascloud.ai/), fal.ai o Relay Personalizado) o conecta ComfyUI/WanGP local solo cuando quieras visuales generados por IA.
-- **¿Dónde viven mis datos? ¿Envía telemetría?** 100% en tu equipo (`./data`, Docker `/data` o carpeta de datos del SO). Cero telemetría de ClipForge. Consulta la tabla completa de red en **[PRIVACY.md](PRIVACY.md)**.
+- **¿Qué es gratis?** Las revisiones locales no requieren clave. Los servicios de IA pueden cobrar.
+- **Datos.** La instancia elegida recibe tus archivos. Los servicios en línea reciben las entradas que envías. [Privacidad](PRIVACY.md).
 - **¿Puedo seguir editando en CapCut / Jianying / Premiere / DaVinci?** Sí: exporta borradores editables de CapCut/Jianying (`clipforge_export_jianying_draft`) o líneas de tiempo OTIO/EDL/CSV con marcadores de ritmo, subtítulos y pistas WAV separadas.
 - **¿Cómo conecto Claude Code, Codex, Cursor u OpenClaw?** Sigue **[install.md](install.md)** o ejecuta `npx skills add xixihhhh/clipforge` junto al tarball verificado de GitHub Releases en [mcp/README.md](mcp/README.md).
 - **¿Qué plataformas e idiomas soporta?** TikTok Shop / Reels / Shorts (9:16), Xiaohongshu (3:4), Douyin, Kuaishou y WeChat Channels; TTS gratuito y doblaje en **`zh / en / ja / ko / es / fr / de`**; interfaz bilingüe EN / 中文.
@@ -201,7 +205,7 @@ flowchart LR
 
 ## 🗺️ Hoja de Ruta y Contribuciones
 
-**Publicado (`v0.15.0`)**: panel de 5 jueces · 9 nubes (incl. OpenRouter y **ImagineArt 2.0 y Seedance 2.5**, `#67`) + diagnóstico de relay + WanGP / 4 packs ComfyUI · Hero Shot 15–30 s · 5 TTS locales + diccionario SKU · lip-sync nube/local · Foley SFX · 10 tarjetas dinámicas + depth matte 3 capas · beat-sync · `VIDEO.md` forense · crítico VLM · `review.html` offline · matriz N×M · exportación CapCut/Jianying/OTIO/EDL · `shot-manifest.json` v1.0 canónico · `clipforge-mcp v0.3.5` (41 herramientas) · plugins universales + `install.md` · 0 alertas Critical/High + auditoría semanal · READMEs en 5 idiomas + Homebrew/Scoop · 1,550+ pruebas Vitest · Desktop + Docker + CI Node 24 / Windows.
+**Publicado (`v0.15.1`)**: panel de 5 jueces · 9 nubes (incl. OpenRouter y **ImagineArt 2.0 y Seedance 2.5**, `#67`) + diagnóstico de relay + WanGP / 4 packs ComfyUI · Hero Shot 15–30 s · 5 TTS locales + diccionario SKU · lip-sync nube/local · Foley SFX · 10 tarjetas dinámicas + depth matte 3 capas · beat-sync · `VIDEO.md` forense · crítico VLM · `review.html` offline · matriz N×M · exportación CapCut/Jianying/OTIO/EDL · `shot-manifest.json` v1.0 canónico · `clipforge-mcp v0.3.6` (41 herramientas) · plugins universales + `install.md` · 0 alertas Critical/High + auditoría semanal · READMEs en 5 idiomas + Homebrew/Scoop · 1,550+ pruebas Vitest · Desktop + Docker + CI Node 24 / Windows.
 
 **Próximamente**:
 - [ ] Editor visual multipista integrado en la app (diálogo / BGM / SFX / overlays / subtítulos)

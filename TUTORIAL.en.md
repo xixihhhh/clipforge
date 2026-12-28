@@ -2,7 +2,9 @@
 
 # ClipForge User Tutorial (beginner edition — every step spelled out)
 
-> **The one-line version:** install → add one key for script writing → two clicks → a vertical, watermark-free video you can post, in 1–3 minutes. **The whole path works at $0.**
+**1. Try local captions and drafts for free.** Start ClipForge and open [the local examples](http://localhost:3000/examples/showcase#saas). Clone the silent SaaS trailer, render it locally, then choose **Export → Revise captions and prices**. No API key, no model fees and no AI video rerun.
+
+**2. Generate new shots with an optional model API.** Add your provider in Settings. The provider receives the inputs you submit and may charge for scripts, images, video or speech. Check the quote before sending.
 
 This is written for people who have **never used the tool and don't know how to edit video**. Every step tells you **what to click, what you'll see, and what to do when it breaks**.
 
@@ -15,8 +17,8 @@ Still stuck afterwards → [open an Issue](https://github.com/xixihhhh/clipforge
 1. [The map: what you're about to do](#1-the-map-what-youre-about-to-do)
 2. [Glossary (30 seconds, then everything below reads easily)](#2-glossary-30-seconds-then-everything-below-reads-easily)
 3. [Step 1 — Install ClipForge (pick one of three)](#3-step-1--install-clipforge-pick-one-of-three)
-4. [Step 2 — Add one key for script writing (the only required setup)](#4-step-2--add-one-key-for-script-writing-the-only-required-setup)
-5. [Step 3 — Your first video in 3 minutes (free quick cut, $0)](#5-step-3--your-first-video-in-3-minutes-free-quick-cut-0)
+4. [Optional script model setup](#4-optional-script-model-setup)
+5. [Make a quick cut](#5-make-a-quick-cut)
 6. [Step 4 — Download, publishing copy, AI labeling](#6-step-4--download-publishing-copy-ai-labeling)
 7. [Next level 1 — AI-generated film (read before you spend)](#7-next-level-1--ai-generated-film-read-before-you-spend)
 8. [Next level 2 — Director mode, page by page](#8-next-level-2--director-mode-page-by-page)
@@ -30,33 +32,15 @@ Still stuck afterwards → [open an Issue](https://github.com/xixihhhh/clipforge
 
 ## 1. The map: what you're about to do
 
-```
-                 ┌────────────────────────────────────────────┐
-  Install        │ Desktop app / one Docker line / from source │
-                 └────────────────────────────────────────────┘
-                                    ↓
-                 ┌────────────────────────────────────────────┐
-  Add 1 key      │ Used only to write the script (~$0.0002)    │  ← the only must-do
-                 └────────────────────────────────────────────┘
-                                    ↓
-        Home: upload a product photo / paste a link / type a topic
-                                    ↓
-             Pick a path (this is where money is or isn't spent)
-                     ╱                             ╲
-        🆓 Free quick cut                    ✨ AI-generated film
-   Real stock footage + free voice        AI visuals + AI spoken presenter
-   $0 end to end, ~2–3 min                Billed per second, ~4–8 min
-                     ╲                             ╱
-                                    ↓
-              "Script ready" — read the copy free, then confirm
-                                    ↓
-        Finished video: 1080p vertical, no watermark → download + copy captions
-```
+**Path 1 · Edit an existing cut locally**
 
-**Two sentences are all you need to remember:**
+1. Choose a bundled example, such as the [silent SaaS trailer](public/examples/saas/demo.mp4), and clone and render it. You can also open an existing cut. Selected images are uploaded to the ClipForge instance you use.
+2. Under **Export → Revise captions and prices**, check both fields. For a caption reading “Price 59”, change the caption to “Today only” and enter “$38.50” on the price line. Check all other shots and prices written in words as well.
+3. Download the ZIP. The six-file ZIP contains SRT, WebVTT, two Jianying draft files, `revision-diff.json` and `relink-manifest.json`. Supply the original media separately and verify its SHA-256 before relinking on another computer. Correct conflicting caption and price lines together. Listen for the old price and check burned-in text, then render and review a new MP4. Source approval only covers the original cut.
 
-- **Writing the script needs a key; rendering the video doesn't.** Free quick cut's footage, voice-over and composition are all free.
-- **Spending is exactly one click.** The script is always generated for free first; billing starts only when you press "Generate with AI".
+**Path 2 · Generate new shots**
+
+See section 4 for the script model and section 7 for image and video models. The voiced coffee reference uses a paid model. Confirm provider costs before submitting.
 
 ---
 
@@ -71,11 +55,11 @@ Still stuck afterwards → [open an Issue](https://github.com/xixihhhh/clipforge
 | **Shot** | One small segment of the video: one line of narration + one visual. |
 | **Hook** | The first 3 seconds — the line that decides whether people keep watching. |
 | **TTS** | Text-to-speech, i.e. automatic voice-over. ClipForge defaults to **free Microsoft Edge TTS** — no key. |
-| **Free quick cut** | Free commercially-usable stock footage + free voice-over + local composition. **$0 end to end.** |
+| **Free quick cut** | Use existing footage and local compositing. External script and speech providers may still charge. |
 | **AI-generated film** | Visuals and the talking presenter are generated by AI models, **billed per second by your model platform**. Better production value. |
 | **Storyboard grid** | One image generation paints every shot into a single 3×3 grid, so character, outfit, room and lighting match naturally; each cell is then cropped into a shot keyframe. |
 | **One-tap full film** | All keyframes go to the video model at once, producing the whole film with native cuts and lines spoken in the character's own voice. |
-| **Judge panel** | Four narrow, bad-tempered judges (pacing / spoken voice / freshness / structure) tear the lines apart and rewrite them **before** anything costs money. Free. |
+| **Judge panel** | Suggests stronger lines. A cloud text model may charge for rewrites. |
 | **Easy / Director mode** | Toggle at the bottom of the sidebar. Easy keeps the single one-tap path; Director unlocks storyboard and all pro tools. |
 | **AI labeling** | Chinese platforms require AI content to be labeled. ClipForge **does it by default** (opening badge + file metadata) — nothing for you to configure. |
 
@@ -87,15 +71,15 @@ Still stuck afterwards → [open an Issue](https://github.com/xixihhhh/clipforge
 
 | Your situation | Pick | Difficulty |
 |---|---|---|
-| I just want to use it, no tech background | **Desktop app** (Windows / macOS / Linux) | ⭐ Double-click |
+| I want a desktop app | **Desktop app** (Windows / macOS / Linux) | Check architecture and signing status first |
 | I have a server / NAS / want it shared | **Docker** | ⭐⭐ One line |
 | I'm a developer and want to change code | **From source** | ⭐⭐⭐ Node + pnpm + FFmpeg |
 
-> All three have **identical features**, and your data always stays on your own machine.
+> Files are saved on the machine hosting ClipForge. A remote server receives uploads. Online services receive inputs you send them. See [PRIVACY.md](PRIVACY.md).
 
 ---
 
-### 3.2 Option A — Desktop app (simplest, recommended)
+### 3.2 Option A — Desktop app
 
 **① Download**
 
@@ -109,35 +93,11 @@ Scroll to the **Assets** section and grab the file for your OS:
 | Windows 10/11 (64-bit) | `ClipForge.Setup.x.x.x.exe` | Installer |
 | Linux (64-bit) | `ClipForge-x.x.x.AppImage` | Portable executable (shipped from v0.8.90 onward; older releases have none — use Docker or run from source) |
 
-> The desktop build **bundles FFmpeg and the database** — no Node, no FFmpeg install needed.
+> The desktop build includes FFmpeg and SQLite. The macOS arm64 and Windows x64 installers are **unsigned** by a verified publisher. If Gatekeeper or SmartScreen blocks launch, stop and verify the download. Use Docker or build from source if unsure.
 
-**② Install and get past the OS warning** (almost everyone hits this — it's not malware, the app is simply unsigned)
+**② Verify the download**
 
-<details open>
-<summary><b>macOS: "cannot be opened because the developer cannot be verified"</b></summary>
-
-1. Open the `.dmg` and drag ClipForge into Applications;
-2. In Applications, **right-click the ClipForge icon → Open** (right-click matters; a plain double-click won't offer the bypass);
-3. Confirm **Open** in the dialog — **you only do this once**.
-
-If macOS says the file is "damaged", run this once in Terminal:
-
-```bash
-xattr -cr /Applications/ClipForge.app
-```
-
-</details>
-
-<details>
-<summary><b>Windows: "Windows protected your PC" (SmartScreen)</b></summary>
-
-1. Click **More info**;
-2. Click **Run anyway**;
-3. Finish the installer.
-
-> ⚠️ The Windows and Linux builds are produced automatically and are not hand-tested each release — [issue reports](https://github.com/xixihhhh/clipforge/issues) welcome.
-
-</details>
+Choose your architecture on the official release page. The macOS build is not notarized. The Windows installer has no publisher signature. A matching SHA-256 only confirms file consistency. Stop if the system reports damage or a risk. See [Apple’s guidance](https://support.apple.com/en-us/102445) and [Microsoft’s guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
 
 <details>
 <summary><b>Linux: double-clicking the AppImage does nothing</b></summary>
@@ -149,24 +109,27 @@ chmod +x ClipForge-*.AppImage
 
 </details>
 
-**③ What you'll see:** an app window containing the workspace (identical to the web UI). Jump to [Step 2](#4-step-2--add-one-key-for-script-writing-the-only-required-setup).
+**③ Open the workspace** and choose the local example or model workflow in section 1.
 
 ---
 
-### 3.3 Option B — Docker (one line; good for a server or NAS)
+### 3.3 Option B — Docker
+
+**Docker** bundles FFmpeg and CJK fonts. The GHCR image is about **308 MB** compressed, `linux/amd64` only. Apple Silicon needs emulation. First launch depends on download speed, cache and hardware.
 
 ```bash
-docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest
 ```
 
-Then open **http://localhost:3000** (or your server's IP).
+Open **http://localhost:3000/examples/showcase** on the same machine. This command binds to loopback only.
 
 What each part means, so you can adapt it:
 
 | Fragment | Meaning |
 |---|---|
 | `-d` | Run in the background |
-| `-p 3000:3000` | Serve on port 3000. Port taken? Change the left side, e.g. `-p 8080:3000`, then use `localhost:8080` |
+| `--platform linux/amd64` | Select the image architecture. Apple Silicon needs emulation. |
+| `-p 127.0.0.1:3000:3000` | Bind to localhost. If occupied, change the first 3000 to 8080. |
 | `-v clipforge-data:/data` | **The data volume — don't skip it.** Projects, product images and rendered videos live here; without it, deleting the container deletes everything |
 | `ghcr.io/xixihhhh/clipforge:latest` | Official image, rebuilt and smoke-tested on every release |
 
@@ -218,11 +181,11 @@ pnpm dev
 
 ---
 
-## 4. Step 2 — Add one key for script writing (the only required setup)
+## 4. Optional script model setup
 
-**Why it's required:** ClipForge ships no model of its own, so writing the spoken script calls out to an AI platform. **This is the only mandatory setup** — footage, voice-over and composition are free and keyless.
+Skip this section for local examples and caption edits. To write a new script automatically, choose a local model or a cloud provider.
 
-**Cost:** about **$0.0002 per script**. A few dollars covers thousands of videos.
+Cloud providers can charge for writing, reviewing and regenerating a script. Check the selected model’s rates before submitting.
 
 Pick one of the three routes below.
 
@@ -291,7 +254,7 @@ For the technically comfortable with a decent machine: the model runs on your ow
 
 ---
 
-## 5. Step 3 — Your first video in 3 minutes (free quick cut, $0)
+## 5. Make a quick cut
 
 ![Workspace](docs/screenshots/01-home.en.png)
 
@@ -309,7 +272,7 @@ For the technically comfortable with a decent machine: the model runs on your ow
 
 > **No assets at all?** Below the input there's **"No assets? Try one"** with example products — pick one and the whole flow runs.
 
-**② Pick a path** — for your first run, leave the default **🆓 Free quick cut** (real stock footage + free voice-over, $0, ~2 minutes).
+**② Choose Free quick cut** to reuse footage. This skips video generation. Online script or voice services may still charge.
 The **✨ AI-generated film** option next to it costs money — skip it for now, [section 7](#7-next-level-1--ai-generated-film-read-before-you-spend) covers it.
 
 **③ Click "Start generating"** — there is no fourth step.
@@ -329,14 +292,14 @@ Usually 20–60 seconds. **Keep the page open** — it moves on by itself.
 
 ![Script gate](docs/screenshots/04-script.en.png)
 
-This page is the **free confirmation gate**: the script is already written at no cost, so read the voice-over first.
+Review the narration and prices. A cloud script provider may have already charged for writing the script.
 
-- Not happy → **Regenerate** (still free);
-- Happy → **Free quick cut** ($0);
-- Want AI visuals → **Generate with AI** (billing starts here — see [section 7](#7-next-level-1--ai-generated-film-read-before-you-spend));
+- Edit the copy or choose **Regenerate** to call the script model again.
+- Choose **Free quick cut** to reuse existing footage.
+- For new visuals, review [section 7](#7-next-level-1--ai-generated-film-read-before-you-spend) before choosing **Generate with AI**.
 - Want to fine-tune every shot → **Open Director mode →** (see [section 8](#8-next-level-2--director-mode-page-by-page)).
 
-After you choose the free quick cut it runs itself: **judge panel rewrites weak lines (free) → footage matching (free stock — video first, image as fallback) → free voice-over + subtitles → local composition**. Usually 1–3 minutes.
+After you choose the free quick cut it runs itself: **judge panel suggests rewrites (online model charges may apply) → footage matching (free stock — video first, image as fallback) → free voice-over + subtitles → local composition**. Usually 1–3 minutes.
 
 ---
 
@@ -390,7 +353,7 @@ Free quick cut uses real stock footage. When you want the product on camera, a n
 
 ### 7.2 What extra setup it needs
 
-The free path needs only the LLM key. The AI path also needs an **image model** and a **video model**:
+To make new shots, choose an image or video model in Settings.
 
 - On Atlas Cloud: already done by the single key — **nothing to do**;
 - On other platforms: **Settings → "Platform keys"** for the key, then pick a default under the **"Image model"** and **"Video model"** tabs (model lists load at runtime once a valid key is present).
@@ -432,8 +395,8 @@ Like any OpenAI-compatible video endpoint, this covers text-to-video and first-f
    | **Graphic montage** | Beat-synced image-and-text quick cut |
 
 3. For presenter/drama you can also choose a **Presenter** (default: smart casting);
-4. Click **Start generating** → the script is written for free → you land on **"Script ready"**;
-5. **Read it, and if you're happy** press **Generate with AI** — **this click is where billing begins**;
+4. Click **Start generating** to request a script. Cloud scripting may incur a fee.
+5. Read the script and confirm the model quote before selecting **Generate with AI**.
 6. It then runs: presenter multi-view sheet (if needed) → storyboard grid (all shots in one render, locking person and product) → one-tap full film (native cuts + the character's own voice) → finished video. Roughly 3–6 minutes; **keep the page open**.
 
 ### 7.4 Same face in every video (identity lock)
@@ -444,10 +407,9 @@ Like any OpenAI-compatible video endpoint, this covers text-to-video and first-f
 
 ### 7.5 If generation fails, do I lose money?
 
-No.
+Check the provider’s job history and billing. A job may still be running after an interruption.
 
-- **Free path:** retry as much as you like, it costs nothing;
-- **AI path:** a two-phase task table means **already-submitted cloud jobs can be reclaimed from the assets page** — you're not charged twice;
+- Look up the original job on the assets page before submitting a new one. Resubmitting may incur another charge.
 - Any failed step can be finished manually in Director mode, or you can fall back to the free quick cut.
 
 ---
@@ -461,7 +423,7 @@ Director mode adds a four-step bar to every project: **Script → Assets → Vid
 
 - **Storyboard timeline** — one row per shot, tagged (hook / pain point / product / demo / social proof / CTA); "Edit" on a row changes its **voice-over line** and **visual description**;
 - **Script options** — AI writes several versions; keep a good one with **Save as template** for future products;
-- **Judge panel** — four judges tear the lines apart and hand back rewrites; **Apply rewrites** swaps them in. **Reviewing costs no generation credits**;
+- **Judge panel** — four judges tear the lines apart and hand back rewrites; **Apply rewrites** swaps them in. **Cloud review may incur model fees**;
 - **Ad-law compliance warnings** — risky words flagged, hover for replacements;
 - **Pre-publish self-check** — verdict: ready / risky / needs work;
 - **Next: generate assets** at the bottom.
@@ -603,8 +565,8 @@ Then just say "make a vertical product video from this link with ClipForge". Ful
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| macOS "developer cannot be verified" / "damaged" | App is unsigned | Right-click → Open; or `xattr -cr /Applications/ClipForge.app` |
-| Windows "protected your PC" | SmartScreen | More info → Run anyway |
+| macOS reports an unidentified developer or a damaged app | Source or file needs verification | Stop, check the official release and SHA-256, and consult your administrator |
+| Windows SmartScreen warns about the app | Publisher or reputation warning | Stop installation, check the source or build from source |
 | Linux AppImage does nothing | Not executable | `chmod +x ClipForge-*.AppImage` |
 | Errors after running `npm install` | This repo requires pnpm | Delete `node_modules`, then `pnpm install` |
 | better-sqlite3 error on start | Native module ABI mismatch | From source: re-run `pnpm install`; Electron dev: `pnpm electron:rebuild` |
@@ -614,7 +576,7 @@ Then just say "make a vertical product video from this link with ClipForge". Ful
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| "No LLM configured — add an API key in Settings" | No script key | See [section 4](#4-step-2--add-one-key-for-script-writing-the-only-required-setup) |
+| "No LLM configured — add an API key in Settings" | No script key | See [section 4](#4-optional-script-model-setup) |
 | "Script generation failed. Check your LLM settings" | Bad key / no credit / wrong model name | Settings → Script model → **Test connection** for the real error |
 | "No default image model configured" | AI path missing an image model | Settings → **Image model** → pick a default |
 | "No image/video model configured yet" | AI film missing models | Pick one under **Image model** and **Video model** (or connect Atlas with one key) |
@@ -644,7 +606,7 @@ Then just say "make a vertical product video from this link with ClipForge". Ful
 
 ## 12. Where your data lives, backups, uninstalling
 
-**Projects, product images and rendered videos all stay on your machine — nothing is uploaded to any server.**
+Files are stored on the ClipForge instance you use. A remote server receives uploads. Model providers receive the inputs you submit. The following locations apply on the host.
 
 | Install method | Data directory |
 |---|---|

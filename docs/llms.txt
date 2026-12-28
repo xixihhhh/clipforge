@@ -1,6 +1,6 @@
 # ClipForge
 
-> Open-source, keyless-by-default AI short-video & e-commerce production suite (AGPL-3.0). Turn one product photo, product URL, topic, or cross-repo `shot-manifest.json` v1.0 into selling vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variant matrices, and editable Jianying/CapCut drafts.
+> ClipForge is an open-source short video editor. Revise captions and drafts locally for free without a key. Optional model APIs can generate new shots and may charge for usage.
 
 Part of the **Open AI Video Suite**:
 - Suite Hub: https://xixihhhh.github.io/
@@ -10,8 +10,8 @@ Part of the **Open AI Video Suite**:
 
 ## For AI Agents
 - Agent Installation & MCP Wiring Guide: https://github.com/xixihhhh/clipforge/blob/main/install.md
-- Zero-Clone MCP Server (`clipforge-mcp v0.3.5`, 41 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp`
-- Local caption revisions: `clipforge_revise_subtitles` takes projectId, compositionId and per-shot edits. Preview with dryRun. No model or video job is needed.
+- Zero-Clone MCP Server (`clipforge-mcp v0.3.6`, 41 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp`
+- Local caption revisions: `clipforge_revise_subtitles` takes projectId, compositionId and per-shot edits. Preview with dryRun. No model or video job is needed. The ZIP excludes media. On another device, check SHA-256 in relink-manifest.json and relink the files. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.
 - Local sample packs: `/examples/showcase#coffee`, `/examples/showcase#saas` and `/examples/showcase#podcast`. OpenRouter media and voice are opt-in BYOK.
 - Agent Skills (`clipforge-video`, `script-judges`): `npx skills add xixihhhh/clipforge`
 - Universal Plugin Manifest: https://github.com/xixihhhh/clipforge/blob/main/plugin.json
@@ -25,7 +25,7 @@ Part of the **Open AI Video Suite**:
 - User Guide (ZH): https://xixihhhh.github.io/clipforge/guide.html
 - Full Features & Model Matrix: https://github.com/xixihhhh/clipforge/blob/main/docs/FEATURES.md
 - Changelog Summary: https://github.com/xixihhhh/clipforge/blob/main/docs/CHANGELOG-SUMMARY.md
-- v0.15.0 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.15.0.md
+- v0.15.1 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.15.1.md
 
 ## Contracts, Privacy & Security
 - Cross-Repo `shot-manifest.json` v1.0: https://github.com/xixihhhh/clipforge/blob/main/src/lib/shot-manifest.ts

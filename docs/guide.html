@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClipForge 使用手册 — 从安装到第一条 AI 带货视频(免费快剪 / AI 成片全流程教程)</title>
-<meta name="description" content="ClipForge 开源 AI 带货短视频工具完整使用教程:三种安装方式(桌面版/Docker/源码)、0 元免 Key 出第一条片、一个 Key 解锁 AI 生成、免费快剪与 AI 成片怎么选(费用对照)、真人口播/情景短剧带货形式、小白/导演双模式、判官团九宫格一键整片、爆款复刻、批量出片与 MCP 一句话成片、抖音/快手/小红书合规发布。">
+<meta name="description" content="ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。">
 <link rel="canonical" href="https://xixihhhh.github.io/clipforge/guide.html">
 <link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/clipforge/guide.html">
 <link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/clipforge/guide.en.html">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="site.css">
 <meta property="og:type" content="article">
 <meta property="og:title" content="ClipForge 使用手册 — 从安装到第一条 AI 带货视频">
-<meta property="og:description" content="三种安装方式 · 0 元免 Key 出片 · 免费快剪 vs AI 成片费用对照 · 真人口播/情景短剧 · 双模式 · 爆款复刻 · 批量与 MCP · 合规发布,一篇讲完。">
+<meta property="og:description" content="ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。">
 <meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/guide.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,15 +30,14 @@
 {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  "name": "用 ClipForge 免费做出第一条 AI 带货短视频",
-  "description": "开源工具 ClipForge 的零成本出片流程:上传商品图或说一句话主题,AI 写脚本,免费素材配画面 + 免费配音本地合成,约 3 分钟得到无水印竖屏带货视频。",
-  "totalTime": "PT5M",
+  "name": "用 ClipForge 在本地试改字幕和草稿",
+  "description": "本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。",
   "estimatedCost": { "@type": "MonetaryAmount", "currency": "CNY", "value": "0" },
   "tool": [{ "@type": "HowToTool", "name": "ClipForge(开源,Windows/macOS/Docker)" }],
   "step": [
-    { "@type": "HowToStep", "name": "把商品丢进来", "text": "打开工作台,上传商品图、粘贴商品链接(自动抓标题/价格/主图)或用「一句话成片」说个主题;出片方式保持默认的「免费快剪」。" },
-    { "@type": "HowToStep", "name": "看一眼脚本", "text": "点「开始生成」,约 30 秒 AI 写好口播脚本并自动开跑:免费素材配画面 → 免费 Edge TTS 配音 → 本地 FFmpeg 合成,全程一张进度卡。" },
-    { "@type": "HowToStep", "name": "下载发布", "text": "1~3 分钟后直达成片页:1080p 竖屏无水印,AIGC 合规标识已写入,复制文案包即可发抖音/快手/小红书/TikTok。" }
+    {"@type":"HowToStep","name":"复制样片","text":"启动 ClipForge，打开工作台「免费试改 3 套样片」，选择 SaaS 预告或播客卡片，克隆后在本地合成。"},
+    {"@type":"HowToStep","name":"同步修改字幕和价格行","text":"在导出页选择「改字幕和价格」。例如把「现价 59 元」改成「今日特价」，再填入新价格 ¥38.50。"},
+    {"@type":"HowToStep","name":"导出并核对","text":"下载 ZIP，逐镜查看 revision-diff.json。ZIP 不含素材。异机请按 relink-manifest.json 核对 SHA-256 并重链。旧口播和画面烧录字不变，需人工听校、修正后重导新 MP4 并重新审片。"}
   ]
 }
 </script>
@@ -47,10 +46,10 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "ClipForge 完全不花钱能出片吗?", "acceptedAnswer": { "@type": "Answer", "text": "能。免费快剪档使用免费图库素材 + 免费微软 Edge TTS 配音 + 本地 FFmpeg 合成,不需要任何视频/生图 Key,出 1080p 无水印竖屏成片,单条约 2~3 分钟。只有写脚本需要一个 LLM Key(如 DeepSeek,单次约 0.001 元)。" } },
-    { "@type": "Question", "name": "AI 生成成片一条要多少钱?", "acceptedAnswer": { "@type": "Answer", "text": "按秒计费:九宫格分镜一次生图约 1.3 元,Seedance 2.5 整片 12 秒实测约 26 元;换便宜档(Seedance Mini 约 0.28 元/秒)一条 8 秒约 2.2 元。费用在选项上直接标明,脚本确认后点一次才产生,按量付给你自己选的模型平台。" } },
+    {"@type":"Question","name":"ClipForge 完全不花钱能出片吗?","acceptedAnswer":{"@type":"Answer","text":"本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}},
+    {"@type":"Question","name":"AI 生成成片一条要多少钱?","acceptedAnswer":{"@type":"Answer","text":"本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}},
     { "@type": "Question", "name": "真人口播视频需要真人拍摄吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。选「真人口播」形式后,AI 生成素人形象对镜口播,台词由人物原声逐字说出、口型对齐;也可以在主播库自建主播,四视图定妆照跨镜头跨视频锁脸。" } },
-    { "@type": "Question", "name": "生成到一半失败了怎么办?", "acceptedAnswer": { "@type": "Answer", "text": "免费链路可无限重试(不花钱);AI 链路采用两阶段任务表,已提交的云端任务可在素材页恢复领取,不会白扣费。任一步失败都可转导演模式手动逐步完成。" } },
+    {"@type":"Question","name":"生成到一半失败了怎么办?","acceptedAnswer":{"@type":"Answer","text":"中断后先核对服务商订单，在素材页恢复原任务。重复提交可能再次产生费用。"}},
     { "@type": "Question", "name": "支持哪些 AI 模型平台?", "acceptedAnswer": { "@type": "Answer", "text": "一个接口聚合 35+ 精选 / 200+ 动态模型：Atlas Cloud（推荐，一个 Key 覆盖脚本+生图+视频+配音）、fal.ai、ImagineArt（ImagineArt 2.0 与 Seedance 2.5）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 与自定义视频中转（一键探活），涵盖 GPT Image 2 / 2.6 Flare、ImagineArt 2.0、Seedance 2.5、万相 3.0、MiniMax H3、Kling O3、Veo 3.1，并可连接本地 WanGP（6–12 GB 显存）与 4 套内置 ComfyUI 工作流零云端费出片。" } },
     { "@type": "Question", "name": "视频会被平台判定为 AI 内容限流吗?", "acceptedAnswer": { "@type": "Answer", "text": "ClipForge 合规默认开:成片自动写入 AIGC 隐式标识(对齐国标 GB 45438-2025)并默认烧录显式「AI 生成」标识,发布前有限流自检与广告法违禁词扫描——按平台规则标识的 AI 内容属于有条件允许,刻意去标识才是高风险行为。" } }
   ]
@@ -100,7 +99,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.15.0 · 使用手册</em></span>
+  <span class="name">ClipForge<em>v0.15.1 · 使用手册</em></span>
   <span class="spacer"></span>
   <a class="plain" href="index.html">首页</a>
   <a class="plain" href="gallery.html">视觉画廊</a>
@@ -113,21 +112,21 @@
 
 <article class="doc">
 <h1>ClipForge 使用手册:从安装到第一条 AI 带货视频</h1>
-<p class="lead"><b>先说结论:装好后 3 分钟、0 元就能出第一条无水印带货视频。</b>ClipForge 是开源(AGPL-3.0)的 AI 带货短视频工具——上传商品图或说一句话主题,AI 写脚本、配画面、配音、合成竖屏成片。本手册覆盖安装、免费出片、AI 成片、带货形式、双模式、爆款复刻、批量与合规发布的完整流程,中英双语界面通用。</p>
+<p class="lead"><a href="#first">路径 1 · 免密钥免费试改本地字幕和草稿</a>，无需重跑 AI 视频。<br><a href="#keys">路径 2 · 可选接入模型 API 生成新镜头</a>，服务商可能计费。</p>
 
 <div class="tip"><p>🧑‍🎓 <b>本页是速览版。</b>想要「每一步点哪里、报错怎么修」的完整图解版，看 GitHub 上的<a href="https://github.com/xixihhhh/clipforge/blob/main/TUTORIAL.md" rel="noopener"><b>小白使用教程</b></a>（<a href="https://github.com/xixihhhh/clipforge/blob/main/TUTORIAL.en.md" rel="noopener">English</a>）。</p></div>
 
 <div class="toc">
   <b>目录</b>
   <a href="#install">一、安装</a>
-  <a href="#first">二、3 分钟出第一条片(0 元)</a>
-  <a href="#keys">三、配一个 Key 解锁 AI 生成</a>
+  <a href="#first">二、本地试改字幕与草稿</a>
+  <a href="#keys">三、可选模型 API</a>
   <a href="#modes">四、免费快剪 vs AI 成片怎么选</a>
   <a href="#forms">五、带货形式与主播库</a>
   <a href="#pro">六、小白模式与导演模式</a>
   <a href="#production">六·B、媒体解构与生产控制台</a>
   <a href="#text-edit">六·C、原片按文字剪辑</a>
-  <a href="#v013">六·E、v0.15.0 新工作流（贴片/审片/剪映）</a>
+  <a href="#v013">六·E、v0.15.1 新工作流（贴片/审片/剪映）</a>
   <a href="#clone">七、爆款复刻与热点选题</a>
   <a href="#batch">八、批量出片 / MCP / CLI</a>
   <a href="#publish">九、导出与合规发布</a>
@@ -137,42 +136,41 @@
 </div>
 
 <h2 id="install">一、安装:三种方式任选</h2>
-<h3>方式 1:桌面版（包管理器一行安装或直接下载安装包）</h3>
+<p>macOS arm64 和 Windows x64 安装包未签名。若 Gatekeeper 或 SmartScreen 拦截，请停止安装并核对来源。GHCR 镜像约 308 MB，仅支持 linux/amd64，Apple Silicon 需模拟运行。</p>
+<h3>方式 1 · 桌面版</h3>
 <pre><code># macOS (Homebrew Cask)
 brew install --cask xixihhhh/tap/clipforge
 
 # Windows (Scoop)
 scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket &amp;&amp; scoop install clipforge</code></pre>
-<p>或直接到 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> 下载 macOS <code>.dmg</code> / Windows <code>.exe</code> / Linux <code>.AppImage</code>，双击即用，内置 FFmpeg 与 SQLite，数据全部保存在本机。</p>
-<h3>方式 2:Docker 一行命令</h3>
-<pre><code>docker run -d -p 3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest</code></pre>
+<p>也可从这里下载安装包 <a href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">GitHub Releases</a> · macOS arm64 .dmg / Windows x64 .exe / Linux x64 .AppImage</p>
+<h3>方式 2 · Docker</h3>
+<pre><code>docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:latest</code></pre>
 <p>打开 <code>http://localhost:3000</code> 即可。</p>
 <h3>方式 3:源码运行(开发者)</h3>
 <pre><code>git clone https://github.com/xixihhhh/clipforge.git
 cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <div class="tip"><p>源码运行需要本机装有 <b>FFmpeg</b>(免费合成链路用它出片,<code>brew install ffmpeg</code> / <code>apt install ffmpeg</code>);<b>桌面版与 Docker 镜像已内置,无需自己装</b>。源码必须用 pnpm,用 npm install 会报错。</p></div>
 
-<h3>装完打不开?先过系统拦截(不是病毒,是应用没买签名证书)</h3>
+<h3>系统提示风险时怎么办？</h3>
 <ul>
-  <li><b>macOS</b>「无法验证开发者」:在「应用程序」里<b>右键 ClipForge →「打开」</b>,再点一次「打开」——只需一次。提示「已损坏」时终端执行 <code>xattr -cr /Applications/ClipForge.app</code>。</li>
-  <li><b>Windows</b>「Windows 已保护你的电脑」:点「更多信息」→「仍要运行」。</li>
+  <li>请停止安装并核实发布来源和附件 SHA-256。摘要仅用于核对文件是否一致。</li>
   <li><b>Linux</b> AppImage 双击没反应:<code>chmod +x ClipForge-*.AppImage</code> 后再运行。</li>
 </ul>
 <h3>装好了没?两秒自检</h3>
 <p>网页/Docker 打开 <code>http://localhost:3000/api/health</code>,看到 <code>"status": "ok"</code> 即成功;桌面版进「设置 → 系统诊断 → 查看诊断信息」。这两处<b>不含任何密钥</b>,报障时可直接截图。</p>
 
-<h2 id="first">二、3 分钟出第一条片:免费快剪(全程 0 元)</h2>
-<p>打开工作台,你只需要回答两个问题——<b>输入什么</b>和<b>怎么出片</b>:</p>
+<h2 id="first">二、免密钥试改字幕和草稿</h2>
+<p>打开本机实例 <code>http://localhost:3000/examples/showcase</code> · <a href="https://github.com/xixihhhh/clipforge/blob/main/public/examples/saas/demo.mp4">预览无声样片</a></p>
 <ol>
-  <li><b>把商品丢进来</b>:上传商品图(最多 5 张)、粘贴商品链接(自动抓标题/价格/主图),或点「一句话成片」直接说主题,比如「3 个让租房变高级的小物」。没素材?点示例商品直接试。</li>
-  <li><b>出片方式保持默认「🆓 免费快剪」</b>:真实图库素材混剪 + 免费 AI 配音,全程 ¥0,约 2 分钟。</li>
-  <li>点<b>「开始生成」</b>——写脚本 → 免费素材配画面 → 配音合成,一张进度卡全程托管,完成后直达成片页下载。</li>
+  <li><b>复制样片</b> · 启动 ClipForge，打开工作台「免费试改 3 套样片」，选择 SaaS 预告或播客卡片，克隆后在本地合成。</li>
+  <li><b>同步修改字幕和价格行</b> · 在导出页选择「改字幕和价格」。例如把「现价 59 元」改成「今日特价」，再填入新价格 ¥38.50。</li>
+  <li><b>导出并核对</b> · 下载 ZIP，逐镜查看 revision-diff.json。ZIP 不含素材。异机请按 relink-manifest.json 核对 SHA-256 并重链。旧口播和画面烧录字不变，需人工听校、修正后重导新 MP4 并重新审片。</li>
 </ol>
-<figure><img class="shot" src="screenshots/01-home.png" alt="ClipForge 工作台截图:上传商品图,免费快剪与 AI 生成成片双档选择,带货形式四选" loading="lazy"><figcaption>工作台:输入 + 出片方式 + 带货形式,三行搞定</figcaption></figure>
-<div class="tip"><p>唯一的前置项:写脚本需要一个 <b>LLM Key</b>(任何 OpenAI 协议平台都行,DeepSeek 单次约 ¥0.001;推荐 <a href="https://www.atlascloud.ai/" target="_blank" rel="noopener">Atlas Cloud</a>,一个 Key 后面 AI 生成也全够用)。第一次点生成时页面会内联引导粘贴,不用跳设置。</p></div>
+<div class="tip"><p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p></div>
 
-<h2 id="keys">三、配一个 Key,解锁 AI 生成</h2>
-<p>ClipForge 是开源 BYOK(自带 Key)工具:<b>软件永远免费,AI 用量按秒付给你选的模型平台</b>（默认 <b>720p</b> + <code>spendCapUsd</code> 预算封顶），我们不加价不抽成。一个接口聚合 <b>35+ 精选 / 200+ 动态模型</b>，同时支持本地零云端费推理：</p>
+<h2 id="keys">三、可选接入模型 API 生成新镜头</h2>
+<p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。 在设置中选择平台、填写自己的密钥，按需选择脚本、生图和视频模型。提交前核对服务商报价。</p>
 <ul>
   <li><b>Atlas Cloud(推荐)</b>:一个 Key 覆盖脚本 + 生图（<code>GPT Image 2</code> / <code>GPT Image 2.6 Flare</code>）+ 视频（<code>Seedance 2.5</code> / <code>万相 3.0</code> / <code>MiniMax H3</code> / <code>Kling O3</code> / <code>Veo 3.1</code>）+ 配音，在 <b>设置 → 平台 Key</b> 粘贴即完成;</li>
   <li>也支持 fal.ai、ImagineArt（<code>ImagineArt 2.0 / 2.0 Edit</code> 与 <code>Seedance 2.5 / Flash</code>）、火山方舟、阿里百炼、OpenAI、Replicate、DeepSeek 以及<b>自定义视频中转直透与一键探活（#59）</b>，在 <b>设置 → 生图模型 / 视频模型</b> 里各选一个默认模型即可;</li>
@@ -184,14 +182,14 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
   <thead><tr><th></th><th>🆓 免费快剪</th><th>✨ AI 生成成片</th></tr></thead>
   <tbody>
     <tr><td>画面来源</td><td>免费图库真实素材混剪</td><td>AI 按分镜生成画面与人物口播</td></tr>
-    <tr><td>费用</td><td><b>¥0</b>(配音/素材/合成全免费)</td><td>按秒计费:12s 整片实测约 ¥26(Seedance 2.5);便宜档约 ¥2~5/条</td></tr>
+    <tr><td>费用</td><td>复用素材，外部脚本和配音可能收费</td><td>按服务商报价计费</td></tr>
     <tr><td>耗时</td><td>约 2~3 分钟</td><td>约 4~8 分钟</td></tr>
     <tr><td>适合</td><td>话题种草、日更跑量、先试试</td><td>商品出镜、真人口播、追求质感</td></tr>
     <tr><td>需要的 Key</td><td>仅 LLM(写脚本)</td><td>LLM + 生图 + 视频模型</td></tr>
   </tbody>
 </table>
-<p><b>AI 档花钱只有一次点击</b>:脚本免费生成后停在「脚本好了」页,看完口播文案、确认没问题,点「AI 生成成片」才开始计费——自动跑 <b>九宫格分镜</b>(一次生图把所有镜头的人物/房间/光线锁死)→ <b>一键整片</b>(Seedance 2.5 原生切镜,台词由人物原声逐字说出)→ 直达成片页。</p>
-<figure><img class="shot" src="screenshots/04-script.png" alt="ClipForge 脚本确认页截图:免费看口播文案,AI 生成成片一次点击才计费" loading="lazy"><figcaption>脚本 = 零成本确认闸门:左键 AI 成片(标价),右键免费快剪</figcaption></figure>
+<p>生成脚本后先核对文案与商品价格，再选择是否生成新画面。</p>
+<figure><img class="shot" src="screenshots/04-script.png" alt="脚本确认" loading="lazy"></figure>
 
 <h2 id="forms">五、带货形式与主播库</h2>
 <p>选了 AI 档后再选<b>带货形式</b>(免费档不用选——通用素材混剪选了也不生效):</p>
@@ -244,9 +242,9 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
   <li><b>「用本地素材补齐空镜」</b>只读取本项目素材，不调用模型或联网素材源。已完成和进行中的已选素材、商品原图镜头会跳过；失败记录与未选中的旧版本不会阻止补齐。</li>
 </ol>
 
-<h2 id="v013">六·E、v0.15.0 生产级工作流升级</h2>
+<h2 id="v013">六·E、v0.15.1 生产级工作流升级</h2>
 <p>在工作台打开「免费试改 3 套样片」。SaaS 预告用横屏，播客金句卡用竖屏。直接克隆或换图改字幕，免费合成不需要密钥。</p>
-<p>在导出页选「改字幕和价格」，只改对应分镜，下载 SRT、VTT、剪映草稿和 <code>revision-diff.json</code>。原视频和声音不会改变。剪映草稿引用本机素材。</p>
+<p>在导出页下载字幕草稿和 <code>revision-diff.json</code>. ZIP 不含素材。异机请按 relink-manifest.json 核对 SHA-256 并重链。旧口播和画面烧录字不变，需人工听校、修正后重导新 MP4 并重新审片。</p>
 <p>在设置中按需启用 OpenRouter，配音需单独开启。外部模型可能收费，提交前请核价。若超时，请到素材页查询原任务。<a href="https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.15.0.md">查看使用说明</a></p>
 <ul>
   <li><b>10 款动效电商贴片卡 + 三层景深遮罩</b>：确定性 SVG→PNG 代码贴片（<code>price-drop-slam</code>、<code>live-comment-box</code>、<code>ticking-checklist</code>、<code>tactile-receipt</code>、<code>before-after-wipe</code> 等），零 AI 乱码，支持 5 平台安全区自动约束与「巨字价格卡穿过主播肩后」景深层次——<a href="gallery.html">在视觉画廊在线试玩</a>；</li>
@@ -266,7 +264,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="batch">八、批量出片 / MCP / CLI</h2>
 <ul>
   <li><b>批量出片</b>(导演模式):大促前 10 个商品一键排队出片;</li>
-  <li><b>MCP Server（<code>clipforge-mcp v0.3.5</code> · 41 个工具）</b>：无需克隆仓库，直接通过 <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.0/clipforge-mcp-0.3.5.tgz clipforge-mcp</code> 接入 Claude Code / Codex / Cursor / OpenClaw，详见 <a href="mcp.html">MCP 接入指南</a> 与 <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>；</li>
+  <li><b>MCP Server（<code>clipforge-mcp v0.3.6</code> · 41 个工具）</b>：无需克隆仓库，直接通过 <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp</code> 接入 Claude Code / Codex / Cursor / OpenClaw，详见 <a href="mcp.html">MCP 接入指南</a> 与 <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>；</li>
   <li><b>CLI</b>:<code>node bin/clipforge.mjs create --topic "..."</code> 脚本化出片,适合定时任务。</li>
 </ul>
 <figure><img class="shot" src="screenshots/06-batch.png" alt="ClipForge 批量出片页截图" loading="lazy"><figcaption>批量出片:多商品排队,自动逐条产出</figcaption></figure>
@@ -298,7 +296,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <p>更长的排错清单(含 npm/pnpm、better-sqlite3、卡在生成中等)见<a href="https://github.com/xixihhhh/clipforge/blob/main/TUTORIAL.md#11-出问题了怎么办报错对照表" rel="noopener">完整教程第 11 节</a>。</p>
 
 <h2 id="data">十一、数据存在哪、怎么备份</h2>
-<p>项目、商品图、成片<b>全部在你自己机器上</b>,不上传任何服务器:</p>
+<p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p>
 <ul>
   <li>macOS 桌面版:<code>~/Library/Application Support/ClipForge/data</code></li>
   <li>Windows 桌面版:<code>%APPDATA%\ClipForge\data</code>;Linux 桌面版:<code>~/.config/ClipForge/data</code></li>
@@ -308,17 +306,17 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 
 <h2 id="faq">十二、常见问题</h2>
 <div class="faq-list">
-  <details open><summary>完全不花钱能出片吗?</summary><p>能。免费快剪档 = 免费素材 + 免费 Edge TTS 配音 + 本地 FFmpeg 合成,1080p 无水印不限条数;只有写脚本要一个 LLM Key(DeepSeek 单次约 ¥0.001)。</p></details>
-  <details><summary>AI 生成一条多少钱?</summary><p>按秒计费、标在选项上:九宫格一次生图约 ¥1.3,Seedance 2.5 整片 12 秒实测约 ¥26;换 Mini 档约 ¥0.28/秒,一条 8 秒约 ¥2.2。脚本确认后点一次才产生费用,按量付给模型平台。</p></details>
+  <details open><summary>完全不花钱能出片吗?</summary><p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
+  <details><summary>AI 生成一条多少钱?</summary><p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
   <details><summary>真人口播需要真人拍吗?</summary><p>不需要,AI 生成素人对镜口播,原声逐字说台词、口型对齐;主播库定妆照可跨视频锁脸。</p></details>
-  <details><summary>生成失败会白花钱吗?</summary><p>不会。免费链路随便重试;AI 链路两阶段任务表,已提交的云端任务可在素材页恢复领取,不重复扣费。</p></details>
-  <details><summary>数据存在哪里?</summary><p>全在本机(SQLite + 本地文件),不上传任何服务器;自部署 Docker 同理。</p></details>
+  <details><summary>生成失败会白花钱吗?</summary><p>中断后先核对服务商订单，在素材页恢复原任务。重复提交可能再次产生费用。</p></details>
+  <details><summary>数据存在哪里?</summary><p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p></details>
   <details><summary>手册没覆盖的问题去哪问?</summary><p>去 <a href="https://github.com/xixihhhh/clipforge/issues" rel="noopener">GitHub Issues</a> 或 <a href="https://github.com/xixihhhh/clipforge/discussions" rel="noopener">Discussions</a>,中英文都可以。</p></details>
 </div>
 
 <div class="last-call reveal" style="margin-top:48px">
   <h2>现在就出你的<span class="hl">第一条片</span></h2>
-  <p>免费 · 开源 · 无水印,0 Key 也能出整片。</p>
+  <p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
   <div class="cta">
     <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest">免费下载 Windows / macOS</a>
     <a class="btn btn-ghost" href="index.html">回到首页</a>

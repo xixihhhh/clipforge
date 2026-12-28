@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClipForge — 开源 AI 带货短视频神器:一张商品图,秒变会卖货的短视频</title>
-<meta name="description" content="ClipForge 是开源免费的 AI 带货短视频工具:上传商品图或粘贴商品链接,AI 提炼卖点、写十种风格带货脚本(情景短剧/反转剧场/口播种草),商品原图保真出镜,图生视频真动态镜头+无缝转场,自动配音+字幕+BGM,几十秒产出能直接发抖音小店/快手/小红书/视频号/TikTok Shop 的卖货视频。0 成本免 Key 出整片、无水印、批量出片、合规默认开。">
+<title>ClipForge — 本地改字幕与价格，按需生成新镜头</title>
+<meta name="description" content="ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。">
 <link rel="canonical" href="https://xixihhhh.github.io/clipforge/">
 <link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/clipforge/">
 <link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/clipforge/en.html">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ClipForge — 开源 AI 带货短视频神器:一张商品图,秒变会卖货的短视频">
-<meta property="og:description" content="AI 提炼卖点 · 短剧带货十种风格 · 商品保真不变形 · 图生视频真动态镜头,一键发抖音小店 / 快手 / 小红书 / TikTok Shop。免费 0 Key · 无水印 · 批量出片。">
+<meta property="og:title" content="ClipForge — 本地改字幕与价格，按需生成新镜头">
+<meta property="og:description" content="ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。">
 <meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
   "operatingSystem": "Windows, macOS, Web (self-hosted)",
   "applicationCategory": "MultimediaApplication",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
-  "description": "开源免费的 AI 带货短视频工具:上传商品图或粘贴商品链接,AI 提炼卖点、写十种风格带货脚本(情景短剧/口播/开箱),商品原图保真出镜,图生视频真动态镜头,自动配音+字幕+BGM,产出可直接发抖音小店/快手/小红书/视频号/TikTok Shop 的卖货视频。0 成本免 Key、无水印、批量出片、合规默认开。",
+  "description": "ClipForge 是开源短视频工具。免密钥在本地免费试改字幕与剪映草稿，复用现有镜头。可选接入模型 API 生成新镜头，服务商可能计费。",
   "url": "https://xixihhhh.github.io/clipforge/",
   "downloadUrl": "https://github.com/xixihhhh/clipforge/releases/latest",
   "screenshot": "https://xixihhhh.github.io/clipforge/screenshots/04-script.png",
@@ -38,15 +38,15 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "ClipForge 是免费的吗?", "acceptedAnswer": { "@type": "Answer", "text": "是。开源(AGPL-3.0)、无水印、不限条数。免费素材 + 免费微软 Edge TTS / 5 款新一代本地 TTS 配音 + 免费 BGM + 本地 FFmpeg 合成,没有任何 AI Key 也能出整片;想要更高画质再自带 Key 接 GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / 万相 3.0 / MiniMax H3 等 35+ 精选模型与 200+ 动态模型,或本地零费用接 WanGP / ComfyUI。" } },
+    {"@type":"Question","name":"ClipForge 是免费的吗?","acceptedAnswer":{"@type":"Answer","text":"本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}},
     { "@type": "Question", "name": "会把我的商品图改变形吗?", "acceptedAnswer": { "@type": "Answer", "text": "不会,这是 ClipForge 的命门功能:image-to-image 锁定商品原图,换背景、打光都不改商品本体,避免『货不对板』的转化损失与售后风险。" } },
     { "@type": "Question", "name": "生成的片子会不会一眼假、像静图拼接?", "acceptedAnswer": { "@type": "Answer", "text": "不会。配了视频模型后走图生视频质量主路:每个分镜都是真动态镜头,运镜提示词引擎锁定商品,链式首尾帧让转场在镜头内生成、拼接不跳切;运镜强度轻/中/强可调,不满意的镜头可以只重跑动态不换画面。" } },
-    { "@type": "Question", "name": "和传统开源拼接工具、商业 SaaS、手工剪辑软件有什么区别?", "acceptedAnswer": { "@type": "Answer", "text": "传统开源工具多是关键词配库存素材的静图拼接,商品不出镜;商业 SaaS 按条付费、素材上传云端、免费档带水印;手工软件需要逐段剪辑。ClipForge 开源免费无水印、商品保真、图生视频动态镜头、短剧多角色配音、国内平台合规默认开,数据全在本机。" } },
+    {"@type":"Question","name":"和传统开源拼接工具、商业 SaaS、手工剪辑软件有什么区别?","acceptedAnswer":{"@type":"Answer","text":"素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。"}},
     { "@type": "Question", "name": "需要真人出镜吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。整条视频由商品图 + AI 配画面 + 免费配音 + 字幕自动合成,全程不出真人脸(faceless),一个人一天能出几十条。" } },
     { "@type": "Question", "name": "国内发布会因为 AI 内容被限流吗?", "acceptedAnswer": { "@type": "Answer", "text": "ClipForge 合规默认开:成片自动写入 AIGC 隐式标识(对齐国标 GB 45438-2025)、默认烧显式『AI 生成』标识;发布前还有限流自检(风险词/钩子/时长/字幕/CTA 逐项检查)和广告法违禁词扫描,出片即合规。" } },
-    { "@type": "Question", "name": "怎么部署使用?", "acceptedAnswer": { "@type": "Answer", "text": "两种方式:下载 Windows / macOS 桌面版双击即用;或自部署开源 Web 版(Next.js,可 Docker)。还内置 MCP Server + CLI + agent Skill,在 Claude / Cursor 里一句话贴商品链接直接出片。" } },
-    { "@type": "Question", "name": "不会剪辑的小白能用吗?", "acceptedAnswer": { "@type": "Answer", "text": "能,这是默认体验。小白模式只有一条路:丢商品图 → 看一眼脚本 → 直达成片,全程一张进度卡,不见分镜不见术语;想要专业控制再切导演模式(分镜/导演台/逐镜运镜/九宫格)。" } },
-    { "@type": "Question", "name": "AI 生成一条视频要多少钱?", "acceptedAnswer": { "@type": "Answer", "text": "免费快剪档全程 0 元;AI 生成成片档按秒计费,一条 12~15 秒约 5~35 元(取决于所选视频模型档位),费用直接标在选项上、脚本确认后点一次才产生。开源 BYOK:费用按量付给你自己选的模型平台,ClipForge 本身免费。" } }
+    {"@type":"Question","name":"怎么部署使用?","acceptedAnswer":{"@type":"Answer","text":"macOS arm64 和 Windows x64 安装包未签名。若 Gatekeeper 或 SmartScreen 拦截，请停止安装并核对来源。GHCR 镜像约 308 MB，仅支持 linux/amd64，Apple Silicon 需模拟运行。"}},
+    {"@type":"Question","name":"不会剪辑的小白能用吗?","acceptedAnswer":{"@type":"Answer","text":"第一次使用可以复制本地样片，改好字幕后再了解可选的模型设置。"}},
+    {"@type":"Question","name":"AI 生成一条视频要多少钱?","acceptedAnswer":{"@type":"Answer","text":"本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}}
   ]
 }
 </script>
@@ -68,7 +68,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.15.0</em></span>
+  <span class="name">ClipForge<em>v0.15.1</em></span>
   <span class="spacer"></span>
   <a class="plain" href="#features">功能</a>
   <a class="plain" href="gallery.html">视觉画廊</a>
@@ -77,21 +77,25 @@
   <a class="plain" href="#faq">FAQ</a>
   <a class="plain keep" href="en.html">English</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge">GitHub</a>
-  <a class="btn btn-brand" href="https://github.com/xixihhhh/clipforge/releases/latest">免费下载</a>
+  <a class="btn btn-brand" href="guide.html#install">安装</a>
 </nav>
 
 <header class="hero">
-  <p class="kicker">v0.15.0 · 开源无水印 · 0 Key 出整片 · 10 款动效贴片 + 41 个 MCP 工具</p>
+  <p class="kicker">v0.15.1 · 开源短视频剪辑工具</p>
   <h1>
-    <span class="line"><span>一张商品图,</span></span>
-    <span class="line"><span>秒变<span class="hl">会卖货</span>的短视频</span></span>
+    <span class="line"><span>镜头留着，</span></span>
+    <span class="line"><span>改好<span class="hl">字幕和价格</span></span></span>
   </h1>
-  <p class="sub">上传商品图或粘贴商品链接,AI 提炼卖点、写短剧 / 口播带货脚本,商品原图保真出镜,真动态镜头 + 配音 + 字幕 + BGM,直接发抖音小店 / 快手 / 小红书 / 视频号 / TikTok Shop。</p>
-  <div class="cta">
-    <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest">免费下载 Windows / macOS</a>
-    <a class="btn btn-ghost" href="https://github.com/xixihhhh/clipforge">GitHub 源码</a>
+  <div class="start-paths">
+    <a href="guide.html#first"><b>1 · 本地免费试改字幕和草稿 →</b>免密钥，复用已有镜头，不重跑 AI 视频。</a>
+    <a href="guide.html#keys"><b>2 · 可选接入模型 API →</b>生成新镜头，服务商可能计费。</a>
   </div>
-  <p class="trust">开源 <b>AGPL-3.0</b> · 数据全在本机 · 也可 <b>Docker</b> 自部署 · 内置 <b>MCP + CLI</b>,在 Claude / Cursor 一句话出片</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="guide.html#install">查看安装方式</a>
+    <a class="btn btn-ghost" href="https://github.com/xixihhhh/clipforge/blob/main/public/examples/saas/demo.mp4">看本地无声样片</a>
+  </div>
+  <p class="trust">macOS arm64、Windows x64 安装包<b>未签名</b>。Docker 镜像约 <b>308 MB</b>，仅限 linux/amd64，Apple Silicon 需模拟运行。</p>
+  <p class="trust"><b>下方为付费模型参考片</b> · 本地改字不会重录口播，也不会移除原画面烧录字。</p>
 
   <div class="stage">
     <span class="fbadge b1"><b class="ai">AI</b> 台词与人声由模型生成</span>
@@ -134,22 +138,22 @@
 </header>
 
 <section id="how" class="reveal">
-  <div class="sec-head"><span class="no">01</span><span class="tag">怎么用</span><h2>三步出片,发店就能卖</h2></div>
+  <div class="sec-head"><span class="no">01</span><span class="tag">怎么用</span><h2>从样片到字幕草稿</h2></div>
   <div class="steps stagger">
     <div class="step-card">
-      <span class="tc">传图 / 贴链接 / 说主题</span>
-      <h3>把商品丢进来,选出片方式</h3>
-      <p>上传商品图、粘贴商品链接(自动抓标题 / 价格 / 主图)或说一句话主题;然后二选一:<b>🆓 免费快剪</b>(全程 ¥0,约 2 分钟)或 <b>✨ AI 生成成片</b>——费用按秒直接标在选项上,用你自己的模型 Key。</p>
+      <span class="tc">01 · 选片</span>
+      <h3>复制一套本地样片</h3>
+      <p>启动 ClipForge，在工作台选「免费试改 3 套样片」，复制 SaaS 预告或播客卡片并在本地合成。也可以打开已有成片。</p>
     </div>
     <div class="step-card">
-      <span class="tc">AI 写脚本 · 约 30 秒 · 免费</span>
-      <h3>脚本先看一眼,再花钱</h3>
-      <p>AI 按十种风格四大形态(情景短剧 / 口播种草 / 开箱测评…)写好口播脚本;免费档直接开跑,AI 档停在「脚本好了」——看完文案<b>点一次才计费</b>,判官团还能先把台词撕一遍。</p>
+      <span class="tc">02 · 改字</span>
+      <h3>核对字幕和价格行</h3>
+      <p>在导出页打开「改字幕和价格」。比如要把 59 元改为 38.50 元，先检查同镜头的字幕里是否还留着旧价。</p>
     </div>
     <div class="step-card">
-      <span class="tc">自动成片 · 2~6 分钟</span>
-      <h3>全托管直达成片,一键导出</h3>
-      <p>免费档:真实素材配画面 + 免费配音 + 本地合成;AI 档:九宫格锁人锁品 → Seedance 2.5 一键整片,原生切镜 + 台词人物原声说出。抖音 9:16 / 小红书 3:4 一键切换,复制文案包就能发。</p>
+      <span class="tc">03 · 交接</span>
+      <h3>按清单重链并重审</h3>
+      <p>ZIP 不含素材。异机请按 relink-manifest.json 核对 SHA-256 并重链。旧口播和画面烧录字不变，需人工听校、修正后重导新 MP4 并重新审片。</p>
     </div>
   </div>
 </section>
@@ -181,8 +185,8 @@
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><rect x="5" y="12" width="14" height="9" rx="1"/><path d="M12 8v13M12 8c-2 0-4.5-1-4.5-3S10 2.6 12 8zm0 0c2 0 4.5-1 4.5-3S14 2.6 12 8z"/></svg></div>
-      <h3>0 成本出整片</h3>
-      <p>免费素材 + 免费 AI 配音(中英日韩西)+ 免费 BGM + 本地合成。<a href="guide.html#local-materials">本地素材库</a>可批量上传自己的图片和视频,按名称与标签找画面,只用本项目素材补齐空镜。</p>
+      <h3>本地试改免密钥</h3>
+      <p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 11h18M8 21h8"/></svg></div>
@@ -221,8 +225,8 @@
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M7 21h10"/></svg></div>
-      <h3>免费 / AI 双档,花钱只有一次点击</h3>
-      <p>创建时明选:<b>免费快剪</b>全程 ¥0 全托管;<b>AI 生成成片</b>费用按秒直接标在选项上,脚本免费生成、看完文案点一次才计费。开源 BYOK:费用按量付给你选的模型平台,ClipForge 永远免费。</p>
+      <h3>可选模型 API</h3>
+      <p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p>
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div>
@@ -266,7 +270,7 @@
   <div class="stats stagger">
     <div class="stat"><b>391 款</b><span>电商成片模板 · 按商品推荐</span></div>
     <div class="stat"><b>35+ / 200+</b><span>精选 &amp; 动态模型 · 云端 + 本地</span></div>
-    <div class="stat"><b>41 工具</b><span>clipforge-mcp v0.3.5 · 0 Key 启动</span></div>
+    <div class="stat"><b>41 工具</b><span>clipforge-mcp v0.3.6 · 0 Key 启动</span></div>
     <div class="stat"><b>1550+</b><span>单元测试 · CI 全绿发版</span></div>
   </div>
 </section>
@@ -282,7 +286,7 @@
   <div class="filmreel">
   <div class="filmstrip">
     <figure class="frame"><img src="screenshots/01-home.png" alt="ClipForge 工作台:上传商品图,免费快剪与 AI 生成成片双档明选,带货形式四选" loading="lazy"><figcaption><b>01</b>工作台——传图 / 贴链接 / 说主题,免费快剪或 AI 成片明码标价二选一</figcaption></figure>
-    <figure class="frame"><img src="screenshots/04-script.png" alt="ClipForge 脚本确认闸门:口播文案免费生成,AI 生成成片一次点击才计费" loading="lazy"><figcaption><b>02</b>脚本好了——免费看文案,AI 成片点一次才花钱</figcaption></figure>
+    <figure class="frame"><img src="screenshots/04-script.png" alt="检查脚本" loading="lazy"><figcaption>核对脚本并选择出片方式</figcaption></figure>
     <figure class="frame"><img src="screenshots/03-new.png" alt="ClipForge 导演模式高级新建:品类模板风格全可调" loading="lazy"><figcaption><b>03</b>高级新建(导演模式)——品类 / 风格 / 391 款模板逐项可调</figcaption></figure>
     <figure class="frame"><img src="screenshots/04b-video.png" alt="ClipForge 视频合成:配音、字幕、BGM" loading="lazy"><figcaption><b>04</b>合成——配音 / 字幕 / BGM / 价格贴,FFmpeg 真实合成</figcaption></figure>
     <figure class="frame"><img src="screenshots/05-export.png" alt="ClipForge 成片导出:多平台规格一键切换" loading="lazy"><figcaption><b>05</b>导出——抖音 9:16 / 小红书 3:4 一键切换 + 文案包</figcaption></figure>
@@ -302,7 +306,7 @@
         <tr><td>视频剪辑</td><td class="win">自动合成 + 转场 + 字幕 + 配音</td><td class="dim">剪辑师 2-4 小时</td></tr>
         <tr><td>多平台适配</td><td class="win">抖音/快手/小红书/视频号/TikTok 一键导出</td><td class="dim">手动调比例 / 字幕</td></tr>
         <tr><td>合规标识</td><td class="win">AIGC 标识 + 限流自检 + 违禁词扫描,默认开</td><td class="dim">靠人肉记住,漏了限流</td></tr>
-        <tr><td>成本</td><td class="win">0 成本免 Key,无水印不限条数</td><td class="dim">单条数百到数千元</td></tr>
+        <tr><td>成本</td><td class="win">本地改字免费，模型 API 可能收费</td><td class="dim">按制作需求报价</td></tr>
       </tbody>
     </table>
   </div>
@@ -314,7 +318,7 @@
         <tr><td>动态镜头质量</td><td class="win">✅ 图生视频 + 无缝转场</td><td class="na">❌ 静图拼接</td><td class="win">✅ 多为图生视频</td><td class="dim">➖ 看素材</td></tr>
         <tr><td>短剧 + 多角色配音</td><td class="win">✅ 十风格,每角色一音色</td><td class="na">❌ 单旁白</td><td class="dim">⚠️ 数字人口播为主</td><td class="na">❌ 全手工</td></tr>
         <tr><td>国内平台合规</td><td class="win">✅ 默认开</td><td class="na">❌</td><td class="na">❌ 多面向海外</td><td class="dim">⚠️ 部分标识</td></tr>
-        <tr><td>0 成本 + 无水印 + 本地</td><td class="win">✅ 开源自部署</td><td class="win">✅</td><td class="na">❌ 付费 / 云端 / 水印</td><td class="dim">⚠️ 高级付费,云端</td></tr>
+        <tr><td>本地改字幕 + 无水印</td><td class="win">✅ 开源自部署</td><td class="win">✅</td><td class="na">❌ 付费 / 云端 / 水印</td><td class="dim">⚠️ 高级付费,云端</td></tr>
       </tbody>
     </table>
   </div>
@@ -324,23 +328,23 @@
 <section id="faq" class="reveal">
   <div class="sec-head"><span class="no">05</span><span class="tag">FAQ</span><h2>常见问题</h2></div>
   <div class="faq-list">
-    <details open><summary>ClipForge 是免费的吗?</summary><p>是。开源(AGPL-3.0)、无水印、不限条数。免费素材 + 免费微软 Edge TTS / 5 款新一代本地 TTS 配音 + 免费 BGM + 本地 FFmpeg 合成,没有任何 AI Key 也能出整片;想要更高画质再自带 Key,一个接口聚合 7 大平台 <b>35+ 精选模型</b>与 <b>200+ 动态模型</b>(GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / 万相 3.0 / MiniMax H3 / Kling O3…),或本地零费用接 WanGP / ComfyUI。</p></details>
+    <details open><summary>ClipForge 是免费的吗?</summary><p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
     <details><summary>会把我的商品图改变形吗?</summary><p>不会,这是命门功能:image-to-image 锁定商品原图,换背景、打光也不改商品本体——既保转化,也避免「货不对板」的合规与售后风险。</p></details>
     <details><summary>生成的片子会不会一眼假、像静图拼接?</summary><p>不会。配了视频模型后走图生视频质量主路:每个分镜都是真动态镜头,运镜提示词引擎锁定商品,链式首尾帧让转场在镜头内生成、拼接不跳切;运镜强度轻/中/强可调,不满意的镜头可以只重跑动态不换画面。</p></details>
-    <details><summary>和传统开源拼接工具、商业 SaaS、手工剪辑软件有什么区别?</summary><p>传统开源工具多是关键词配库存素材的静图拼接,商品不出镜;商业 SaaS 按条付费、素材上传云端、免费档常带水印;手工软件需要逐段剪辑。ClipForge 开源免费无水印、商品保真、动态镜头、短剧多角色配音、国内合规默认开,数据全在本机——详见上方对比表。</p></details>
+    <details><summary>和传统开源拼接工具、商业 SaaS、手工剪辑软件有什么区别?</summary><p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p></details>
     <details><summary>需要真人出镜吗?</summary><p>不需要。商品图 + AI 配画面 + 免费配音 + 字幕自动合成,全程不出真人脸(faceless),一个人一天能出几十条。</p></details>
     <details><summary>国内发布会因为 AI 内容被限流吗?</summary><p>合规默认开:成片自动写入 AIGC 隐式标识(对齐国标 GB 45438-2025),默认烧显式「AI 生成」标识;发布前限流自检(风险词 / 钩子 / 时长 / 字幕 / CTA 逐项 ✓⚠✗ 附具体改法)+ 广告法违禁词扫描,出片即合规。</p></details>
-    <details><summary>不会剪辑的小白能用吗?</summary><p>能,这是默认体验。小白模式只有一条路:丢商品图 → 看一眼脚本 → 直达成片,全程一张进度卡,不见分镜不见术语;想要专业控制再切导演模式(分镜 / 导演台 / 逐镜运镜 / 九宫格)。详见<a href="guide.html">使用手册</a>,或看更详细的<a href="https://github.com/xixihhhh/clipforge/blob/main/TUTORIAL.md" rel="noopener">小白逐步教程</a>。</p></details>
-    <details><summary>AI 生成一条视频要多少钱?</summary><p>免费快剪档全程 ¥0;AI 生成成片档按秒计费,一条 12~15 秒约 ¥5~35(取决于所选视频模型档位),费用直接标在选项上、脚本确认后点一次才产生。开源 BYOK:费用按量付给你自己选的模型平台(如 Atlas Cloud),ClipForge 本身免费。</p></details>
-    <details><summary>怎么部署使用?</summary><p>两种方式:下载 Windows / macOS 桌面版双击即用;或自部署开源 Web 版(Next.js,可 Docker)。还内置 MCP Server + CLI + agent Skill,在 Claude / Cursor 里贴商品链接一句话出片。安装步骤见<a href="guide.html">使用手册</a>;每一步点哪里、报错怎么修见<a href="https://github.com/xixihhhh/clipforge/blob/main/TUTORIAL.md" rel="noopener">小白逐步教程</a>。</p></details>
+    <details><summary>不会剪辑的小白能用吗?</summary><p>第一次使用可以复制本地样片，改好字幕后再了解可选的模型设置。</p></details>
+    <details><summary>AI 生成一条视频要多少钱?</summary><p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
+    <details><summary>怎么部署使用?</summary><p>macOS arm64 和 Windows x64 安装包未签名。若 Gatekeeper 或 SmartScreen 拦截，请停止安装并核对来源。GHCR 镜像约 308 MB，仅支持 linux/amd64，Apple Silicon 需模拟运行。 <a href="guide.html#install">安装说明</a></p></details>
   </div>
 </section>
 
 <div class="last-call reveal">
   <h2>下一条<span class="hl">爆单视频</span>,<br>从一张商品图开始</h2>
-  <p>免费 · 开源 · 无水印,0 Key 也能出整片。</p>
+  <p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
   <div class="cta">
-    <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest">免费下载 Windows / macOS</a>
+    <a class="btn btn-primary" href="guide.html#install">查看安装方式</a>
     <a class="btn btn-ghost" href="https://github.com/xixihhhh/clipforge">GitHub 源码</a>
   </div>
 </div>
@@ -348,7 +352,7 @@
 <footer>
   <p><b>Open AI Video Suite</b>：<a href="https://xixihhhh.github.io/">Hub</a> · <a href="https://github.com/xixihhhh/hotclip">HotClip (切片)</a> · <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (短剧导演)</a> · <b>ClipForge (带货工厂)</b></p>
   <p style="margin-top:8px">深入了解:<a href="gallery.html">视觉画廊</a> · <a href="guide.html">使用手册</a> · <a href="feature-free.html">免费出片</a> · <a href="feature-ugc.html">AI UGC 口播</a> · <a href="templates.html">391 款模板</a> · <a href="feature-clone.html">爆款复刻</a> · <a href="feature-compliance.html">合规发布</a> · <a href="mcp.html">MCP 自动化</a> · <a href="compare.html">工具对比</a> · <a href="faq.html">FAQ 大全</a></p>
-  <p style="margin-top:8px">ClipForge v0.15.0(原带货剪手)· 开源 AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">下载</a> · <a href="llms.txt">llms.txt</a> · <a href="en.html">English</a></p>
+  <p style="margin-top:8px">ClipForge v0.15.1(原带货剪手)· 开源 AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">下载</a> · <a href="llms.txt">llms.txt</a> · <a href="en.html">English</a></p>
   <p style="margin-top:8px">请遵守各平台广告与 AIGC 标识规则,对发布内容负责。</p>
 </footer>
 

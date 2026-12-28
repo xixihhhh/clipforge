@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClipForge — Open-Source AI Product Video Generator: One Product Photo to Selling Short Videos</title>
-<meta name="description" content="ClipForge is a free, open-source AI e-commerce video generator: upload a product photo or paste a product link, AI extracts selling points, writes mini-drama / talking-head scripts in ten styles, keeps your product photo-faithful, turns every shot into a real moving clip via image-to-video with seamless transitions, adds voiceover + captions + BGM — faceless UGC-style ads for TikTok Shop, Reels, Shorts, Douyin. Zero API keys needed, no watermark, batch mode.">
+<title>ClipForge — Local subtitle edits and optional AI video generation</title>
+<meta name="description" content="ClipForge is an open-source short video editor. Revise captions and drafts locally for free without a key. Optional model APIs can generate new shots and may charge for usage.">
 <link rel="canonical" href="https://xixihhhh.github.io/clipforge/en.html">
 <link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/clipforge/">
 <link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/clipforge/en.html">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ClipForge — Open-Source AI Product Video Generator">
-<meta property="og:description" content="One product photo → selling short videos. Mini-drama scripts in ten styles, photo-faithful product shots, real moving clips via image-to-video, voiceover + captions. Free, zero keys, no watermark.">
+<meta property="og:title" content="ClipForge — Local subtitle edits and optional AI video generation">
+<meta property="og:description" content="ClipForge is an open-source short video editor. Revise captions and drafts locally for free without a key. Optional model APIs can generate new shots and may charge for usage.">
 <meta property="og:image" content="https://xixihhhh.github.io/clipforge/social-preview.png">
 <meta property="og:url" content="https://xixihhhh.github.io/clipforge/en.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
   "operatingSystem": "Windows, macOS, Web (self-hosted)",
   "applicationCategory": "MultimediaApplication",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Free, open-source AI e-commerce video generator: turn a product photo or product link into faceless UGC-style selling videos with AI selling points, ten script styles incl. mini-drama with multi-voice dialogue, photo-faithful product shots, real moving clips via image-to-video, voiceover, captions and BGM. Zero API keys needed, no watermark, batch mode.",
+  "description": "ClipForge is an open-source short video editor. Revise captions and drafts locally for free without a key. Optional model APIs can generate new shots and may charge for usage.",
   "url": "https://xixihhhh.github.io/clipforge/en.html",
   "downloadUrl": "https://github.com/xixihhhh/clipforge/releases/latest",
   "screenshot": "https://xixihhhh.github.io/clipforge/screenshots/04-script.en.png",
@@ -37,15 +37,15 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Is ClipForge free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open source (AGPL-3.0), no watermark, unlimited videos. Free stock assets + free Microsoft Edge TTS & 5 next-gen local TTS engines + free BGM + local FFmpeg compositing — a full video with zero AI keys. Bring your own key for 35+ curated and 200+ live-discovered models (GPT Image 2 / GPT Image 2.6 Flare / Seedance 2.5 / Wan 3.0 / MiniMax H3 / Kling O3…) or run local WanGP / ComfyUI at $0 cloud cost." } },
+    {"@type":"Question","name":"Is ClipForge free?","acceptedAnswer":{"@type":"Answer","text":"Local example projects, caption revisions and draft exports require no API key or model fees. Providers may charge separately for scripts, images, video and voice."}},
     { "@type": "Question", "name": "Will it distort my product photo?", "acceptedAnswer": { "@type": "Answer", "text": "No — this is ClipForge's core guarantee: image-to-image locks the original product, so backgrounds and lighting change but the product itself never does. What buyers see is what they get." } },
     { "@type": "Question", "name": "Will the video look like an AI slideshow?", "acceptedAnswer": { "@type": "Answer", "text": "No. With a video model configured, every shot becomes a real moving clip via image-to-video: a motion-prompt engine keeps the product locked, keyframe chaining generates transitions inside the clip so cuts are seamless, camera intensity is adjustable, and any single shot can be re-run without touching the rest." } },
-    { "@type": "Question", "name": "How is it different from traditional OSS stitchers, commercial SaaS, or manual editors?", "acceptedAnswer": { "@type": "Answer", "text": "Traditional open-source tools mostly stitch keyword-matched stock stills where your product never appears; commercial SaaS charges per video, uploads assets to the cloud and watermarks free tiers; manual editors require shot-by-shot work. ClipForge is free and open source with no watermark, photo-faithful products, real moving shots, mini-drama multi-voice dialogue, and compliance built in — all local." } },
+    {"@type":"Question","name":"How is it different from traditional OSS stitchers, commercial SaaS, or manual editors?","acceptedAnswer":{"@type":"Answer","text":"Files are stored on the ClipForge instance you use. A remote server receives uploads. Model providers receive the inputs you submit."}},
     { "@type": "Question", "name": "Do I need to appear on camera?", "acceptedAnswer": { "@type": "Answer", "text": "No. Videos are composed from your product photo, AI visuals, free voiceover and captions — fully faceless. One person can ship dozens of videos a day." } },
     { "@type": "Question", "name": "Which platforms does it export for?", "acceptedAnswer": { "@type": "Answer", "text": "TikTok Shop / Reels / Shorts 9:16, Xiaohongshu 3:4, Douyin, Kuaishou and WeChat Channels — one-click format switching, plus auto-generated hashtags, cover copy and engagement prompts." } },
-    { "@type": "Question", "name": "How do I run it?", "acceptedAnswer": { "@type": "Answer", "text": "Two ways: download the Windows / macOS desktop app, or self-host the open-source Next.js web app (Docker supported). It also ships an MCP server, a CLI and an agent skill, so Claude or Cursor can produce a video from a product link in one sentence." } },
-    { "@type": "Question", "name": "I've never edited a video — can I use it?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, that's the default experience. Easy mode has exactly one path: drop a product photo, skim the script, land on the finished video — all behind one progress card. Switch to Director mode only when you want per-shot control." } },
-    { "@type": "Question", "name": "How much does an AI-generated video cost?", "acceptedAnswer": { "@type": "Answer", "text": "The free quick cut is $0 end to end. The AI film bills your own model key by the second — roughly $1–5 for a 12–15s video depending on the model tier — with the price printed on the option and exactly one confirmed click before any spend. ClipForge itself stays free and open source." } }
+    {"@type":"Question","name":"How do I run it?","acceptedAnswer":{"@type":"Answer","text":"The macOS arm64 and Windows x64 installers are unsigned. If Gatekeeper or SmartScreen blocks launch, stop and verify the source. GHCR is about 308 MB, linux/amd64 only. Apple Silicon requires emulation."}},
+    {"@type":"Question","name":"I've never edited a video — can I use it?","acceptedAnswer":{"@type":"Answer","text":"Start with a local example, then explore optional model settings when you need them."}},
+    {"@type":"Question","name":"How much does an AI-generated video cost?","acceptedAnswer":{"@type":"Answer","text":"Local example projects, caption revisions and draft exports require no API key or model fees. Providers may charge separately for scripts, images, video and voice."}}
   ]
 }
 </script>
@@ -67,7 +67,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.15.0</em></span>
+  <span class="name">ClipForge<em>v0.15.1</em></span>
   <span class="spacer"></span>
   <a class="plain" href="#features">Features</a>
   <a class="plain" href="gallery.html">Gallery</a>
@@ -76,21 +76,25 @@
   <a class="plain" href="#faq">FAQ</a>
   <a class="plain keep" href="index.html">中文</a>
   <a class="plain keep" href="https://github.com/xixihhhh/clipforge">GitHub</a>
-  <a class="btn btn-brand" href="https://github.com/xixihhhh/clipforge/releases/latest">Download</a>
+  <a class="btn btn-brand" href="guide.en.html#install">Install</a>
 </nav>
 
 <header class="hero">
-  <p class="kicker">v0.15.0 · Open source · No watermark · 0-Key videos · 10 kinetic overlays + 41 MCP tools</p>
+  <p class="kicker">v0.15.1 · Open-source video editor</p>
   <h1>
-    <span class="line"><span>One product photo,</span></span>
-    <span class="line"><span><span class="hl">videos that sell</span></span></span>
+    <span class="line"><span>Keep the shots.</span></span>
+    <span class="line"><span>Edit the <span class="hl">captions.</span></span></span>
   </h1>
-  <p class="sub">Upload a product photo or paste a product link. AI extracts selling points, writes mini-drama and talking-head scripts, keeps your product photo-faithful, adds real moving shots + voiceover + captions + BGM — ready for TikTok Shop, Reels, Shorts, Douyin, Kuaishou and Xiaohongshu.</p>
-  <div class="cta">
-    <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest">Download free — Windows / macOS</a>
-    <a class="btn btn-ghost" href="https://github.com/xixihhhh/clipforge">Star on GitHub</a>
+  <div class="start-paths">
+    <a href="guide.en.html#first"><b>1 · Free local caption edits →</b>Export a draft without an API key or another AI video run.</a>
+    <a href="guide.en.html#keys"><b>2 · Generate new shots →</b>Optional model APIs may charge for usage.</a>
   </div>
-  <p class="trust">Open source <b>AGPL-3.0</b> · data stays on your machine · <b>Docker</b> self-hosting · built-in <b>MCP + CLI</b> — one sentence in Claude / Cursor</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="guide.en.html#install">View setup options</a>
+    <a class="btn btn-ghost" href="https://github.com/xixihhhh/clipforge/blob/main/public/examples/saas/demo.mp4">Watch the silent local sample</a>
+  </div>
+  <p class="trust">macOS arm64 and Windows x64 installers are <b>unsigned</b>. Docker is about <b>308 MB</b>, linux/amd64 only. Apple Silicon needs emulation.</p>
+  <p class="trust"><b>Paid model examples below.</b> Local edits leave speech and burned-in text unchanged.</p>
 
   <div class="stage">
     <span class="fbadge b1"><b class="ai">AI</b> Speech &amp; voices are model-generated</span>
@@ -133,22 +137,22 @@
 </header>
 
 <section id="how" class="reveal">
-  <div class="sec-head"><span class="no">01</span><span class="tag">HOW IT WORKS</span><h2>Three steps to a publish-ready video</h2></div>
+  <div class="sec-head"><span class="no">01</span><span class="tag">HOW IT WORKS</span><h2>From sample to caption draft</h2></div>
   <div class="steps stagger">
     <div class="step-card">
-      <span class="tc">Photo / link / topic</span>
-      <h3>Drop the product in, pick a path</h3>
-      <p>Upload a product photo, paste a product URL (title / price / images auto-extracted) or type a topic; then choose: <b>🆓 Free quick cut</b> ($0 end to end, ~2 min) or <b>✨ AI-generated film</b> — the per-second cost is printed right on the option, billed to your own model key.</p>
+      <span class="tc">01 · Choose a cut</span>
+      <h3>Clone a local example</h3>
+      <p>Open the samples in ClipForge. Clone and render the SaaS launch or podcast card locally, or open an existing cut.</p>
     </div>
     <div class="step-card">
-      <span class="tc">AI script · ~30s · free</span>
-      <h3>Read the script before spending</h3>
-      <p>AI writes the voice-over across ten styles in four forms (mini-drama / talking head / unboxing…). The free path runs straight through; the AI path stops at "Script ready" — <b>one confirmed click is the only paid moment</b>, and the judge panel can tear the lines apart first.</p>
+      <span class="tc">02 · Check the price</span>
+      <h3>Edit both fields</h3>
+      <p>Under Export, open Revise captions and prices. When changing $59 to $38.50, check the caption for the old price as well.</p>
     </div>
     <div class="step-card">
-      <span class="tc">Auto render · 2–6 min</span>
-      <h3>Hands-off to the finished video</h3>
-      <p>Free path: real stock visuals + free voice-over + local compose. AI path: grid-locked storyboard → one Seedance 2.5 call with native cuts and lines spoken aloud. Toggle 9:16 / 3:4 and copy the caption pack — ready to post.</p>
+      <span class="tc">03 · Handoff</span>
+      <h3>Relink and review</h3>
+      <p>The ZIP excludes media. On another device, check SHA-256 in relink-manifest.json and relink the files. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.</p>
     </div>
   </div>
 </section>
@@ -180,8 +184,8 @@
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><rect x="5" y="12" width="14" height="9" rx="1"/><path d="M12 8v13M12 8c-2 0-4.5-1-4.5-3S10 2.6 12 8zm0 0c2 0 4.5-1 4.5-3S14 2.6 12 8z"/></svg></div>
-      <h3>A full video at $0</h3>
-      <p>Free stock + free AI voiceover + free BGM + local compositing. The <a href="guide.en.html#local-materials">local material library</a> adds your own images and videos, searchable names and tags, and project-only shot filling.</p>
+      <h3>Try local edits without a key</h3>
+      <p>Local example projects, caption revisions and draft exports require no API key or model fees. Providers may charge separately for scripts, images, video and voice.</p>
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 11h18M8 21h8"/></svg></div>
@@ -220,8 +224,8 @@
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M7 21h10"/></svg></div>
-      <h3>Free / AI fork, one paid click</h3>
-      <p>Choose at creation: a <b>free quick cut</b> at $0, or an <b>AI-generated film</b> with the per-second cost printed on the option. The script is free either way — money moves only after you read it and click once. Open-source BYOK: usage bills your own model platform.</p>
+      <h3>Optional model APIs</h3>
+      <p>Files are stored on the ClipForge instance you use. A remote server receives uploads. Model providers receive the inputs you submit.</p>
     </div>
     <div class="b-card">
       <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div>
@@ -265,7 +269,7 @@
   <div class="stats stagger">
     <div class="stat"><b>391</b><span>ad templates · product-aware picks</span></div>
     <div class="stat"><b>35+ / 200+</b><span>curated &amp; live models · cloud + local</span></div>
-    <div class="stat"><b>41 Tools</b><span>clipforge-mcp v0.3.5 · 0-key start</span></div>
+    <div class="stat"><b>41 Tools</b><span>clipforge-mcp v0.3.6 · 0-key start</span></div>
     <div class="stat"><b>1550+</b><span>unit tests · green CI releases</span></div>
   </div>
 </section>
@@ -281,7 +285,7 @@
   <div class="filmreel">
   <div class="filmstrip">
     <figure class="frame"><img src="screenshots/01-home.en.png" alt="ClipForge studio: product photo upload, free quick cut vs AI-generated film fork, four commerce formats" loading="lazy"><figcaption><b>01</b>Studio — photo / link / topic, free-vs-AI fork with the price on the option</figcaption></figure>
-    <figure class="frame"><img src="screenshots/04-script.en.png" alt="ClipForge script gate: read the voice-over free, one paid click for the AI film" loading="lazy"><figcaption><b>02</b>Script ready — read it free, one click to go AI</figcaption></figure>
+    <figure class="frame"><img src="screenshots/04-script.en.png" alt="Review the script" loading="lazy"><figcaption>Review the script and choose a workflow</figcaption></figure>
     <figure class="frame"><img src="screenshots/03-new.en.png" alt="ClipForge Director-mode advanced form" loading="lazy"><figcaption><b>03</b>Advanced form (Director) — category / style / 391 recipes, all adjustable</figcaption></figure>
     <figure class="frame"><img src="screenshots/04b-video.en.png" alt="ClipForge compose: voiceover, captions, BGM" loading="lazy"><figcaption><b>04</b>Compose — voiceover / captions / BGM / price tag</figcaption></figure>
     <figure class="frame"><img src="screenshots/05-export.en.png" alt="ClipForge export: one-click multi-platform specs" loading="lazy"><figcaption><b>05</b>Export — 9:16 / 3:4 switch + caption pack</figcaption></figure>
@@ -301,7 +305,7 @@
         <tr><td>Editing</td><td class="win">Auto compositing + transitions + captions + voiceover</td><td class="dim">Editor, 2–4 hours</td></tr>
         <tr><td>Multi-platform</td><td class="win">One-click TikTok / Reels / Shorts / Douyin export</td><td class="dim">Manual ratio / captions</td></tr>
         <tr><td>Compliance</td><td class="win">AIGC label + self-check + banned-term scan, default on</td><td class="dim">Human memory, miss = throttled</td></tr>
-        <tr><td>Cost</td><td class="win">$0 on the free path, no watermark</td><td class="dim">Hundreds per video</td></tr>
+        <tr><td>Cost</td><td class="win">Free local edits, optional API fees</td><td class="dim">Varies by project</td></tr>
       </tbody>
     </table>
   </div>
@@ -313,7 +317,7 @@
         <tr><td>Moving-shot quality</td><td class="win">✅ i2v + seamless transitions</td><td class="na">❌ stills stitched</td><td class="win">✅ mostly i2v</td><td class="dim">➖ your footage</td></tr>
         <tr><td>Mini-drama + multi-voice</td><td class="win">✅ ten styles, voice per character</td><td class="na">❌ single narrator</td><td class="dim">⚠️ avatar talking-heads</td><td class="na">❌ manual</td></tr>
         <tr><td>China-platform compliance</td><td class="win">✅ default on</td><td class="na">❌</td><td class="na">❌ overseas-focused</td><td class="dim">⚠️ partial</td></tr>
-        <tr><td>$0 + no watermark + local</td><td class="win">✅ open source, self-hosted</td><td class="win">✅</td><td class="na">❌ paid / cloud / watermark</td><td class="dim">⚠️ paid pro, cloud</td></tr>
+        <tr><td>Local caption edits + no watermark</td><td class="win">✅ open source, self-hosted</td><td class="win">✅</td><td class="na">❌ paid / cloud / watermark</td><td class="dim">⚠️ paid pro, cloud</td></tr>
       </tbody>
     </table>
   </div>
@@ -323,30 +327,30 @@
 <section id="faq" class="reveal">
   <div class="sec-head"><span class="no">05</span><span class="tag">FAQ</span><h2>Frequently asked</h2></div>
   <div class="faq-list">
-    <details open><summary>Is ClipForge free?</summary><p>Yes. Open source (AGPL-3.0), no watermark, unlimited videos. Free stock assets + free Microsoft Edge TTS &amp; 5 next-gen local TTS engines + free BGM + local FFmpeg compositing — a full video with zero AI keys. Bring your own key for premium visuals (<b>35+ curated &amp; 200+ live models</b>: GPT Image 2, GPT Image 2.6 Flare, Seedance 2.5, Wan 3.0, MiniMax H3, Kling O3…) or run local WanGP / ComfyUI at $0 cloud cost.</p></details>
+    <details open><summary>Is ClipForge free?</summary><p>Local example projects, caption revisions and draft exports require no API key or model fees. Providers may charge separately for scripts, images, video and voice.</p></details>
     <details><summary>Will it distort my product photo?</summary><p>No — this is the core guarantee: image-to-image locks the original product, so backgrounds and lighting change but the product itself never does. What buyers see is what they get.</p></details>
     <details><summary>Will the video look like an AI slideshow?</summary><p>No. With a video model configured, every shot becomes a real moving clip via image-to-video: a motion-prompt engine keeps the product locked, keyframe chaining generates transitions inside the clip so cuts are seamless, camera intensity is adjustable, and any single shot can be re-run without touching the rest. The demos at the top of this page are raw Seedance 2.5 output.</p></details>
-    <details><summary>How is it different from traditional OSS stitchers, commercial SaaS, or manual editors?</summary><p>Traditional open-source tools mostly stitch keyword-matched stock stills where your product never appears; commercial SaaS charges per video, uploads assets to the cloud and watermarks free tiers; manual editors require shot-by-shot work. ClipForge is free and open source with no watermark, photo-faithful products, real moving shots, mini-drama multi-voice dialogue, and compliance built in — all local. See the comparison table above.</p></details>
+    <details><summary>How is it different from traditional OSS stitchers, commercial SaaS, or manual editors?</summary><p>Files are stored on the ClipForge instance you use. A remote server receives uploads. Model providers receive the inputs you submit.</p></details>
     <details><summary>Do I need to appear on camera?</summary><p>No. Videos are composed from your product photo, AI visuals, free voiceover and captions — fully faceless. One person can ship dozens of videos a day.</p></details>
     <details><summary>Which platforms does it export for?</summary><p>TikTok Shop / Reels / Shorts 9:16, Xiaohongshu 3:4, Douyin, Kuaishou and WeChat Channels — one-click format switching, plus auto-generated hashtags, cover copy and engagement prompts.</p></details>
-    <details><summary>How do I run it?</summary><p>Two ways: download the Windows / macOS desktop app, or self-host the open-source Next.js web app (Docker supported). It also ships an MCP server, a CLI and an agent skill, so Claude or Cursor can produce a video from a product link in one sentence. Step-by-step setup lives in the <a href="guide.en.html">User Guide</a>, with a fuller click-by-click walkthrough in the <a href="https://github.com/xixihhhh/clipforge/blob/main/TUTORIAL.en.md" rel="noopener">beginner tutorial</a>.</p></details>
-    <details><summary>I've never edited a video — can I use it?</summary><p>Yes, that's the default experience. Easy mode has exactly one path: drop a product photo → skim the script → land on the finished video, all behind one progress card. Switch to Director mode only when you want per-shot control.</p></details>
-    <details><summary>How much does an AI-generated video cost?</summary><p>The free quick cut is $0 end to end. The AI film bills your own model key by the second — roughly $1–5 for a 12–15s video depending on the model tier — with the price printed on the option and exactly one confirmed click before any spend. ClipForge itself stays free and open source.</p></details>
+    <details><summary>How do I run it?</summary><p>The macOS arm64 and Windows x64 installers are unsigned. If Gatekeeper or SmartScreen blocks launch, stop and verify the source. GHCR is about 308 MB, linux/amd64 only. Apple Silicon requires emulation. <a href="guide.en.html#install">Setup</a></p></details>
+    <details><summary>I've never edited a video — can I use it?</summary><p>Start with a local example, then explore optional model settings when you need them.</p></details>
+    <details><summary>How much does an AI-generated video cost?</summary><p>Local example projects, caption revisions and draft exports require no API key or model fees. Providers may charge separately for scripts, images, video and voice.</p></details>
   </div>
 </section>
 
 <div class="last-call reveal">
   <h2>Your next <span class="hl">best-seller</span><br>starts with one product photo</h2>
-  <p>Free · open source · no watermark — full videos with zero AI keys.</p>
+  <p>Local example projects, caption revisions and draft exports require no API key or model fees. Providers may charge separately for scripts, images, video and voice.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest">Download free — Windows / macOS</a>
+    <a class="btn btn-primary" href="guide.en.html#install">View setup options</a>
     <a class="btn btn-ghost" href="https://github.com/xixihhhh/clipforge">Star on GitHub</a>
   </div>
 </div>
 
 <footer>
   <p><b>Open AI Video Suite</b>: <a href="https://xixihhhh.github.io/">Hub</a> · <a href="https://github.com/xixihhhh/hotclip">HotClip (Clipper)</a> · <a href="https://github.com/xixihhhh/ai-short-drama-skill">Dramake (Drama Director)</a> · <b>ClipForge (Commerce Factory)</b></p>
-  <p style="margin-top:8px">ClipForge v0.15.0 · Open source AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">Download</a> · <a href="gallery.html">Gallery</a> · <a href="guide.en.html">User Guide</a> · <a href="llms.txt">llms.txt</a> · <a href="index.html">中文</a></p>
+  <p style="margin-top:8px">ClipForge v0.15.1 · Open source AGPL-3.0 · <a href="https://github.com/xixihhhh/clipforge">GitHub</a> · <a href="https://github.com/xixihhhh/clipforge/releases/latest">Download</a> · <a href="gallery.html">Gallery</a> · <a href="guide.en.html">User Guide</a> · <a href="llms.txt">llms.txt</a> · <a href="index.html">中文</a></p>
   <p style="margin-top:8px">Follow each platform's advertising and AI-labeling rules; you are responsible for what you publish.</p>
 </footer>
 

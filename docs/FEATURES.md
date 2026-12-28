@@ -1,4 +1,4 @@
-# ClipForge Full Features, Models & Architecture Reference (`v0.15.0`)
+# ClipForge Full Features, Models & Architecture Reference (`v0.15.1`)
 
 > Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
 > Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
@@ -9,7 +9,7 @@
 
 ### Local examples and caption revisions
 - `/examples/showcase` includes the four-shot coffee spot, a 12-second widescreen SaaS launch and a 12-second portrait podcast quote card. Clone the bundled footage or supply a screenshot or cover and edit the captions. Local export uses FFmpeg and no model.
-- In Export, revise individual captions and price lines. Download SRT, WebVTT, a Jianying draft and `revision-diff.json`. Revisions reuse original takes, leave the MP4 and audio untouched, and cost $0.00 in new model fees.
+- Revise captions or prices in Export. SRT, WebVTT, a two-file Jianying draft, `revision-diff.json` and `relink-manifest.json` cost $0.00 in additional model fees. The ZIP excludes media. On another device, check SHA-256 in relink-manifest.json and relink the files. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.
 - Opt in to OpenRouter in Settings for image generation, edits and asynchronous video. Voiceover is separately enabled. Credentials are checked against `GET /api/v1/key`. See [usage and recovery](releases/v0.15.0.md).
 
 ### Script, Attention & Compliance
@@ -120,7 +120,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 - **Frontend**: Next.js 16 + React 19 + TypeScript 5 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
-- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.3.5` (41 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.3.6` (41 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
 
 ```text
 clipforge/
@@ -130,7 +130,7 @@ clipforge/
 ├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
 ├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
 ├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
-├── mcp/                     # clipforge-mcp v0.3.5 zero-clone stdio MCP server (41 tools)
+├── mcp/                     # clipforge-mcp v0.3.6 zero-clone stdio MCP server (41 tools)
 ├── skills/                  # clipforge-video + script-judges agent skills
 ├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
 └── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt

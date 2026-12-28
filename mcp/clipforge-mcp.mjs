@@ -804,7 +804,7 @@ const TOOLS = [
   },
   {
     name: "clipforge_revise_subtitles",
-    description: "按成片的实际剪点改字幕或价格，复用原镜头，新增模型费用 $0.00。返回 SRT、VTT、剪映草稿与 revision-diff.json。不会更改原片、配音或脚本。先 dryRun=true 预览，edits=[] 可读取当前字幕。",
+    description: "本地改外挂字幕或价格，新增模型费用 $0.00。先 dryRun=true 预览，字幕和价格行须一致。返回 SRT、VTT、剪映草稿、revision-diff.json 与 relink-manifest.json。包内不含素材，旧口播与烧录字不变。异机核对摘要并重链素材，人工听校后重导新 MP4 并重新审片。",
     inputSchema: {
       type: "object",
       properties: {
@@ -1928,7 +1928,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.3.5",
+    version: "0.3.6",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -1941,6 +1941,10 @@ async function handleListEcommerceOverlayPresets(args) {
 async function handleExportReviewPage(args) {
   const projectId = String(args.projectId || "").trim();
   if (!projectId) throw new Error("projectId 不能为空");
+  if (args.revisionId != null || args.baseRevisionId != null || args.captionRevisionId != null ||
+      (args.scope != null && args.scope !== "composition")) {
+    throw new Error("审片仅适用于成片。字幕修订请先重导新 MP4 并重新审片。");
+  }
   const body = {
     platform: typeof args.platform === "string" && args.platform.trim() ? args.platform.trim() : "douyin",
     save: args.save !== false,
@@ -1963,6 +1967,7 @@ async function handleExportReviewPage(args) {
     reviewUrl,
     ...(res.packageUrl ? { packageUrl: `${BASE_URL}${res.packageUrl}` } : {}),
     portable: res.portable,
+    scope: res.scope, revisionId: res.revisionId,
     deliveryId: res.deliveryId, mediaSha256: res.mediaSha256, projectRevision: res.projectRevision,
     ...(res.filePath ? { filePath: res.filePath } : {}),
     shotCount: res.shotCount ?? 0,
@@ -2449,7 +2454,7 @@ const TOOL_ALIASES = {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.3.5" },
+  { name: "clipforge", version: "0.3.6" },
   { capabilities: { tools: {} } },
 );
 

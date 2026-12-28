@@ -129,6 +129,12 @@ nav .btn { padding: 8px 18px; font-size: 13.5px; }
   transform: rotate(-1.2deg);
 }
 .hero .sub { max-width: 660px; margin: 0 auto 32px; color: var(--sub); font-size: 17px; animation: fadeup 0.9s 0.25s ease both; }
+.start-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 auto 28px; max-width: 780px; text-align: left; }
+.start-paths a { border-top: 1px solid var(--line-2); padding: 14px 0 0; color: var(--sub); font-size: 15px; }
+.start-paths b { display: block; color: var(--ink); font-size: 17px; }
+.start-paths a:is(:hover, :focus-visible) b { color: var(--brand-2); text-decoration: underline; }
+.hero .trust { color: var(--sub); }
+.hero .trust + .trust { margin-top: 6px; }
 .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeup 0.9s 0.35s ease both; }
 .trust { margin-top: 20px; color: var(--faint); font-size: 13.5px; animation: fadeup 0.9s 0.45s ease both; }
 .trust b { color: var(--sub); font-weight: 600; }
@@ -391,7 +397,14 @@ html.lenis, html.lenis body { height: auto; }
   .sec-head .no { font-size: 88px; top: -44px; }
 }
 @media (max-width: 640px) {
-  .hero { padding-top: 60px; }
+  .hero { padding-top: 32px; }
+  .hero h1 { font-size: clamp(32px, 11vw, 50px); line-height: 1.16; }
+  .hero .kicker { margin-bottom: 20px; }
+  nav:has(+ .hero) { gap: 10px; }
+  nav:has(+ .hero) .name em { display: none; }
+  nav:has(+ .hero) a { white-space: nowrap; }
+  nav:has(+ .hero) .btn { padding: 8px 12px; }
+  .start-paths { grid-template-columns: 1fr; gap: 14px; }
   .bento { grid-template-columns: 1fr; }
   .b-card.big { grid-column: span 1; }
   nav { gap: 14px; }
@@ -400,4 +413,7 @@ html.lenis, html.lenis body { height: auto; }
   .frame { flex-basis: 290px; }
   .doc table { min-width: 0; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .doc code { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  nav:has(+ .hero) a.plain.keep[href^="https://github.com/"] { display: none; }
 }

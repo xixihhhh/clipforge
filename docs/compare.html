@@ -45,8 +45,8 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "ClipForge 和传统开源拼接工具有什么区别?", "acceptedAnswer": { "@type": "Answer", "text": "两类工具都可以开源、免费、无水印并本地部署。主要差异在画面来源与形态:传统开源工具多为关键词匹配库存素材的静图/素材拼接,商品本身不出镜,配音以单旁白为主;ClipForge 走商品图 image-to-image 原图锁定 + 图生视频动态镜头路线,支持情景短剧等十种脚本风格、多角色各配音色,并内置国内平台 AIGC 合规标识。" } },
-    { "@type": "Question", "name": "ClipForge 和剪映(图文成片)有什么区别?", "acceptedAnswer": { "@type": "Answer", "text": "定位不同:剪映是以手工精剪为主的剪辑软件,图文成片等 AI 功能作为辅助,商品画面靠手动贴图,部分高级功能付费且多在云端处理;ClipForge 是生成式全托管工具——商品图进、成片出,脚本/画面/配音/字幕/合成自动完成,开源免费无水印、数据全在本机。要逐帧手工精剪,剪映仍是更合适的选择;要批量自动出带货片,才是 ClipForge 的场景。" } },
-    { "@type": "Question", "name": "ClipForge 和商业 AI 视频 SaaS 有什么区别?", "acceptedAnswer": { "@type": "Answer", "text": "画面能力接近(双方多为图生视频动态镜头),差异在商业模式与数据归属:商业 SaaS 通常按条/按订阅付费,素材需上传云端,免费档常带水印,合规适配多面向海外平台;ClipForge 开源(AGPL-3.0)免费无水印,BYOK 自带模型 Key 按量付给模型平台、软件不加价,数据保存在本机,国内平台 AIGC 标识与限流自检默认开。以各产品公开资料为准(2026-08)。" } }
+    {"@type":"Question","name":"ClipForge 和剪映(图文成片)有什么区别?","acceptedAnswer":{"@type":"Answer","text":"剪映提供逐帧精剪。ClipForge 可以复用现有镜头改字幕和价格，另行导出剪映草稿。原片口播和烧录字需人工检查。"}},
+    {"@type":"Question","name":"ClipForge 和商业 AI 视频 SaaS 有什么区别?","acceptedAnswer":{"@type":"Answer","text":"ClipForge 支持自托管。素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。"}}
   ]
 }
 </script>
@@ -131,7 +131,7 @@
       <tr><td>动态镜头质量</td><td class="win">✅ 图生视频 + 无缝转场</td><td class="na">❌ 静图拼接</td><td class="win">✅ 多为图生视频</td><td class="dim">➖ 看素材</td></tr>
       <tr><td>短剧 + 多角色配音</td><td class="win">✅ 十风格,每角色一音色</td><td class="na">❌ 单旁白</td><td class="dim">⚠️ 数字人口播为主</td><td class="na">❌ 全手工</td></tr>
       <tr><td>国内平台合规</td><td class="win">✅ 默认开</td><td class="na">❌</td><td class="na">❌ 多面向海外</td><td class="dim">⚠️ 部分标识</td></tr>
-      <tr><td>0 成本 + 无水印 + 本地</td><td class="win">✅ 开源自部署</td><td class="win">✅</td><td class="na">❌ 付费 / 云端 / 水印</td><td class="dim">⚠️ 高级付费,云端</td></tr>
+      <tr><td>本地修改字幕</td><td class="win">✅ 免密钥</td><td class="win">视工具而定</td><td class="na">按服务商规则</td><td class="dim">按客户端功能</td></tr>
     </tbody>
   </table>
 </div>
@@ -154,32 +154,32 @@
 <p>在国内平台发 AI 内容,按规则标识属于有条件允许,不标才是高风险。ClipForge 出片时自动写入 AIGC 隐式标识(对齐国标 GB 45438-2025)、默认烧录显式「AI 生成」标识,发布前还有限流自检(风险词 / 钩子 / 时长 / 字幕 / CTA 逐项检查)和广告法违禁词扫描附替换建议。开源同类多诞生于海外场景,普遍没有内置国内标识链路;商业 SaaS 的合规适配也多面向海外平台;剪映作为国内产品有部分标识能力,但发布前的限流自检与违禁词扫描仍需自己把关。传统外包则全靠人肉记住,漏了就限流。</p>
 
 <h2 id="d5">六、成本与数据归属:钱付给谁,素材放在哪</h2>
-<p><b>一句话结论:ClipForge 与开源同类都免费、无水印、数据在本机;商业 SaaS 按条/按订阅付费、素材上传云端、免费档常带水印;剪映基础免费、高级功能付费且多在云端处理。</b></p>
-<p>ClipForge 开源(AGPL-3.0),软件本身永远免费:免费快剪档(免费素材 + 免费 Edge TTS / 5 款本地 TTS 配音 + 本地 FFmpeg 合成)全程 ¥0 出 1080p 无水印整片;AI 生成档是 BYOK 模式,费用按秒直接付给你自己选的模型平台（默认 720p + <code>spendCapUsd</code> 上限，12 秒整片实测约 ¥26,便宜档约 ¥2~5/条）,也可接本地 WanGP / ComfyUI 零云端费生成,ClipForge 不加价不抽成。数据归属同样干净:商品图、脚本、成片全部保存在本机(SQLite + 本地文件),并支持一键导出<b>剪映 / CapCut 可编辑草稿</b>、离线手机框 <code>review.html</code> 与 OTIO / EDL 时间线;工程质量上有 <b>1,500+ 项单元测试</b>、全平台 CI 兜底。对比之下,商业 SaaS 的素材需要上传云端、免费档常带水印;传统外包单条数百到数千元。开源同类在这一维度与 ClipForge 站在同一边——这也是「要免费本地无水印就选开源」这句结论的来源。</p>
+<p>素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。</p>
+<p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
 
 <h2 id="d6">七、批量与自动化:一天出几十条靠什么</h2>
 <p><b>一句话结论:ClipForge 内置批量出片、MCP Server、CLI 与热点日更配方;开源同类部分提供 API;商业 SaaS 的批量能力多与套餐档位挂钩;剪映以单条手工剪辑为主。</b></p>
-<p>跑量场景里,工具的自动化接口比单条画质更影响产能。ClipForge 的批量能力是内置的:大促前 10 个商品一键排队出片;<b><code>clipforge-mcp v0.3.5</code>（41 个 MCP 工具）</b>让你在 Claude Code / Codex / Cursor / OpenClaw 里贴商品链接一句话出片并叠加<a href="gallery.html">10 款动效贴片卡</a>;CLI 配 cron 可实现按人设自动选题的全自动日更;<a href="feature-clone.html">爆款复刻与 N×M 变体矩阵</a>还能把一条参考结构在预算上限内裂变成多条 A/B 变体，并支持通过 Postiz / <code>social-auto-upload</code> 以草稿优先方式对接发布。对比传统外包「编导写脚本 1~2 小时、剪辑师 2~4 小时」的单条流水线,自动化链路把多平台适配(抖音 / 快手 / 小红书 / 视频号 / TikTok 一键导出)也一并托管了。开源同类部分项目提供 API 可自行编排;剪映的图文成片支持批量模板套用,但整体仍以单条手工剪辑为主。</p>
+<p>跑量场景里,工具的自动化接口比单条画质更影响产能。ClipForge 的批量能力是内置的:大促前 10 个商品一键排队出片;<b><code>clipforge-mcp v0.3.6</code>（41 个 MCP 工具）</b>让你在 Claude Code / Codex / Cursor / OpenClaw 里贴商品链接一句话出片并叠加<a href="gallery.html">10 款动效贴片卡</a>;CLI 配 cron 可实现按人设自动选题的全自动日更;<a href="feature-clone.html">爆款复刻与 N×M 变体矩阵</a>还能把一条参考结构在预算上限内裂变成多条 A/B 变体，并支持通过 Postiz / <code>social-auto-upload</code> 以草稿优先方式对接发布。对比传统外包「编导写脚本 1~2 小时、剪辑师 2~4 小时」的单条流水线,自动化链路把多平台适配(抖音 / 快手 / 小红书 / 视频号 / TikTok 一键导出)也一并托管了。开源同类部分项目提供 API 可自行编排;剪映的图文成片支持批量模板套用,但整体仍以单条手工剪辑为主。</p>
 
 <h2 id="not">八、什么时候不该选 ClipForge</h2>
 <p>诚实地说,以下三种情况 ClipForge 不是好选择:</p>
 <ul>
   <li><b>要真人实拍质感</b>:AI 生成的人物和场景再自然,也不是你本人、你的门店、你的真实使用镜头。品牌 TVC、需要真人信任背书的高客单商品,请实拍或找达人合作,后期用剪映等工具精剪。</li>
-  <li><b>要云端协作的团队功能</b>:ClipForge 数据全在本机,没有多人协作空间、云端项目同步、审批流这类团队功能——这是「数据归属本机」这枚硬币的另一面。</li>
+  <li><b>云端协作</b> · 项目由当前实例保存。跨设备交接字幕草稿时，需另行传递源素材并校验摘要。</li>
   <li><b>要平台直发与排期</b>:ClipForge 不绑定抖音 / 快手账号,不做定时代发;成片导出后需要自己上传发布(限流自检只帮你检查,不替你发)。需要排期矩阵管理的团队要再配一个发布工具。</li>
 </ul>
-<div class="tip"><p>反过来,如果你的核心诉求是「一张商品图 → 能挂车的成片」,并且在意免费、无水印、数据本地,那么从<a href="guide.html">使用手册</a>的 3 分钟免费出片开始试,是零成本的验证方式。</p></div>
+<div class="tip"><p>先按<a href="guide.html#first">本地试改说明</a>复制一套样片，核对字幕、价格和草稿。</p></div>
 
 <h2 id="faq">九、三个高频对比问题</h2>
 <div class="faq-list">
   <details open><summary>ClipForge 和传统开源拼接工具有什么区别?</summary><p>两类工具都可以开源、免费、无水印并本地部署。差异在画面来源与形态:传统工具多为关键词匹配库存素材的静图拼接,商品不出镜、配音单旁白;ClipForge 走商品原图锁定 + 图生视频动态镜头路线,支持短剧多角色配音,并内置国内平台合规标识。</p></details>
-  <details><summary>ClipForge 和剪映(图文成片)有什么区别?</summary><p>定位不同:剪映以手工精剪为主,图文成片等 AI 能力是辅助,商品画面靠手动贴图,部分高级功能付费且多在云端;ClipForge 是生成式全托管——商品图进、成片出。要逐帧精剪选剪映,要批量自动出带货片选 ClipForge,两者并不互斥。</p></details>
-  <details><summary>ClipForge 和商业 AI 视频 SaaS 有什么区别?</summary><p>画面能力接近(多为图生视频),差异在商业模式与数据归属:SaaS 按条/订阅付费、素材上云、免费档常带水印、合规多面向海外;ClipForge 开源免费无水印,BYOK 按量付给模型平台,数据在本机,国内合规默认开。</p></details>
+  <details><summary>ClipForge 和剪映(图文成片)有什么区别?</summary><p>剪映提供逐帧精剪。ClipForge 可以复用现有镜头改字幕和价格，另行导出剪映草稿。原片口播和烧录字需人工检查。</p></details>
+  <details><summary>ClipForge 和商业 AI 视频 SaaS 有什么区别?</summary><p>ClipForge 支持自托管。素材保存在当前 ClipForge 实例。远程服务器会收到你上传的文件，模型服务商会收到你提交的输入。本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p></details>
 </div>
 
 <div class="last-call reveal" style="margin-top:48px">
-  <h2>选好了?<span class="hl">0 元</span>先出一条试试</h2>
-  <p>免费 · 开源 · 无水印,0 Key 也能出整片。</p>
+  <h2>试改一份<span class="hl">本地字幕</span></h2>
+  <p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。</p>
   <div class="cta">
     <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">免费下载 Windows / macOS</a>
     <a class="btn btn-ghost" href="guide.html">看 3 分钟上手教程</a>

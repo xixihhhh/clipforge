@@ -46,7 +46,7 @@
   "mainEntity": [
     { "@type": "Question", "name": "AI 口播视频看得出来是 AI 吗?", "acceptedAnswer": { "@type": "Answer", "text": "画面层面,Seedance 2.5 这一代视频模型已过「皮肤关」,皮肤质感、光影、微表情基本不再露馅;现在最容易露馅的是台词——一句「大家好,今天给大家推荐」的广告腔,三秒就出戏。「99% 看不出是 AI」是海外 AI UGC 创作者圈公开方法论提出的目标,不是任何工具能承诺的结果;ClipForge 把它拆成台词口语铁律、素人真实感约束、九宫格锁一致性、原声口型对齐四层机制去逼近。注意:看不出指的是观感自然,不是隐瞒 AIGC 身份——按平台规则该打的 AI 标识,ClipForge 默认写入。" } },
     { "@type": "Question", "name": "做 AI UGC 带货视频需要真人拍摄吗?", "acceptedAnswer": { "@type": "Answer", "text": "不需要。选「真人口播」形式后,AI 生成清爽耐看的素人形象对镜口播,台词由人物原声逐字说出、口型对齐,全程不需要真人出镜或录音。想固定一个「主播」长期用,可在主播库一次生成正/侧/背/特写四视图定妆照,之后每条视频都拿定妆照当身份锚,跨镜头、跨条视频不换脸。" } },
-    { "@type": "Question", "name": "一条 AI UGC 口播视频成本多少?", "acceptedAnswer": { "@type": "Answer", "text": "ClipForge 开源免费(AGPL-3.0)、无水印,费用只在 AI 生成环节按量付给你自己选的模型平台(BYOK):九宫格分镜一次生图约 $0.18≈¥1.3;Seedance 2.5 一键整片 12 秒实测 $3.6≈¥26;预算紧可换 Seedance Mini 档,约 $0.04/秒。费用直接标在选项上,脚本免费确认后点一次才计费。" } }
+    {"@type":"Question","name":"一条 AI UGC 口播视频成本多少?","acceptedAnswer":{"@type":"Answer","text":"AI 口播的费用随模型、片长和分辨率变化，脚本、分镜图、视频或配音可能分别计费。请核对服务商报价和实际账单。"}}
   ]
 }
 </script>
@@ -130,7 +130,7 @@
 <h3>第 ① 层:台词口语铁律 + 判官团撕稿</h3>
 <p>写脚本时强制执行一组<b>口语铁律</b>:钩子从对话中间开始(像刷到别人正在聊天,而不是听开场白)、保留「说白了」「就这玩意儿」这类口头语、<b>禁止广告腔金句</b>。首页那条真实成片的钩子,初稿是「大家好,今天给大家推荐…」,改完是「就这玩意儿,把我星巴克的钱包给救了」——差距就在这层。</p>
 <p>铁律之上再过一道<b>五位判官团</b>:单次 LLM 调用里坐着五位毒舌判官——逐镜把台词撕一遍,给出<b>等长重写</b>(不改时长结构,只换血肉),你看着对照稿决定用哪版。</p>
-<figure><img class="shot" src="screenshots/04-script.png" alt="ClipForge 脚本确认页:AI 口播视频台词免费生成,判官团撕稿后再决定是否成片" loading="lazy"><figcaption>脚本页:台词免费生成、免费撕稿,确认后点一次才开始花钱</figcaption></figure>
+<figure><img class="shot" src="screenshots/04-script.png" alt="ClipForge 脚本确认页" loading="lazy"><figcaption>核对脚本和模型报价后再生成视频</figcaption></figure>
 
 <h3>第 ② 层:素人真实感约束,不出「一眼假」网红脸</h3>
 <p>AI 默认爱生成精修网红脸,而 UGC 的可信度恰恰来自「像你我这样的普通人」。ClipForge 在生成人物时挂一组约束:<b>清爽耐看的普通人</b>——禁网红精修脸,也禁刻意丑化;配生活痕迹背景,而不是无菌摄影棚。观众对素人的信任,是数字人带货转化的根基。</p>
@@ -169,18 +169,18 @@
     <tr><td>Seedance Mini 档(预算方案)</td><td>约 <b>$0.04/秒</b></td></tr>
   </tbody>
 </table>
-<p>费用直接标在选项上,<b>脚本免费生成、看完文案点一次才计费</b>（默认 720p + <code>spendCapUsd</code> 上限）——不会稀里糊涂花钱。项目本身 <b>1,500+ 个单元测试</b>保驾,代码全部公开在 <a href="https://github.com/xixihhhh/clipforge" rel="noopener">GitHub</a>。</p>
+<p>本地试改样片、导出字幕和剪映草稿无需密钥，不产生模型费用。外部服务可能对脚本、图片、视频和配音分别计费。 提交前检查模型、时长和费用预估。中断后先核对服务商订单，在素材页恢复原任务。重复提交可能再次产生费用。</p>
 
 <h2 id="faq">七、常见问题</h2>
 <div class="faq-list">
   <details open><summary>AI 口播看得出来是 AI 吗?</summary><p>画面层面,新一代视频模型已过「皮肤关」;现在最容易露馅的是台词的广告腔。「99% 看不出」是公开方法论提出的目标,不是承诺——ClipForge 用四层机制(口语铁律撕稿 / 素人约束 / 九宫格锁一致性 / 原声口型对齐)去逼近它。同时「看不出」≠ 隐瞒身份:该打的 AIGC 标识默认写入,合规发布。</p></details>
   <details><summary>需要真人拍摄吗?</summary><p>不需要。AI 生成素人对镜口播,台词由人物原声逐字说出、口型对齐;想长期固定形象,用主播库四视图定妆照跨视频锁脸即可,全程无需真人出镜或录音。</p></details>
-  <details><summary>一条成本多少?</summary><p>软件免费;AI 环节按量付给模型平台:九宫格约 ¥1.3,Seedance 2.5 整片 12 秒实测约 ¥26,Mini 档约 $0.04/秒。脚本确认后点一次才产生费用。</p></details>
+  <details><summary>一条成本多少?</summary><p>AI 口播的费用随模型、片长和分辨率变化，脚本、分镜图、视频或配音可能分别计费。请核对服务商报价和实际账单。</p></details>
 </div>
 
 <div class="last-call reveal" style="margin-top:48px">
   <h2>你的第一条 <span class="hl">AI UGC 带货视频</span></h2>
-  <p>免费 · 开源 · 无水印,脚本看完再决定花不花钱。</p>
+  <p>本地试改字幕免密钥。AI 口播使用外部服务时可能计费。</p>
   <div class="cta">
     <a class="btn btn-primary" href="https://github.com/xixihhhh/clipforge/releases/latest" rel="noopener">免费下载 Windows / macOS</a>
     <a class="btn btn-ghost" href="guide.html">先看使用手册</a>
