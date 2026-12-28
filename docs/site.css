@@ -128,7 +128,6 @@ nav .btn { padding: 8px 18px; font-size: 13.5px; }
   padding: 0 0.14em; border-radius: 0.09em;
   transform: rotate(-1.2deg);
 }
-.hero .sub { max-width: 660px; margin: 0 auto 32px; color: var(--sub); font-size: 17px; animation: fadeup 0.9s 0.25s ease both; }
 .start-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 auto 28px; max-width: 780px; text-align: left; }
 .start-paths a { border-top: 1px solid var(--line-2); padding: 14px 0 0; color: var(--sub); font-size: 15px; }
 .start-paths b { display: block; color: var(--ink); font-size: 17px; }

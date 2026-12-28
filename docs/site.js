@@ -73,7 +73,6 @@
       stagger: { each: 0.035, from: 'start' }
     }, '-=0.25')
     .from('.hero h1 .hl', { rotate: 6, duration: 0.7, ease: 'elastic.out(1, 0.5)' }, '-=0.5')
-    .from('.hero .sub', { y: 16, opacity: 0, duration: 0.6 }, '-=0.5')
     .from('.hero .cta', { y: 16, opacity: 0, duration: 0.6 }, '-=0.42')
     .from('.hero .trust', { y: 12, opacity: 0, duration: 0.5 }, '-=0.42')
     .from('.ph', { y: 60, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power4.out', clearProps: 'opacity' }, '-=0.35')
@@ -144,9 +143,12 @@
     });
   });
 
-  /* --- film strip drifts sideways with scroll --- */
-  gsap.fromTo('.filmstrip', { x: 46 }, {
-    x: -26, ease: 'none',
-    scrollTrigger: { trigger: '.filmreel', start: 'top bottom', end: 'bottom top', scrub: true }
+  // Leave the native swipe area in place unless the page gutters can
+  // accommodate the 46px entrance offset. Revert on resize or rotation.
+  gsap.matchMedia().add('(min-width: 1170px) and (pointer: fine)', function () {
+    gsap.fromTo('.filmstrip', { x: 46 }, {
+      x: -26, ease: 'none',
+      scrollTrigger: { trigger: '.filmreel', start: 'top bottom', end: 'bottom top', scrub: true }
+    });
   });
 })();
