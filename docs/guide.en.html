@@ -37,7 +37,7 @@
   "step": [
     {"@type":"HowToStep","name":"Clone a sample","text":"Launch ClipForge and open the bundled examples. Choose the SaaS trailer or podcast card, clone it and render locally."},
     {"@type":"HowToStep","name":"Edit captions and prices together","text":"Under Export, select Revise captions and prices. Replace “Price 59” with “Today only” and enter $38.50 on the price line."},
-    {"@type":"HowToStep","name":"Export and verify","text":"Download the ZIP and check each change in revision-diff.json. The ZIP excludes media. On another device, check SHA-256 in relink-manifest.json and relink the files. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4."}
+    {"@type":"HowToStep","name":"Export and verify","text":"Download the ZIP and check each change in revision-diff.json. Media is optional. Listen to flagged shots. After extraction, run relink-verify to check file hashes against relink-manifest.json and confirm the audio review status before relinking. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4."}
   ]
 }
 </script>
@@ -97,7 +97,7 @@
 
 <nav>
   <img src="logo.svg" alt="ClipForge logo">
-  <span class="name">ClipForge<em>v0.15.1 · User Guide</em></span>
+  <span class="name">ClipForge<em>v0.16.0 · User Guide</em></span>
   <span class="spacer"></span>
   <a class="plain" href="en.html">Home</a>
   <a class="plain" href="gallery.html">Gallery</a>
@@ -124,7 +124,7 @@
   <a href="#pro">6. Easy & Director modes</a>
   <a href="#production">6B. Media analysis & production console</a>
   <a href="#text-edit">6C. Edit imported footage by text</a>
-  <a href="#v013">6E. v0.15.1 workflow upgrades</a>
+  <a href="#v013">6E. v0.16.0 workflow upgrades</a>
   <a href="#clone">7. Viral cloning & trends</a>
   <a href="#batch">8. Batch / MCP / CLI</a>
   <a href="#publish">9. Export & publishing</a>
@@ -162,7 +162,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <ol>
   <li><b>Clone a sample</b> · Launch ClipForge and open the bundled examples. Choose the SaaS trailer or podcast card, clone it and render locally.</li>
   <li><b>Edit captions and prices together</b> · Under Export, select Revise captions and prices. Replace “Price 59” with “Today only” and enter $38.50 on the price line.</li>
-  <li><b>Export and verify</b> · Download the ZIP and check each change in revision-diff.json. The ZIP excludes media. On another device, check SHA-256 in relink-manifest.json and relink the files. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.</li>
+  <li><b>Export and verify</b> · Download the ZIP and check each change in revision-diff.json. Media is optional. Listen to flagged shots. After extraction, run relink-verify to check file hashes against relink-manifest.json and confirm the audio review status before relinking. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.</li>
 </ol>
 <div class="tip"><p>Files are stored on the ClipForge instance you use. A remote server receives uploads. Model providers receive the inputs you submit.</p></div>
 
@@ -237,9 +237,10 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
   <li><b>Fill empty shots locally</b> reads only this project's library, without model calls or online stock sources. Selected ready or in-progress assets and product-image shots are protected; failed attempts and inactive historical takes do not block filling.</li>
 </ol>
 
-<h2 id="v013">6E. v0.15.1 Production Workflow Upgrades</h2>
+<h2 id="v013">6E. v0.16.0 Production Workflow Upgrades</h2>
+<p>Compose offers four brand title presets and imports HotClip <code>brand-style.v1</code> files. Edit size, color, stroke, position and background for both lines. The title replaces shot titles throughout the cut. Prices and spoken captions remain.</p>
 <p>In Start, try the widescreen SaaS launch and portrait podcast quote card alongside the coffee demo. Clone a pack or replace its image and captions. Local rendering is keyless.</p>
-<p>Under Export, download captions, the draft and <code>revision-diff.json</code>. The ZIP excludes media. On another device, check SHA-256 in relink-manifest.json and relink the files. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.</p>
+<p>Under Export, download captions, the draft and <code>revision-diff.json</code>. Media is optional. Listen to flagged shots. After extraction, run relink-verify to check file hashes against relink-manifest.json and confirm the audio review status before relinking. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.</p>
 <p>Enable OpenRouter media and voice separately in Settings. Check provider charges before submitting. After a timeout, recover the original job in Assets. <a href="https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.15.0.md">Usage and recovery</a></p>
 <ul>
   <li><b>10 Kinetic E-Commerce Overlays + 3-Layer Depth Matte</b>: deterministic SVG→PNG code overlays (<code>price-drop-slam</code>, <code>live-comment-box</code>, <code>ticking-checklist</code>, <code>tactile-receipt</code>, <code>before-after-wipe</code> + 5 core cards) clamped to 5-platform safe zones with zero garbled AI text — <a href="gallery.html">preview live in the Visual Gallery</a>;</li>
@@ -259,7 +260,7 @@ cd clipforge &amp;&amp; pnpm install &amp;&amp; pnpm dev</code></pre>
 <h2 id="batch">8. Batch / MCP / CLI</h2>
 <ul>
   <li><b>Batch mode</b> (Director): queue 10 products before a sale;</li>
-  <li><b>MCP Server (<code>clipforge-mcp v0.3.6</code> · 41 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
+  <li><b>MCP Server (<code>clipforge-mcp v0.4.0</code> · 42 tools)</b>: zero-clone connection via <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz clipforge-mcp</code> for Claude Code, Codex, Cursor &amp; OpenClaw — full setup in <a href="https://github.com/xixihhhh/clipforge/blob/main/install.md" rel="noopener"><code>install.md</code></a>;</li>
   <li><b>CLI</b>: <code>node bin/clipforge.mjs create --topic "..."</code> for scripted or scheduled runs.</li>
 </ul>
 

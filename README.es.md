@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.3.6%20(41%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.3.6" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.4.0%20(42%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.4.0" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -34,7 +34,7 @@
 **Docker** incluye FFmpeg. La imagen GHCR de `linux/amd64` ocupa unos **308 MB** comprimida. Apple Silicon requiere emulación. El tiempo depende de la conexión y del equipo.
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.15.1
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.16.0
 # http://localhost:3000/examples/showcase
 ```
 
@@ -52,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 También puedes descargar los instaladores con FFmpeg y SQLite incluidos desde [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) sin instalar Node.js. ¿Primera vez desplegando en local? Sigue paso a paso el [Tutorial para Principiantes](TUTORIAL.en.md).
 
-**3. MCP para Agentes de IA sin Clonar (`clipforge-mcp v0.3.6` — 41 herramientas) y Skills:**
+**3. MCP para Agentes de IA sin Clonar (`clipforge-mcp v0.4.0` — 42 herramientas) y Skills:**
 
 ```bash
 # Conecta Claude Code / Codex / Cursor / OpenClaw sin clonar (tarball verificado en GitHub Releases)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz clipforge-mcp
 
 # Instala las skills (`clipforge-video` + `script-judges`) en más de 70 hosts de agentes
 npx skills add xixihhhh/clipforge
@@ -106,12 +106,14 @@ Más resultados del mismo flujo (presentadora en chino y UGC en inglés para lic
 
 ---
 
-## ✨ Novedades en `v0.15.1` y Capacidades Clave
+## ✨ Novedades en `v0.16.0` y Capacidades Clave
 
-El ZIP contiene SRT, VTT, el borrador editable, `revision-diff.json` y `relink-manifest.json`. Los medios se entregan por separado. Verifica SHA-256 y vuelve a vincularlos. Comprueba la voz y el texto incrustado. Exporta y revisa un MP4 nuevo. La aprobación anterior solo cubre el original.
+Al modificar un precio o subtítulo, revisa el audio de los intervalos señalados. Exporta con `--portable` y ejecuta `relink-verify` después de descomprimir el paquete. Usa `--include-media` solo con material autorizado. Corrige la voz y el texto incrustado, exporta otro MP4 y vuelve a revisarlo. Hay cuatro estilos de título e importación de `brand-style.v1` de HotClip.
+
+El ZIP incluye SRT, WebVTT, el borrador de Jianying, `revision-diff.json` y `relink-manifest.json`. Comprueba el tamaño y SHA-256 antes de volver a vincular los archivos.
 
 > Tabla completa de funciones, los 35+ modelos curados / 200+ en vivo y referencia CLI: **[docs/FEATURES.md](docs/FEATURES.md)**
-> Historial completo `v0.8.90–v0.15.1`: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[Notas de versión v0.15.1](docs/releases/v0.15.1.md)**
+> Historial completo `v0.8.90–v0.16.0`: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[Notas de versión v0.16.0](docs/releases/v0.16.0.md)**
 
 | Capacidad | Por qué importa |
 |---|---|
@@ -163,7 +165,7 @@ El ZIP contiene SRT, VTT, el borrador editable, `revision-diff.json` y `relink-m
 | **Tarjetas Dinámicas y Matriz N×M** | ✅ 10 tarjetas código + depth matte + matriz N×M con tope | ❌ | ⚠️ Plantillas cerradas | ➖ Keyframes manuales |
 | **Cumplimiento y Control de Gasto** | ✅ GB 45438 + escáner publicitario + 720p + `spendCapUsd` | ❌ | ❌ Solo mercados externos | ⚠️ Revisión humana |
 | **Costo, Privacidad y Entrega NLE** | ✅ **Ruta $0**, AGPL-3.0 local, CapCut/Jianying/OTIO/EDL | ✅ Local | ❌ Cobro por video / marca / nube | ❌ Alto costo por pieza |
-| **Ecosistema de Agentes** | ✅ `clipforge-mcp` (41 herramientas) + CLI + plugins universales | ⚠️ API limitada | ⚠️ API limitada | ❌ |
+| **Ecosistema de Agentes** | ✅ `clipforge-mcp` (42 herramientas) + CLI + plugins universales | ⚠️ API limitada | ⚠️ API limitada | ❌ |
 
 ---
 
@@ -205,7 +207,7 @@ flowchart LR
 
 ## 🗺️ Hoja de Ruta y Contribuciones
 
-**Publicado (`v0.15.1`)**: panel de 5 jueces · 9 nubes (incl. OpenRouter y **ImagineArt 2.0 y Seedance 2.5**, `#67`) + diagnóstico de relay + WanGP / 4 packs ComfyUI · Hero Shot 15–30 s · 5 TTS locales + diccionario SKU · lip-sync nube/local · Foley SFX · 10 tarjetas dinámicas + depth matte 3 capas · beat-sync · `VIDEO.md` forense · crítico VLM · `review.html` offline · matriz N×M · exportación CapCut/Jianying/OTIO/EDL · `shot-manifest.json` v1.0 canónico · `clipforge-mcp v0.3.6` (41 herramientas) · plugins universales + `install.md` · 0 alertas Critical/High + auditoría semanal · READMEs en 5 idiomas + Homebrew/Scoop · 1,550+ pruebas Vitest · Desktop + Docker + CI Node 24 / Windows.
+**Publicado (`v0.16.0`)**: panel de 5 jueces · 9 nubes (incl. OpenRouter y **ImagineArt 2.0 y Seedance 2.5**, `#67`) + diagnóstico de relay + WanGP / 4 packs ComfyUI · Hero Shot 15–30 s · 5 TTS locales + diccionario SKU · lip-sync nube/local · Foley SFX · 10 tarjetas dinámicas + depth matte 3 capas · beat-sync · `VIDEO.md` forense · crítico VLM · `review.html` offline · matriz N×M · exportación CapCut/Jianying/OTIO/EDL · `shot-manifest.json` v1.0 canónico · `clipforge-mcp v0.4.0` (42 herramientas) · plugins universales + `install.md` · 0 alertas Critical/High + auditoría semanal · READMEs en 5 idiomas + Homebrew/Scoop · 1,550+ pruebas Vitest · Desktop + Docker + CI Node 24 / Windows.
 
 **Próximamente**:
 - [ ] Editor visual multipista integrado en la app (diálogo / BGM / SFX / overlays / subtítulos)

@@ -1,4 +1,4 @@
-# ClipForge MCP Server (`clipforge-mcp v0.3.6`)
+# ClipForge MCP Server (`clipforge-mcp v0.4.0`)
 
 Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variants, or Jianying/CapCut editable drafts out.
 
@@ -14,7 +14,7 @@ Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Cod
 
 ## Zero-Clone Quick Connect (GitHub Release Tarball)
 
-Requires **Node.js ≥ 18** and a running ClipForge instance (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`).
+Requires **Node.js ≥ 18**. Except for offline relink verification, tools need a running ClipForge instance (`CLIPFORGE_BASE_URL`, default `http://localhost:3000`).
 
 > Use the versioned GitHub Release tarball below to run `clipforge-mcp` without cloning the repository.
 
@@ -27,10 +27,10 @@ claude mcp add clipforge \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz clipforge-mcp
 ```
 
-Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.3.6` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.4.0` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -47,7 +47,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz",
   "clipforge-mcp",
 ]
 
@@ -70,7 +70,7 @@ Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Des
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.15.1/clipforge-mcp-0.3.6.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -101,9 +101,15 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.3.6` — 41 MCP Tools)
+## Tools (`v0.4.0` — 42 MCP Tools)
 
-### New in 0.3.6
+### New in 0.4.0
+
+`clipforge_relink_verify` runs **offline** on the MCP host. Pass `{"packageDir":"./changes","mediaDir":"./originals"}` after unzipping a revision. Omit `mediaDir` when media is bundled. This tool needs no running ClipForge instance. The package also installs the standalone command `relink-verify --package ./changes`. Inspect `errors` and `exitCode`. Missing, changed or unsafe files and unresolved audio return a nonzero code and `isError`. Verification never grants delivery approval.
+
+`clipforge_revise_subtitles` now probes source clips and rendered audio locally. Read `revisionDiff.spokenAudioRisk` from the dry run. Music can trigger a warning. Only after a human confirms the words match every flagged edit may you send `audioReview: "confirmed"` with `audioReviewKey` set to this preview's `reviewKey`. When speech needs correction use `"needs_redub"` and keep the draft out of delivery. Use `portable: true` for the standalone verifier. Add `includeMedia: true` only with explicit sharing permission for the full source files, up to 128 MiB total.
+
+`clipforge_compose` accepts a HotClip `brandStyle` object. See the [CLI, review and style guide](https://github.com/xixihhhh/clipforge/blob/v0.16.0/docs/releases/v0.16.0.md).
 
 Use `clipforge_revise_subtitles` to correct a caption or a price on an existing cut. The tool runs locally, sends no model requests and preserves the original video, speech and script. Start with a read-only preview.
 
@@ -113,7 +119,7 @@ Use `clipforge_revise_subtitles` to correct a caption or a price on an existing 
 
 Use `edits: []` to inspect the available shots. Use the original shot ID, independent of the caption index. Omitted fields stay unchanged and an empty string clears the corresponding field. To export, send the same arguments with the returned `sourceKey` and `dryRun: false`. Download the ZIP or one of the six files from the returned URLs. To continue from an exported revision, pass its `revisionId` as `baseRevisionId`.
 
-The ZIP excludes source media. Verify the original files against `relink-manifest.json` by filename, size and SHA-256, then relink them at the relative paths in the draft. If a price is already present in the caption, update it along with the price field. Check `compositionFallbackShotIds` and `manualVerificationRequired` in `revision-diff.json`. Listen for the old price and inspect burned-in text. Correct any conflicts, then render and review a new MP4. An approval covers only the reviewed MP4. The review tool rejects caption revision targets.
+Source media is excluded by default. Verify the original files against `relink-manifest.json` by filename, size and SHA-256, then relink them at the relative paths in the draft. If a price is already present in the caption, update it along with the price field. Check `compositionFallbackShotIds` and `manualVerificationRequired` in `revision-diff.json`. Listen for the old price and inspect burned-in text. Correct any conflicts, then render and review a new MP4. An approval covers only the reviewed MP4. The review tool rejects caption revision targets.
 
 ### Added in `v0.3.0` (`ClipForge v0.13.0`)
 
@@ -163,6 +169,7 @@ The ZIP excludes source media. Verify the original files against `relink-manifes
 | `clipforge_native_feel` | Hand-shot realism post-process (deterministic micro-shake, grain, optional vignette) | — |
 | `clipforge_cover` / `clipforge_carousel` / `clipforge_preview_gif` | Thumbnail cover PNG, Xiaohongshu 3:4 image-card carousel, looping preview GIF | — |
 | `clipforge_revise_subtitles` | Revise timed captions or price lines. Returns SRT, WebVTT, an editable draft, `revision-diff.json` and `relink-manifest.json` | — |
+| `clipforge_relink_verify` | Verify an extracted revision and local files offline. Refuse mismatched files and unresolved audio | — |
 | `clipforge_shop_qr` / `clipforge_end_card` / `clipforge_export_subtitle` | UTM-tagged shop QR PNG, policy-guarded scan-to-buy end-card, SRT/WebVTT subtitle export | — |
 | `clipforge_transcript_inspect` / `clipforge_find_clips` / `clipforge_transcript_edit` / `clipforge_timeline_export` | Local word-level transcript inspection, clip finder, review-first text editing (`apply: false` default), and OTIO / EDL / CSV export | — |
 
@@ -186,7 +193,7 @@ The ZIP excludes source media. Verify the original files against `relink-manifes
 
 ## Publishing to npm & Official MCP Registry (Maintainers)
 
-`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.3.6`:
+`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.4.0`:
 
 ```bash
 # 1) Publish npm package

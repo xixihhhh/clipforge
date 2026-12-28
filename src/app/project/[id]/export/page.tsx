@@ -540,7 +540,14 @@ export default function ExportPage() {
           </Button>
         </div>
 
-        {composition.scriptId && <CaptionRevision key={"captions-" + composition.id} projectId={id} compositionId={composition.id} />}
+        {composition.scriptId && <CaptionRevision key={"captions-" + composition.id} projectId={id} compositionId={composition.id}
+          onListen={seconds => {
+            const video = player.current;
+            if (!video) return;
+            video.currentTime = seconds;
+            video.scrollIntoView({ block: "center" });
+            void video.play().catch(() => video.focus());
+          }} />}
         <ReviewDelivery key={composition.id} projectId={id} compositionId={composition.id}
           onSeek={time => {
             if (!player.current) return;

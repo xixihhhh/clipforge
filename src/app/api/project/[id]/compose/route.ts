@@ -18,6 +18,9 @@ import { defaultVoiceForLang } from "@/lib/tts-voices";
 import { generateSpeechFreeDetailed, DEFAULT_FREE_VOICE, type TTSWord } from "@/lib/edge-tts";
 import { resolveRenderProfile, isRenderPreset } from "@/lib/compose-presets";
 import { isCaptionPreset, captionPresetOverrides, CAPTION_PRESETS } from "@/lib/caption-presets";
+import { isBrandStyle } from "@/lib/brand-style";
+import { renderBrandTitle } from "@/lib/video-composer/brand-title";
+import { expectedDimensions } from "@/lib/video-composer/qc";
 import { getDb } from "@/lib/db";
 import { scripts as scriptsTable, assets as assetsTable, projects, compositions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -150,6 +153,10 @@ export async function POST(
     const body: ComposeRequestBody = parsedBody && typeof parsedBody === "object" && !Array.isArray(parsedBody)
       ? parsedBody as ComposeRequestBody
       : {};
+    const brandStyle = body.brandStyle;
+    if (brandStyle !== undefined && !isBrandStyle(brandStyle)) {
+      return apiError(req, "标题样式无效，请重新导入品牌样式文件。", "Invalid title style. Import a valid brand-style.v1 file.");
+    }
     const exportAudioStems = body.exportAudioStems === true;
     const db = getDb();
 
@@ -490,7 +497,7 @@ export async function POST(
     const subtitleTexts = silentExample ? timeline.karaokeLines : timeline.cues;
     const karaokeLines = timeline.karaokeLines;
     const overlays: { text: string; style: "title" | "highlight" | "price" | "badge"; startTime: number; endTime: number }[] = [
-      ...timeline.overlays,
+      ...timeline.overlays.filter(o => !brandStyle || o.style !== "title"),
     ];
 
     // 可选叠加：片头 AIGC 合规角标（默认开）+ 片尾购买 CTA（带货转化），按 body 开关
@@ -605,6 +612,14 @@ export async function POST(
         // 执行合成（FFmpeg）
         let outputPath: string;
         try {
+          if (brandStyle) {
+            const { width, height } = expectedDimensions(outputCfg.resolution, outputCfg.aspectRatio)!;
+            const { png } = await renderBrandTitle(brandStyle, project.name || project.productName || "", width, height);
+            overlayTempDir ??= join(getDataDir(), "output", id, "overlays_" + comp.id);
+            await mkdir(overlayTempDir, { recursive: true });
+            config.brandTitlePath = join(overlayTempDir, "title.png");
+            await writeFile(config.brandTitlePath, png, { flag: "wx" });
+          }
           outputPath = await composeVideo(config);
         } finally {
           if (overlayTempDir) {
@@ -650,6 +665,7 @@ export async function POST(
           `${outputPath}.timeline.json`,
           JSON.stringify({
             version: 1,
+            ...(brandStyle && { brandStyle }),
             boundaries,
             shotIds: rendered.map(({ shot }) => shot.shotId),
             // Keep the original copy and take for later caption-only exports,

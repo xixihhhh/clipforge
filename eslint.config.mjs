@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    // Runtime uploads and generated bundles include copies of the offline verifier.
+    "data/**",
     "next-env.d.ts",
     // Electron main process and build scripts are Node CommonJS/ESM entry points, not subject to Next app lint rules
     "electron/**",

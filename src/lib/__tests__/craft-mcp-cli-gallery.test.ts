@@ -69,10 +69,26 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
 
     const { stdout: helpOut } = await execFileAsync(process.execPath, [cliPath, "--help"]);
     expect(helpOut).toContain("clipforge review --project <id>");
+    expect(helpOut).toContain("clipforge revise-subtitles --project <id>");
+    expect(helpOut).toContain("clipforge relink-verify --package");
 
     const cliSource = readFileSync(cliPath, "utf8");
     expect(cliSource).toContain("review: cmdReview");
   });
+
+  it("checks a missing package offline over MCP instead of calling the ClipForge server", async () => {
+    const response = await callMcpServer([
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05",
+        capabilities: {}, clientInfo: { name: "relink", version: "1" } } },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "clipforge_relink_verify",
+        arguments: { packageDir: join(process.cwd(), "does-not-exist") } } },
+    ]);
+    const result = response.find(r => r.id === 2)?.result as { isError: boolean; content: { text: string }[] };
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text)).toMatchObject({ ok: false, exitCode: 1, errors: ["missing_or_invalid_package"] });
+    expect(result.content[0].text).not.toContain(process.cwd());
+  }, 15000);
 
   it("refuses to silently export the source review for a caption revision", async () => {
     const cli = join(process.cwd(), "bin", "clipforge.mjs");
@@ -179,6 +195,8 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     const listResult = byId.get(2)?.result as { tools: Array<{ name: string }> };
     const toolNames = listResult.tools.map((t) => t.name);
     expect(toolNames).toContain("clipforge_export_review_page");
+    expect(toolNames).toContain("clipforge_revise_subtitles");
+    expect(toolNames).toContain("clipforge_relink_verify");
     expect(toolNames).toContain("clipforge_render_viral_dna");
     expect(toolNames).toContain("clipforge_beat_sync_plan");
     expect(toolNames).toContain("clipforge_visual_critic_prompt");

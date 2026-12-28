@@ -36,7 +36,7 @@ Still stuck afterwards → [open an Issue](https://github.com/xixihhhh/clipforge
 
 1. Choose a bundled example, such as the [silent SaaS trailer](public/examples/saas/demo.mp4), and clone and render it. You can also open an existing cut. Selected images are uploaded to the ClipForge instance you use.
 2. Under **Export → Revise captions and prices**, check both fields. For a caption reading “Price 59”, change the caption to “Today only” and enter “$38.50” on the price line. Check all other shots and prices written in words as well.
-3. Download the ZIP. The six-file ZIP contains SRT, WebVTT, two Jianying draft files, `revision-diff.json` and `relink-manifest.json`. Supply the original media separately and verify its SHA-256 before relinking on another computer. Correct conflicting caption and price lines together. Listen for the old price and check burned-in text, then render and review a new MP4. Source approval only covers the original cut.
+3. Listen to flagged shots. Mark stale speech for redubbing or muting. Download the ZIP with SRT, WebVTT, both draft files, `revision-diff.json`, `relink-manifest.json` and the verifier. Include media only with permission, up to 128 MiB total. After extraction, run `relink-verify` to check SHA-256 and audio review status. Relink the files, correct the original speech and burned-in text, then render and review a new MP4. Approval only covers the original cut.
 
 **Path 2 · Generate new shots**
 

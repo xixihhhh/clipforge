@@ -22,6 +22,8 @@ import { buildHookVariants } from "@/lib/script-engine/hook-variants";
 import type { ProductCategory } from "@/lib/script-engine/templates";
 import { CAPTION_PRESET_IDS } from "@/lib/caption-presets";
 import { ProjectHeader } from "@/components/project-header";
+import { BrandTitleEditor } from "@/components/brand-title-editor";
+import type { BrandStyle } from "@/lib/brand-style";
 import {
   Select,
   SelectContent,
@@ -124,6 +126,7 @@ export default function VideoPage() {
   // 分镜缩略图：shotId → 素材文件路径（在时间线里直接预览每段画面）
   const [thumbs, setThumbs] = useState<Record<number, string>>({});
   const [projectName, setProjectName] = useState("");
+  const [brandStyle, setBrandStyle] = useState<BrandStyle>();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [config, setConfig] = useState<ComposeConfig>({
@@ -475,6 +478,7 @@ export default function VideoPage() {
             ...(config.ctaEnabled && config.ctaText.trim() && { ctaText: config.ctaText.trim() }),
             ...(config.productCard && { productCard: true }),
             captionPreset: combo.caption,
+            brandStyle,
             bgmVolume: config.bgmVolume,
             ...(config.bgmDuck && { bgmDuck: true }),
             ...(!config.voiceGround && { voiceGround: false }),
@@ -545,6 +549,7 @@ export default function VideoPage() {
           ...(config.ctaEnabled && config.ctaText.trim() && { ctaText: config.ctaText.trim() }),
           ...(config.productCard && { productCard: true }),
           ...(config.captionPreset !== "standard" && { captionPreset: config.captionPreset }),
+          brandStyle,
           bgmVolume: config.bgmVolume,
           ...(config.bgmDuck && { bgmDuck: true }),
           ...(bgm?.path && { bgmPath: bgm.path }),
@@ -629,7 +634,7 @@ export default function VideoPage() {
         )}
         <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${loading || loadError ? "hidden" : ""}`}>
           {/* 左侧：视频时间线 */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-base font-semibold">{t("timelineTitle")}</h2>
@@ -719,6 +724,8 @@ export default function VideoPage() {
                 );
               })}
             </div>
+            <BrandTitleEditor value={brandStyle} onChange={setBrandStyle} project={projectName}
+              frame={thumbs[clips[0]?.shotId]} aspectRatio={config.aspectRatio} resolution={RENDER_PRESETS[config.renderPreset].resolution} />
           </div>
 
           {/* 右侧：合成配置 */}

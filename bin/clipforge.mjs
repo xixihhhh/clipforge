@@ -26,6 +26,7 @@ import { createReadStream, createWriteStream, existsSync, readFileSync, rmSync, 
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
+import { verifyRelink } from "../mcp/relink-verify.mjs";
 
 const BASE_URL = (process.env.CLIPFORGE_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const LLM = {
@@ -347,6 +348,11 @@ async function cmdProduct(flags) {
 async function cmdCompose(flags) {
   const projectId = String(flags.project || "").trim();
   if (!projectId) throw new Error("--project 不能为空");
+  const body = composeBodyFromFlags(flags);
+  if (flags["brand-style"] !== undefined) {
+    if (typeof flags["brand-style"] !== "string") throw new Error("请提供品牌样式 JSON 文件");
+    body.brandStyle = JSON.parse(readFileSync(flags["brand-style"], "utf8").replace(/^\uFEFF/, ""));
+  }
   if (flags["no-fill"] !== true) {
     step("自动配缺失画面…");
     await api(`/api/project/${projectId}/stock-fill`, {
@@ -354,7 +360,6 @@ async function cmdCompose(flags) {
       body: { source: "all", mediaType: FOOTAGE_KINDS.includes(flags.footage) ? flags.footage : "auto", apiKeys: STOCK_KEYS, ...(LLM.baseUrl && LLM.model ? { llmConfig: LLM } : {}) },
     }).catch(() => {});
   }
-  const body = composeBodyFromFlags(flags);
   if (!body.freeTts.voice) {
     const proj = await api(`/api/project/${projectId}`).catch(() => null);
     const v = proj?.topic ? defaultVoiceForTopic(String(proj.topic)) : null;
@@ -784,6 +789,49 @@ async function cmdShotManifest(flags) {
   return { ok: true, projectId, shotsCount: manifest.shots?.length ?? 0, manifest };
 }
 
+async function cmdReviseSubtitles(flags) {
+  const { project, composition, edits, out } = flags;
+  if (![project, composition].every(id => typeof id === "string" && /^[a-zA-Z0-9-]{1,128}$/.test(id)) ||
+      typeof edits !== "string") throw new Error("请提供 --project、--composition 和 --edits JSON 文件");
+  const changes = JSON.parse(readFileSync(edits, "utf8"));
+  const dryRun = flags["dry-run"] === true;
+  const portable = flags.portable === true;
+  if (flags["include-media"] && !portable) throw new Error("附带授权素材需同时指定 --portable");
+  if (!dryRun && out !== undefined && (typeof out !== "string" || !/\.zip$/i.test(out) || existsSync(out))) {
+    throw new Error("请用 --out 指定一个新的 .zip 文件");
+  }
+  const result = await api("/api/project/" + project + "/subtitle", { method: "POST", body: {
+    compositionId: composition, edits: Array.isArray(changes) ? changes : changes.edits, dryRun, portable,
+    baseRevisionId: flags["base-revision"], sourceKey: flags["source-key"], includeMedia: flags["include-media"] === true,
+    audioReview: flags["audio-review"], audioReviewKey: flags["audio-review-key"],
+  } });
+  if (!result.revisionDiff?.spokenAudioRisk || (portable && !result.revisionDiff.portable)) {
+    throw new Error("当前实例不支持音轨检查，请更新 ClipForge。");
+  }
+  if (!dryRun && (portable || out)) {
+    if (!result.downloadUrl?.startsWith("/api/project/" + project + "/subtitle?")) throw new Error("修改包下载地址无效");
+    const target = out || "captions-" + result.revisionId + ".zip";
+    const response = await fetch(BASE_URL + result.downloadUrl, { redirect: "error" });
+    if (!response.ok || !response.body || response.headers.get("content-type") !== "application/zip") {
+      throw new Error("下载失败，请核对素材和字幕版本");
+    }
+    const stream = createWriteStream(target, { flags: "wx" });
+    let created = false;
+    stream.once("open", () => { created = true; });
+    try { await pipeline(response.body, stream); }
+    catch (err) { if (created) rmSync(target, { force: true }); throw err; }
+    result.outputPath = target;
+  }
+  return result;
+}
+
+async function cmdRelinkVerify(flags) {
+  if (Object.keys(flags).some(name => !["package", "media-dir", "json"].includes(name))) {
+    throw new Error("请指定 --package 解压目录，可选 --media-dir 素材目录");
+  }
+  return verifyRelink({ packageDir: flags.package ?? ".", mediaDir: flags["media-dir"] });
+}
+
 // Offline 9:16 phone-frame review.html exporter with toggleable platform safe-zone overlays & revision patch synthesizer
 async function cmdReview(flags) {
   const projectId = String(flags.project || "").trim();
@@ -879,7 +927,7 @@ const HELP = `ClipForge CLI · 命令行一句话出片
                    [--category beauty|food|home|fashion|tech|other] [--compose 同款成片选项]   贴链接→带货脚本(加 --compose 直接出片)
   clipforge import --project <id> (--file <路径> | --text "你的脚本") [--title "..."]   自带脚本出片
   clipforge dub --project <id> --lang en                                              配音译制(换语种,出海)
-  clipforge compose --project <id> [同款成片选项] [--no-fill]
+  clipforge compose --project <id> [同款成片选项] [--no-fill] [--brand-style style.json]
   clipforge trends [--geo US]   拉热搜选题(默认抖音/头条国内榜;--geo 走 Google Trends)
   clipforge list                列出项目
   clipforge voices              列出免费 Edge TTS 音色
@@ -907,6 +955,10 @@ const HELP = `ClipForge CLI · 命令行一句话出片
   clipforge shot-manifest --project <id> [--out shot-manifest.json] [--script <id>] [--fps 30] [--aspect 9:16]
                                 导出跨仓库 shot-manifest.json v1.0（HotClip / Dramake / ClipForge 互通）
   clipforge shot-manifest --project <id> --import shot-manifest.json [--title "..."]
+  clipforge revise-subtitles --project <id> --composition <id> --edits edits.json [--dry-run] [--portable] [--out changes.zip]
+      [--include-media] 仅附带有权分享的本地素材，合计最多 128 MiB
+      [--audio-review confirmed|needs_redub --audio-review-key <reviewKey>] 先预览听校。旧口播和烧录字不会改变。
+  clipforge relink-verify --package <解压目录> [--media-dir <素材目录>]  离线核验，缺片、摘要不符或声音待处理时失败
                                 导入 shot-manifest.json v1.0 为新的选中脚本分镜并关联素材
   clipforge review --project <id> [--composition <id>] [--platform douyin|tiktok|xiaohongshu|reels|shorts] [--out review.zip | --out review.html] [--qc]  解压或保留完整目录再审片
                                 导出离线 9:16 手机框审片页（平台安全区开关 + QC/合规徽章 + 分镜跳转 + 点击画面生成修订补丁）
@@ -920,7 +972,7 @@ const HELP = `ClipForge CLI · 命令行一句话出片
 
 进度打印到 stderr，最终结果（含 videoUrl）打印到 stdout，便于管道取值。`;
 
-const COMMANDS = { create: cmdCreate, product: cmdProduct, import: cmdImport, dub: cmdDub, compose: cmdCompose, cover: cmdCover, qr: cmdQr, endcard: cmdEndcard, export: cmdExport, qc: cmdQc, master: cmdMaster, gate: cmdGate, credits: cmdCredits, native: cmdNative, preview: cmdPreview, sheet: cmdSheet, carousel: cmdCarousel, clips: cmdClips, transcript: cmdTranscriptInspect, "transcript-edit": cmdTranscriptEdit, timeline: cmdTimelineExport, "shot-manifest": cmdShotManifest, review: cmdReview, list: cmdList, voices: cmdVoices, get: cmdGet, trends: cmdTrends };
+const COMMANDS = { "revise-subtitles": cmdReviseSubtitles, "relink-verify": cmdRelinkVerify, create: cmdCreate, product: cmdProduct, import: cmdImport, dub: cmdDub, compose: cmdCompose, cover: cmdCover, qr: cmdQr, endcard: cmdEndcard, export: cmdExport, qc: cmdQc, master: cmdMaster, gate: cmdGate, credits: cmdCredits, native: cmdNative, preview: cmdPreview, sheet: cmdSheet, carousel: cmdCarousel, clips: cmdClips, transcript: cmdTranscriptInspect, "transcript-edit": cmdTranscriptEdit, timeline: cmdTimelineExport, "shot-manifest": cmdShotManifest, review: cmdReview, list: cmdList, voices: cmdVoices, get: cmdGet, trends: cmdTrends };
 
 async function main() {
   const { _, flags } = parseArgs(process.argv.slice(2));
@@ -938,6 +990,7 @@ async function main() {
     process.stderr.write(`未知命令：${cmd}\n\n${HELP}\n`);
     return 1;
   }
+  if (cmd === "relink-verify" && _[1] && !flags.package) flags.package = _[1];
   const result = await handler(flags);
   if (flags.json) {
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
@@ -956,7 +1009,7 @@ async function main() {
 // Only run when executed as an entry point (not when imported by unit tests)
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   main()
-    .then((code) => process.exit(code ?? 0))
+    .then((code) => { process.exitCode = code ?? 0; })
     .catch((e) => {
       process.stderr.write(`✗ ${e?.message || e}\n`);
       process.exit(1);

@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { verifyRelink } from "../../../mcp/relink-verify.mjs";
+import { createRevisionAudioProbe } from "@/lib/video-composer/revision-audio";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -120,6 +123,145 @@ describe("caption revision routes", () => {
     vi.unstubAllGlobals();
     rmSync(dir, { recursive: true, force: true });
   });
+  const video = (target: string, audio?: string) => {
+    execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=64x64:r=10:d=5.2",
+      ...(audio ? ["-f", "lavfi", "-i", audio, "-c:a", "aac"] : ["-an"]), "-c:v", "mpeg4", "-t", "5.2", target]);
+  };
+  const quiet = "anullsrc=channel_layout=mono:sample_rate=44100";
+  const tone = "sine=frequency=700:sample_rate=44100";
+  const priceEdit = { shotId: 23, price: "¥39" };
+  const fixture = (audio?: string, mix?: string) => {
+    const takes = join(dir, "uploads", "p");
+    video(join(takes, "7.mp4"));
+    video(join(takes, "23.mp4"), audio);
+    video(join(project, "final.mp4"), mix);
+    writeFileSync(join(takes, "42.jpg"), readFileSync(join(process.cwd(), "public", "examples", "coffee.png")));
+    if (mix) writeFileSync(join(project, "final.mp4.timeline.json"), JSON.stringify({ ...sidecar, audioTracks: [{ role: "dialogue" }] }));
+    return takes;
+  };
+  it("probes the actual time window and distinguishes silent tracks from no track and decode failure", async () => {
+    const probe = createRevisionAudioProbe();
+    const path = join(project, "sample.mp4");
+    video(path, tone + ",adelay=2600");
+    expect(await probe(path, 0, 1500)).toBe("silent");
+    expect(await probe(path, 3000, 1200)).toBe("non_silent");
+    expect(await probe(join(project, "final.mp4"), 0, 500)).toBe("unknown");
+    const noAudio = join(project, "silent.mp4");
+    video(noAudio);
+    expect(await probe(noAudio, 0, 1200)).toBe("no_audio");
+    // A silent default stream must not hide the audible second stream.
+    const multi = join(project, "multi.mp4");
+    execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-i", noAudio, "-f", "lavfi", "-i", quiet,
+      "-f", "lavfi", "-i", tone, "-map", "0:v", "-map", "1:a", "-map", "2:a", "-t", "1",
+      "-c:v", "copy", "-c:a", "aac", multi]);
+    expect(await probe(multi, 0, 1000)).toBe("non_silent");
+  }, 60000);
+  it.each([[undefined, "no_audio"], [quiet, "silent"]] as const)("does not flag a price edit on a quiet take (%s)", async (audio, status) => {
+    const takes = fixture(audio);
+    const result = await (await run({ edits: [priceEdit], portable: true })).json();
+    const { revisionId } = result;
+    expect(result.revisionDiff.spokenAudioRisk).toMatchObject({ level: "none", affectedShots: [] });
+    const manifest = JSON.parse(disk(revisionId, "relink-manifest.json"));
+    expect(manifest.media[1]).toMatchObject({ shotId: 23, audioStatus: status });
+    const packageDir = join(project, "captions-" + revisionId);
+    const verify = () => verifyRelink({ packageDir, mediaDir: takes });
+    expect(await verify()).toMatchObject({ ok: true, exitCode: 0, deliveryApproved: false });
+    expect((await verifyRelink({ packageDir })).errors).toContain("missing_media");
+    const source = join(takes, "23.mp4");
+    const content = readFileSync(source);
+    content[11] ^= 1;
+    writeFileSync(source, content);
+    expect(await verify()).toMatchObject({ ok: false, exitCode: 1, errors: ["sha256_mismatch"] });
+    const cli = spawnSync(process.execPath, ["bin/clipforge.mjs", "relink-verify", "--package", packageDir,
+      "--media-dir", takes, "--json"], { encoding: "utf8" });
+    expect(cli.status).toBe(1);
+    expect(JSON.parse(cli.stdout).errors).toContain("sha256_mismatch");
+    rmSync(source);
+    expect((await verify()).errors).toContain("missing_media");
+  }, 90000);
+  it("retains an audible price risk across revisions and ties confirmation to the exact preview", async () => {
+    const takes = fixture(tone);
+    const body = { edits: [priceEdit], portable: true, includeMedia: true };
+    const draft = await (await run(body)).json();
+    const risk = draft.revisionDiff.spokenAudioRisk;
+    expect(risk).toMatchObject({ level: "high", reason: "source_clip_has_non_silent_audio",
+      actionRequired: "listen_and_redub_or_mute_before_delivery", confirmed: false,
+      affectedShots: [{ shotId: 23, startMs: 1234, endMs: 3300, sourceAudio: "non_silent", renderedAudio: "no_audio" }] });
+    const path = (id: string) => join(project, "captions-" + id);
+    expect((await verifyRelink({ packageDir: path(draft.revisionId) })).errors).toContain("unconfirmed_spoken_audio");
+    const next = await (await run({ baseRevisionId: draft.revisionId, edits: [{ shotId: 7, text: "Now 30% off" }] })).json();
+    expect(next.revisionDiff.affectedShotIds).toEqual([7]);
+    expect(next.revisionDiff.spokenAudioRisk.affectedShots).toEqual(risk.affectedShots);
+    const ack = { ...body, audioReviewKey: risk.reviewKey, audioReview: "confirmed" };
+    expect((await run({ ...ack, edits: [{ ...priceEdit, price: "¥38" }] })).status).toBe(409);
+    const marked = await (await run({ ...ack, audioReview: "needs_redub" })).json();
+    expect((await verifyRelink({ packageDir: path(marked.revisionId) })).errors).toContain("redub_required");
+    const signed = await (await run(ack)).json();
+    const packageDir = path(signed.revisionId);
+    expect((await verifyRelink({ packageDir, mediaDir: join(dir, "uploads") })).errors).toContain("missing_media");
+    const zip = Buffer.from(await (await read(signed.downloadUrl)).arrayBuffer());
+    expect(zip.includes("relink-verify.mjs")).toBe(true);
+    expect(zip.includes(readFileSync(join(takes, "23.mp4")))).toBe(true);
+    expect(zip.includes(dir)).toBe(false);
+    const offline = JSON.parse(execFileSync(process.execPath, [join(packageDir, "relink-verify.mjs")], { encoding: "utf8" }));
+    expect(offline).toMatchObject({ ok: true, exitCode: 0, deliveryApproved: false });
+    const manifest = JSON.parse(disk(signed.revisionId, "relink-manifest.json"));
+    writeFileSync(join(packageDir, manifest.media[1].relativePath), "broken");
+    expect((await read(signed.downloadUrl)).status).toBe(409);
+    expect((await verifyRelink({ packageDir, mediaDir: takes })).errors).toContain("size_mismatch");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(getDb().select().from(aiTasks).all()).toHaveLength(0);
+  }, 120000);
+  it("also flags speech in the rendered mix over a silent take and catches tampered draft, meta and risk", async () => {
+    const takes = fixture(quiet, tone);
+    const result = await (await run({ edits: [{ shotId: 23, text: "30% off" }] })).json();
+    const packageDir = join(project, "captions-" + result.revisionId);
+    expect(result.revisionDiff.spokenAudioRisk).toMatchObject({ level: "high",
+      affectedShots: [{ shotId: 23, sourceAudio: "silent", renderedAudio: "non_silent" }] });
+    const verify = () => verifyRelink({ packageDir, mediaDir: takes });
+    for (const [name, injected] of [["draft_content.json", "/Users/test/clip.mov"],
+      ["draft_meta_info.json", "C:\\Private\\clip.mp4"], ["draft_meta_info.json", "file:///home/me/source.mov"]]) {
+      const original = disk(result.revisionId, name);
+      writeFileSync(join(packageDir, name), JSON.stringify({ ...JSON.parse(original), other: { nested: injected } }));
+      const report = await verify();
+      expect(report.errors).toContain("host_path_in_draft");
+      expect(report.errors).toContain("document_digest_mismatch");
+      expect(JSON.stringify(report)).not.toContain(injected);
+      writeFileSync(join(packageDir, name), original);
+    }
+    const receipt = result.revisionDiff;
+    delete receipt.spokenAudioRisk;
+    writeFileSync(join(packageDir, "revision-diff.json"), JSON.stringify(receipt));
+    expect((await verify()).errors).toContain("invalid_audio_evidence");
+  }, 90000);
+  it("does not clear an inconclusive probe, accept fake confirmations or bundle without explicit opt-in", async () => {
+    const edits = [priceEdit];
+    const result = await (await run({ edits })).json();
+    expect(result.revisionDiff.spokenAudioRisk.level).toBe("unknown");
+    expect((await run({ edits, audioReview: "confirmed", audioReviewKey: result.revisionDiff.spokenAudioRisk.reviewKey })).status).toBe(409);
+    for (const options of [{ includeMedia: true }, { portable: "yes" }, { audioReview: "ok" }]) {
+      expect((await run({ edits, ...options })).status).toBe(400);
+    }
+  });
+  it("rechecks source offsets and the exact cut at export, even after a successful dry run", async () => {
+    const takes = fixture(tone + ",adelay=2600");
+    const body = { edits: [{ shotId: 23, text: "Only today" }], portable: true };
+    const preview = await (await run({ ...body, dryRun: true })).json();
+    expect(preview.revisionDiff.spokenAudioRisk.level).toBe("none");
+    const updated = { ...sidecar, captionSources: sidecar.captionSources.map(s =>
+      s.shotId === 23 ? { ...s, sourceStart: 2.7 } : s) };
+    writeFileSync(join(project, "final.mp4.timeline.json"), JSON.stringify(updated));
+    expect((await run({ ...body, audioReviewKey: preview.revisionDiff.spokenAudioRisk.reviewKey })).status).toBe(409);
+    const result = await (await run(body)).json();
+    expect(result.revisionDiff.spokenAudioRisk).toMatchObject({ level: "high", affectedShots: [{ shotId: 23 }] });
+    const folder = join(project, "captions-" + result.revisionId);
+    const manifest = JSON.parse(disk(result.revisionId, "relink-manifest.json"));
+    manifest.media[1].relativePath = "../outside.mp4";
+    writeFileSync(join(folder, "relink-manifest.json"), JSON.stringify(manifest));
+    const report = await verifyRelink({ packageDir: folder, mediaDir: takes });
+    expect(report.errors).toContain("invalid_media_entry");
+    expect(report.errors).toContain("draft_manifest_mismatch");
+  }, 90000);
   it("reuses original takes, follows rendered cuts and ships six portable files per revision", async () => {
     const { sourceKey, slots: before } = await (await info()).json();
     expect(before).toEqual(slots);

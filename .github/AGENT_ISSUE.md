@@ -5,8 +5,8 @@ When an AI coding agent (Claude Code, Codex, Cursor, OpenClaw, Antigravity) file
 ```yaml
 agent:
   client: "claude-code | codex | cursor | openclaw | other"
-  clipforge_version: "0.15.1"
-  clipforge_mcp_version: "0.3.6"
+  clipforge_version: "0.16.0"
+  clipforge_mcp_version: "0.4.0"
   install_mode: "docker | desktop | source-pnpm | mcp-tarball"
   os: "macOS | Windows | Linux"
   node_version: "v22.x"

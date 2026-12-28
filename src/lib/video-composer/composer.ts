@@ -353,6 +353,8 @@ export interface ComposeConfig {
      */
     voiceGround?: boolean;
   };
+  /** Locally rasterized brand title, drawn behind badges and spoken captions. */
+  brandTitlePath?: string;
   subtitle?: {
     texts: { text: string; startTime: number; endTime: number }[];
     fontFamily?: string;
@@ -682,6 +684,13 @@ function assembleComposeGraph(config: ComposeConfig): ComposeGraph {
       filterParts.push(`[${bgmIndex}:a]${introArg}aloop=loop=-1:size=2e9,volume=${vol}${fadeArg}[audio_final]`);
       currentAudioStream = "audio_final";
     }
+  }
+
+  if (config.brandTitlePath) {
+    const index = inputs.length;
+    inputs.push({ path: config.brandTitlePath });
+    filterParts.push("[" + currentVideoStream + "][" + index + ":v]overlay=0:0:eof_action=repeat[brand_title]");
+    currentVideoStream = "brand_title";
   }
 
   // subtitles: ① karaoke per-character (libass burn-in from ASS, opt-in); ② otherwise per-sentence drawtext

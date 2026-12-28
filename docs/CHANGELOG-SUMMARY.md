@@ -1,4 +1,10 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.15.1`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.16.0`)
+
+## [v0.16.0](releases/v0.16.0.md) — Check spoken audio and verify portable revisions
+
+- Review the exact shot and time range when the source or rendered mix contains sound. Old speech and burned-in text require manual correction.
+- Export a portable revision and verify media, relative paths and unresolved audio offline with the CLI or MCP 0.4.0.
+- Import and export HotClip `brand-style.v1` titles with four presets and a rendered preview.
 
 > Full per-version release notes: [v0.15.1](releases/v0.15.1.md) · [v0.15.0](releases/v0.15.0.md) · [v0.14.0](releases/v0.14.0.md) · [v0.13.3](releases/v0.13.3.md) · [v0.13.2](releases/v0.13.2.md) · [v0.13.1](releases/v0.13.1.md) · [v0.13.0](releases/v0.13.0.md) · [v0.11.2](releases/v0.11.2.md) · [v0.11.1](releases/v0.11.1.md) · [v0.11.0](releases/v0.11.0.md) · [v0.10.0](releases/v0.10.0.md) · [v0.9.12](releases/v0.9.12.md) · [GitHub Releases](https://github.com/xixihhhh/clipforge/releases)
 

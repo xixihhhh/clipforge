@@ -15,6 +15,7 @@
  */
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { verifyRelink } from "./relink-verify.mjs";
 import {
   ListToolsRequestSchema,
   CallToolRequestSchema,
@@ -520,6 +521,7 @@ const TOOLS = [
       type: "object",
       properties: {
         scriptId: { type: "string", description: "要配片和合成的脚本变体 ID；省略时使用当前选中脚本" },
+        brandStyle: { type: "object", description: "可选，完整的 HotClip 或 ClipForge brand-style.v1 对象，替换分镜标题。" },
         projectId: PROJECT_ID_PROP,
         autoFillStock: { type: "boolean", description: "合成前是否先自动从免费素材库配齐缺画面的分镜，默认 true" },
         footage: { type: "string", enum: FOOTAGE_KINDS, description: "自动配画面的类型，默认 auto" },
@@ -804,7 +806,7 @@ const TOOLS = [
   },
   {
     name: "clipforge_revise_subtitles",
-    description: "本地改外挂字幕或价格，新增模型费用 $0.00。先 dryRun=true 预览，字幕和价格行须一致。返回 SRT、VTT、剪映草稿、revision-diff.json 与 relink-manifest.json。包内不含素材，旧口播与烧录字不变。异机核对摘要并重链素材，人工听校后重导新 MP4 并重新审片。",
+    description: "本地改外挂字幕或价格，新增模型费用 $0.00。先 dryRun=true 预览，字幕和价格行须一致。返回 SRT、VTT、剪映草稿、revision-diff.json 与 relink-manifest.json。默认不含素材，旧口播与烧录字不变。检查 spokenAudioRisk，只有用户明确听校后才能确认。异机用 clipforge_relink_verify 核对，重导新 MP4 并重新审片。",
     inputSchema: {
       type: "object",
       properties: {
@@ -813,6 +815,10 @@ const TOOLS = [
         baseRevisionId: { type: "string", description: "可选，在上次导出的字幕版本上继续修改" },
         sourceKey: { type: "string", description: "预览返回的版本标识，用于检测冲突" },
         dryRun: { type: "boolean", description: "只预览变更，不写文件" },
+        portable: { type: "boolean", description: "ZIP 附带离线重链校验器" },
+        includeMedia: { type: "boolean", description: "仅在用户明确授权分享时随便携包附带本地素材，最多 128 MiB" },
+        audioReview: { type: "string", enum: ["unconfirmed", "confirmed", "needs_redub"] },
+        audioReviewKey: { type: "string", description: "本次预览里 spokenAudioRisk.reviewKey，修改后需重新预览" },
         edits: { type: "array", items: {
           type: "object", additionalProperties: false, required: ["shotId"],
           properties: {
@@ -823,6 +829,14 @@ const TOOLS = [
         } },
       },
       required: ["projectId", "compositionId", "edits"],
+    },
+  },
+  {
+    name: "clipforge_relink_verify",
+    description: "只读离线核验已解压的字幕包、剪映草稿相对路径、逐个素材字节和 SHA-256、口播听校状态。失败返回非零 exitCode。通过也仍须重导并审片。",
+    inputSchema: {
+      type: "object", additionalProperties: false, required: ["packageDir"],
+      properties: { packageDir: { type: "string", minLength: 1 }, mediaDir: { type: "string", minLength: 1 } },
     },
   },
   {
@@ -1196,7 +1210,7 @@ async function handleCreateVideo(args) {
   }
 
   // 3) compose (free Edge TTS voiceover + captions; optional voice/aspect ratio/quality)
-  const body = { ...composeBody(args), scriptId };
+  const body = { ...composeBody(args), scriptId, brandStyle: args.brandStyle };
   // if no voice is explicitly specified, pick a default based on the topic language (English topic → English voice, to avoid Chinese voice reading English)
   if (!body.freeTts.voice) {
     const v = defaultVoiceForTopic(topic);
@@ -1719,7 +1733,11 @@ async function handleReviseSubtitles(args) {
   if (![projectId, compositionId].every(id => typeof id === "string" && /^[a-zA-Z0-9-]{1,128}$/.test(id)) || !Array.isArray(edits))
     throw new Error("请提供 projectId、compositionId 和 edits");
   const result = await api(`/api/project/${projectId}/subtitle`, { method: "POST",
-    body: { compositionId, baseRevisionId, sourceKey, edits, dryRun } });
+    body: { compositionId, baseRevisionId, sourceKey, edits, dryRun, portable: args.portable, includeMedia: args.includeMedia,
+      audioReview: args.audioReview, audioReviewKey: args.audioReviewKey } });
+  if (!result.revisionDiff?.spokenAudioRisk || (args.portable && !result.revisionDiff.portable)) {
+    throw new Error("当前实例不支持音轨检查，请更新 ClipForge。");
+  }
   if (result.downloadUrl) result.downloadUrl = BASE_URL + result.downloadUrl;
   if (result.files) result.files = Object.fromEntries(Object.entries(result.files).map(([name, path]) => [name, BASE_URL + path]));
   return ok({ ok: true, projectId, ...result });
@@ -1928,7 +1946,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.3.6",
+    version: "0.4.0",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -2421,6 +2439,10 @@ const HANDLERS = {
   clipforge_contact_sheet: handleContactSheet,
   clipforge_export_subtitle: handleExportSubtitle,
   clipforge_revise_subtitles: handleReviseSubtitles,
+  clipforge_relink_verify: async args => {
+    const result = await verifyRelink(args);
+    return { ...ok(result), isError: !result.ok };
+  },
   clipforge_transcript_inspect: handleTranscriptInspect,
   clipforge_find_clips: handleFindClips,
   clipforge_transcript_edit: handleTranscriptEdit,
@@ -2440,6 +2462,7 @@ const HANDLERS = {
 
 // Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or clipforge_-prefixed names work seamlessly
 const TOOL_ALIASES = {
+  relink_verify: "clipforge_relink_verify",
   compile_variant_matrix: "clipforge_compile_variant_matrix",
   export_jianying_draft: "clipforge_export_jianying_draft",
   probe_video_relay: "clipforge_probe_video_relay",
@@ -2454,7 +2477,7 @@ const TOOL_ALIASES = {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.3.6" },
+  { name: "clipforge", version: "0.4.0" },
   { capabilities: { tools: {} } },
 );
 

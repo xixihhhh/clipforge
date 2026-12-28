@@ -6,12 +6,12 @@
     "url": "https://github.com/xixihhhh/clipforge",
     "source": "github"
   },
-  "version": "0.3.6",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "clipforge-mcp",
-      "version": "0.3.6",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },

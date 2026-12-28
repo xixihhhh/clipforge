@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xixihhhh.github.io/clipforge/brand-style.v1.schema.json",
+  "title": "HotClip and ClipForge brand-style.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "preset", "safeMargin", "title", "subtitle"],
+  "properties": {
+    "schema": { "const": "brand-style.v1" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$" },
+    "preset": { "enum": ["hook-banner", "editorial-lower-third", "podcast-speaker-tag", "promo-highlight-pill"] },
+    "safeMargin": { "type": "integer", "minimum": 0, "maximum": 200 },
+    "title": { "$ref": "#/$defs/line" },
+    "subtitle": { "$ref": "#/$defs/line" }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "padding": { "type": "integer", "minimum": 0, "maximum": 80 },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "align", "x", "y", "fontSize", "color", "strokeWidth", "strokeColor", "shadow", "shadowColor", "backgroundColor", "backgroundOpacity", "radius", "paddingX", "paddingY"],
+      "properties": {
+        "text": { "type": "string", "maxLength": 120, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$" },
+        "align": { "enum": ["left", "center", "right"] },
+        "x": { "$ref": "#/$defs/fraction" },
+        "y": { "$ref": "#/$defs/fraction" },
+        "fontSize": { "type": "integer", "minimum": 16, "maximum": 160 },
+        "color": { "$ref": "#/$defs/color" },
+        "strokeWidth": { "type": "integer", "minimum": 0, "maximum": 12 },
+        "strokeColor": { "$ref": "#/$defs/color" },
+        "shadow": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "shadowColor": { "$ref": "#/$defs/color" },
+        "backgroundColor": { "$ref": "#/$defs/color" },
+        "backgroundOpacity": { "$ref": "#/$defs/fraction" },
+        "radius": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "paddingX": { "$ref": "#/$defs/padding" },
+        "paddingY": { "$ref": "#/$defs/padding" }
+      }
+    }
+  }
+}

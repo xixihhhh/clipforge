@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { openAsBlob } from "node:fs";
-import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { constants, openAsBlob } from "node:fs";
+import { copyFile, lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { and, eq } from "drizzle-orm";
 import { makeZip } from "client-zip";
@@ -12,6 +12,7 @@ import { fileNameOf, getDataDir, getOutputDir, getUploadsDir } from "./paths";
 import { resolveUploadFilePath } from "./remote-image";
 import { hashMedia, reviewTimeline, SAFE_REVIEW_ID } from "./review-delivery";
 import { expectedDimensions } from "./video-composer/qc";
+import { audioStatus, createRevisionAudioProbe, REVISION_SILENCE_DB, spokenAudioRisk, type ShotAudio } from "./video-composer/revision-audio";
 import { stripPauseMarks } from "./voice-markup";
 import { buildClipForgeJianyingDraft, reviseJianyingCaptions, type JianyingVideoClipInput } from "./jianying-export";
 import { CaptionEditError, reviseSubtitles, revisionSubtitleFiles, slotText, type CaptionEdit, type CaptionSlot } from "./subtitle-export";
@@ -20,13 +21,15 @@ type CaptionSource = { shotId: number; text: string; price: string; scriptText: 
 const files = ["subtitles.srt", "subtitles.vtt", "draft_content.json", "draft_meta_info.json", "revision-diff.json", "relink-manifest.json"] as const;
 type Snapshot = {
   sourceKey: string; scriptId: string; compositionId: string; slots: CaptionSlot[];
-  revisionId?: string; fileDigests?: Record<string, string>;
+  revisionId?: string; fileDigests?: Record<string, string>; portable?: boolean;
 };
 const validId = (id: unknown): id is string => typeof id === "string" && SAFE_REVIEW_ID.test(id);
 const validRevision = (id: unknown): id is string => typeof id === "string" && /^[a-f0-9-]{36}$/.test(id);
 const hash = (data: unknown) => createHash("sha256").update(JSON.stringify(data)).digest("hex");
 const fileHash = (text: string) => createHash("sha256").update(text).digest("hex");
 class RevisionConflict extends Error {}
+const portableLimit = 128 * 1024 * 1024;
+const verifier = "relink-verify.mjs";
 
 /** No host directory goes into the draft, even for a composition fallback or
  * the original audio mix. Identically named takes can have different bytes. */
@@ -35,7 +38,7 @@ async function portableMedia(path: string) {
   if (!blob.size) throw new RevisionConflict();
   const sha256 = await hashMedia(blob);
   const fileName = fileNameOf(path);
-  const portableName = fileName.replace(/[<>:"|?*]/g, "_");
+  const portableName = fileName.replace(/[<>:"|?*%]/g, "_").replace(/^(?=(?:aux|con|prn|nul|com[1-9]|lpt[1-9])\.)/i, "_");
   return { fileName, relativePath: "media/" + sha256 + "/" + portableName, sha256, bytes: blob.size };
 }
 
@@ -113,17 +116,42 @@ async function source(projectId: string, compositionId: string) {
     original, current, mediaVersions, clips]);
   const composition = await portableMedia(mediaPath);
   const sources = new Map([[mediaPath, composition]]);
-  const media = [];
+  const media: (Awaited<ReturnType<typeof portableMedia>> & { materialId: string; shotId?: number; role: string })[] = [];
+  const localFiles = new Map<string, string>();
+  const ranges = clips.map(c => ({ path: c.path, startMs: Math.round((c.sourceStartSec ?? 0) * 1000) }));
   for (const [index, clip] of clips.entries()) {
     const source = sources.get(clip.path) ?? await portableMedia(clip.path);
     sources.set(clip.path, source);
-    media.push({ materialId: clip.id, shotId: original[index].shotId, role: original[index].source, ...source });
+    media.push({ materialId: clip.id!, shotId: original[index].shotId, role: original[index].source, ...source });
+    localFiles.set(source.relativePath, clip.path);
     clip.path = source.relativePath;
   }
-  if (useMix) media.push({ materialId: "original-mix", role: "original-mix", ...composition });
+  if (useMix) {
+    media.push({ materialId: "original-mix", role: "original-mix", ...composition });
+    localFiles.set(composition.relativePath, mediaPath);
+  }
   const sourceMediaSha256 = composition.sha256;
   const sourceKey = hash([legacyKey, sourceMediaSha256, media]);
-  return { folder, original, current, sourceKey, legacyKey, media, sourceMediaSha256,
+  // Preserve 0.15.1 source keys. Bind the audio review separately to the
+  // exact copy and measurements, including edits from earlier revisions.
+  async function measureAudio(signal: AbortSignal, previewShots?: Set<number>) {
+    const probe = createRevisionAudioProbe(signal);
+    const checks: ShotAudio[] = [];
+    for (const [index, { shotId, startMs, endMs }] of original.entries()) {
+      if (previewShots && !previewShots.has(shotId)) continue;
+      const range = ranges[index];
+      // A truncated header cannot establish silence. Avoid starting a decoder for it.
+      const sourceAudio = media[index].bytes < 32 ? "unknown" : await probe(range.path, range.startMs, endMs - startMs);
+      const renderedAudio = composition.bytes < 32 ? "unknown" : await probe(mediaPath, startMs, endMs - startMs);
+      checks.push({ shotId, startMs, endMs, sourceAudio, renderedAudio });
+      if (sourceAudio === "no_audio") clips[index].hasAudio = false;
+    }
+    const byId = new Map(checks.map(c => [c.shotId, c.sourceAudio]));
+    return { checks, media: media.map(item => ({
+      ...item, audioStatus: item.shotId === undefined ? audioStatus(checks.map(c => c.renderedAudio)) : byId.get(item.shotId) ?? "unknown",
+    })) };
+  }
+  return { folder, original, current, sourceKey, legacyKey, measureAudio, localFiles, sourceMediaSha256,
     scriptId: script.id, compositionId, timing: timeline.timing,
     buildDraft: () => buildClipForgeJianyingDraft({
       draftId: compositionId, draftName: "ClipForge " + compositionId, nowMicros: (comp.createdAt?.getTime() ?? 0) * 1000,
@@ -143,7 +171,8 @@ async function readRevision(projectId: string, compositionId: string | undefined
 }
 
 async function revisionFile(dir: string, saved: Snapshot, name: string) {
-  if (!saved.revisionId || !saved.fileDigests || !files.some(file => file === name)) throw new RevisionConflict();
+  if (!saved.revisionId || !saved.fileDigests || !(files.some(file => file === name) ||
+      (saved.portable && name === verifier))) throw new RevisionConflict();
   const input = await readLocal(join(dir, name));
   if (fileHash(input) !== saved.fileDigests[name]) throw new RevisionConflict();
   return input;
@@ -171,7 +200,28 @@ export async function readCaptionRevision(req: NextRequest, projectId: string) {
         // from a validated source using baseRevisionId instead.
         if (!saved.revisionId || !saved.fileDigests) return apiError(req,
           "旧版草稿含本机路径，请基于该版本重新导出。", "Re-export this legacy revision to remove local paths.", 409);
-        const entries = await Promise.all(files.map(async name => ({ name, input: await revisionFile(dir, saved, name) })));
+        const names = saved.portable ? [...files, verifier] : files;
+        const entries: { name: string; input: string | Blob }[] = await Promise.all(names.map(async name =>
+          ({ name, input: await revisionFile(dir, saved, name) })));
+        if (saved.portable) {
+          const manifest = JSON.parse(await revisionFile(dir, saved, "relink-manifest.json"));
+          if (manifest.mediaIncluded) {
+            const seen = new Set<string>();
+            let total = 0;
+            for (const item of manifest.media) {
+              const name = item.relativePath;
+              if (seen.has(name)) continue;
+              seen.add(name);
+              if (!/^media\/[a-f0-9]{64}\/[^/\\]+$/.test(name)) throw new RevisionConflict();
+              const path = join(dir, name);
+              if (await realpath(path) !== join(await realpath(dir), name) || !(await lstat(path)).isFile()) throw new RevisionConflict();
+              const blob = await openAsBlob(path);
+              total += blob.size;
+              if (total > portableLimit || blob.size !== item.bytes || await hashMedia(blob) !== item.sha256) throw new RevisionConflict();
+              entries.push({ name, input: blob });
+            }
+          }
+        }
         return new Response(makeZip(entries), { headers: {
           "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="captions-' + revisionId + '.zip"',
           "Cache-Control": "private, no-store, no-transform",
@@ -189,10 +239,13 @@ export async function readCaptionRevision(req: NextRequest, projectId: string) {
   }
 }
 
-/** Pure copy revision. No composition, FFmpeg, TTS or generation endpoint is involved. */
+/** Decode audio locally for risk detection. Never render, synthesize or order media here. */
 export async function exportCaptionRevision(req: NextRequest, projectId: string, body: Record<string, unknown>) {
-  const { compositionId, baseRevisionId, sourceKey, edits, dryRun } = body;
+  const { compositionId, baseRevisionId, sourceKey, edits, dryRun, portable = false, includeMedia = false,
+    audioReview = "unconfirmed", audioReviewKey } = body;
   if (!validId(projectId) || !validId(compositionId) || (baseRevisionId != null && !validRevision(baseRevisionId)) ||
+    typeof portable !== "boolean" || typeof includeMedia !== "boolean" || (includeMedia && !portable) ||
+    (audioReview !== "unconfirmed" && audioReview !== "confirmed" && audioReview !== "needs_redub") ||
     !Array.isArray(edits) || (dryRun !== undefined && typeof dryRun !== "boolean") || body.clips || body.outputDir) {
     return apiError(req, "请选择成片并提供字幕修改", "Provide a composition and caption edits");
   }
@@ -211,7 +264,24 @@ export async function exportCaptionRevision(req: NextRequest, projectId: string,
     const updates = requested.flatMap((s, i) => s.text === baseline[i].text && s.price === baseline[i].price
       ? [] : [{ shotId: s.shotId, text: s.text, price: s.price }]);
     const { slots, diff } = reviseSubtitles(baseline, updates);
+    const changedIds = new Set(slots.filter((slot, i) =>
+      slot.text !== data.original[i].text || slot.price !== data.original[i].price).map(s => s.shotId));
+    const { checks, media } = await data.measureAudio(req.signal, dryRun ? changedIds : undefined);
+    const changedFromRender = checks.filter(c => changedIds.has(c.shotId));
+    const risk = spokenAudioRisk(changedFromRender);
+    const reviewKey = hash([data.sourceKey, baseRevisionId, slots, risk]);
+    if ((audioReviewKey != null && audioReviewKey !== reviewKey) ||
+        (audioReview !== "unconfirmed" && (!audioReviewKey || risk.level === "none")) ||
+        (audioReview === "confirmed" && risk.affectedShots.some(c => [c.sourceAudio, c.renderedAudio].includes("unknown")))) {
+      return apiError(req, "字幕或声音已变化，请重新听校。", "The captions or audio changed. Listen again.", 409);
+    }
+    const bytes = [...new Map(media.map(m => [m.relativePath, m.bytes])).values()].reduce((a, b) => a + b, 0);
+    if (includeMedia && bytes > portableLimit) return apiError(req,
+      "素材超过 128 MiB，请取消附带素材，另行传送原文件。", "Media exceeds 128 MiB. Send it separately.", 413);
     const receipt = { ...diff, projectId, compositionId, scriptId: data.scriptId, timing: data.timing,
+      portable, mediaIncluded: includeMedia, changedFromRender,
+      spokenAudioRisk: { ...risk, reviewKey, reviewStatus: risk.level === "none" ? "not_required" : audioReview,
+        confirmed: risk.level !== "none" && audioReview === "confirmed" },
       sourceMediaSha256: data.sourceMediaSha256, baseRevisionId: baseRevisionId ?? null };
     if (dryRun) return NextResponse.json({ dryRun, sourceKey: data.sourceKey, slots, revisionDiff: receipt });
     // Rebuild from checked media and final slots. A previous draft may still
@@ -225,29 +295,49 @@ export async function exportCaptionRevision(req: NextRequest, projectId: string,
     const dir = "captions-" + revisionId;
     const tmp = join(data.folder, "." + dir + ".tmp");
     const revisionDiff = { ...receipt, revisionId };
-    const state = { sourceKey: data.sourceKey, scriptId: data.scriptId, compositionId, revisionId, slots };
+    const state = { sourceKey: data.sourceKey, scriptId: data.scriptId, compositionId, revisionId, slots, portable };
     await mkdir(tmp);
     try {
+      if (includeMedia) {
+        for (const [relativePath, path] of data.localFiles) {
+          const entry = media.find(m => m.relativePath === relativePath)!;
+          const target = join(tmp, relativePath);
+          await mkdir(dirname(target), { recursive: true });
+          await copyFile(path, target, constants.COPYFILE_EXCL);
+          const copy = await openAsBlob(target);
+          if (copy.size !== entry.bytes || await hashMedia(copy) !== entry.sha256) throw new RevisionConflict();
+        }
+      }
+      const fileDigests: Record<string, string> = {};
+      async function save(name: string, value: unknown) {
+        const input = typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n";
+        fileDigests[name] = fileHash(input);
+        await writeFile(join(tmp, name), input, { flag: "wx" });
+      }
       const outputs = {
         "subtitles.srt": srt,
         "subtitles.vtt": vtt,
         "draft_content.json": draftContent, "draft_meta_info.json": draftMetaInfo,
         "revision-diff.json": revisionDiff,
-        "relink-manifest.json": {
-          schema: "clipforge.relink-manifest.v1", revisionId, compositionId, projectId,
-          sourceMediaSha256: data.sourceMediaSha256, mediaIncluded: false, media: data.media,
-          instructions: {
-            zh: "包内不含素材。按 fileName 找到源文件，逐一核对字节数和 SHA-256。摘要不符请停止。将匹配文件放到草稿旁的 relativePath 位置，在剪映中重链，听校口播并检查画面旧字后重导新 MP4。",
-            en: "Media is not included. Find each fileName and verify its bytes and SHA-256. Stop on mismatch. Place matching files at relativePath beside the draft, relink in the editor, check speech and burned-in text, then render a new MP4.",
-          },
-        },
+        ...(portable && { [verifier]: await readFile(join(process.cwd(), "mcp", verifier), "utf8") }),
       };
-      const fileDigests: Record<string, string> = {};
-      for (const [name, value] of Object.entries(outputs)) {
-        const input = typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n";
-        fileDigests[name] = fileHash(input);
-        await writeFile(join(tmp, name), input, { flag: "wx" });
-      }
+      for (const [name, value] of Object.entries(outputs)) await save(name, value);
+      // Hash the completed documents before writing the manifest. Its own
+      // digest belongs only in the private revision state.
+      await save("relink-manifest.json", {
+        schema: "clipforge.relink-manifest.v1", revisionId, compositionId, projectId,
+        sourceMediaSha256: data.sourceMediaSha256, portable, mediaIncluded: includeMedia, media,
+        silenceThresholdDb: REVISION_SILENCE_DB, checksums: { ...fileDigests },
+        ...(portable && { verifyCommand: "node relink-verify.mjs" + (includeMedia ? "" : " --media-dir <directory>") }),
+        instructions: {
+          zh: (includeMedia ? "已附带素材。" : "包内不含素材。按 fileName 找到源文件。") +
+            (portable ? "解压后用可信的 relink-verify 校验。" : "") +
+            "核对字节数和 SHA-256。摘要不符请停止。将匹配文件放到草稿旁的 relativePath 位置，在剪映中重链，听校口播并检查画面旧字后重导新 MP4。",
+          en: (includeMedia ? "Media included. " : "Media is not included. Find each fileName. ") +
+            (portable ? "Unzip and run a trusted copy of relink-verify. " : "") +
+            "Verify bytes and SHA-256. Stop on mismatch. Place matching files at relativePath beside the draft, relink in the editor, check speech and burned-in text, then render a new MP4.",
+        },
+      });
       await writeFile(join(tmp, "caption-state.json"), JSON.stringify({ ...state, fileDigests } satisfies Snapshot), { flag: "wx" });
       await rename(tmp, join(data.folder, dir));
     } finally {
