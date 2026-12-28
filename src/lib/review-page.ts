@@ -480,6 +480,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   <section class="right-col">
     <div class="card">
       <h2>Review decision · 审片意见</h2>
+      <p class="muted">This MP4 only. Caption drafts require a new render and review. 仅审当前 MP4，字幕改稿需重导并重审。</p>
       <p id="verify-status" role="status">Checking video… 正在核对成片</p>
       <input type="file" id="verify-file" accept="video/mp4,.mp4" aria-label="Verify final.mp4 / 核对成片" hidden>
       <div class="btn-row">
@@ -767,6 +768,8 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
   function buildJsonPatch() {
     return {
       schema: "clipforge.feedback.v1",
+      scope: "composition",
+      revisionId: null,
       deliveryId: identity.deliveryId,
       mediaSha256: identity.mediaSha256,
       projectRevision: identity.projectRevision,
@@ -813,7 +816,7 @@ export function renderOfflineReviewHtml(input: ReviewPageInput): string {
       document.getElementById(id).disabled = !verified;
     });
     document.getElementById("decision").textContent = !verified ? "" :
-      decision === "approved" ? "Approved · 已通过" : decision === "changes_requested" ? "Changes requested · 待修改" : "";
+      decision === "approved" ? "MP4 approved · 此 MP4 已通过" : decision === "changes_requested" ? "Changes requested · 待修改" : "";
     if (verified) {
       try { localStorage.setItem(storageKey, JSON.stringify(buildJsonPatch())); } catch (e) {}
     }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiError } from "@/lib/api-error";
-import { checkFeedback, loadReview, MAX_FEEDBACK_BYTES, SAFE_REVIEW_ID } from "@/lib/review-delivery";
+import { checkFeedback, loadReview, MAX_FEEDBACK_BYTES, SAFE_REVIEW_ID, targetsCaptionRevision } from "@/lib/review-delivery";
 
 export const runtime = "nodejs";
 
@@ -8,6 +8,8 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const compositionId = req.nextUrl.searchParams.get("compositionId") ?? undefined;
+  if (targetsCaptionRevision(req.nextUrl.searchParams)) return apiError(req,
+    "原片审批不适用于字幕修订。请重导新 MP4 并重新审片。", "Feedback covers the rendered MP4 only. Render and review a new MP4.", 409);
   if (!SAFE_REVIEW_ID.test(id) || (compositionId !== undefined && !SAFE_REVIEW_ID.test(compositionId))) {
     return apiError(req, "项目或成片编号无效", "Invalid project or composition");
   }

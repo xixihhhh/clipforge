@@ -61,6 +61,19 @@ async function readReviewMedia(projectId: string, outputPath: string) {
   if (!blob.size) return null;
   const probe = await probeMedia(path);
   if (!(probe.duration > 0 && probe.width > 0 && probe.height > 0)) return null;
+  const mediaSha256 = await hashMedia(blob);
+  let sidecar: unknown;
+  try {
+    const info = await lstat(path + ".timeline.json");
+    if (info.isFile() && info.size <= 4 * 1024 * 1024) {
+      sidecar = JSON.parse(await readFile(path + ".timeline.json", "utf8"));
+    }
+  } catch { /* Older outputs may lack a sidecar. */ }
+  return { path, blob, probe, mediaSha256, sidecar };
+}
+
+/** Stream the exact file bytes for both the review identity and subtitle relink list. */
+export async function hashMedia(blob: Blob) {
   const hash = createHash("sha256");
   const reader = blob.stream().getReader();
   try {
@@ -72,14 +85,7 @@ async function readReviewMedia(projectId: string, outputPath: string) {
   } finally {
     reader.releaseLock();
   }
-  let sidecar: unknown;
-  try {
-    const info = await lstat(path + ".timeline.json");
-    if (info.isFile() && info.size <= 4 * 1024 * 1024) {
-      sidecar = JSON.parse(await readFile(path + ".timeline.json", "utf8"));
-    }
-  } catch { /* Older outputs may lack a sidecar. */ }
-  return { path, blob, probe, mediaSha256: hash.digest("hex"), sidecar };
+  return hash.digest("hex");
 }
 
 export async function loadReview(projectId: string, compositionId?: string) {
@@ -112,7 +118,7 @@ type Review = NonNullable<Awaited<ReturnType<typeof loadReview>>>;
 
 export function reviewMetadata(review: Review) {
   return {
-    schema: "clipforge.review.v1", ...review.identity,
+    schema: "clipforge.review.v1", ...review.identity, scope: "composition", revisionId: null,
     projectId: review.proj.id, compositionId: review.comp?.id,
     videoSrc: "./final.mp4", durationSec: review.timeline.duration, fps: review.media?.probe.frameRate,
     timing: review.timeline.timing,
@@ -120,10 +126,18 @@ export function reviewMetadata(review: Review) {
   };
 }
 
+/** A standalone caption draft has no rendered media to approve. Never silently
+ * fall back to the old MP4 if a caller targets a revision. */
+export function targetsCaptionRevision(input: Record<string, unknown> | URLSearchParams) {
+  const get = (key: string) => input instanceof URLSearchParams ? input.get(key) : input[key];
+  return ["revisionId", "baseRevisionId", "captionRevisionId"].some(key => get(key) != null)
+    || (get("scope") != null && get("scope") !== "composition");
+}
+
 /** Validate only against the composition chosen by the editor, never a target selected by the file. */
 export function checkFeedback(review: Review, patch: Record<string, unknown>) {
   const { identity, comp, timeline } = review;
-  if (!identity || !comp || patch.schema !== "clipforge.feedback.v1" || patch.projectId !== review.proj.id
+  if (!identity || !comp || targetsCaptionRevision(patch) || patch.schema !== "clipforge.feedback.v1" || patch.projectId !== review.proj.id
     || patch.compositionId !== comp.id || patch.deliveryId !== identity.deliveryId
     || patch.mediaSha256 !== identity.mediaSha256 || patch.projectRevision !== identity.projectRevision) return null;
   if (typeof patch.decision !== "string" || !["pending", "approved", "changes_requested"].includes(patch.decision)
@@ -144,7 +158,7 @@ export function checkFeedback(review: Review, patch: Record<string, unknown>) {
     unique.set(digest(pin), pin);
   }
   return {
-    ok: true, readOnly: true, ...identity, compositionId: comp.id,
+    ok: true, readOnly: true, ...identity, compositionId: comp.id, scope: "composition", revisionId: null,
     decision: patch.decision, annotations: Array.from(unique.values()),
   };
 }

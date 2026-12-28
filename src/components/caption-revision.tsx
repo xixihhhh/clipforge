@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { LuCaptions, LuChevronDown, LuDownload, LuUndo2 } from "react-icons/lu";
+import { LuCaptions, LuChevronDown, LuDownload, LuTriangleAlert, LuUndo2 } from "react-icons/lu";
 import { useLocale } from "@/lib/i18n";
-import { type CaptionSlot, slotText } from "@/lib/subtitle-export";
+import { captionPriceConflict, type CaptionSlot, slotText } from "@/lib/subtitle-export";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -14,6 +14,7 @@ interface Source {
   revisionId?: string;
 }
 interface Delivery extends Source {
+  revisionId: string;
   downloadUrl: string;
   files: Record<string, string>;
   revisionDiff: { affectedShotIds: number[]; changes: { shotId: number; oldText: string; newText: string }[] };
@@ -33,6 +34,7 @@ export function CaptionRevision({ projectId, compositionId }: { projectId: strin
       [{ shotId: slot.shotId, text: slot.text, price: slot.price }];
   }) ?? [];
   const fallback = source?.slots.some(s => s.source === "composition");
+  const conflicts = source?.slots.map((s, i) => captionPriceConflict(s.text, s.price, source.original[i].price));
 
   async function run(save: boolean) {
     if (busy) return;
@@ -71,9 +73,14 @@ export function CaptionRevision({ projectId, compositionId }: { projectId: strin
         <LuChevronDown className="size-4 group-open:rotate-180" />
       </summary>
       <div className="px-4 pb-5 space-y-4">
-        <p className="text-xs leading-5 text-muted-foreground">{zh
-          ? "复用原镜头，导出字幕、剪映草稿和变更回执。原片、配音和脚本保持不变，已压入画面的字不会消失。"
-          : "Reuse the original shots and export captions, an editable draft and a change log. The MP4, audio, script and any burned-in text stay unchanged."}</p>
+        <aside className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm leading-6" role="note">
+          <strong className="flex gap-2 items-center"><LuTriangleAlert className="size-4 shrink-0" />{zh
+            ? "只改外挂字幕和剪映草稿，原 MP4 不变"
+            : "Only captions and the draft change. The original MP4 stays intact."}</strong>
+          <p>{zh
+            ? "旧口播不会重录，画面烧录字不会消失。异机需按清单重链素材。请逐镜听校口播、核对画面和价格，修正后重导新 MP4 并重新审片。"
+            : "Speech is not re-recorded and burned-in text stays visible. On another device, relink the media using the manifest. Listen to each shot and check on-screen prices. Correct any mismatch, then render and review a new MP4."}</p>
+        </aside>
         {fallback && <p className="text-xs text-amber-600 dark:text-amber-400">{zh
           ? "部分镜头缺少原素材，草稿会引用成片对应片段。请在剪映中检查是否叠字。"
           : "Some source takes are missing. The draft uses slices of the final video. Check for overlapping text."}</p>}
@@ -87,7 +94,11 @@ export function CaptionRevision({ projectId, compositionId }: { projectId: strin
               <Input aria-label={label + (zh ? " 字幕" : " caption")} value={s.text} maxLength={1000}
                 onChange={e => change(i, { text: e.target.value })} placeholder={zh ? "字幕" : "Caption"} />
               <Input aria-label={label + (zh ? " 价格" : " price")} value={s.price} maxLength={80}
+                aria-invalid={conflicts?.[i] || undefined}
                 onChange={e => change(i, { price: e.target.value })} placeholder={zh ? "价格行" : "Price line"} />
+              {conflicts?.[i] && <p className="col-span-2 sm:col-start-2 text-sm text-destructive" role="alert">{zh
+                ? label + " 的价格不一致，请同时修改字幕和价格行。"
+                : label + " has conflicting prices. Update the caption and price line together."}</p>}
               {changed && <div className="col-span-2 sm:col-start-2 text-xs flex gap-2 items-center">
                 <del className="break-all text-muted-foreground">{slotText(old) || "—"}</del>
                 <button type="button" className="text-primary p-1" aria-label={(zh ? "还原" : "Undo ") + label}
@@ -96,25 +107,27 @@ export function CaptionRevision({ projectId, compositionId }: { projectId: strin
             </div>;
           })}
         </fieldset>
-        {source && <Button onClick={() => run(true)} disabled={busy || !edits.length}>
+        {source && edits.length > 0 && <Button onClick={() => run(true)} disabled={busy || conflicts?.some(Boolean)}>
           {busy ? (zh ? "正在导出…" : "Exporting…") : zh ? "导出修改 · " + edits.length + " 镜" : "Export changes · " + edits.length}
         </Button>}
         {busy && !source && <p role="status" className="text-sm">{zh ? "正在读取字幕…" : "Loading captions…"}</p>}
         {error && <div role="alert" className="text-sm text-destructive">{error} <button className="underline" onClick={() => run(false)}>{zh ? "重新载入" : "Reload"}</button></div>}
-        {delivery && <div className="border-t pt-3 space-y-2 text-sm" role="status">
+        {delivery && !edits.length && <div className="border-t pt-3 space-y-2 text-sm" role="status">
           <div className="flex flex-wrap gap-3 items-center">
             <a className="inline-flex items-center gap-1 text-primary font-medium" href={delivery.downloadUrl} download>
               <LuDownload />{zh ? "下载字幕和剪映草稿 ZIP" : "Download captions and draft ZIP"}
             </a>
-            {["subtitles.srt", "subtitles.vtt", "revision-diff.json"].map((file, i) =>
+            {["subtitles.srt", "subtitles.vtt", "revision-diff.json", "relink-manifest.json"].map((file, i) =>
               <a key={file} href={delivery.files[file] + "?download=1"} download={file} className="underline underline-offset-4 text-xs">
-                {["SRT", "VTT", "revision-diff.json"][i]}
+                {["SRT", "VTT", "revision-diff.json", zh ? "素材重链清单" : "Relink manifest"][i]}
               </a>)}
           </div>
           {delivery.revisionDiff.changes.map(c => <p key={c.shotId} className="text-xs break-words">
             #{c.shotId}　<del className="text-muted-foreground">{c.oldText || "—"}</del> → {c.newText || "—"}
           </p>)}
-          <p className="text-xs text-muted-foreground">{zh ? "草稿引用这台设备上的素材。可在此版本上继续改。" : "The draft links to media on this device. Further edits build on this version."}</p>
+          <p className="text-xs text-muted-foreground">{zh ? "字幕修订 " : "Caption revision "}{delivery.revisionId.slice(0, 12)} · {zh
+            ? "ZIP 不含素材。按清单核对文件名和 SHA-256，原片审批不适用于本次修改。"
+            : "No media in ZIP. Verify filenames and SHA-256. The original approval does not cover these edits."}</p>
         </div>}
       </div>
     </details>

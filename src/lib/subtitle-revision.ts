@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { openAsBlob } from "node:fs";
 import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { and, eq } from "drizzle-orm";
@@ -9,19 +10,34 @@ import { getDb } from "./db";
 import { assets, compositions, projects, scripts } from "./db/schema";
 import { fileNameOf, getDataDir, getOutputDir, getUploadsDir } from "./paths";
 import { resolveUploadFilePath } from "./remote-image";
-import { reviewTimeline, SAFE_REVIEW_ID } from "./review-delivery";
+import { hashMedia, reviewTimeline, SAFE_REVIEW_ID } from "./review-delivery";
 import { expectedDimensions } from "./video-composer/qc";
 import { stripPauseMarks } from "./voice-markup";
 import { buildClipForgeJianyingDraft, reviseJianyingCaptions, type JianyingVideoClipInput } from "./jianying-export";
-import { CaptionEditError, reviseSubtitles, revisionSubtitleFiles, slotText, type CaptionBlock, type CaptionEdit, type CaptionSlot } from "./subtitle-export";
+import { CaptionEditError, reviseSubtitles, revisionSubtitleFiles, slotText, type CaptionEdit, type CaptionSlot } from "./subtitle-export";
 
 type CaptionSource = { shotId: number; text: string; price: string; scriptText: string; assetId?: string; sourceStart?: number };
-type Snapshot = { sourceKey: string; scriptId: string; compositionId: string; slots: CaptionSlot[]; blocks: CaptionBlock[] };
-const files = ["subtitles.srt", "subtitles.vtt", "draft_content.json", "draft_meta_info.json", "revision-diff.json"] as const;
+const files = ["subtitles.srt", "subtitles.vtt", "draft_content.json", "draft_meta_info.json", "revision-diff.json", "relink-manifest.json"] as const;
+type Snapshot = {
+  sourceKey: string; scriptId: string; compositionId: string; slots: CaptionSlot[];
+  revisionId?: string; fileDigests?: Record<string, string>;
+};
 const validId = (id: unknown): id is string => typeof id === "string" && SAFE_REVIEW_ID.test(id);
 const validRevision = (id: unknown): id is string => typeof id === "string" && /^[a-f0-9-]{36}$/.test(id);
 const hash = (data: unknown) => createHash("sha256").update(JSON.stringify(data)).digest("hex");
+const fileHash = (text: string) => createHash("sha256").update(text).digest("hex");
 class RevisionConflict extends Error {}
+
+/** No host directory goes into the draft, even for a composition fallback or
+ * the original audio mix. Identically named takes can have different bytes. */
+async function portableMedia(path: string) {
+  const blob = await openAsBlob(path);
+  if (!blob.size) throw new RevisionConflict();
+  const sha256 = await hashMedia(blob);
+  const fileName = fileNameOf(path);
+  const portableName = fileName.replace(/[<>:"|?*]/g, "_");
+  return { fileName, relativePath: "media/" + sha256 + "/" + portableName, sha256, bytes: blob.size };
+}
 
 async function readLocal(path: string) {
   const stat = await lstat(path);
@@ -36,7 +52,7 @@ async function source(projectId: string, compositionId: string) {
   if (!comp?.scriptId || !comp.outputPath) return;
   const script = db.select().from(scripts).where(and(eq(scripts.id, comp.scriptId), eq(scripts.projectId, projectId))).get();
   const project = db.select().from(projects).where(eq(projects.id, projectId)).get();
-  if (!script?.shots?.length || !project) return;
+  if (!script?.shots?.length || !project || !validId(script.id)) return;
   const mediaPath = resolve(getDataDir(), comp.outputPath);
   const folder = resolve(getOutputDir(), projectId);
   if (dirname(mediaPath) !== folder || !/\.mp4$/i.test(mediaPath) ||
@@ -93,24 +109,51 @@ async function source(projectId: string, compositionId: string) {
       sourceStartSec: kind === "composition" ? startMs / 1000 : snapshot?.sourceStart ?? 0,
       hasAudio: kind !== "image", volume: useMix ? 0 : 1, ...dimensions });
   }
-  const sourceKey = hash([projectId, compositionId, script.id, comp.outputPath, stat.size, stat.mtimeMs,
+  const legacyKey = hash([projectId, compositionId, script.id, comp.outputPath, stat.size, stat.mtimeMs,
     original, current, mediaVersions, clips]);
-  return { folder, original, current, sourceKey, scriptId: script.id, compositionId, timing: timeline.timing,
+  const composition = await portableMedia(mediaPath);
+  const sources = new Map([[mediaPath, composition]]);
+  const media = [];
+  for (const [index, clip] of clips.entries()) {
+    const source = sources.get(clip.path) ?? await portableMedia(clip.path);
+    sources.set(clip.path, source);
+    media.push({ materialId: clip.id, shotId: original[index].shotId, role: original[index].source, ...source });
+    clip.path = source.relativePath;
+  }
+  if (useMix) media.push({ materialId: "original-mix", role: "original-mix", ...composition });
+  const sourceMediaSha256 = composition.sha256;
+  const sourceKey = hash([legacyKey, sourceMediaSha256, media]);
+  return { folder, original, current, sourceKey, legacyKey, media, sourceMediaSha256,
+    scriptId: script.id, compositionId, timing: timeline.timing,
     buildDraft: () => buildClipForgeJianyingDraft({
-      draftId: compositionId, draftName: project.name + " · ClipForge", nowMicros: (comp.createdAt?.getTime() ?? 0) * 1000,
+      draftId: compositionId, draftName: "ClipForge " + compositionId, nowMicros: (comp.createdAt?.getTime() ?? 0) * 1000,
       clips, ...dimensions,
-      ...(useMix && { voiceovers: [{ id: "original-mix", name: "Original mix", path: mediaPath,
+      ...(useMix && { voiceovers: [{ id: "original-mix", name: "Original mix", path: composition.relativePath,
         startSec: 0, durationSec: timeline.duration }] }),
       captions: original.map(s => ({ id: "caption-" + s.shotId, text: slotText(s), startSec: s.startMs / 1000, endSec: s.endMs / 1000 })),
     }) };
 }
 
-async function readRevision(projectId: string, compositionId: string, revisionId: string) {
+async function readRevision(projectId: string, compositionId: string | undefined, revisionId: string) {
   const dir = join(getOutputDir(), projectId, "captions-" + revisionId);
   if ((await realpath(dir)) !== join(await realpath(getOutputDir()), projectId, "captions-" + revisionId)) throw new RevisionConflict();
   const saved = JSON.parse(await readLocal(join(dir, "caption-state.json"))) as Snapshot;
-  if (saved.compositionId !== compositionId) throw new RevisionConflict();
+  if ((compositionId && saved.compositionId !== compositionId) || (saved.revisionId && saved.revisionId !== revisionId)) throw new RevisionConflict();
   return { saved, dir };
+}
+
+async function revisionFile(dir: string, saved: Snapshot, name: string) {
+  if (!saved.revisionId || !saved.fileDigests || !files.some(file => file === name)) throw new RevisionConflict();
+  const input = await readLocal(join(dir, name));
+  if (fileHash(input) !== saved.fileDigests[name]) throw new RevisionConflict();
+  return input;
+}
+
+/** Individual download links must obey the same checks as a ZIP. */
+export async function readCaptionArtifact(projectId: string, revisionId: string, name: string) {
+  if (!validId(projectId) || !validRevision(revisionId)) throw new RevisionConflict();
+  const { saved, dir } = await readRevision(projectId, undefined, revisionId);
+  return revisionFile(dir, saved, name);
 }
 
 export async function readCaptionRevision(req: NextRequest, projectId: string) {
@@ -124,13 +167,18 @@ export async function readCaptionRevision(req: NextRequest, projectId: string) {
     if (revisionId) {
       const { saved, dir } = await readRevision(projectId, compositionId, revisionId);
       if (search.get("format") === "zip") {
-        const entries = await Promise.all(files.map(async name => ({ name, input: await readLocal(join(dir, name)) })));
+        // Never redistribute legacy absolute-path files. Re-export their edits
+        // from a validated source using baseRevisionId instead.
+        if (!saved.revisionId || !saved.fileDigests) return apiError(req,
+          "旧版草稿含本机路径，请基于该版本重新导出。", "Re-export this legacy revision to remove local paths.", 409);
+        const entries = await Promise.all(files.map(async name => ({ name, input: await revisionFile(dir, saved, name) })));
         return new Response(makeZip(entries), { headers: {
           "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="captions-' + revisionId + '.zip"',
           "Cache-Control": "private, no-store, no-transform",
         } });
       }
-      return NextResponse.json({ ...saved, blocks: undefined, original: saved.slots, revisionId });
+      return NextResponse.json({ sourceKey: saved.sourceKey, scriptId: saved.scriptId, compositionId,
+        slots: saved.slots, original: saved.slots, revisionId });
     }
     const data = await source(projectId, compositionId);
     if (!data) return apiError(req, "找不到对应的成片和脚本", "No matching composition and script", 404);
@@ -152,49 +200,66 @@ export async function exportCaptionRevision(req: NextRequest, projectId: string,
     const data = await source(projectId, compositionId);
     if (!data) return apiError(req, "找不到对应的成片和脚本", "No matching composition and script", 404);
     const base = baseRevisionId ? await readRevision(projectId, compositionId, baseRevisionId) : null;
-    if ((sourceKey != null && sourceKey !== data.sourceKey) || (base && base.saved.sourceKey !== data.sourceKey) ||
+    const expectedKey = base && !base.saved.revisionId ? data.legacyKey : data.sourceKey;
+    if ((sourceKey != null && sourceKey !== expectedKey && sourceKey !== data.sourceKey) ||
+        (base && base.saved.sourceKey !== expectedKey) ||
         (body.scriptId != null && body.scriptId !== data.scriptId)) throw new RevisionConflict();
     const baseline = base?.saved.slots ?? data.original;
+    if (baseline.length !== data.original.length || baseline.some((s, i) => s.shotId !== data.original[i].shotId ||
+      s.startMs !== data.original[i].startMs || s.endMs !== data.original[i].endMs || s.source !== data.original[i].source)) throw new RevisionConflict();
     const { slots: requested } = reviseSubtitles(base?.saved.slots ?? data.current, edits as CaptionEdit[]);
     const updates = requested.flatMap((s, i) => s.text === baseline[i].text && s.price === baseline[i].price
       ? [] : [{ shotId: s.shotId, text: s.text, price: s.price }]);
     const { slots, diff } = reviseSubtitles(baseline, updates);
-    const receipt = { ...diff, projectId, compositionId, scriptId: data.scriptId, timing: data.timing, baseRevisionId: baseRevisionId ?? null };
+    const receipt = { ...diff, projectId, compositionId, scriptId: data.scriptId, timing: data.timing,
+      sourceMediaSha256: data.sourceMediaSha256, baseRevisionId: baseRevisionId ?? null };
     if (dryRun) return NextResponse.json({ dryRun, sourceKey: data.sourceKey, slots, revisionDiff: receipt });
-    const draft = base ? {
-      draftContent: JSON.parse(await readLocal(join(base.dir, "draft_content.json"))),
-      draftMetaInfo: JSON.parse(await readLocal(join(base.dir, "draft_meta_info.json"))),
-    } : data.buildDraft();
-    const changed = new Set(diff.affectedShotIds);
-    const { draftContent, draftMetaInfo } = reviseJianyingCaptions(draft, slots.filter(s => changed.has(s.shotId)));
-    const { blocks, srt, vtt } = revisionSubtitleFiles(slots, base?.saved.blocks, changed);
+    // Rebuild from checked media and final slots. A previous draft may still
+    // contain local paths or point at a different file with the same basename.
+    const changed = slots.filter((s, i) => slotText(s) !== slotText(data.original[i]));
+    const { draftContent, draftMetaInfo } = reviseJianyingCaptions(data.buildDraft(), changed);
+    const { srt, vtt } = revisionSubtitleFiles(slots);
     const revisionId = randomUUID();
+    draftContent.id = draftMetaInfo.draft_id = revisionId;
+    draftContent.name = draftMetaInfo.draft_name = "ClipForge " + revisionId.slice(0, 12);
     const dir = "captions-" + revisionId;
     const tmp = join(data.folder, "." + dir + ".tmp");
     const revisionDiff = { ...receipt, revisionId };
-    const state = { sourceKey: data.sourceKey, scriptId: data.scriptId, compositionId, slots };
+    const state = { sourceKey: data.sourceKey, scriptId: data.scriptId, compositionId, revisionId, slots };
     await mkdir(tmp);
     try {
       const outputs = {
         "subtitles.srt": srt,
         "subtitles.vtt": vtt,
         "draft_content.json": draftContent, "draft_meta_info.json": draftMetaInfo,
-        "revision-diff.json": revisionDiff, "caption-state.json": { ...state, blocks } satisfies Snapshot,
+        "revision-diff.json": revisionDiff,
+        "relink-manifest.json": {
+          schema: "clipforge.relink-manifest.v1", revisionId, compositionId, projectId,
+          sourceMediaSha256: data.sourceMediaSha256, mediaIncluded: false, media: data.media,
+          instructions: {
+            zh: "包内不含素材。按 fileName 找到源文件，逐一核对字节数和 SHA-256。摘要不符请停止。将匹配文件放到草稿旁的 relativePath 位置，在剪映中重链，听校口播并检查画面旧字后重导新 MP4。",
+            en: "Media is not included. Find each fileName and verify its bytes and SHA-256. Stop on mismatch. Place matching files at relativePath beside the draft, relink in the editor, check speech and burned-in text, then render a new MP4.",
+          },
+        },
       };
+      const fileDigests: Record<string, string> = {};
       for (const [name, value] of Object.entries(outputs)) {
-        await writeFile(join(tmp, name), typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
+        const input = typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n";
+        fileDigests[name] = fileHash(input);
+        await writeFile(join(tmp, name), input, { flag: "wx" });
       }
+      await writeFile(join(tmp, "caption-state.json"), JSON.stringify({ ...state, fileDigests } satisfies Snapshot), { flag: "wx" });
       await rename(tmp, join(data.folder, dir));
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }
     return NextResponse.json({
-      success: true, revisionId, revisionDiff, ...state,
+      success: true, revisionDiff, ...state,
       files: Object.fromEntries(files.map(name => [name, "/api/output/" + projectId + "/" + dir + "/" + name])),
       downloadUrl: "/api/project/" + projectId + "/subtitle?format=zip&compositionId=" + compositionId + "&revisionId=" + revisionId,
     });
   } catch (e) {
-    if (e instanceof CaptionEditError) return apiError(req, e.message, "Check shot IDs and caption or price fields");
+    if (e instanceof CaptionEditError) return apiError(req, e.message, e.english);
     if (e instanceof RevisionConflict || (e as NodeJS.ErrnoException).code === "ENOENT") {
       return apiError(req, "版本已变化或素材不可用，请重新打开字幕", "The source changed or is missing. Reload captions.", 409);
     }

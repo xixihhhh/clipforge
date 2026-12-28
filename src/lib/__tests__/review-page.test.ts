@@ -8,6 +8,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { POST as feedback } from "@/app/api/project/[id]/review-feedback/route";
+import { POST as revise } from "@/app/api/project/[id]/subtitle/route";
 import { reviewTimeline } from "@/lib/review-delivery";
 
 vi.mock("@/lib/media-probe", () => ({
@@ -233,6 +234,36 @@ describe("GET & POST /api/project/[id]/review-html", () => {
     expect((await send(patch)).status).toBe(409);
     expect((await reviewHtmlGet(new NextRequest(url + "?format=zip"), ctx)).status).toBe(409);
     expect((await reviewHtmlPost(new NextRequest(url, { method: "POST" }), ctx)).status).toBe(409);
+  });
+
+  it("keeps approval on MP4 A, rejecting caption draft B and a newly rendered MP4", async () => {
+    const review = (body: object) => reviewHtmlPost(new NextRequest(url, {
+      method: "POST", body: JSON.stringify({ save: false, ...body }),
+    }), ctx);
+    const { reviewMeta, html } = await (await review({})).json();
+    expect(reviewMeta).toMatchObject({ scope: "composition", revisionId: null });
+    expect(html).toContain("仅审当前 MP4");
+    const approval = { ...reviewMeta, schema: "clipforge.feedback.v1", annotations: [], decision: "approved" };
+    const draft = await revise(new NextRequest(url.replace("review-html", "subtitle"), {
+      method: "POST", body: JSON.stringify({ compositionId: reviewMeta.compositionId, edits: [{ shotId: 1, price: "$19" }] }),
+    }), ctx);
+    expect(draft.status).toBe(200);
+    const { revisionId, revisionDiff } = await draft.json();
+    expect(revisionDiff).toMatchObject({ revisionId, approvalInherited: false, sourceMediaSha256: approval.mediaSha256 });
+    expect(await (await send(approval)).json()).toMatchObject({ decision: "approved", scope: "composition", revisionId: null });
+    const targets: Record<string, string>[] = [{ revisionId }, { baseRevisionId: revisionId }, { captionRevisionId: revisionId }, { scope: "caption-revision" }];
+    for (const target of targets) {
+      expect((await send({ ...approval, ...target })).status).toBe(409);
+      const query = "?compositionId=comp-rev-1&" + new URLSearchParams(target);
+      expect((await send(approval, query)).status).toBe(409);
+      expect((await reviewHtmlGet(new NextRequest(url + query), ctx)).status).toBe(409);
+      expect((await review(target)).status).toBe(409);
+    }
+    writeFileSync(output, "newly-rendered MP4 with corrected speech and titles");
+    expect((await send(approval)).status).toBe(409);
+    const next = await (await review({})).json();
+    expect(next.deliveryId).not.toBe(approval.deliveryId);
+    expect(next.mediaSha256).not.toBe(approval.mediaSha256);
   });
 
   it("preserves actual shot IDs even when one did not render", () => {

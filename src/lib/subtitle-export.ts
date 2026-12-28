@@ -149,7 +149,46 @@ export function revisionSubtitleFiles(slots: CaptionSlot[], previous: CaptionBlo
   return { blocks, srt: file("srt"), vtt: "WEBVTT\n\n" + file("vtt") };
 }
 
-export class CaptionEditError extends Error {}
+export class CaptionEditError extends Error {
+  constructor(message: string, readonly english = "Check shot IDs and caption or price fields") {
+    super(message);
+  }
+}
+
+/** Compare numeric amounts, including full-width digits, grouping and trailing zeros.
+ * Avoid treating product specs (e.g. 250 ml) as prices. Unmarked amounts matching
+ * the previous price are also suspect even if the currency sign was omitted. */
+export function captionPriceConflict(text: string, price: string, oldPrice: string) {
+  const amounts = (value: string) => Array.from(value.normalize("NFKC")
+    .matchAll(/\d+(?:,\d{3})*(?:[.,]\d+)?/g), m => {
+    const before = m.input.slice(0, m.index);
+    const after = m.input.slice(m.index + m[0].length);
+    const marked = /(?:[$¥€£₩₹]|USD|RMB|CNY|price(?: is| was)?|now|only|precio|售价|原价|旧价|现价|到手价?|只要|只需|价格|特价|现售|仅售)[\s:为]*$/i.test(before)
+      || /^\s*(?:[$¥€£₩₹]|元|块|円|美元|USD|RMB|CNY|dollars?\b)/i.test(after)
+      || value.trim() === m[0];
+    return { value: Number(m[0].replace(/,(?=\d{3}(?:[,.]|$))/g, "").replace(",", ".")), marked };
+  });
+  const next = amounts(price);
+  if (!next.length) return false;
+  const previous = amounts(oldPrice);
+  const caption = amounts(text);
+  return next.some(a => a.value !== next[0].value) ||
+    caption.some(a => a.value !== next[0].value && (a.marked || previous.some(p => p.value === a.value)));
+}
+
+// Captions are copied to several public files, including the before/after receipt.
+// Stop rather than silently rewriting the author's copy or disclosing a local path.
+function checkCaption(slot: CaptionSlot, original: CaptionSlot) {
+  const localPath = /(?:file:[/\\]|[a-z]:[\\/](?!\/)|\\\\[^\\]+\\|\/(?:Users|home|Volumes|private|var|tmp|mnt|opt|root)\/|(?:^|[\s"'(])\/[^/\s]+\/)/im;
+  if (localPath.test(slotText(slot)) || localPath.test(slotText(original))) {
+    throw new CaptionEditError("镜头 " + slot.shotId + " 含本机文件路径，请检查原字幕和修改内容。",
+      "Remove local file paths from both the original and edited captions of shot " + slot.shotId + ".");
+  }
+  if (captionPriceConflict(slot.text, slot.price, original.price)) {
+    throw new CaptionEditError("镜头 " + slot.shotId + " 的价格不一致，请同时修改字幕和价格行。",
+      "Prices differ in shot " + slot.shotId + ". Update the caption and price line together.");
+  }
+}
 
 /** Only edited slots are replaced. Source range and media identity are immutable. */
 export function reviseSubtitles(original: CaptionSlot[], edits: CaptionEdit[]) {
@@ -175,11 +214,15 @@ export function reviseSubtitles(original: CaptionSlot[], edits: CaptionEdit[]) {
   }> = [];
   const slots = original.map(slot => {
     const edit = byId.get(slot.shotId);
-    if (!edit) return slot;
+    if (!edit) {
+      checkCaption(slot, slot);
+      return slot;
+    }
     const text = edit.text == null ? slot.text : stripPauseMarks(edit.text.replace(/[\r\n]+/g, " "));
     const price = edit.price == null ? slot.price : edit.price.replace(/[\r\n]+/g, " ").trim();
-    if (text === slot.text && price === slot.price) return slot;
     const next = { ...slot, text, price };
+    checkCaption(next, slot);
+    if (text === slot.text && price === slot.price) return slot;
     changes.push({
       shotId: slot.shotId, startMs: slot.startMs, endMs: slot.endMs,
       oldText: slotText(slot), newText: slotText(next),
@@ -194,6 +237,15 @@ export function reviseSubtitles(original: CaptionSlot[], edits: CaptionEdit[]) {
       reusableVideoShotIds: slots.filter(s => s.source !== "image").map(s => s.shotId),
       reusableImageShotIds: slots.filter(s => s.source === "image").map(s => s.shotId),
       compositionFallbackShotIds: slots.filter(s => s.source === "composition").map(s => s.shotId),
+      manualVerificationRequired: true,
+      unchangedMediaTracks: ["originalMP4", "voiceover", "burnedInText"],
+      priceCheckShotIds: slots.filter(s => s.price).map(s => s.shotId),
+      relinkManifest: "relink-manifest.json", mediaIncluded: false,
+      scope: "caption-revision", approvalInherited: false, newRenderAndReviewRequired: true,
+      instructions: {
+        zh: "仅修改外挂字幕和剪映草稿。旧口播和画面烧录字保持不变。异机请按清单核对并重链素材，逐镜听校口播、检查画面和价格，修正后重导新 MP4 并重新审片。",
+        en: "Only sidecar captions and the draft change. Speech and burned-in text remain. On another device, verify and relink the media. Listen to the audio and check on-screen prices, correct any mismatch, then render and review a new MP4.",
+      },
       estimatedAdditionalModelCostUsd: 0, estimatedAdditionalModelCost: "$0.00", videoGenerationRequests: 0,
     },
   };

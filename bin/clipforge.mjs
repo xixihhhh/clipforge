@@ -788,6 +788,10 @@ async function cmdShotManifest(flags) {
 async function cmdReview(flags) {
   const projectId = String(flags.project || "").trim();
   if (!projectId) throw new Error("--project 不能为空");
+  if (Object.keys(flags).some(key => /^(?:caption-?|base-?)?revision(?:-?id)?$/i.test(key)) ||
+      (flags.scope != null && flags.scope !== "composition")) {
+    throw new Error("审片仅适用于成片。字幕修订请先重导新 MP4 并重新审片。");
+  }
   const outPath = typeof flags.out === "string" && flags.out.trim() ? flags.out.trim() : "";
   const body = {
     platform: typeof flags.platform === "string" && flags.platform.trim() ? flags.platform.trim() : "douyin",

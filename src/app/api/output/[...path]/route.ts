@@ -3,7 +3,7 @@ import { getDataDir } from "@/lib/paths";
 import { apiError } from "@/lib/api-error";
 import { parseRangeHeader } from "@/lib/http-range";
 import { stat } from "fs/promises";
-import { join, normalize, sep } from "path";
+import { join, normalize, relative, sep } from "path";
 import { existsSync } from "fs";
 import { fileResponseStream } from "@/lib/file-response-stream";
 
@@ -53,6 +53,21 @@ export async function GET(
   // Optional download: when ?download=1 is present, instruct the browser to download the file
   const download = req.nextUrl.searchParams.get("download");
   const fileName = filePath.split(sep).pop() ?? "video.mp4";
+
+  // Old caption drafts contain machine-local paths. Never serve them through
+  // a saved single-file link after ZIP export has been blocked.
+  const parts = relative(outputRoot, filePath).split(sep);
+  if (/^captions-/i.test(parts[1] ?? "")) {
+    if (parts.length !== 3) return apiError(req, "文件不存在", "File not found", 404);
+    const { readCaptionArtifact } = await import("@/lib/subtitle-revision");
+    const input = await readCaptionArtifact(parts[0], parts[1].slice("captions-".length), fileName).catch(() => null);
+    if (input === null) return apiError(req, "请重新导出字幕包后下载。", "Re-export the caption revision to download this file.", 409);
+    return new Response(input, { headers: {
+      "Content-Type": mimeTypes[ext || ""] || "application/octet-stream",
+      "Cache-Control": "private, no-store, no-transform", "Content-Encoding": "identity",
+      ...(download ? { "Content-Disposition": 'attachment; filename="' + fileName + '"' } : {}),
+    } });
+  }
 
   const baseHeaders: Record<string, string> = {
     "Content-Type": mimeTypes[ext || ""] || "application/octet-stream",

@@ -74,6 +74,14 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     expect(cliSource).toContain("review: cmdReview");
   });
 
+  it("refuses to silently export the source review for a caption revision", async () => {
+    const cli = join(process.cwd(), "bin", "clipforge.mjs");
+    for (const arg of ["--revision-id=edit", "--revisionId=edit", "--scope=caption-revision"]) {
+      await expect(execFileAsync(process.execPath, [cli, "review", "--project", "p", "--composition", "a", arg]))
+        .rejects.toMatchObject({ code: 1, stderr: expect.stringContaining("字幕修订") });
+    }
+  });
+
   it("exposes all 10 overlay presets and executes the 4 new MCP tools live over stdio JSON-RPC", async () => {
     const responses = await callMcpServer([
       {

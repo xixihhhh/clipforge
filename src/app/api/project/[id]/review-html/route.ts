@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { Writable } from "node:stream";
 import { join } from "node:path";
 import { fileNameOf, getDataDir } from "@/lib/paths";
-import { loadReview, reviewMetadata, SAFE_REVIEW_ID } from "@/lib/review-delivery";
+import { loadReview, reviewMetadata, SAFE_REVIEW_ID, targetsCaptionRevision } from "@/lib/review-delivery";
 import { checkPublishReadiness } from "@/lib/publish-readiness";
 import { checkAiCommerceCompliance } from "@/lib/ai-commerce-compliance";
 import { runQc, expectedDimensions } from "@/lib/video-composer/qc";
@@ -128,7 +128,7 @@ async function buildProjectReviewPayload(opts: {
   const packageUrl = `${endpoint}?${query}&format=zip`;
   if (override && !opts.portable) query.set("videoSrc", override);
   const info = {
-    ok: true, projectId: opts.projectId, compositionId: comp?.id ?? null, platform, videoSrc,
+    ok: true, projectId: opts.projectId, compositionId: comp?.id ?? null, scope: meta.scope, revisionId: null, platform, videoSrc,
     shotCount: timeline.items.length, timing: timeline.timing, badges,
     reviewUrl: `${endpoint}?${query}`, packageUrl,
     ...(!override || opts.portable ? identity : {}),
@@ -141,9 +141,14 @@ function mediaMissing(req: NextRequest) {
   return apiError(req, "找不到能播放的成片，请重新合成后再导出。", "Render a playable video before exporting a review.", 409);
 }
 
+function revisionNotRendered(req: NextRequest) {
+  return apiError(req, "字幕修订需要先重导新 MP4，再申请审片。", "Render a new MP4 before requesting a review of caption changes.", 409);
+}
+
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const search = req.nextUrl.searchParams;
+  if (targetsCaptionRevision(search)) return revisionNotRendered(req);
   const compositionId = search.get("compositionId") ?? undefined;
   if (!SAFE_REVIEW_ID.test(id) || (compositionId !== undefined && !SAFE_REVIEW_ID.test(compositionId))) {
     return apiError(req, "项目或成片编号无效", "Invalid project or composition");
@@ -187,6 +192,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     || (body.compositionId !== undefined && (typeof body.compositionId !== "string" || !SAFE_REVIEW_ID.test(body.compositionId)))) {
     return apiError(req, "请检查项目和成片编号", "Check the project and composition");
   }
+  if (targetsCaptionRevision(req.nextUrl.searchParams) || targetsCaptionRevision(body)) return revisionNotRendered(req);
   const override = typeof body.videoSrc === "string" ? body.videoSrc.trim() : "";
   const portable = !override || override === "./final.mp4";
   try {

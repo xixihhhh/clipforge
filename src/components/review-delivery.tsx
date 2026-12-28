@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n";
 
 interface Feedback {
+  mediaSha256: string;
   annotations: { note: string; timeSec: number; shotId: number | null; xPct: number; yPct: number }[];
   decision: "approved" | "changes_requested" | "pending";
 }
@@ -68,10 +69,11 @@ export function ReviewDelivery({ projectId, compositionId, onSeek }: {
       : "Extract the ZIP, open review.html and select final.mp4 to verify it. Import the returned JSON here to jump to notes without changing the project."}</p>
     {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
     {result && <div className="space-y-2">
-      <p role="status" className="text-sm">{zh ? "本版意见" : "Feedback for this cut"} · {
+      <p role="status" className="text-sm">{zh ? "仅限此 MP4" : "This MP4 only"} · {result.mediaSha256.slice(0, 12)} · {
         result.decision === "approved" ? (zh ? "审片人选择通过" : "Reviewer marked approved") :
         result.decision === "changes_requested" ? (zh ? "退回修改" : "Changes requested") : (zh ? "未表态" : "No decision")
       } · {result.annotations.length} {zh ? "条批注" : "notes"}</p>
+      <p className="text-xs text-muted-foreground">{zh ? "字幕修订需重导并重新审片。" : "Caption revisions require a fresh render and review."}</p>
       {result.annotations.map((pin, index) => <button key={index} onClick={() => onSeek(pin.timeSec)}
         className="block w-full rounded-lg border text-left text-sm p-3 hover:bg-muted break-words">
         <span className="text-muted-foreground tabular-nums mr-3">{pin.timeSec.toFixed(3)}s
