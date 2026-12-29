@@ -12,6 +12,7 @@
  * Pure functions only (prompt building + duration math); the route does the I/O.
  */
 import { openRouterVideoSpec } from "./openrouter-models";
+import { getLxmoneVideoSpec } from "@/lib/providers/lxmone";
 import type { Shot, ScriptCharacter } from "@/lib/db/schema";
 import { stripPauseMarks } from "@/lib/voice-markup";
 import { getVideoParamSpec } from "@/lib/providers/atlas-video-params";
@@ -80,6 +81,10 @@ export function resolveFilmModel(
       ? { model: `${imagineArt[1]}-references`, swappedFrom: model }
       : { model: model as string };
   }
+  const lxmone = getLxmoneVideoSpec(model);
+  if (lxmone?.multiReferenceCapable) {
+    return { model: lxmone.id };
+  }
   if (opts?.allowCustomPassthrough && model) {
     return { model, customPassthrough: true };
   }
@@ -89,6 +94,8 @@ export function resolveFilmModel(
 /** The model's own longest single generation, when its schema declares a duration enum. */
 export function modelMaxSeconds(modelId?: string | null): number | undefined {
   if (modelId?.startsWith("openrouter:")) return openRouterVideoSpec(modelId).maxSeconds;
+  const lxmone = getLxmoneVideoSpec(modelId);
+  if (lxmone) return lxmone.maxSeconds;
   const durations = modelId ? getVideoParamSpec(modelId)?.durationEnum : undefined;
   return durations?.length ? Math.max(...durations) : undefined;
 }
@@ -299,7 +306,9 @@ export interface ReferenceQuotaCheck {
  * sheet = 10 refs against Seedance's 9-image cap.
  */
 export function referenceQuotaCheck(referenceImageCount: number, modelId: string): ReferenceQuotaCheck {
-  const limit = modelId.startsWith("openrouter:") ? openRouterVideoSpec(modelId).maxReferenceImages : getVideoParamSpec(modelId)?.maxReferenceImages;
+  const limit = modelId.startsWith("openrouter:")
+    ? openRouterVideoSpec(modelId).maxReferenceImages
+    : getLxmoneVideoSpec(modelId)?.maxRefImages ?? getVideoParamSpec(modelId)?.maxReferenceImages;
   if (limit === undefined) return { ok: true, count: referenceImageCount };
   return { ok: referenceImageCount <= limit, count: referenceImageCount, limit };
 }

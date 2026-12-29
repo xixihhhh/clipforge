@@ -1,5 +1,6 @@
 import type { GenAspectRatio, GenResolution } from "@/lib/gen-params";
 import { openRouterVideoSpec } from "@/lib/openrouter-models";
+import { getLxmoneVideoSpec } from "@/lib/providers/lxmone";
 import { videoSize } from "@/lib/gen-params";
 import {
   getVideoParamSpec,
@@ -154,6 +155,32 @@ export function getVideoModelCapabilities(modelId: string, supportsAudio?: boole
       performanceReference: false,
       maxReferenceImages: 10,
     };
+  }
+  if (provider === "lxmone") {
+    const spec = getLxmoneVideoSpec(modelId);
+    if (spec) {
+      const durationValues: number[] = [];
+      for (let s = spec.minSeconds; s <= spec.maxSeconds; s++) durationValues.push(s);
+      return {
+        confidence: "known",
+        textToVideo: true,
+        imageToVideo: true,
+        referenceImages: spec.multiReferenceCapable,
+        referenceVideo: spec.maxRefVideos > 0,
+        referenceAudio: spec.maxRefAudios > 0,
+        lastFrame: true,
+        nativeAudio: spec.audioMode === "none" ? false : (supportsAudio ?? true),
+        videoEdit: false,
+        temporalRetake: false,
+        regionMask: false,
+        multiKeyframes: false,
+        performanceReference: spec.maxRefVideos > 0,
+        durationValues,
+        resolutionValues: [...spec.resolutions],
+        aspectRatioValues: [...spec.aspectRatios],
+        maxReferenceImages: spec.maxRefImages,
+      };
+    }
   }
   const spec = getVideoParamSpec(modelId);
   const modes = inferredModes(modelId);

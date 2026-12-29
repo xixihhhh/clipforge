@@ -149,8 +149,8 @@ ZIP 包含 SRT、WebVTT 和剪映草稿。用 `revision-diff.json` 查看修改�
 
 | 类别 | 精选模型 / 引擎 | 接入平台 / 本地运行 |
 |---|---|---|
-| **视频与一键整片** | **Seedance 2.5**（4–30s 原生语音）、**万相 3.0 / Prime**（~$0.04/s）、**MiniMax H3**（2K 立体声）、Kling O3、Veo 3.1 | Atlas Cloud、fal.ai、ImagineArt、火山方舟、阿里百炼、Replicate、自定义中转（`#59`）、**本地 WanGP / ComfyUI / LTX-2.5** |
-| **商品保真生图** | **GPT Image 2.6 Flare**、**GPT Image 2**（自然语言改背景锁商品）、**ImagineArt 2.0**（含编辑）、Seedream 5.0 Lite、Nano Banana 2、FLUX.2 Pro | Atlas Cloud、fal.ai、ImagineArt、OpenAI、火山方舟、硅基流动 |
+| **视频与一键整片** | **Seedance 2.5**（4–30s 原生语音）、**万相 3.0 / Prime**（~$0.04/s）、**MiniMax H3**（2K 立体声）、Kling O3、Veo 3.1 | Atlas Cloud、fal.ai、ImagineArt、[lxmone.xyz](https://lxmone.xyz)、火山方舟、阿里百炼、Replicate、自定义中转（`#59`）、**本地 WanGP / ComfyUI / LTX-2.5** |
+| **商品保真生图** | **GPT Image 2.6 Flare**、**GPT Image 2**（自然语言改背景锁商品）、**ImagineArt 2.0**（含编辑）、Seedream 5.0 Lite、Nano Banana 2、FLUX.2 Pro | Atlas Cloud、fal.ai、ImagineArt、[lxmone.xyz](https://lxmone.xyz)、OpenAI、火山方舟、硅基流动 |
 | **配音、口型与拟音** | **Edge TTS**（7 语种含 403 重试）、**IndexTTS-2.5**、**Qwen3-TTS**、**Kokoro**、**CosyVoice 2/3**、**MOSS-TTS-Nano**、**InfiniteTalk**、**MMAudio** | 内置免 Key、本地 ¥0 GPU/CPU、fal.ai 与 Atlas Cloud |
 
 > **技术栈**：Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ 用例）· Electron + Docker CI。
