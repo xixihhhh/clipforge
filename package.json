@@ -152,7 +152,7 @@
     "electron-builder": "^26.18.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
-    "jsdom": "^29.0.1",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4",
     "typescript": "^6",
     "vite": "^8.4.6",
