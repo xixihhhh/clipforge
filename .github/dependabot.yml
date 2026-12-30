@@ -8,6 +8,13 @@ updates:
       time: "09:00"
       timezone: "UTC"
     open-pull-requests-limit: 6
+    ignore:
+      # Electron 45 requires ABI 150. better-sqlite3 12.11.1 has no matching desktop prebuilds (#74).
+      - dependency-name: "electron"
+        versions: ["45.x"]
+      # Node 26 types expose APIs missing from our Node 24 builds and supported Node 20 floor (#75).
+      - dependency-name: "@types/node"
+        versions: ["26.x"]
     groups:
       production-dependencies:
         dependency-type: "production"
