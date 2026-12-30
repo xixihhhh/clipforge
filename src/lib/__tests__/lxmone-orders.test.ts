@@ -75,7 +75,9 @@ describe("lxmone.xyz previews and recovery", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     fetchMock.mockResolvedValueOnce(Response.json({ id: "job-1" }))
       .mockResolvedValueOnce(Response.json({ status: "completed", video_url: "https://cdn.example/1.mp4" }));
-    expect((await video(req({ ...task, mode: "video-to-video", referenceImageUrls: refs }))).status).toBe(200);
+    const response = await video(req({ ...task, mode: "video-to-video", referenceImageUrls: refs }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ taskId: "job-1", duration: 5, hasAudio: false, processingTime: expect.any(Number) });
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).reference_images).toEqual(refs);
   });
 

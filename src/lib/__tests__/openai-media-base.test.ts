@@ -75,6 +75,8 @@ describe("declarative media protocol", () => {
     for (const overrides of [{ modelId: "constructor" }, { duration: 2.5 }, { width: -1 }, { prompt: "  ", negativePrompt: "sky" }]) {
       await expect(provider.submitVideoTask({ ...video, ...overrides })).rejects.toThrow();
     }
+    await expect(provider.submitVideoTask({ ...video, mode: "unknown" as never })).rejects.toThrow();
+    await expect(provider.submitVideoTask({ ...video, audioEnabled: "false" as never })).rejects.toThrow();
     await expect(provider.getTaskStatus("..")).rejects.toMatchObject({ code: "UNSUPPORTED_INPUT" });
     expect(fetchMock).not.toHaveBeenCalled();
   });

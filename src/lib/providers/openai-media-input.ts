@@ -108,6 +108,7 @@ export class MediaInputs {
 
   image(options: ImageOptions) {
     const spec = this.model(this.definition.images, options.modelId);
+    if (!["text-to-image", "image-to-image"].includes(options.mode)) this.invalid("请选择支持的图片生成方式");
     const unsupported = [];
     if (options.count != null && options.count !== 1) unsupported.push("count（一次一张）");
     if (options.steps != null) unsupported.push("steps");
@@ -128,6 +129,8 @@ export class MediaInputs {
 
   video(options: VideoOptions) {
     const spec = this.model(this.definition.videos, options.modelId);
+    if (!["text-to-video", "image-to-video", "video-to-video"].includes(options.mode)) this.invalid("请选择支持的视频生成方式");
+    if (options.audioEnabled != null && typeof options.audioEnabled !== "boolean") this.invalid("请检查生成音频设置");
     const unsupported = [];
     if (options.fps != null) unsupported.push("fps");
     if (options.motionStrength != null) unsupported.push("motionStrength");

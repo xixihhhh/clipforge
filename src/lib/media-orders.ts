@@ -56,7 +56,7 @@ function unresolved(req: NextRequest, row: Row, e: unknown) {
     { status: rejected ? e.statusCode ?? 422 : 504 });
 }
 
-function report(row: Row, state: TaskStatus) {
+function report(row: Row, state: TaskStatus, details?: { duration: number; hasAudio: boolean; processingTime: number }) {
   const urls = state.result && "videoUrls" in state.result ? state.result.videoUrls : undefined;
   const completed = state.status === "completed";
   if (completed && !urls?.length) throw new Error("Missing video");
@@ -67,7 +67,7 @@ function report(row: Row, state: TaskStatus) {
     ...(failed && { awaitingAsset: false }), ...((failed || completed) && { submissionKey: null }),
   }).where(pending(row)).run();
   return NextResponse.json({ rowId: row.id, taskId: row.taskId, modelId: row.model, recoveryRecorded: true,
-    status: state.status, videoUrls: urls, error: state.error });
+    status: state.status, videoUrls: urls, error: state.error, ...details });
 }
 
 export async function submitMediaVideo(req: NextRequest, provider: MediaProvider, body: RequestBody,
@@ -95,13 +95,20 @@ export async function submitMediaVideo(req: NextRequest, provider: MediaProvider
       taskId: prior?.taskId, rowId: prior?.id, recoverable: true }, { status: 409 });
   }
   try {
+    const start = Date.now();
     const receipt = await provider.submitVideoTask(provider instanceof OpenAIMediaProvider ? { ...input, idempotencyKey: id } : input);
     row.taskId = receipt.taskId;
     const bound = db.update(aiTasks).set({ taskId: receipt.taskId, model: receipt.modelId, status: "submitted",
       updatedAt: new Date(), error: null }).where(and(eq(aiTasks.id, id), eq(aiTasks.taskId, ""))).returning().get();
     if (!bound) throw new Error("Order changed");
     // No status request can run until the provider ID has committed to ai_tasks.
-    return report(bound, await provider.waitForTask(receipt.taskId));
+    const state = await provider.waitForTask(receipt.taskId);
+    const spec = provider instanceof OpenAIMediaProvider ? provider.videoSpec(receipt.modelId) : undefined;
+    return report(bound, state, spec ? {
+      duration: input.duration ?? spec.defaultSeconds,
+      hasAudio: spec.audioMode === "always" || !!input.audioEnabled,
+      processingTime: Date.now() - start,
+    } : undefined);
   } catch (e) {
     return unresolved(req, row, e);
   }
