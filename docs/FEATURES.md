@@ -120,7 +120,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 
 ## 4. Tech Stack & Repository Layout
 
-- **Frontend**: Next.js 16 + React 19 + TypeScript 5 (strict) + Tailwind CSS 4 + Zustand
+- **Frontend**: Next.js 16 + React 19 + TypeScript 6 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
 - **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.4.1` (42 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).

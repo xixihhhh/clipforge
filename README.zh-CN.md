@@ -157,7 +157,7 @@ ZIP 包含 SRT、WebVTT 和剪映草稿。用 `revision-diff.json` 查看修改�
 
 **lxmone.xyz** 是可选的第三方图片和视频平台，默认关闭。启用时需自备密钥（BYOK）。密钥只会发往 `https://lxmone.xyz/v1`。生成可能收费，请先向平台核实模型权限、价格和数据处理条款。ClipForge 未独立验证付费生成效果或服务可用性。
 
-> **技术栈**：Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ 用例）· Electron + Docker CI。
+> **技术栈**：Next.js 16 · React 19 · TypeScript 6 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ 用例）· Electron + Docker CI。
 
 ---
 

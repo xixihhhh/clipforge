@@ -9,12 +9,25 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 6
     ignore:
-      # Electron 45 requires ABI 150. better-sqlite3 12.11.1 has no matching desktop prebuilds (#74).
+      # Electron 43–45 require ABIs 148–150. The locked SQLite prebuilds stop at ABI 146 (#74, #78).
       - dependency-name: "electron"
-        versions: ["45.x"]
-      # Node 26 types expose APIs missing from our Node 24 builds and supported Node 20 floor (#75).
+        versions: ["43.x", "44.x", "45.x"]
+      # 13.x requires Node >=22 and ships Node-API builds instead of the archives our packager downloads (#79).
+      - dependency-name: "better-sqlite3"
+        versions: ["13.x"]
+      # Keep declarations at the supported Node 20 floor. 25/26 expose APIs missing on Node 24 (#75, #80).
       - dependency-name: "@types/node"
-        versions: ["26.x"]
+        versions: [">=21.0.0 <27.0.0"]
+      # jsdom 30/31 and Vitest 5 drop Node 20. Keep that test environment until its floor changes (#83).
+      - dependency-name: "jsdom"
+        versions: ["30.x", "31.x"]
+      - dependency-name: "vitest"
+        versions: ["5.x"]
+      # eslint-config-next 16.5.3 requires TS <6.1. Its import, React and JSX plugins require ESLint <=9.
+      - dependency-name: "typescript"
+        versions: ["7.x"]
+      - dependency-name: "eslint"
+        versions: ["10.x"]
     groups:
       production-dependencies:
         dependency-type: "production"

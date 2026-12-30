@@ -153,7 +153,7 @@ ZIP에는 SRT, WebVTT, 편집 초안, `revision-diff.json`, `relink-manifest.jso
 | **상품 보존 이미지** | **GPT Image 2.6 Flare**, **GPT Image 2** (편집 포함), **ImagineArt 2.0** (편집 포함), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, OpenAI, Volcengine, SiliconFlow |
 | **TTS, 립싱크 & 효과음** | **Edge TTS** (`zh/en/ja/ko/es/fr/de`, 403 재시도), **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | 기본 무키, 로컬 $0 GPU/CPU, fal.ai & Atlas Cloud |
 
-> **기술 스택**: Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ 테스트) · Electron + Docker CI.
+> **기술 스택**: Next.js 16 · React 19 · TypeScript 6 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ 테스트) · Electron + Docker CI.
 
 ---
 

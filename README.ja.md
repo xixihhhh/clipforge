@@ -153,7 +153,7 @@ ZIP には SRT、WebVTT、編集用下書き、`revision-diff.json`、`relink-ma
 | **商品実物保持 画像生成** | **GPT Image 2.6 Flare**, **GPT Image 2**（背景編集）, **ImagineArt 2.0**（編集対応）, Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, OpenAI, Volcengine, SiliconFlow |
 | **音声合成・リップシンク・効果音** | **Edge TTS**（`zh/en/ja/ko/es/fr/de`, 403 リトライ対応）, **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | 標準キー不要、ローカル ¥0 GPU/CPU、fal.ai・Atlas Cloud |
 
-> **技術スタック**：Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ テスト）· Electron + Docker CI。
+> **技術スタック**：Next.js 16 · React 19 · TypeScript 6 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ テスト）· Electron + Docker CI。
 
 ---
 

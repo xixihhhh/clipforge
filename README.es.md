@@ -153,7 +153,7 @@ El ZIP incluye SRT, WebVTT, el borrador de Jianying, `revision-diff.json` y `rel
 | **Imagen Fiel al Producto** | **GPT Image 2.6 Flare**, **GPT Image 2** (+edición), **ImagineArt 2.0** (+edición), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, OpenAI, Volcengine, SiliconFlow |
 | **TTS, Lip-Sync y Foley** | **Edge TTS** (`zh/en/ja/ko/es/fr/de`, reintento 403), **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | Integrado sin clave, local $0 GPU/CPU, fal.ai y Atlas Cloud |
 
-> **Stack**: Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ pruebas) · Electron + Docker CI.
+> **Stack**: Next.js 16 · React 19 · TypeScript 6 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ pruebas) · Electron + Docker CI.
 
 ---
 
