@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.4.0%20(42%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.4.0" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.4.1%20(42%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.4.1" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -34,7 +34,7 @@
 **Docker**에는 FFmpeg가 포함됩니다. GHCR 이미지는 `linux/amd64` 전용이며 압축 크기는 약 **308 MB**입니다. Apple Silicon은 에뮬레이션이 필요합니다. 실행 시간은 네트워크와 장치에 따라 다릅니다.
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.16.0
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.17.0
 # http://localhost:3000/examples/showcase
 ```
 
@@ -52,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 또는 FFmpeg과 SQLite가 내장된 설치 파일을 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest)에서 바로 내려받으세요(Node.js 불필요). 처음 설치하신다면 단계별 [입문자 튜토리얼](TUTORIAL.en.md)을 참고하세요.
 
-**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.4.0` — 42개 도구) & Skills:**
+**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.4.1` — 42개 도구) & Skills:**
 
 ```bash
 # 저장소 클론 없이 Claude Code / Codex / Cursor / OpenClaw에 바로 연결 (검증된 GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.17.0/clipforge-mcp-0.4.1.tgz clipforge-mcp
 
 # 70개 이상의 에이전트 호스트에 스킬(clipforge-video + script-judges) 일괄 설치
 npx skills add xixihhhh/clipforge
@@ -106,14 +106,16 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.16.0` 주요 신기능 및 핵심 역량
+## ✨ `v0.17.0` 주요 신기능 및 핵심 역량
+
+외부 서비스 lxmone.xyz는 기본적으로 꺼져 있습니다. 설정에서 본인 API 키로 활성화하고 생성 전에 요금을 확인하세요. 중단된 영상 작업은 기존 작업 ID로 다시 조회할 수 있습니다. [연동 가이드](docs/adding-a-provider.md).
 
 가격이나 자막을 수정하면 원본과 완성본에서 소리가 감지된 구간을 표시합니다. `--portable`로 내보내고 압축을 푼 후 `relink-verify`로 확인하세요. 공유 권한이 있는 원본만 `--include-media`로 포함할 수 있습니다. 기존 음성과 영상에 새겨진 문구를 수정한 후 새 MP4를 내보내 다시 검토하세요. 제목 프리셋 네 가지와 HotClip `brand-style.v1` 가져오기를 지원합니다.
 
 ZIP에는 SRT, WebVTT, 편집 초안, `revision-diff.json`, `relink-manifest.json`이 들어 있습니다. 다시 연결하기 전에 파일 크기와 SHA-256을 확인하세요.
 
 > 전체 기능표, 35+ 엄선 / 200+ 실시간 모델, CLI 레퍼런스: **[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.16.0` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.16.0 릴리스 노트](docs/releases/v0.16.0.md)**
+> `v0.8.90–v0.17.0` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.17.0 릴리스 노트](docs/releases/v0.17.0.md)**
 
 | 핵심 기능 | 왜 중요한가 |
 |---|---|
@@ -207,7 +209,7 @@ flowchart LR
 
 ## 🗺️ 로드맵 & 기여 안내
 
-**출시 완료 (`v0.16.0`)**: 5인 심사위원 패널 · 9개 클라우드(OpenRouter, **ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.4.0` (42개 도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
+**출시 완료 (`v0.17.0`)**: 5인 심사위원 패널 · 10개 클라우드(OpenRouter, **ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.4.1` (42개 도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
 
 **다음 계획**:
 - [ ] 앱 내 멀티트랙 비주얼 타임라인 에디터 (대사 / BGM / SFX / 오버레이 / 자막)

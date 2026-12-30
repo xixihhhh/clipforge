@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.4.0%20(42%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.4.0" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.4.1%20(42%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.4.1" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -34,7 +34,7 @@
 **Docker** bundles FFmpeg and CJK fonts. The GHCR image is about **308 MB** compressed, `linux/amd64` only. Apple Silicon needs emulation. First launch depends on download speed, cache and hardware.
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.16.0
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.17.0
 # http://localhost:3000/examples/showcase
 ```
 
@@ -52,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 Or download pre-built installers with FFmpeg & SQLite bundled from [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) — no Node.js required. New to self-hosting? Follow the click-by-click [Beginner Tutorial](TUTORIAL.en.md).
 
-**3. Zero-Clone AI Agent MCP (`clipforge-mcp v0.4.0` — 42 tools) & Skills:**
+**3. Zero-Clone AI Agent MCP (`clipforge-mcp v0.4.1` — 42 tools) & Skills:**
 
 ```bash
 # Connect Claude Code / Codex / Cursor / OpenClaw without cloning (verified GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.17.0/clipforge-mcp-0.4.1.tgz clipforge-mcp
 
 # Install agent skills (`clipforge-video` + `script-judges`) across 70+ hosts
 npx skills add xixihhhh/clipforge
@@ -108,14 +108,16 @@ More runs from the same pipeline (Chinese talking-head & English UGC portable bl
 
 ---
 
-## ✨ What's New in `v0.16.0` & Core Highlights
+## ✨ What's New in `v0.17.0` & Core Highlights
+
+Settings now includes lxmone.xyz, an optional third-party provider disabled by default. Bring your own key and check rates before generating. Preview the model and parameters for each shot, then resume interrupted video jobs by ID in Assets. Contributors can use the [provider guide](docs/adding-a-provider.md).
 
 Change a caption or price and listen to the highlighted time ranges. ClipForge checks both the take and the rendered audio. Only mark the words as matching after listening. Use `--portable` for an offline verifier and `--include-media` for licensed source files up to 128 MiB. Run `relink-verify` after extraction. Correct speech and burned-in text before rendering and reviewing a new MP4. The original approval stays with the original cut. In Compose, choose one of four brand title presets or import a HotClip `brand-style.v1` file.
 
 The ZIP pairs SRT, WebVTT and a Jianying draft with `revision-diff.json` and `relink-manifest.json`. The verifier checks file sizes and SHA-256 before you relink.
 
 > Full feature tables, all 35+ curated / 200+ live models, and CLI reference: **[docs/FEATURES.md](docs/FEATURES.md)**
-> Full `v0.8.90–v0.16.0` release history: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.16.0 Release Notes](docs/releases/v0.16.0.md)**
+> Full `v0.8.90–v0.17.0` release history: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.17.0 Release Notes](docs/releases/v0.17.0.md)**
 
 | Capability | Why It Matters |
 |---|---|
@@ -215,7 +217,7 @@ flowchart LR
 
 ## 🗺️ Roadmap & Contributing
 
-**Shipped (`v0.16.0`)**: 5-judge script panel · 9 clouds (incl. OpenRouter and **ImagineArt 2.0 & Seedance 2.5**, `#67`) + custom relay probe + WanGP/4 ComfyUI packs · 15–30s Hero Shot · 5 local TTS + SKU dict · cloud/local lip-sync · Foley SFX · 10 kinetic overlay cards + 3-layer depth matte · beat-sync · forensic `VIDEO.md` · VLM critic · offline `review.html` · N×M variant matrix · Jianying/CapCut/OTIO/EDL · canonical `shot-manifest.json` v1.0 · `clipforge-mcp v0.4.0` (42 tools) · universal agent plugins + `install.md` · 0 Critical / 0 High security advisories + weekly audit · 5-language READMEs + Homebrew/Scoop · 1,550+ Vitest tests · Desktop + Docker + Node 24 / Windows CI.
+**Shipped (`v0.17.0`)**: 5-judge script panel · 10 clouds (incl. OpenRouter and **ImagineArt 2.0 & Seedance 2.5**, `#67`) + custom relay probe + WanGP/4 ComfyUI packs · 15–30s Hero Shot · 5 local TTS + SKU dict · cloud/local lip-sync · Foley SFX · 10 kinetic overlay cards + 3-layer depth matte · beat-sync · forensic `VIDEO.md` · VLM critic · offline `review.html` · N×M variant matrix · Jianying/CapCut/OTIO/EDL · canonical `shot-manifest.json` v1.0 · `clipforge-mcp v0.4.1` (42 tools) · universal agent plugins + `install.md` · 0 Critical / 0 High security advisories + weekly audit · 5-language READMEs + Homebrew/Scoop · 1,550+ Vitest tests · Desktop + Docker + Node 24 / Windows CI.
 
 **Up Next**:
 - [ ] In-app multi-track visual timeline editor (dialogue / BGM / SFX / overlays / captions)

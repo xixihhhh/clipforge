@@ -1,4 +1,4 @@
-# ClipForge Full Features, Models & Architecture Reference (`v0.16.0`)
+# ClipForge Full Features, Models & Architecture Reference (`v0.17.0`)
 
 > Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
 > Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
@@ -12,6 +12,7 @@
 - Revise captions or prices in Export. SRT, WebVTT, a two-file Jianying draft, `revision-diff.json` and `relink-manifest.json` cost $0.00 in additional model fees. Media is optional. Listen to flagged shots. After extraction, run relink-verify to check file hashes against relink-manifest.json and confirm the audio review status before relinking. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.
 - Export revisions via `revise-subtitles --portable`. Only include media with explicit permission. Run `relink-verify --package DIR` or MCP `clipforge_relink_verify` with packageDir and optional mediaDir. Unconfirmed audio and missing or mismatched media fail verification.
 - Compose supports four brand title presets and lossless HotClip `brand-style.v1` import and export.
+- Enable the optional lxmone.xyz adapter in Settings for images and asynchronous video. It is disabled by default and requires your own key. Check rates with the provider. See [usage and limits](releases/v0.17.0.md) and the [provider guide](adding-a-provider.md).
 - Opt in to OpenRouter in Settings for image generation, edits and asynchronous video. Voiceover is separately enabled. Credentials are checked against `GET /api/v1/key`. See [usage and recovery](releases/v0.15.0.md).
 
 ### Script, Attention & Compliance
@@ -122,7 +123,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 - **Frontend**: Next.js 16 + React 19 + TypeScript 5 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
-- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.4.0` (42 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.4.1` (42 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
 
 ```text
 clipforge/
@@ -132,7 +133,7 @@ clipforge/
 ├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
 ├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
 ├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
-├── mcp/                     # clipforge-mcp v0.4.0 zero-clone stdio MCP server (42 tools)
+├── mcp/                     # clipforge-mcp v0.4.1 zero-clone stdio MCP server (42 tools)
 ├── skills/                  # clipforge-video + script-judges agent skills
 ├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
 └── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt

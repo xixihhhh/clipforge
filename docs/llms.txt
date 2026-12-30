@@ -10,7 +10,7 @@ Part of the **Open AI Video Suite**:
 
 ## For AI Agents
 - Agent Installation & MCP Wiring Guide: https://github.com/xixihhhh/clipforge/blob/main/install.md
-- Zero-Clone MCP Server (`clipforge-mcp v0.4.0`, 42 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.16.0/clipforge-mcp-0.4.0.tgz clipforge-mcp`
+- Zero-Clone MCP Server (`clipforge-mcp v0.4.1`, 42 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.17.0/clipforge-mcp-0.4.1.tgz clipforge-mcp`
 - Local caption revisions: `clipforge_revise_subtitles` takes projectId, compositionId and per-shot edits. Preview with dryRun. No model or video job is needed. Media is optional. Listen to flagged shots. After extraction, run relink-verify to check file hashes against relink-manifest.json and confirm the audio review status before relinking. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.
 - Export revisions via `revise-subtitles --portable`. Only include media with explicit permission. Run `relink-verify --package DIR` or MCP `clipforge_relink_verify` with packageDir and optional mediaDir. Unconfirmed audio and missing or mismatched media fail verification.
 - Compose supports four brand title presets and lossless HotClip `brand-style.v1` import and export.
@@ -27,7 +27,7 @@ Part of the **Open AI Video Suite**:
 - User Guide (ZH): https://xixihhhh.github.io/clipforge/guide.html
 - Full Features & Model Matrix: https://github.com/xixihhhh/clipforge/blob/main/docs/FEATURES.md
 - Changelog Summary: https://github.com/xixihhhh/clipforge/blob/main/docs/CHANGELOG-SUMMARY.md
-- v0.16.0 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.16.0.md
+- v0.17.0 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.17.0.md
 
 ## Contracts, Privacy & Security
 - Cross-Repo `shot-manifest.json` v1.0: https://github.com/xixihhhh/clipforge/blob/main/src/lib/shot-manifest.ts

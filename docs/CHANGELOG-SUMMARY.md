@@ -1,4 +1,11 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.16.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.17.0`)
+
+## [v0.17.0](releases/v0.17.0.md) — Optional media provider and safer task recovery
+
+- Enable lxmone.xyz with your own key in Settings. Check the provider's rates before generating.
+- Preview the billed parameters locally and resume a video job by its original ID after a connection loss.
+- Use the [declarative adapter guide](adding-a-provider.md) for fixed-host OpenAI-compatible media APIs.
+- ClipForge MCP 0.4.1 updates the release package and installation links. All 42 tools keep their existing interfaces.
 
 ## [v0.16.0](releases/v0.16.0.md) — Check spoken audio and verify portable revisions
 

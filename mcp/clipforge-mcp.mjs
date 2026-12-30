@@ -1946,7 +1946,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.4.0",
+    version: "0.4.1",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -2477,7 +2477,7 @@ const TOOL_ALIASES = {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.4.0" },
+  { name: "clipforge", version: "0.4.1" },
   { capabilities: { tools: {} } },
 );
 
