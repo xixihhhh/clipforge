@@ -196,8 +196,16 @@ export default function TranscriptPage() {
   }, [id, locale, t]);
 
   useEffect(() => {
-    void loadSources();
-    void fetch(`/api/project/${id}`).then((response) => response.ok ? response.json() : null).then((project) => setProjectName(project?.name || "")).catch(() => {});
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void loadSources();
+    });
+    void fetch(`/api/project/${id}`).then((response) => response.ok ? response.json() : null).then((project) => {
+      if (active) setProjectName(project?.name || "");
+    }).catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [id, loadSources]);
 
   useEffect(() => () => {
@@ -234,15 +242,19 @@ export default function TranscriptPage() {
   const remainingFillerIds = useMemo(() => fillerIds.filter((wordId) => !removedIdSet.has(wordId)), [fillerIds, removedIdSet]);
   const activeWordId = transcript ? findTranscriptWordAtTime(transcript.words, currentTime)?.id ?? null : null;
 
-  useEffect(() => {
-    clipPreviewRef.current = null;
-    setHistory(createHistory());
-    setProposal(null);
-    setNotice("");
-    setCurrentTime(0);
-    setPreviewCuts(true);
-    setError("");
-  }, [selectedId]);
+  const selectSource = useCallback((nextId: string) => {
+    setSelectedId((prev) => {
+      if (prev === nextId) return prev;
+      clipPreviewRef.current = null;
+      setHistory(createHistory());
+      setProposal(null);
+      setNotice("");
+      setCurrentTime(0);
+      setPreviewCuts(true);
+      setError("");
+      return nextId;
+    });
+  }, []);
 
   const patchSource = useCallback((sourceId: string, patch: Partial<MediaSourceRow>) => {
     setSources((current) => current.map((source) => source.id === sourceId ? { ...source, ...patch } : source));
@@ -327,7 +339,7 @@ export default function TranscriptPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || t("uploadFailed"));
       await loadSources(true);
-      setSelectedId(data.id);
+      selectSource(data.id);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("uploadFailed"));
     } finally {
@@ -772,7 +784,7 @@ export default function TranscriptPage() {
           <h3 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("sources")}</h3>
           {loading ? <div className="flex items-center gap-2 py-5 text-sm text-muted-foreground"><LuLoaderCircle className="animate-spin motion-reduce:animate-none" />{t("loading")}</div> : sources.length ? (
             <div className="space-y-2">
-              {sources.map((source) => <button key={source.id} type="button" onClick={() => setSelectedId(source.id)} className={`w-full rounded-xl border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${source.id === selectedId ? "border-primary/40 bg-primary/8" : "border-border/50 bg-background/30 hover:border-border"}`}>
+              {sources.map((source) => <button key={source.id} type="button" onClick={() => selectSource(source.id)} className={`w-full rounded-xl border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${source.id === selectedId ? "border-primary/40 bg-primary/8" : "border-border/50 bg-background/30 hover:border-border"}`}>
                 <span className="block truncate text-sm font-medium">{source.originalName}</span>
                 <span className="mt-1 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                   <span>{t("sourceMeta", { duration: formatDuration(source.duration / 1000), size: formatBytes(source.sizeBytes) })}</span>

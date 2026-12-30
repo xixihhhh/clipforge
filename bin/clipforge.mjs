@@ -916,6 +916,65 @@ async function cmdReview(flags) {
   };
 }
 
+/** Deterministic Video QC Gate: black frames, tail freeze, dead silence, clipping, platform safe-zone collisions */
+async function cmdVideoQc(flags) {
+  const projectId = String(flags.project || "").trim();
+  if (!projectId) throw new Error("--project 不能为空");
+  const body = {
+    ...(typeof flags.composition === "string" && flags.composition.trim() ? { compositionId: flags.composition.trim() } : {}),
+    ...(typeof flags.platform === "string" && flags.platform.trim() ? { platform: flags.platform.trim() } : {}),
+    ...(typeof flags["check-platforms"] === "string" && flags["check-platforms"].trim()
+      ? {
+          checkPlatforms:
+            flags["check-platforms"].trim() === "all"
+              ? "all"
+              : flags["check-platforms"].split(",").map((s) => s.trim()).filter(Boolean),
+        }
+      : {}),
+    ...(typeof flags["apply-fix"] === "string" && flags["apply-fix"].trim() ? { applyFix: flags["apply-fix"].trim() } : {}),
+    ...(flags["trim-end"] !== undefined && Number.isFinite(Number(flags["trim-end"])) ? { trimEndSec: Number(flags["trim-end"]) } : {}),
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/video-qc`, { method: "POST", body });
+  const card = res.scorecard;
+  step(`确定性出片质检：${card.verdict} (${card.score}/100) · 发现 ${card.issues.length} 项问题`);
+  return {
+    ok: card.verdict !== "FAIL",
+    exitCode: card.verdict === "FAIL" ? 2 : 0,
+    ...res,
+  };
+}
+
+/** Export standard NLE project package (.otio / .fcpxml 1.10 / Premiere xmeml v4) with optional --portable relink ZIP */
+async function cmdExportNle(flags) {
+  const projectId = String(flags.project || "").trim();
+  if (!projectId) throw new Error("--project 不能为空");
+  const portable = flags["no-portable"] ? false : true;
+  const includeMedia = flags["include-media"] === true;
+  if (includeMedia && !portable) throw new Error("附带素材需要开启 --portable");
+  const out = flags.out;
+  if (out !== undefined && (typeof out !== "string" || !/\.zip$/i.test(out) || existsSync(out))) {
+    throw new Error("请用 --out 指定一个新的 .zip 文件");
+  }
+  const body = {
+    format: typeof flags.format === "string" && flags.format.trim() ? flags.format.trim() : "all",
+    ...(Number.isFinite(Number(flags.fps)) && Number(flags.fps) > 0 ? { fps: Number(flags.fps) } : {}),
+    ...(typeof flags.platform === "string" && flags.platform.trim() ? { platform: flags.platform.trim() } : {}),
+    ...(typeof flags.composition === "string" && flags.composition.trim() ? { compositionId: flags.composition.trim() } : {}),
+    portable,
+    includeMedia,
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/export-nle`, { method: "POST", body });
+  if (out && res.downloadZipUrl) {
+    const response = await fetch(BASE_URL + res.downloadZipUrl, { redirect: "error" });
+    if (!response.ok || !response.body) throw new Error("下载 NLE 便携包失败");
+    await pipeline(response.body, createWriteStream(out, { flags: "wx" }));
+    step(`NLE 便携工程包已保存：${out}`);
+    return { ...res, savedZip: out };
+  }
+  step(`NLE 工程已导出（${(res.formats || []).join("/")} · portable=${res.portable}）`);
+  return res;
+}
+
 const HELP = `ClipForge CLI · 命令行一句话出片
 
 用法：
@@ -936,6 +995,10 @@ const HELP = `ClipForge CLI · 命令行一句话出片
   clipforge endcard --project <id> [--platform douyin --seconds 3 --cta "扫码购买"]   把扫码购买二维码烧进成片片尾(需先合成)
   clipforge export --project <id> --platform douyin|kuaishou|xiaohongshu|shipinhao|tiktok|reels|shorts [--composition <id>] [--framing blur|fit|crop] [--position-x 0..1] [--position-y 0..1] [--preview --time 0]   指定版本、构图预览与平台导出
   clipforge qc --project <id> [--composition <id>]   成片质检(黑屏/静音/响度/流完整性,批量出片前把关)
+  clipforge video-qc --project <id> [--platform douyin] [--check-platforms all] [--apply-fix trim_tail_freeze|normalize_loudness]
+                                确定性出片硬质检网关（黑帧/尾段冻结帧/静音削波/平台安全区字幕遮挡，支持一键本地修复）
+  clipforge export-nle --project <id> [--format all|otio|fcpxml|xmeml] [--fps 30] [--portable] [--include-media] [--out nle.zip]
+                                导出标准 NLE 工程（OTIO 0.18 / FCPXML 1.10 / Premiere xmeml v4）与便携回链包（配套 relink-verify）
   clipforge master --project <id> [--composition <id>]   分析切点连续性与响度(默认只读,不调用模型)
                    [--apply --normalize-audio|--deflicker] [--label "投流母版" --no-wait]
                                 显式应用后生成新版本且不覆盖原片;deflicker 会重编码画面,仅在确认闪烁时使用
@@ -972,7 +1035,7 @@ const HELP = `ClipForge CLI · 命令行一句话出片
 
 进度打印到 stderr，最终结果（含 videoUrl）打印到 stdout，便于管道取值。`;
 
-const COMMANDS = { "revise-subtitles": cmdReviseSubtitles, "relink-verify": cmdRelinkVerify, create: cmdCreate, product: cmdProduct, import: cmdImport, dub: cmdDub, compose: cmdCompose, cover: cmdCover, qr: cmdQr, endcard: cmdEndcard, export: cmdExport, qc: cmdQc, master: cmdMaster, gate: cmdGate, credits: cmdCredits, native: cmdNative, preview: cmdPreview, sheet: cmdSheet, carousel: cmdCarousel, clips: cmdClips, transcript: cmdTranscriptInspect, "transcript-edit": cmdTranscriptEdit, timeline: cmdTimelineExport, "shot-manifest": cmdShotManifest, review: cmdReview, list: cmdList, voices: cmdVoices, get: cmdGet, trends: cmdTrends };
+const COMMANDS = { "revise-subtitles": cmdReviseSubtitles, "relink-verify": cmdRelinkVerify, "video-qc": cmdVideoQc, "export-nle": cmdExportNle, create: cmdCreate, product: cmdProduct, import: cmdImport, dub: cmdDub, compose: cmdCompose, cover: cmdCover, qr: cmdQr, endcard: cmdEndcard, export: cmdExport, qc: cmdQc, master: cmdMaster, gate: cmdGate, credits: cmdCredits, native: cmdNative, preview: cmdPreview, sheet: cmdSheet, carousel: cmdCarousel, clips: cmdClips, transcript: cmdTranscriptInspect, "transcript-edit": cmdTranscriptEdit, timeline: cmdTimelineExport, "shot-manifest": cmdShotManifest, review: cmdReview, list: cmdList, voices: cmdVoices, get: cmdGet, trends: cmdTrends };
 
 async function main() {
   const { _, flags } = parseArgs(process.argv.slice(2));

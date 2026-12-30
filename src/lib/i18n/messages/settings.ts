@@ -18,6 +18,7 @@ export const settings: NamespaceMessages = {
 
     // 标签页
     tabProviders: "平台 Key",
+    tabSandbox: "离线预检",
     tabLlm: "脚本模型",
     tabCharacters: "出镜人物",
     tabBrand: "品牌设置",
@@ -234,6 +235,7 @@ export const settings: NamespaceMessages = {
 
     // Tabs
     tabProviders: "Platform keys",
+    tabSandbox: "Offline sandbox",
     tabLlm: "Script model",
     tabCharacters: "Characters",
     tabBrand: "Branding",

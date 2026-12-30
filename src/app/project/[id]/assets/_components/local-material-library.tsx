@@ -103,7 +103,9 @@ export function LocalMaterialLibrary({
   useEffect(() => {
     const guard = request.current;
     alive.current = true;
-    void reload();
+    void Promise.resolve().then(() => {
+      if (alive.current) void reload();
+    });
     return () => {
       alive.current = false;
       guard.serial++;

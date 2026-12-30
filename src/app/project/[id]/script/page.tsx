@@ -1,7 +1,7 @@
 "use client";
 
 import { randomUUID } from "@/lib/uuid";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { LuWand, LuClock, LuImage, LuArrowRight, LuBookmarkPlus, LuLoaderCircle, LuTriangleAlert, LuCircleCheck, LuCircleX, LuPencil } from "react-icons/lu";
 import { checkScriptCompliance } from "@/lib/ad-compliance";
@@ -243,7 +243,7 @@ export default function ScriptPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, t]);
 
   const currentScript = scripts[selectedScript];
   // pre-render ad compliance scan: rule-check the current script's voiceover and text overlays; warn on risky terms (non-blocking)
@@ -300,6 +300,9 @@ export default function ScriptPage() {
   const [selectionTip, setSelectionTip] = useState(false);
   const persistSelection = async (index: number) => {
     setSelectedScript(index);
+    setJudgeReport(null);
+    setJudgeError("");
+    setJudgeApplied(false);
     const target = scripts[index];
     if (!target) return;
     try {
@@ -337,20 +340,15 @@ export default function ScriptPage() {
   // Hands-off mode (?auto=1, set by the /start hero flows): auto-run the same chain and show a
   // takeover progress card instead of dropping beginners into the full editor. "转手动" simply
   // reveals the editor — the running chain is untouched.
-  const [autoMode, setAutoMode] = useState(false);
+  const urlSearch = useSyncExternalStore(() => () => {}, () => window.location.search, () => "");
+  const [autoDismissed, setAutoDismissed] = useState(false);
+  const autoMode = !autoDismissed && new URLSearchParams(urlSearch).get("auto") === "1";
   const [autoModeTriggered, setAutoModeTriggered] = useState(false);
   // generation-task mode chosen on the studio card (?gen=ai): the free chain stays hands-off,
   // the AI chain stops at the script gate — money is only spent after one explicit click here
-  const [genPref, setGenPref] = useState<"free" | "ai">("free");
+  const genPref: "free" | "ai" = new URLSearchParams(urlSearch).get("gen") === "ai" ? "ai" : "free";
   // presenter picked at creation time (?presenter=<id>) — resolved to their sheet for identity locking
-  const [presenterParam, setPresenterParam] = useState("");
-  useEffect(() => {
-    const qs = new URLSearchParams(window.location.search);
-    if (qs.get("auto") === "1") setAutoMode(true);
-    if (qs.get("gen") === "ai") setGenPref("ai");
-    const p = qs.get("presenter");
-    if (p) setPresenterParam(p);
-  }, []);
+  const presenterParam = new URLSearchParams(urlSearch).get("presenter") ?? "";
   // (the ?auto=1 fresh-start trigger lives below, after the pipeline re-attach check)
   // Judge pass — the quality bar runs in BOTH hands-off chains, not just the pro editor.
   // Four narrow judges tear the voiceover lines apart and their rewrites are applied
@@ -494,9 +492,16 @@ export default function ScriptPage() {
   // so an already-live or breakpointed run is never silently restarted from the top
   useEffect(() => {
     if (!autoMode || autoModeTriggered || loading || !currentScript || !pipelineChecked || resumableRun) return;
-    setAutoModeTriggered(true);
-    // the AI path lands on the "script ready" gate instead of auto-running the free chain
-    if (genPref !== "ai") autoFinish();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      setAutoModeTriggered(true);
+      // the AI path lands on the "script ready" gate instead of auto-running the free chain
+      if (genPref !== "ai") void autoFinish();
+    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- autoFinish is a stable page-level handler; triggering once per auto entry
   }, [autoMode, autoModeTriggered, loading, currentScript, genPref, pipelineChecked, resumableRun]);
 
@@ -660,13 +665,6 @@ export default function ScriptPage() {
       setAiFilming(false);
     }
   };
-
-  // switching scripts invalidates the report — it was ruled on another script's lines
-  useEffect(() => {
-    setJudgeReport(null);
-    setJudgeError("");
-    setJudgeApplied(false);
-  }, [selectedScript]);
 
   // run the judge panel on the current script's voiceover lines (one LLM call, four judges)
   const runJudge = async () => {
@@ -948,7 +946,7 @@ export default function ScriptPage() {
           </p>
           {/* the paid film call keeps running server-side — no "go manual" escape mid-flight */}
           {!aiFilming && (
-            <Button variant="outline" size="sm" className="mt-8 text-xs" onClick={() => setAutoMode(false)}>
+            <Button variant="outline" size="sm" className="mt-8 text-xs" onClick={() => setAutoDismissed(true)}>
               {t("autoModeManual")}
             </Button>
           )}

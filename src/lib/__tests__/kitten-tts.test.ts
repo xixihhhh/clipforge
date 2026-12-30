@@ -19,7 +19,7 @@ it("resolves the local preset without reusing a paid key or a previous endpoint"
   expect(hasTTSConfig({ ...cfg, baseUrl: stored.baseUrl })).toBe(false);
   expect(hasTTSConfig({ ...cfg, voice: "zh" })).toBe(false);
   expect(hasTTSConfig({ ...cfg, provider: "openai" })).toBe(false);
-  const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response("mp3"));
+  const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("mp3"));
   vi.stubGlobal("fetch", fetch);
   expect(await generateSpeech("Ein Produkt.", cfg)).toEqual(Buffer.from("mp3"));
   const [url, init] = fetch.mock.calls[0];

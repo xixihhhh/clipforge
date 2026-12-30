@@ -1,7 +1,7 @@
 "use client";
 
 import { randomUUID } from "@/lib/uuid";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   LuCheck,
@@ -143,8 +143,7 @@ export default function BatchPage() {
     });
   }, [products, addProduct, locale]);
   // Avoid SSR/hydration mismatch: render the list only after mount
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   // Product selection state
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
   // Configuration state

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import styles from "./clone-workspace.module.css";
 import { useRouter } from "next/navigation";
@@ -73,7 +73,10 @@ export default function ClonePage() {
   const [genError, setGenError] = useState("");
 
   // model-tier one-shot replication state (Seedance reference-to-video)
-  const [videoModelTarget, setVideoModelTarget] = useState<VideoModelTarget | null>(null);
+  const [rawVideoModelTarget, setVideoModelTarget] = useState<VideoModelTarget | null>(null);
+  const hasReadyVideoProvider =
+    Boolean(defaultVideoModel) && Object.entries(providers).some(([name, p]) => isProviderReady(name, p));
+  const videoModelTarget = hasReadyVideoProvider ? rawVideoModelTarget : null;
   const [isReplicating, setIsReplicating] = useState(false);
   const [replicateError, setReplicateError] = useState("");
   const [replicateResult, setReplicateResult] = useState<{ url: string; projectId: string } | null>(null);
@@ -82,13 +85,18 @@ export default function ClonePage() {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // trend handoff from the landing-page trend radar (?trend=<word>); read from
-  // location instead of useSearchParams so the page needs no Suspense boundary
-  const [trendFrom, setTrendFrom] = useState<string | null>(null);
-  useEffect(() => {
-    const word = new URLSearchParams(window.location.search).get("trend")?.trim();
-    if (word) setTrendFrom(word.slice(0, 60));
-  }, []);
+  // trend handoff from the landing-page trend radar (?trend=<word>); read via
+  // useSyncExternalStore so the page needs no Suspense boundary or setState in effect
+  const urlTrend = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const word = new URLSearchParams(window.location.search).get("trend")?.trim();
+      return word ? word.slice(0, 60) : null;
+    },
+    () => null,
+  );
+  const [trendDismissed, setTrendDismissed] = useState(false);
+  const trendFrom = trendDismissed ? null : urlTrend;
 
   // resolve the provider for the default video model (drives the model-tier replicate button)
   useEffect(() => {
@@ -97,7 +105,6 @@ export default function ClonePage() {
       .filter(([name, p]) => isProviderReady(name, p))
       .map(([name, p]) => ({ name, apiKey: p.apiKey, baseUrl: p.baseUrl }));
     if (enabled.length === 0 || !defaultVideoModel) {
-      setVideoModelTarget(null);
       return;
     }
     (async () => {
@@ -424,7 +431,7 @@ export default function ClonePage() {
             <button
               type="button"
               className="shrink-0 text-xs text-muted-foreground hover:text-foreground"
-              onClick={() => setTrendFrom(null)}
+              onClick={() => setTrendDismissed(true)}
             >
               {t("trendBannerDismiss")}
             </button>

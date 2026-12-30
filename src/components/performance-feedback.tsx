@@ -62,8 +62,21 @@ export function PerformanceFeedback({ projectId }: { projectId: string }) {
     }
   }, []);
   useEffect(() => {
-    loadInsights();
-  }, [loadInsights]);
+    let cancelled = false;
+    void fetch("/api/insights/styles")
+      .then((r) => r.json())
+      .then((j) => {
+        if (cancelled) return;
+        setInsights(Array.isArray(j.insights) ? j.insights : []);
+        setHookInsights(Array.isArray(j.hookInsights) ? j.hookInsights : []);
+      })
+      .catch(() => {
+        /* silent: an empty insights section is acceptable */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const submit = async () => {
     if (saving) return;

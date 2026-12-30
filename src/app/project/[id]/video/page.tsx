@@ -126,6 +126,9 @@ export default function VideoPage() {
   // 分镜缩略图：shotId → 素材文件路径（在时间线里直接预览每段画面）
   const [thumbs, setThumbs] = useState<Record<number, string>>({});
   const [projectName, setProjectName] = useState("");
+  const [scriptId, setScriptId] = useState("");
+  const [scriptShots, setScriptShots] = useState<Shot[]>([]);
+  const [projectCategory, setProjectCategory] = useState("");
   const [brandStyle, setBrandStyle] = useState<BrandStyle>();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -289,17 +292,23 @@ export default function VideoPage() {
     };
   }, [id, locale, t]);
 
-  // 用设置里的默认分辨率/比例初始化一次
+  // 用设置里的默认分辨率/比例 + URL 参数 + 一次性广告模板配方初始化（异步微任务，避免 effect 内同步 setState）
   useEffect(() => {
-    setConfig((c) => ({ ...c, resolution: defaultResolution, aspectRatio: defaultAspectRatio }));
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      const isFastPreview = new URLSearchParams(window.location.search).get("renderPreset") === "fast";
+      setConfig((c) => ({
+        ...c,
+        resolution: isFastPreview ? RENDER_PRESETS.fast.resolution : defaultResolution,
+        aspectRatio: defaultAspectRatio,
+        ...(isFastPreview ? { renderPreset: "fast" } : {}),
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [defaultResolution, defaultAspectRatio]);
-
-  // Production-console preview hand-off: select the existing real fast profile
-  // (720p / veryfast / CRF 26) without touching any paid generation stage.
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("renderPreset") !== "fast") return;
-    setConfig((current) => ({ ...current, renderPreset: "fast", resolution: RENDER_PRESETS.fast.resolution }));
-  }, []);
 
   const totalDuration = clips.reduce((sum, c) => sum + c.duration, 0);
 
@@ -337,21 +346,28 @@ export default function VideoPage() {
   // template's compose recipe ONCE per project, through the same whitelisted style-pack
   // path — later manual tweaks are never overwritten on revisit.
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(adTemplateStorageKey(id));
-      if (!stored || localStorage.getItem(adTemplateAppliedKey(id))) return;
-      // decodes both builtin ids and inline AI custom templates (custom:<json>)
-      const tpl = decodeStoredAdTemplate(stored);
-      if (!tpl) return;
-      applyStylePack({
-        format: STYLE_PACK_FORMAT,
-        name: locale === "zh" ? tpl.name.zh : tpl.name.en,
-        compose: tpl.compose,
-      });
-      localStorage.setItem(adTemplateAppliedKey(id), "1");
-    } catch {
-      // localStorage unavailable — the pre-fill is a convenience, never a blocker
-    }
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      try {
+        const stored = localStorage.getItem(adTemplateStorageKey(id));
+        if (!stored || localStorage.getItem(adTemplateAppliedKey(id))) return;
+        // decodes both builtin ids and inline AI custom templates (custom:<json>)
+        const tpl = decodeStoredAdTemplate(stored);
+        if (!tpl) return;
+        applyStylePack({
+          format: STYLE_PACK_FORMAT,
+          name: locale === "zh" ? tpl.name.zh : tpl.name.en,
+          compose: tpl.compose,
+        });
+        localStorage.setItem(adTemplateAppliedKey(id), "1");
+      } catch {
+        // localStorage unavailable — the pre-fill is a convenience, never a blocker
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -389,9 +405,6 @@ export default function VideoPage() {
   // —— Variant matrix: same assets,
   // hook copy × caption preset × BGM mood combos rendered as separate labeled outputs
   // for A/B testing. Zero extra AI-generation cost — only compose (FFmpeg + TTS) reruns. ——
-  const [scriptId, setScriptId] = useState("");
-  const [scriptShots, setScriptShots] = useState<Shot[]>([]);
-  const [projectCategory, setProjectCategory] = useState("");
   const [matrixOpen, setMatrixOpen] = useState(false);
   const [matrixHooks, setMatrixHooks] = useState<Set<string>>(new Set(["base"]));
   const [matrixCaptions, setMatrixCaptions] = useState<Set<string>>(new Set());
@@ -1093,7 +1106,6 @@ export default function VideoPage() {
               {/* 成片预览 */}
               {composeDone && outputUrl && (
                 <div className="rounded-lg overflow-hidden border border-border/50 bg-black">
-                  {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
                   <video src={outputUrl} controls className="w-full max-h-[360px]" />
                 </div>
               )}

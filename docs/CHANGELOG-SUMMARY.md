@@ -1,4 +1,11 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.17.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.18.0`)
+
+## [v0.18.0](releases/v0.18.0.md) — Deterministic Video QC Gate, Standard NLE Export & Zero-Spend Provider Sandbox
+
+- Add a zero-spend FFmpeg **Deterministic Video QC Gate** (`src/lib/video-qc.ts`, `POST /api/project/[id]/video-qc`, `clipforge_run_video_qc`) catching black frames, AI tail freezes (including EOF static tails), dead silence, audio clipping, stream/FPS defects, and Douyin/Xiaohongshu/Shorts/Reels safe-zone subtitle collisions, with $0 one-click `trim_tail_freeze` and `normalize_loudness` fixes.
+- Add frame-exact **Standard NLE Export** (`src/lib/nle-export.ts`, `POST /api/project/[id]/export-nle`, `clipforge_export_nle_package`) for OpenTimelineIO 0.18 (`.otio`), Final Cut Pro XML 1.10 (`.fcpxml`), and Premiere/FCP7 xmeml v4 (`.xml`) with portable relative-path relink bundles verified offline by `relink-verify.mjs`.
+- Add the **Zero-Spend Provider Offline Sandbox** (`src/lib/provider-sandbox.ts`, `Settings → Offline sandbox`) exposing fixed-host domain locks, redirect auth-stripping, idempotency protection, and offline `MediaInputs` parameter validation with 0 network calls.
+- Clear all 46 existing ESLint warnings (`pnpm lint` reaches 0 errors / 0 warnings) and ship **`clipforge-mcp v0.5.0`** (44 MCP tools).
 
 ## [v0.17.0](releases/v0.17.0.md) — Optional media provider and safer task recovery
 

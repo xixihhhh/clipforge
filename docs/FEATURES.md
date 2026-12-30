@@ -1,4 +1,4 @@
-# ClipForge Full Features, Models & Architecture Reference (`v0.17.0`)
+# ClipForge Full Features, Models & Architecture Reference (`v0.18.0`)
 
 > Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
 > Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
@@ -48,6 +48,9 @@
 ### Composition, Overlays, QC, Review & Delivery
 - **Shell-free FFmpeg pipeline** (`execFile` + `-filter_complex_script`), H.264 High Profile, faststart, 256k AAC.
 - **10 deterministic kinetic e-commerce overlay cards + 3-layer foreground depth matte**: `price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`, `price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe` ([Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)).
+- **Deterministic Video QC Gate (`v0.18.0`)**: Pure local FFmpeg/ffprobe gate catching black frames, AI tail freeze frames (incl. EOF), dead silence, clipping (`astats`/`ebur128`), stream/FPS issues, and Douyin/Xiaohongshu/Shorts/Reels safe-zone subtitle collisions with $0 one-click fixes (`POST /api/project/[id]/video-qc`, `clipforge_run_video_qc`).
+- **Standard NLE Export (`v0.18.0`)**: Frame-exact OpenTimelineIO 0.18 (`.otio`), Final Cut Pro XML 1.10 (`.fcpxml`), and Premiere/FCP7 xmeml v4 (`.xml`) with portable relative-path relink packages verified offline by `relink-verify.mjs` (`POST /api/project/[id]/export-nle`, `clipforge_export_nle_package`).
+- **Zero-Spend Provider Sandbox (`v0.18.0`)**: Offline security & capability matrix in Settings verifying fixed-host domain locks, redirect auth-stripping, idempotency guards, and `MediaInputs` parameter bounds with 0 network calls.
 - **Zero-cost BGM Beat-Synced Auto-Cutting** (`clipforge_beat_sync_plan`), **Cut Continuity & Local Mastering** (EBU R128 loudness + opt-in deflicker), **Post-Compose VLM Visual Critic** ($0 layout auto-reposition vs bounded repair), and **Offline 9:16 Phone-Frame `review.html`**.
 - **N×M Variant Matrix** (`Hook × Voice × Language × CTA × CaptionPreset`) with dry-run preview & hard `budgetCapUsd` cap.
 - **Long-form local Whisper text editing** (up to 2 hours, cancel/resume), [clip workbench](transcript-clips.md), [ASR benchmark](asr-quality.md), [platform framing](platform-framing.md), **Jianying Pro / CapCut Desktop editable drafts**, **OTIO / EDL / CSV** timelines with rhythm markers & WAV audio stems, draft-by-default **Postiz / `social-auto-upload`** bridge, and **`shot-manifest.json` v1.0**.
@@ -123,7 +126,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 - **Frontend**: Next.js 16 + React 19 + TypeScript 6 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
-- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.4.1` (42 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.5.0` (44 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
 
 ```text
 clipforge/
@@ -133,7 +136,7 @@ clipforge/
 ├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
 ├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
 ├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
-├── mcp/                     # clipforge-mcp v0.4.1 zero-clone stdio MCP server (42 tools)
+├── mcp/                     # clipforge-mcp v0.5.0 zero-clone stdio MCP server (44 tools)
 ├── skills/                  # clipforge-video + script-judges agent skills
 ├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
 └── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt

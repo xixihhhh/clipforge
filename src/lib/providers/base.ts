@@ -317,6 +317,7 @@ export abstract class BaseProvider implements AIProvider {
   protected async uploadMedia(fileUrl: string, uploadPath: string): Promise<string> {
     // default implementation: return the original URL as-is (assumes platform supports remote URLs)
     // subclasses can override this method to implement platform-specific upload logic
+    void uploadPath
     return fileUrl
   }
 }

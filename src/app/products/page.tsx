@@ -104,7 +104,7 @@ export default function ProductsPage() {
   const [importError, setImportError] = useState<string | null>(null);
   const [importedNotice, setImportedNotice] = useState(false);
   // images are downloaded server-side under this pre-generated library id, so Save must reuse it
-  const importIdRef = useRef<string | null>(null);
+  const [importId, setImportId] = useState<string | null>(null);
 
   const handleImportExtract = async () => {
     const url = importUrl.trim();
@@ -123,7 +123,7 @@ export default function ProductsPage() {
       const parsed = (data?.product ?? {}) as { title?: string; priceText?: string; description?: string };
       const savedImages = Array.isArray(data?.images) ? (data.images as string[]) : [];
       // prefill the form as the review gate (all fields editable, category picked by hand)
-      importIdRef.current = libraryProductId;
+      setImportId(libraryProductId);
       setEditingId(null);
       setName(parsed.title ?? "");
       setCategory("other");
@@ -159,7 +159,7 @@ export default function ProductsPage() {
     setSaveError(null);
     setIsFormOpen(false);
     setEditingId(null);
-    importIdRef.current = null;
+    setImportId(null);
   };
 
   // Handle image file selection
@@ -242,8 +242,8 @@ export default function ProductsPage() {
     try {
       // Reuse existing id when editing; a link import already stored its images under a
       // pre-generated id, so Save must keep it; otherwise generate a new one
-      const productId = editingId ?? importIdRef.current ?? randomUUID();
-      const wasImport = !editingId && importIdRef.current !== null;
+      const productId = editingId ?? importId ?? randomUUID();
+      const wasImport = !editingId && importId !== null;
 
       // Only items with a file object are newly selected — those need uploading; existing server/example URLs stay as-is
       const filesToUpload = images.filter((img) => img.file);
@@ -429,7 +429,7 @@ export default function ProductsPage() {
                 {editingId ? t("formEditTitle") : t("formAddTitle")}
               </h3>
               {/* review gate for link imports: extracted fields are proposals — check, fix, then confirm */}
-              {!editingId && importIdRef.current && (
+              {!editingId && importId && (
                 <p className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary">
                   {t("importReviewHint")}
                 </p>

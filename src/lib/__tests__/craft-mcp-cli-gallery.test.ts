@@ -71,6 +71,8 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     expect(helpOut).toContain("clipforge review --project <id>");
     expect(helpOut).toContain("clipforge revise-subtitles --project <id>");
     expect(helpOut).toContain("clipforge relink-verify --package");
+    expect(helpOut).toContain("clipforge video-qc --project <id>");
+    expect(helpOut).toContain("clipforge export-nle --project <id>");
 
     const cliSource = readFileSync(cliPath, "utf8");
     expect(cliSource).toContain("review: cmdReview");
@@ -200,6 +202,9 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     expect(toolNames).toContain("clipforge_render_viral_dna");
     expect(toolNames).toContain("clipforge_beat_sync_plan");
     expect(toolNames).toContain("clipforge_visual_critic_prompt");
+    expect(toolNames).toContain("clipforge_run_video_qc");
+    expect(toolNames).toContain("clipforge_export_nle_package");
+    expect(toolNames).toHaveLength(44);
 
     // 2) Overlay presets metadata includes all 10 presets
     const presetsPayload = JSON.parse(((byId.get(3)?.result as { content: Array<{ text: string }> }).content[0]).text);

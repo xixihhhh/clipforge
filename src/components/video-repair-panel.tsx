@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { LuCircleAlert, LuLoaderCircle, LuPlus, LuRefreshCw, LuShieldCheck, LuTrash2, LuWandSparkles } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/lib/i18n";
@@ -62,11 +62,8 @@ export function VideoRepairPanel(props: {
   const [busy, setBusy] = useState<"preview" | "execute" | null>(null);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if (!modelKey && preferred) setModelKey(`${preferred.provider}::${preferred.id}`);
-  }, [modelKey, preferred]);
-
-  const selectedModel = repairModels.find((model) => `${model.provider}::${model.id}` === modelKey);
+  const effectiveModelKey = modelKey || (preferred ? `${preferred.provider}::${preferred.id}` : "");
+  const selectedModel = repairModels.find((model) => `${model.provider}::${model.id}` === effectiveModelKey);
   const invalidate = () => { setPreview(null); setConfirmed(false); setMessage(""); };
   const payload = () => ({
     assetId: props.assetId,
@@ -155,7 +152,7 @@ export function VideoRepairPanel(props: {
       <div className="space-y-3 border-t border-primary/20 p-3">
         <label className="block text-xs font-medium text-muted-foreground">
           {t("repairModel")}
-          <select value={modelKey} onChange={(event) => { setModelKey(event.target.value); invalidate(); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <select value={effectiveModelKey} onChange={(event) => { setModelKey(event.target.value); invalidate(); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {!repairModels.length && <option value="">{t("repairNoModel")}</option>}
             {repairModels.map((model) => <option key={`${model.provider}:${model.id}`} value={`${model.provider}::${model.id}`}>{model.name} · {model.provider}</option>)}
           </select>

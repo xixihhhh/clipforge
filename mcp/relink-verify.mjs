@@ -83,6 +83,83 @@ function checkAudio(diff, byShot, errors) {
   return { level, reviewStatus: risk.reviewStatus, affectedShotIds: affected.map(c => c.shotId) };
 }
 
+function hasHostPathInXml(xmlText) {
+  const normalized = String(xmlText || "")
+    .replace(/%(?:25|2f|5c|3a)/gi, c => {
+      try { return decodeURIComponent(c); } catch { return c; }
+    })
+    .replaceAll("\\", "/");
+  // Check explicit media path attributes/tags first
+  const refs = [
+    ...[...normalized.matchAll(/\bsrc="([^"]*)"/gi)].map(m => m[1]),
+    ...[...normalized.matchAll(/<pathurl>([^<]*)<\/pathurl>/gi)].map(m => m[1]),
+  ];
+  for (const ref of refs) {
+    if (/(?:^\/|(?<!\.)\.\.\/|~\/|file:\/|[a-z]:\/(?!\/)|\/(?:users|home|volumes|private|var|tmp|mnt|opt|root)\/)/i.test(ref)) {
+      return true;
+    }
+  }
+  return /(?:file:\/|[a-z]:\/(?!\/)|(?:^|[\s"'(=])(?:\/(?:users|home|volumes|private|var|tmp|mnt|opt|root)\/|(?<!\.)\.\.\/|~\/))/im.test(normalized);
+}
+
+async function verifyNleRelink(root, manifest, mediaDir) {
+  const errors = new Set();
+  const media = [];
+  const filesChecked = [];
+  if (typeof manifest.portable !== "boolean" || (manifest.mediaIncluded && !manifest.portable) ||
+      typeof manifest.mediaIncluded !== "boolean" || !/^[a-f0-9-]{36}$/.test(manifest.packageId) ||
+      !Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > 200 ||
+      !Array.isArray(manifest.media) || manifest.media.length > 10000) {
+    throw new Error("invalid nle manifest");
+  }
+  const expectedFiles = [...new Set([...manifest.files, ...(manifest.portable ? ["relink-verify.mjs"] : [])])];
+  for (const name of expectedFiles) {
+    if (!safeName(name)) {
+      errors.add("invalid_document_name");
+      continue;
+    }
+    const buf = await readDocument(root, name);
+    if (sha(buf) !== manifest.checksums?.[name]) errors.add("document_digest_mismatch");
+    filesChecked.push(name);
+    if (name.endsWith(".otio")) {
+      const parsed = JSON.parse(buf);
+      if (parsed?.OTIO_SCHEMA !== "Timeline.1") errors.add("invalid_otio_schema");
+      if (hasHostPath(parsed)) errors.add("host_path_in_nle");
+    } else if (name.endsWith(".fcpxml") || name.endsWith(".xml")) {
+      if (hasHostPathInXml(buf.toString("utf8"))) errors.add("host_path_in_nle");
+    }
+  }
+  const external = mediaDir !== undefined;
+  const mediaRoot = external ? await realpath(resolve(mediaDir)) : root;
+  const verified = new Map();
+  for (const item of manifest.media) {
+    const leaf = item.relativePath?.split("/").at(-1);
+    if (!digest(item.sha256) || !safeName(leaf) || !safeName(item.fileName) ||
+        item.relativePath !== "media/" + item.sha256 + "/" + leaf ||
+        !Number.isSafeInteger(item.bytes) || item.bytes <= 0) {
+      errors.add("invalid_media_entry");
+      continue;
+    }
+    const key = JSON.stringify([item.relativePath, item.fileName, item.bytes]);
+    let result = verified.get(key);
+    if (!result) {
+      result = await checkMedia(mediaRoot, item, external);
+      if (manifest.mediaIncluded && external && result === "matched") result = await checkMedia(root, item, false);
+    }
+    verified.set(key, result);
+    if (result !== "matched") errors.add(result);
+    media.push({ materialId: item.materialId || item.fileName, relativePath: item.relativePath, status: result });
+  }
+  return {
+    ok: !errors.size,
+    exitCode: errors.size ? 1 : 0,
+    schema: "clipforge.nle-relink-manifest.v1",
+    errors: [...errors],
+    filesChecked,
+    media,
+  };
+}
+
 /** Only read the specified package and media roots. Do not copy or modify files. */
 export async function verifyRelink({ packageDir, mediaDir } = {}) {
   const errors = new Set();
@@ -93,6 +170,9 @@ export async function verifyRelink({ packageDir, mediaDir } = {}) {
         (mediaDir !== undefined && (typeof mediaDir !== "string" || !mediaDir.trim()))) throw new Error("invalid directory");
     const root = await realpath(resolve(packageDir));
     const manifest = JSON.parse(await readDocument(root, "relink-manifest.json"));
+    if (manifest.schema === "clipforge.nle-relink-manifest.v1") {
+      return await verifyNleRelink(root, manifest, mediaDir);
+    }
     if (manifest.schema !== "clipforge.relink-manifest.v1" || typeof manifest.portable !== "boolean" ||
         (manifest.mediaIncluded && !manifest.portable) || !Array.isArray(manifest.media) ||
         !manifest.media.length || manifest.media.length > 10000 || typeof manifest.mediaIncluded !== "boolean" ||

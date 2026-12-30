@@ -4,7 +4,7 @@ import { useModelCatalog } from "@/lib/hooks/use-model-catalog";
 import { ModelCatalogStatus } from "@/components/model-catalog-status";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { LuZap, LuCheck, LuCircleX, LuImage, LuArrowRight, LuLoaderCircle, LuTriangleAlert, LuUpload, LuScissors } from "react-icons/lu";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
@@ -116,6 +116,7 @@ export default function AssetsPage() {
   const tm = useT("materials");
   const locale = useLocale();
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const { providers, defaultImageModel, defaultVideoModel, customModels, imageParams, videoParams, llm, motionIntensity, setMotionIntensity, motionRealism, setMotionRealism, chainMode, setChainMode, visualLook, setVisualLook } = useSettingsStore();
   // beginner/director split: simple mode hides the director panel, the storyboard-grid button
   // and per-shot camera tooling — beginners see shots + generate, nothing else
@@ -567,7 +568,7 @@ export default function AssetsPage() {
           return;
         }
         if (data.compositionId && task.purpose === "replicate") {
-          window.location.assign(`/project/${id}/export`);
+          router.push(`/project/${id}/export`);
           return;
         }
         if (data.status === "completed" && data.videoUrls?.[0]) {
@@ -603,7 +604,7 @@ export default function AssetsPage() {
         });
       }
     },
-    [providers, assets, scriptId, locale, saveVideoAsset, reloadAssets, reloadPendingTasks, id, t]
+    [providers, assets, scriptId, locale, saveVideoAsset, reloadAssets, reloadPendingTasks, id, router, t]
   );
 
   // convert to motion shot: use the already-generated image for this shot as the first frame, call the image-to-video model, and save the result as the shot's asset (video).

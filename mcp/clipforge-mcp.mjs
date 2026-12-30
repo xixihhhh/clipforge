@@ -1142,6 +1142,63 @@ const TOOLS = [
       required: ["projectId", "manifest"],
     },
   },
+  {
+    name: "clipforge_run_video_qc",
+    description:
+      "确定性出片硬质检网关（零付费 API，纯 FFmpeg/ffprobe）：检测黑帧（blackdetect）、AI 视频尾段冻结帧（freezedetect 含 EOF 尾帧）、死寂静音/爆音削波（silencedetect + astats + EBU R128）、流完整性/分辨率/帧率、以及抖音/小红书/YouTube Shorts/Instagram Reels 界面安全区与字幕遮挡冲突；输出 0-100 评分卡（PASS/WARN/FAIL + 精确时间戳 + 一键修复建议），可选 applyFix 执行确定性本地修复（trim_tail_freeze / normalize_loudness）。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "可选指定成片 ID；省略时质检最新一条已完成成片" },
+        platform: {
+          type: "string",
+          enum: ["douyin", "xiaohongshu", "shorts", "reels", "tiktok"],
+          description: "目标平台安全区，默认 douyin",
+        },
+        checkPlatforms: {
+          oneOf: [
+            { type: "string", enum: ["all"] },
+            { type: "array", items: { type: "string", enum: ["douyin", "xiaohongshu", "shorts", "reels", "tiktok"] } },
+          ],
+          description: "可选同时核查多个平台安全区（传 'all' 一次性检查抖音/小红书/Shorts/Reels）",
+        },
+        captionBottomMarginRatio: { type: "number", minimum: 0, maximum: 0.6, description: "可选显式字幕底边距占比（0..0.6）用于安全区冲突校验" },
+        hasProductCard: { type: "boolean", description: "是否叠加商品卡（影响字幕安全底边距估算）" },
+        requireAudio: { type: "boolean", description: "是否要求必须包含音轨，默认 true" },
+        applyFix: {
+          type: "string",
+          enum: ["trim_tail_freeze", "normalize_loudness"],
+          description: "可选：直接执行零费用确定性本地修复（裁切尾段冻结帧或 EBU R128 响度归一化）并复检输出新成片，不覆盖原片",
+        },
+        trimEndSec: { type: "number", minimum: 0.5, description: "applyFix=trim_tail_freeze 时的可选裁切终点秒数（省略时自动取检测到的尾段冻结起点）" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_export_nle_package",
+    description:
+      "标准 NLE 工程直出：把 ClipForge 项目/分镜时间线导出为 OpenTimelineIO 0.18 (.otio)、Final Cut Pro XML 1.10 (.fcpxml)、Premiere/FCP7 xmeml v4 (.xml)，零帧漂移且支持便携相对路径回链包模式（含 relink-manifest.json 与离线 relink-verify.mjs，不含本机绝对路径）。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "可选指定成片 ID" },
+        format: {
+          type: "string",
+          enum: ["all", "otio", "fcpxml", "xmeml"],
+          description: "导出格式：all（同时生成 .otio/.fcpxml/.xml + 字幕）或单选一种，默认 all",
+        },
+        fps: { type: "number", minimum: 1, maximum: 240, description: "时间线帧率（支持 23.976/24/25/29.97/30/59.94/60），默认 30" },
+        platform: { type: "string", description: "可选目标平台规格（douyin/xiaohongshu/shorts/reels/tiktok），自动推导宽高" },
+        portable: { type: "boolean", description: "便携相对路径回链包模式（剥离本机路径并附带 relink-verify.mjs），默认 true" },
+        includeMedia: { type: "boolean", description: "是否在便携包内附带有权分享的本地素材（≤128 MiB，需 portable=true），默认 false" },
+        outputDir: { type: "string", description: "可选写入当前项目输出目录内的子目录名" },
+      },
+      required: ["projectId"],
+    },
+  },
 ];
 
 // ---- Tool handlers ----
@@ -1946,7 +2003,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.4.1",
+    version: "0.5.0",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -2412,6 +2469,67 @@ async function handleImportShotManifest(args) {
   });
 }
 
+// Deterministic Video QC Gate (pure FFmpeg/ffprobe, zero paid API)
+async function handleRunVideoQc(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const body = {
+    ...(typeof args.compositionId === "string" && args.compositionId.trim() ? { compositionId: args.compositionId.trim() } : {}),
+    ...(typeof args.platform === "string" && args.platform.trim() ? { platform: args.platform.trim() } : {}),
+    ...(args.checkPlatforms !== undefined ? { checkPlatforms: args.checkPlatforms } : {}),
+    ...(typeof args.captionBottomMarginRatio === "number" ? { captionBottomMarginRatio: args.captionBottomMarginRatio } : {}),
+    ...(typeof args.hasProductCard === "boolean" ? { hasProductCard: args.hasProductCard } : {}),
+    ...(typeof args.requireAudio === "boolean" ? { requireAudio: args.requireAudio } : {}),
+    ...(typeof args.applyFix === "string" && args.applyFix.trim() ? { applyFix: args.applyFix.trim() } : {}),
+    ...(typeof args.trimEndSec === "number" ? { trimEndSec: args.trimEndSec } : {}),
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/video-qc`, { method: "POST", body });
+  const verdict = res?.scorecard?.verdict || "UNKNOWN";
+  const score = res?.scorecard?.score ?? 0;
+  return ok({
+    ok: verdict !== "FAIL",
+    projectId,
+    compositionId: res.compositionId,
+    ...(res.appliedFix ? { appliedFix: res.appliedFix, fixedUrl: absUrl(res.fixedUrl), fixedFileName: res.fixedFileName } : {}),
+    scorecard: res.scorecard,
+    next:
+      verdict === "PASS"
+        ? `确定性出片质检通过（${score}/100），可以安全进入多平台或 NLE 导出。`
+        : `确定性出片质检结果 ${verdict}（${score}/100），请检查 scorecard.issues 的精确时间戳并按 remediations 修复（可传 applyFix='trim_tail_freeze' 或 'normalize_loudness' 一键本地修复）。`,
+  });
+}
+
+// Standard NLE Export (OTIO 0.18 / FCPXML 1.10 / Premiere xmeml v4 + portable relink package)
+async function handleExportNlePackage(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const body = {
+    ...(typeof args.compositionId === "string" && args.compositionId.trim() ? { compositionId: args.compositionId.trim() } : {}),
+    ...(typeof args.format === "string" && args.format.trim() ? { format: args.format.trim() } : { format: "all" }),
+    ...(Number.isFinite(args.fps) && Number(args.fps) > 0 ? { fps: Number(args.fps) } : {}),
+    ...(typeof args.platform === "string" && args.platform.trim() ? { platform: args.platform.trim() } : {}),
+    portable: args.portable !== false,
+    ...(args.includeMedia === true ? { includeMedia: true } : {}),
+    ...(typeof args.outputDir === "string" && args.outputDir.trim() ? { outputDir: args.outputDir.trim() } : {}),
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/export-nle`, { method: "POST", body });
+  return ok({
+    ok: res.success !== false,
+    projectId,
+    packageId: res.packageId,
+    portable: res.portable,
+    mediaIncluded: res.mediaIncluded,
+    formats: res.formats,
+    summary: res.summary,
+    downloadZipUrl: res.downloadZipUrl ? absUrl(res.downloadZipUrl) : undefined,
+    verifyCommand: res.verifyCommand,
+    files: res.files,
+    next: res.portable
+      ? "便携 NLE 工程包已生成（零本机路径、零帧漂移）。解压后可运行 relink-verify.mjs 或 clipforge_relink_verify 离线校验完整性，再直接导入 DaVinci Resolve / Final Cut Pro / Premiere Pro。"
+      : "NLE 工程文件已生成，可直接导入支持 OTIO / FCPXML 1.10 / Premiere xmeml v4 的非编软件。",
+  });
+}
+
 const HANDLERS = {
   clipforge_create_video: handleCreateVideo,
   clipforge_ingest_product: handleIngestProduct,
@@ -2458,6 +2576,8 @@ const HANDLERS = {
   clipforge_render_viral_dna: handleRenderViralDna,
   clipforge_beat_sync_plan: handleBeatSyncPlan,
   clipforge_visual_critic_prompt: handleVisualCriticPrompt,
+  clipforge_run_video_qc: handleRunVideoQc,
+  clipforge_export_nle_package: handleExportNlePackage,
 };
 
 // Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or clipforge_-prefixed names work seamlessly
@@ -2473,11 +2593,13 @@ const TOOL_ALIASES = {
   render_viral_dna: "clipforge_render_viral_dna",
   beat_sync_plan: "clipforge_beat_sync_plan",
   visual_critic_prompt: "clipforge_visual_critic_prompt",
+  run_video_qc: "clipforge_run_video_qc",
+  export_nle_package: "clipforge_export_nle_package",
 };
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.4.1" },
+  { name: "clipforge", version: "0.5.0" },
   { capabilities: { tools: {} } },
 );
 

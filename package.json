@@ -1,6 +1,6 @@
 {
   "name": "clipforge",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "author": "xixihhhh",
@@ -14,6 +14,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint",
     "test": "vitest run",
     "mcp": "node mcp/clipforge-mcp.mjs",

@@ -1,4 +1,4 @@
-# ClipForge MCP Server (`clipforge-mcp v0.4.1`)
+# ClipForge MCP Server (`clipforge-mcp v0.5.0`)
 
 Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variants, or Jianying/CapCut editable drafts out.
 
@@ -27,10 +27,10 @@ claude mcp add clipforge \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.17.0/clipforge-mcp-0.4.1.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.18.0/clipforge-mcp-0.5.0.tgz clipforge-mcp
 ```
 
-Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.4.1` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.5.0` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -47,7 +47,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.17.0/clipforge-mcp-0.4.1.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.18.0/clipforge-mcp-0.5.0.tgz",
   "clipforge-mcp",
 ]
 
@@ -70,7 +70,7 @@ Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Des
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.17.0/clipforge-mcp-0.4.1.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.18.0/clipforge-mcp-0.5.0.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -101,7 +101,16 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.4.1` — 42 MCP Tools)
+## Tools (`v0.5.0` — 44 MCP Tools)
+
+### Added in `v0.5.0` (`ClipForge v0.18.0`)
+
+| Tool | Description | Needs LLM Key |
+|------|-------------|:---:|
+| `clipforge_run_video_qc` | Deterministic zero-spend Video QC Gate (`POST /api/project/:id/video-qc`): pure local FFmpeg/ffprobe detection of black frames, AI tail freezes, dead silence, audio clipping (`astats`/`ebur128`), stream/FPS integrity, and Douyin/Xiaohongshu/Shorts/Reels safe-zone subtitle occlusion, with optional $0 fixes (`trim_tail_freeze`, `normalize_loudness`) | — |
+| `clipforge_export_nle_package` | Frame-exact NLE export (`POST /api/project/:id/export-nle`) to **OpenTimelineIO 0.18** (`.otio`), **Final Cut Pro XML 1.10** (`.fcpxml`), and **Premiere/FCP7 xmeml v4** (`.xml`) with portable relative-path relink bundles verified offline by `relink-verify` | — |
+
+> Unprefixed aliases `run_video_qc` and `export_nle_package` are also accepted at call time.
 
 ### Packaging update in 0.4.1
 
@@ -197,7 +206,7 @@ Source media is excluded by default. Verify the original files against `relink-m
 
 ## Publishing to npm & Official MCP Registry (Maintainers)
 
-`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.4.1`:
+`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.5.0`:
 
 ```bash
 # 1) Publish npm package

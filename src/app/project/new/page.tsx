@@ -471,7 +471,7 @@ export default function NewProjectPage() {
     const product = libraryProducts.find((p) => p.id === productId);
     if (product) {
       prefilledRef.current = true;
-      void prefillFromProduct(product);
+      void Promise.resolve().then(() => prefillFromProduct(product));
     }
   }, [libraryProducts, prefillFromProduct]);
 

@@ -46,7 +46,7 @@ export default function MediaLabPage() {
   const llm = useSettingsStore((state) => state.llm);
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
+  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -59,14 +59,9 @@ export default function MediaLabPage() {
   const isVideo = file?.type.startsWith("video/") ?? false;
 
   useEffect(() => {
-    if (!file) {
-      setPreviewUrl("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   useEffect(() => {
     let cancelled = false;

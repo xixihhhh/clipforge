@@ -3,7 +3,7 @@
 import { useModelCatalog } from "@/lib/hooks/use-model-catalog";
 import { isOpenRouter } from "@/lib/openrouter-headers";
 import { ModelCatalogStatus } from "@/components/model-catalog-status";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ import {
 import { mergeCustomModels } from "@/lib/gen-params";
 import { LLM_PRESETS } from "@/lib/llm-presets";
 import { ModelPicker } from "@/components/settings/model-picker";
+import { ProviderSandboxPanel } from "@/components/settings/provider-sandbox-panel";
 import { GenerationSettings } from "@/components/generation-settings";
 import { PresenterManager } from "@/components/presenter-manager";
 
@@ -51,6 +52,7 @@ const aspectRatioOptions = [
 // Settings sections, in display order (id doubles as the ?tab= value)
 const SETTINGS_SECTIONS = [
   { id: "providers", labelKey: "tabProviders" },
+  { id: "sandbox", labelKey: "tabSandbox" },
   { id: "llm", labelKey: "tabLlm" },
   { id: "image", labelKey: "tabImage" },
   { id: "video", labelKey: "tabVideo" },
@@ -59,6 +61,21 @@ const SETTINGS_SECTIONS = [
   { id: "brand", labelKey: "tabBrand" },
 ];
 const SETTINGS_TABS: string[] = SETTINGS_SECTIONS.map((s) => s.id);
+const TAB_EVENT = "clipforge-settings-tab-change";
+
+function subscribeSettingsTab(onStoreChange: () => void) {
+  window.addEventListener("popstate", onStoreChange);
+  window.addEventListener(TAB_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("popstate", onStoreChange);
+    window.removeEventListener(TAB_EVENT, onStoreChange);
+  };
+}
+
+function readSettingsTabSnapshot(): string {
+  const q = new URLSearchParams(window.location.search).get("tab");
+  return q && SETTINGS_TABS.includes(q) ? q : "providers";
+}
 
 // AI platform configuration list
 const AI_PROVIDERS = [
@@ -434,17 +451,13 @@ export default function SettingsPage() {
   // LLM connection test state
   const [llmTestStatus, setLlmTestStatus] = useState<"idle" | "testing" | "success" | "error">("idle");
 
-  // Active tab, synced with ?tab= so "go to settings" links can deep-link a section
-  const [tab, setTab] = useState("providers");
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("tab");
-    if (q && SETTINGS_TABS.includes(q)) setTab(q);
-  }, []);
+  // Active tab, synced with ?tab= via useSyncExternalStore (hydration-safe, no setState in effect)
+  const tab = useSyncExternalStore(subscribeSettingsTab, readSettingsTabSnapshot, () => "providers");
   const switchTab = (v: string) => {
-    setTab(v);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", v);
     window.history.replaceState(null, "", url.toString());
+    window.dispatchEvent(new Event(TAB_EVENT));
   };
 
   // 系统诊断信息（/api/health），报障截图用
@@ -740,6 +753,13 @@ export default function SettingsPage() {
                 );
               })}
             </div>
+          </section>
+          )}
+
+          {/* Tab 1b: Offline Provider Zero-Spend Sandbox & Capability Matrix */}
+          {tab === "sandbox" && (
+          <section className="min-w-0 flex-1">
+            <ProviderSandboxPanel />
           </section>
           )}
 
@@ -1330,6 +1350,8 @@ function BrandSettings() {
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 overflow-hidden">
                   {brand.logoUrl ? (
+                    /* Data URL uploaded locally by the user via FileReader; next/image does not optimize inline data URLs */
+                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={brand.logoUrl}
                       alt={t("brandLogoAlt")}

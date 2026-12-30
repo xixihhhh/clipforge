@@ -89,7 +89,7 @@ describe("ImagineArtProvider", () => {
   });
 
   it("uploads a local product photo and routes to the edit model", async () => {
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 200 }));
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     const { p, calls } = mockProvider();
     const r = await p.generateImage({
@@ -252,7 +252,7 @@ describe("ImagineArtProvider", () => {
   });
 
   it("rejects a non-https signed upload URL and never follows upload redirects", async () => {
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 200 }));
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     const bad = mockProvider({
       "/assets/files/uploads": { status: "success", data: { id: "asset-1", upload_url: "http://storage.example.com/signed" } },

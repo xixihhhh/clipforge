@@ -1,8 +1,8 @@
 {
   "name": "clipforge-mcp",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "mcpName": "io.github.xixihhhh/clipforge",
-  "description": "MCP server for ClipForge — drive the keyless AI short-video & e-commerce pipeline (42 tools: relink_verify, revise_subtitles, create_video, product_script, compile_variant_matrix, export_jianying_draft, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, probe_video_relay …) from any MCP client.",
+  "description": "MCP server for ClipForge — drive the keyless AI short-video & e-commerce pipeline (44 tools: run_video_qc, export_nle_package, relink_verify, revise_subtitles, create_video, product_script, compile_variant_matrix, export_jianying_draft, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, probe_video_relay …) from any MCP client.",
   "type": "module",
   "bin": {
     "clipforge-mcp": "clipforge-mcp.mjs",

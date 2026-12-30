@@ -19,6 +19,8 @@ import { CaptionRevision } from "@/components/caption-revision";
 import { PerformanceFeedback } from "@/components/performance-feedback";
 
 import { PlatformExportPanel } from "@/components/platform-export-panel";
+import { VideoQcPanel } from "@/components/video-qc-panel";
+import { NleExportPanel } from "@/components/nle-export-panel";
 
 // A/B variant presets: re-render one video per preset using existing params (subtitle style + BGM mood) to compare which converts better in ads (no key required throughout)
 const AB_PRESETS: { key: string; labelKey: string; compose: Record<string, unknown> }[] = [
@@ -681,6 +683,10 @@ export default function ExportPage() {
         </Card>
 
         <PlatformExportPanel key={composition?.id ?? id} projectId={id} compositions={history} initialCompositionId={composition?.id} />
+
+        <VideoQcPanel key={"vqc-" + (composition?.id ?? id)} projectId={id} compositionId={composition?.id} disabled={!composition?.url} />
+
+        <NleExportPanel key={"nle-" + (composition?.id ?? id)} projectId={id} compositionId={composition?.id} />
 
         {/* advanced tools (collapsed by default): feedback / A/B testing / QC & compliance — keeps the primary download action prominent for casual users */}
         <details className="group rounded-xl border border-border/50 bg-card/30 mb-6">
