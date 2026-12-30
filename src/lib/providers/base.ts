@@ -203,6 +203,8 @@ export abstract class BaseProvider implements AIProvider {
       maxConsecutiveErrors?: number
       /** Terminal state check; defaults to checking for completed/failed/cancelled */
       isTerminal?: (status: TaskStatusEnum) => boolean
+      /** Optional provider backoff for expected polling responses, still bounded by maxAttempts. */
+      retryDelay?: (error: unknown, priorBackoffs: number) => number | undefined
     } = {}
   ): Promise<TaskStatus> {
     const {
@@ -216,12 +218,24 @@ export abstract class BaseProvider implements AIProvider {
     // billing) server-side regardless of whether our GET succeeded (issue #16). Only give up
     // after several consecutive failures, and even then report "status unknown", not "failed".
     let consecutiveErrors = 0
+    let backoffs = 0
+    let lastBackoffStatus: number | undefined
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       let status: TaskStatus
       try {
         status = await this.getTaskStatus(taskId)
         consecutiveErrors = 0
+        backoffs = 0
       } catch (error) {
+        const httpStatus = error instanceof ProviderError ? error.statusCode : undefined
+        if (httpStatus !== lastBackoffStatus) backoffs = 0
+        const delay = options.retryDelay?.(error, backoffs)
+        if (delay !== undefined) {
+          lastBackoffStatus = httpStatus
+          backoffs++
+          await this.sleep(delay)
+          continue
+        }
         consecutiveErrors++
         if (consecutiveErrors >= maxConsecutiveErrors) {
           const err = new ProviderError(

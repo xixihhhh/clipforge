@@ -1,5 +1,6 @@
 import { submitGatewayVideo } from "@/lib/muxgate-orders";
-import { submitOpenRouterVideo } from "@/lib/openrouter-orders";
+import { checkMediaSpend, submitMediaVideo } from "@/lib/media-orders";
+import { OpenAIMediaProvider } from "@/lib/providers/openai-media-base";
 import { OpenRouterProvider } from "@/lib/providers/openrouter";
 import { MuxGateProvider } from "@/lib/providers/muxgate";
 import { writableShot, ShotConflict } from "@/lib/shot-ownership";
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
         "Missing local video server baseUrl; configure your ComfyUI or LTX-2.5 URL in settings first"
       );
     }
-  } else if (!apiKey && !(providerName === "openrouter" && body.dryRun === true)) {
+  } else if (!apiKey && !(["openrouter", "lxmone"].includes(providerName) && body.dryRun === true)) {
     return apiError(req, "缺少 API Key，请先在设置中配置对应平台", "Missing API Key, please configure the corresponding platform in settings first");
   }
 
@@ -82,12 +83,18 @@ export async function POST(req: NextRequest) {
     // Reference-to-video inputs (viral replication): reference IMAGES may travel as Base64
     // like first frames, but reference VIDEOS must be real URLs — local /api/files paths
     // are uploaded to the provider's temporary hosting first (Atlas /model/uploadMedia)
+    // Never silently truncate the reviewed input for declarative providers.
+    const spec = provider instanceof OpenAIMediaProvider ? provider.videoSpec(model) : undefined;
+    if (spec && (referenceImageUrls?.length > spec.maxRefImages || referenceVideoUrls?.length > spec.maxRefVideos ||
+        referenceAudioUrls?.length > spec.maxRefAudios)) {
+      return apiError(req, "参考素材超过当前模型上限，请减少后重试", "Reduce the reference inputs to fit the selected model.");
+    }
     let refVideos: string[] | undefined;
     let refImages: string[] | undefined;
     let refAudios: string[] | undefined;
     if (Array.isArray(referenceVideoUrls) && referenceVideoUrls.length > 0) {
       refVideos = [];
-      for (const ref of (referenceVideoUrls as unknown[]).slice(0, 3)) {
+      for (const ref of (referenceVideoUrls as unknown[]).slice(0, spec?.maxRefVideos ?? 3)) {
         if (typeof ref !== "string" || !ref) continue;
         if (ref.startsWith("http")) {
           refVideos.push(ref);
@@ -101,14 +108,14 @@ export async function POST(req: NextRequest) {
       }
     }
     if (Array.isArray(referenceImageUrls) && referenceImageUrls.length > 0) {
-      const imageRefs = (referenceImageUrls as unknown[]).filter((ref): ref is string => typeof ref === "string" && Boolean(ref)).slice(0, 9);
+      const imageRefs = (referenceImageUrls as unknown[]).filter((ref): ref is string => typeof ref === "string" && Boolean(ref)).slice(0, spec?.maxRefImages ?? 9);
       refImages = (await Promise.all(imageRefs.map(toRemoteUsableImage))).filter(
         (u): u is string => !!u
       );
     }
     if (Array.isArray(referenceAudioUrls) && referenceAudioUrls.length > 0) {
       refAudios = [];
-      for (const ref of (referenceAudioUrls as unknown[]).slice(0, 3)) {
+      for (const ref of (referenceAudioUrls as unknown[]).slice(0, spec?.maxRefAudios ?? 3)) {
         if (typeof ref !== "string" || !ref) continue;
         if (ref.startsWith("http")) {
           refAudios.push(ref);
@@ -134,10 +141,17 @@ export async function POST(req: NextRequest) {
       ...options,
     };
 
+    if (provider instanceof OpenAIMediaProvider) {
+      videoOptions.modelId = model;
+      if (body.purpose === "replicate") {
+        const check = await checkMediaSpend(req, provider, "video", body, videoOptions);
+        if (check) return check;
+      }
+    }
     if (body.purpose === "replicate") return NextResponse.json(await submitReplica(projectId, provider, videoOptions));
     if (owner) writableShot(projectId, owner, shotId);
-    if (provider instanceof OpenRouterProvider) {
-      return await submitOpenRouterVideo(req, provider, body, owner, { ...videoOptions, modelId: model }, controlPlan);
+    if (provider instanceof OpenRouterProvider || provider instanceof OpenAIMediaProvider) {
+      return await submitMediaVideo(req, provider, body, owner, { ...videoOptions, modelId: model }, controlPlan);
     }
     if (provider instanceof MuxGateProvider) {
       return await submitGatewayVideo(req, provider, body, owner, videoOptions, controlPlan);
@@ -216,7 +230,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : errText(req, "生视频失败", "Video generation failed"),
         ...(body.purpose === "replicate" && { terminal: error instanceof ProviderError && error.code === "TASK_FAILED", projectId }) },
-      { status: error instanceof ShotConflict ? 409 : error instanceof ProviderError && error.provider === "openrouter" ? error.statusCode ?? 502 : 500 }
+      { status: error instanceof ShotConflict ? 409 : error instanceof ProviderError && ["openrouter", "lxmone"].includes(error.provider) ? error.statusCode ?? 502 : 500 }
     );
   }
 }

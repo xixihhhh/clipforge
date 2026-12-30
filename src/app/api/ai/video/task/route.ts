@@ -1,6 +1,7 @@
 import { recoverGatewayVideo } from "@/lib/muxgate-orders";
+import { OpenAIMediaProvider } from "@/lib/providers/openai-media-base";
 import { OpenRouterProvider } from "@/lib/providers/openrouter";
-import { recoverOpenRouterVideo } from "@/lib/openrouter-orders";
+import { recoverMediaVideo } from "@/lib/media-orders";
 import { MuxGateProvider } from "@/lib/providers/muxgate";
 import { getDb } from "@/lib/db";
 import { aiTasks } from "@/lib/db/schema";
@@ -58,7 +59,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (provider instanceof MuxGateProvider) return await recoverGatewayVideo(req, provider, { ...body, taskId });
-    if (provider instanceof OpenRouterProvider) return await recoverOpenRouterVideo(req, provider, { ...body, taskId });
+    if (provider instanceof OpenRouterProvider) return await recoverMediaVideo(req, provider, { ...body, taskId });
     if (body.attachReplica === true) {
       if (typeof body.projectId !== "string" || typeof taskId !== "string") return apiError(req, "无效项目或任务 ID", "Invalid project or task ID", 400);
       const job = attachReplicaTask(body.projectId, providerName, taskId);
@@ -66,6 +67,7 @@ export async function POST(req: NextRequest) {
     }
     const replica = getDb().select().from(aiTasks).where(and(eq(aiTasks.purpose, "replicate"), eq(aiTasks.provider, providerName), eq(aiTasks.taskId, taskId))).get();
     if (replica) return NextResponse.json(await recoverReplica(replica, provider));
+    if (provider instanceof OpenAIMediaProvider) return await recoverMediaVideo(req, provider, { ...body, taskId });
     try {
       const status = wait && provider.waitForTask
         ? await provider.waitForTask(taskId, { interval: 5000 })

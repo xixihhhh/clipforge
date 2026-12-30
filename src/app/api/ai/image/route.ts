@@ -1,7 +1,8 @@
 import { writableShot, ShotConflict } from "@/lib/shot-ownership";
 import { NextRequest, NextResponse } from "next/server";
 import { createProvider } from "@/lib/providers";
-import { checkOpenRouterSpend } from "@/lib/openrouter-orders";
+import { checkMediaSpend } from "@/lib/media-orders";
+import { OpenAIMediaProvider } from "@/lib/providers/openai-media-base";
 import { OpenRouterProvider } from "@/lib/providers/openrouter";
 import { ProviderError } from "@/lib/providers/base";
 import { toRemoteUsableImage } from "@/lib/remote-image";
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
     return apiError(req, "缺少必要参数", "Missing required parameters");
   }
 
-  if (!apiKey && !(providerName === "openrouter" && body.dryRun === true)) {
+  if (!apiKey && !(["openrouter", "lxmone"].includes(providerName) && body.dryRun === true)) {
     return apiError(req, "缺少 API Key，请先在设置中配置对应平台", "Missing API Key, please configure the corresponding platform in settings first");
   }
 
@@ -40,9 +41,10 @@ export async function POST(req: NextRequest) {
       ...(referenceImageUrls?.length && { referenceImageUrls }),
       ...options,
     };
-    if (provider instanceof OpenRouterProvider) {
+    if (provider instanceof OpenRouterProvider || provider instanceof OpenAIMediaProvider) {
       input.modelId = model;
-      const check = await checkOpenRouterSpend(req, provider, "image", body, input);
+      if (body.requestId && provider instanceof OpenAIMediaProvider) input.idempotencyKey = body.requestId;
+      const check = await checkMediaSpend(req, provider, "image", body, input);
       if (check) return check;
     }
     const result = await provider.generateImage(input);
@@ -51,7 +53,7 @@ export async function POST(req: NextRequest) {
     console.error("生图失败:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : errText(req, "生图失败", "Image generation failed") },
-      { status: error instanceof ShotConflict ? 409 : error instanceof ProviderError && error.provider === "openrouter" ? error.statusCode ?? 502 : 500 }
+      { status: error instanceof ShotConflict ? 409 : error instanceof ProviderError && ["openrouter", "lxmone"].includes(error.provider) ? error.statusCode ?? 502 : 500 }
     );
   }
 }

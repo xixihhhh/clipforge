@@ -6,11 +6,13 @@ import { getDb } from "@/lib/db";
 import { aiTasks } from "@/lib/db/schema";
 import { openRouterSlug } from "@/lib/openrouter-models";
 import { ProviderError } from "@/lib/providers/base";
+import { OpenAIMediaProvider } from "@/lib/providers/openai-media-base";
 import type { OpenRouterProvider } from "@/lib/providers/openrouter";
 import type { ImageOptions, MediaType, TaskStatus, VideoOptions } from "@/lib/providers/types";
 import { writableShot } from "@/lib/shot-ownership";
 import type { GenerationControlSummary } from "@/lib/video-repair-plan";
 
+type MediaProvider = OpenRouterProvider | OpenAIMediaProvider;
 type Row = typeof aiTasks.$inferSelect;
 interface RequestBody {
   dryRun?: boolean; projectId?: string; scriptId?: string; shotId?: number;
@@ -18,14 +20,15 @@ interface RequestBody {
   requestId?: string; acknowledgeUnknownPrice?: boolean;
 }
 
-export async function checkOpenRouterSpend(req: NextRequest, provider: OpenRouterProvider, type: MediaType,
+export async function checkMediaSpend(req: NextRequest, provider: MediaProvider, type: MediaType,
   body: RequestBody, options: VideoOptions | ImageOptions) {
   if (body.dryRun !== undefined && typeof body.dryRun !== "boolean") return apiError(req, "预览选项无效", "Invalid preview option");
   const caps = [body.spendCapUsd, body.budgetCapUsd, "maxCostUsd" in options ? options.maxCostUsd : undefined]
     .filter((v): v is number => v !== undefined);
   if (caps.some(v => !Number.isFinite(v) || v < 0)) return apiError(req, "单次预算无效", "Invalid spending cap");
   const cap = Math.min(...caps.filter(v => v > 0));
-  if (body.dryRun === undefined && !body.confirmedPreviewKey && !body.requestId && !Number.isFinite(cap)) return;
+  // Declarative providers validate locally before reserving a new order, even without a cap.
+  if (!(provider instanceof OpenAIMediaProvider) && body.dryRun === undefined && !body.confirmedPreviewKey && !body.requestId && !Number.isFinite(cap)) return;
   const requestId = body.dryRun === true ? randomUUID() : body.requestId;
   if (requestId !== undefined && !/^[0-9a-f-]{36}$/i.test(requestId)) return apiError(req, "确认编号无效", "Invalid confirmation");
   const preview = await provider.preview(type, options, [requestId, body.projectId, body.scriptId, body.shotId, cap]);
@@ -45,8 +48,8 @@ function unresolved(req: NextRequest, row: Row, e: unknown) {
   const rejected = e instanceof ProviderError && (e.code === "TASK_FAILED" ||
     (!row.taskId && [400, 401, 402, 403, 404, 422, 429].includes(e.statusCode ?? 0)));
   const error = rejected ? e.message : errText(req,
-    "请在素材页查询原任务。若未收到编号，请先到 OpenRouter 核对，勿重复提交。",
-    "Resume in Assets. If the ID is missing, check your OpenRouter history. Do not resubmit.");
+    "请在素材页查询原任务。若未收到编号，请先到原平台核对，勿重复提交。",
+    "Resume in Assets. If the ID is missing, check your provider history. Do not resubmit.");
   getDb().update(aiTasks).set({ status: rejected ? "failed" : "unknown", error, updatedAt: new Date(),
     ...(rejected && { submissionKey: null, awaitingAsset: false }) }).where(pending(row)).run();
   return NextResponse.json({ error, taskId: row.taskId, modelId: row.model, rowId: row.id, recoverable: !rejected },
@@ -67,22 +70,22 @@ function report(row: Row, state: TaskStatus) {
     status: state.status, videoUrls: urls, error: state.error });
 }
 
-export async function submitOpenRouterVideo(req: NextRequest, provider: OpenRouterProvider, body: RequestBody,
+export async function submitMediaVideo(req: NextRequest, provider: MediaProvider, body: RequestBody,
   owner: string | null, input: VideoOptions, controlPlan?: GenerationControlSummary | null) {
-  const check = await checkOpenRouterSpend(req, provider, "video", body, input);
+  const check = await checkMediaSpend(req, provider, "video", body, input);
   if (check) return check;
   const { projectId, shotId } = body;
   const id = body.requestId ?? randomUUID();
   const db = getDb();
   // Reserve before dispatch. A lost POST acknowledgement must survive restart too.
-  const submissionKey = createHash("sha256").update(JSON.stringify(["openrouter", projectId, owner, shotId,
+  const submissionKey = createHash("sha256").update(JSON.stringify([provider.name, projectId, owner, shotId,
     shotId == null ? [input.modelId, input.prompt] : null])).digest("hex");
   const row = db.transaction(tx => {
     if (projectId && owner && shotId != null) writableShot(projectId, owner, shotId, tx);
     return tx.insert(aiTasks).values({
-      id, projectId, shotId, scriptId: owner, provider: provider.name, model: openRouterSlug(input.modelId),
+      id, projectId, shotId, scriptId: owner, provider: provider.name, model: provider.name === "openrouter" ? openRouterSlug(input.modelId) : input.modelId.trim(),
       prompt: input.prompt, mode: input.mode, controlPlan, submissionKey, awaitingAsset: !!owner && shotId != null,
-      status: "unknown", taskId: "", error: "请先查找 OpenRouter 原任务，不要重复提交",
+      status: "unknown", taskId: "", error: `请先查找 ${provider.displayName} 原任务，不要重复提交`,
     }).onConflictDoNothing().returning().get();
   }, { behavior: "immediate" });
   if (!row) {
@@ -92,7 +95,7 @@ export async function submitOpenRouterVideo(req: NextRequest, provider: OpenRout
       taskId: prior?.taskId, rowId: prior?.id, recoverable: true }, { status: 409 });
   }
   try {
-    const receipt = await provider.submitVideoTask(input);
+    const receipt = await provider.submitVideoTask(provider instanceof OpenAIMediaProvider ? { ...input, idempotencyKey: id } : input);
     row.taskId = receipt.taskId;
     const bound = db.update(aiTasks).set({ taskId: receipt.taskId, model: receipt.modelId, status: "submitted",
       updatedAt: new Date(), error: null }).where(and(eq(aiTasks.id, id), eq(aiTasks.taskId, ""))).returning().get();
@@ -104,7 +107,7 @@ export async function submitOpenRouterVideo(req: NextRequest, provider: OpenRout
   }
 }
 
-export async function recoverOpenRouterVideo(req: NextRequest, provider: OpenRouterProvider,
+export async function recoverMediaVideo(req: NextRequest, provider: MediaProvider,
   body: { taskId: string; wait?: boolean; projectId?: string; rowId?: string }) {
   const db = getDb();
   const { taskId, rowId, projectId } = body;

@@ -32,6 +32,7 @@ import { fetchAtlasCatalog } from "@/lib/providers/atlas-catalog";
 import { ATLAS_BASE_URL } from "@/lib/atlas-onekey";
 import { resolveUploadFilePath, toRemoteUsableImage } from "@/lib/remote-image";
 import { openRouterModelId, openRouterVideoSpec } from "@/lib/openrouter-models";
+import { LXMONE_BASE_URL, getLxmoneVideoSpec } from "@/lib/lxmone-models";
 import { OPENROUTER_BASE_URL } from "@/lib/openrouter-headers";
 import { probeMedia } from "@/lib/media-probe";
 import { recordAiTask, updateAiTask } from "@/lib/ai-tasks";
@@ -142,6 +143,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return apiError(req, "OpenRouter 整片需要支持多张参考图的 Seedance 2.0 或 2.5，其他模型请逐镜生成。",
         "Choose OpenRouter Seedance 2.0 or 2.5 for multi-image films. Use individual shots for other models.");
     }
+    if (providerName === "lxmone") {
+      const spec = getLxmoneVideoSpec(model);
+      if (useHeroShot || !spec?.multiReferenceCapable || spec.audioMode === "none") {
+        return apiError(req, "整片需要支持多图参考和原生音频的模型，其他模型请逐镜生成。",
+          "Choose a model with multi-image references and native audio for a film, or generate individual shots.");
+      }
+    }
     if (useHeroShot) {
       return handleHeroShotFilm(req, {
         projectId: id,
@@ -204,7 +212,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         "This OpenAI-compatible video adapter accepts a single input image. Generate individual shots on the Assets page and compose them there.", 400);
     }
     const platform = providerName || "atlas-cloud";
-    const configuredEndpoint = platform === "openrouter" ? OPENROUTER_BASE_URL : baseUrl?.trim() || (platform === "atlas-cloud" ? ATLAS_BASE_URL : "");
+    const fixedEndpoint = platform === "openrouter" ? OPENROUTER_BASE_URL : platform === "lxmone" ? LXMONE_BASE_URL : undefined;
+    const configuredEndpoint = fixedEndpoint || baseUrl?.trim() || (platform === "atlas-cloud" ? ATLAS_BASE_URL : "");
     const url = URL.canParse(configuredEndpoint) ? new URL(configuredEndpoint) : undefined;
     if (url) url.pathname = url.pathname.replace(/\/+$/, "");
     const endpoint = url?.href || configuredEndpoint;
@@ -213,10 +222,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const prompt = buildStoryboardFilmPrompt(shots, script.characters, { characterSheet: !!characterSheetUrl });
     const dialogueWarnings = dialogueDensityWarnings(shots);
     const caps = [spendCapUsd, body.budgetCapUsd, options?.maxCostUsd].filter(value => value !== undefined);
-    if (platform === "openrouter" && caps.some(value => !Number.isFinite(value) || value < 0)) {
+    if (fixedEndpoint && caps.some(value => !Number.isFinite(value) || value < 0)) {
       return apiError(req, "单次预算无效", "Invalid spending cap");
     }
-    const rawCap = platform === "openrouter" ? Math.min(...caps.filter(value => value > 0)) : Number(spendCapUsd);
+    const rawCap = fixedEndpoint ? Math.min(...caps.filter(value => value > 0)) : Number(spendCapUsd);
     const cap = Number.isFinite(rawCap) && rawCap > 0 ? rawCap : 0;
     const checkCap = cap > 0 && acknowledgeOverCap !== true;
     if (dryRun || confirmedPreviewKey !== undefined || checkCap) {
@@ -366,9 +375,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       taskId,
     });
 
-    if (!rowId && providerName === "openrouter") {
+    if (!rowId && fixedEndpoint) {
       return NextResponse.json({ taskId, modelId, recoverable: true, error: errText(req,
-        "任务未能保存，请保留编号并到 OpenRouter 查询，勿重新提交。", "Save this ID and check OpenRouter. Do not resubmit.") }, { status: 503 });
+        "任务未能保存，请保留编号并到原平台查询，勿重新提交。", "Save this ID and check your provider history. Do not resubmit.") }, { status: 503 });
     }
     // Phase 2: wait; a lost poll marks the row "unknown" but never drops the paid task
     try {

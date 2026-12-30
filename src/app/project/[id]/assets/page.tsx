@@ -92,7 +92,7 @@ interface PendingAiTask {
 // shot types that "feature the product": when product fidelity is enabled, these AI shots use image-to-image (redraw with product photo to lock in the subject)
 const PRODUCT_SHOT_TYPES = new Set(["product_reveal", "demo", "cta"]);
 
-async function confirmOpenRouter(submit: (extra: Record<string, unknown>) => Promise<Response>, spendCapUsd: number, locale: string) {
+async function confirmMediaSpend(submit: (extra: Record<string, unknown>) => Promise<Response>, spendCapUsd: number, locale: string) {
   const res = await submit({ dryRun: true, spendCapUsd });
   const plan = await res.json();
   if (!res.ok) throw new Error(plan.error);
@@ -105,7 +105,7 @@ async function confirmOpenRouter(submit: (extra: Record<string, unknown>) => Pro
   const units = plan.duration ? plan.duration + "s" : plan.count + (zh ? " 张" : " images");
   const price = unknown ? (zh ? "无法预估，确认已核价并允许本次按实际用量收费？" : "Unknown rate. Have you checked it and agree to pay for actual usage?")
     : (zh ? "预估 $" : "Estimate $") + plan.estimatedUsd;
-  if (!window.confirm(["OpenRouter", plan.model, plan.size, units].join(" · ") + "\n" +
+  if (!window.confirm([plan.endpoint, plan.model, plan.size, units].join(" · ") + "\n" +
     (zh ? "将向平台发送提示词及所选素材。单次上限" : "Send prompt and selected media to the provider. Limit") + limit + "\n" + price)) return;
   return { spendCapUsd, requestId: plan.requestId, confirmedPreviewKey: plan.previewKey, acknowledgeUnknownPrice: unknown };
 }
@@ -536,7 +536,7 @@ export default function AssetsPage() {
         task = await response.json();
       }
       const attachReplica = task.purpose === "replicate" && !task.taskId;
-      const taskId = attachReplica || (["muxgate", "openrouter"].includes(task.provider) && !task.taskId)
+      const taskId = attachReplica || (["muxgate", "openrouter", "lxmone"].includes(task.provider) && !task.taskId)
         ? window.prompt(locale === "zh" ? "请填写在原平台核对过的订单号，以恢复已有任务。" : "Enter the existing task ID verified in your provider history.")?.trim()
         : task.taskId;
       if (!taskId) return;
@@ -752,15 +752,15 @@ export default function AssetsPage() {
           headers: { "Content-Type": "application/json", "Accept-Language": locale },
           body: JSON.stringify({ ...request, ...extra }),
         });
-        if (exampleCopy && !["muxgate", "openrouter", "local-video"].includes(request.provider)) {
+        if (exampleCopy && !["muxgate", "openrouter", "lxmone", "local-video"].includes(request.provider)) {
           const destination = request.provider + " · " + request.model;
           if (!window.confirm(locale === "zh"
             ? destination + "\\n此步骤会将商品图和提示词发给外部模型，可能收费。请先向服务商核价。确认提交？"
             : destination + "\\nThis sends your photo and prompt to an external model and may cost money. Have you checked the rate and want to continue?")) return;
         }
         let confirmation = {};
-        if (request.provider === "openrouter") {
-          const review = await confirmOpenRouter(submit, spendCapUsd, locale);
+        if (request.provider === "openrouter" || request.provider === "lxmone") {
+          const review = await confirmMediaSpend(submit, spendCapUsd, locale);
           if (!review) return;
           confirmation = review;
         }
@@ -921,7 +921,7 @@ export default function AssetsPage() {
             })(),
           }),
         });
-        const confirmation = modelTarget.provider === "openrouter" ? await confirmOpenRouter(submit, spendCapUsd, locale) : {};
+        const confirmation = ["openrouter", "lxmone"].includes(modelTarget.provider) ? await confirmMediaSpend(submit, spendCapUsd, locale) : {};
         if (!confirmation) {
           setAssets(prev => prev.map(a => a.shotId === shotId ? asset : a));
           return undefined;

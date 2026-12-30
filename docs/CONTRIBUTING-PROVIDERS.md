@@ -1,5 +1,7 @@
 # Adding an AI Provider to ClipForge
 
+For fixed-host OpenAI-compatible image and video APIs, start with [the declarative adapter guide](adding-a-provider.md).
+
 This guide details how to integrate a new image, video, TTS, lip-sync, or Foley provider into ClipForge without risking double-billing, SSRF vulnerabilities, or broken UI wiring.
 
 ## 1. Architecture Overview

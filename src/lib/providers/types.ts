@@ -68,6 +68,8 @@ export interface Model {
 
 /** Image generation options */
 export interface ImageOptions {
+  /** Stable request identifier when the provider accepts an Idempotency-Key. */
+  idempotencyKey?: string
   /** Model ID to use */
   modelId: string
   /** Generation mode */

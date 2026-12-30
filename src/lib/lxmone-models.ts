@@ -1,30 +1,22 @@
 // Browser-safe model capabilities shared by planning, UI and the server adapter.
+import type { MediaImageSpec, MediaVideoSpec } from './providers/openai-media-input'
+
 export const LXMONE_ORIGIN = 'https://lxmone.xyz'
 export const LXMONE_BASE_URL = `${LXMONE_ORIGIN}/v1`
 
-export interface LxmoneVideoSpec {
-  id: string
-  name: string
-  description: string
-  minSeconds: number
-  maxSeconds: number
-  defaultSeconds: number
-  durationField: 'duration' | 'seconds'
-  resolutions: readonly string[]
-  aspectRatios: readonly string[]
-  maxRefImages: number
-  maxRefVideos: number
-  maxRefAudios: number
-  maxRefTotal: number
-  allowsBase64Images: boolean
-  /**
-   * - 'toggle': accepts generate_audio boolean
-   * - 'always': native audio-video always generated; do not send generate_audio
-   * - 'none': no native audio toggle supported
-   */
-  audioMode: 'toggle' | 'always' | 'none'
-  /** True when the model supports multi-subject reference-to-video / storyboard film */
-  multiReferenceCapable: boolean
+export type LxmoneVideoSpec = MediaVideoSpec
+
+export const LXMONE_IMAGE_SPECS: Readonly<Record<string, MediaImageSpec>> = {
+  'seedream-5.5': {
+    id: 'seedream-5.5', name: 'Seedream 5.5 (lxmone.xyz)',
+    description: '文生图与参考图编辑（最多 9 张参考图），支持 1K/2K 与多种常见画幅',
+    maxRefImages: 9, allowsBase64Images: true,
+  },
+  'nano-banana-3': {
+    id: 'nano-banana-3', name: 'Nano Banana 3 (lxmone.xyz)',
+    description: '高分辨率文生图模型，支持多种常见画幅',
+    maxRefImages: 0, allowsBase64Images: false,
+  },
 }
 
 export const LXMONE_VIDEO_SPECS: Readonly<Record<string, LxmoneVideoSpec>> = {
@@ -121,8 +113,8 @@ export const LXMONE_VIDEO_SPECS: Readonly<Record<string, LxmoneVideoSpec>> = {
 }
 
 export function getLxmoneVideoSpec(modelId: string | null | undefined): LxmoneVideoSpec | undefined {
-  if (!modelId) return undefined
-  return LXMONE_VIDEO_SPECS[modelId.trim()]
+  const id = typeof modelId === "string" ? modelId.trim() : ""
+  return id && Object.hasOwn(LXMONE_VIDEO_SPECS, id) ? LXMONE_VIDEO_SPECS[id] : undefined
 }
 
 export function isLxmoneVideoModel(modelId: string | null | undefined): boolean {
