@@ -153,6 +153,8 @@ ZIP 包含 SRT、WebVTT 和剪映草稿。用 `revision-diff.json` 查看修改�
 | **商品保真生图** | **GPT Image 2.6 Flare**、**GPT Image 2**（自然语言改背景锁商品）、**ImagineArt 2.0**（含编辑）、Seedream 5.0 Lite、Nano Banana 2、FLUX.2 Pro | Atlas Cloud、fal.ai、ImagineArt、[lxmone.xyz](https://lxmone.xyz)、OpenAI、火山方舟、硅基流动 |
 | **配音、口型与拟音** | **Edge TTS**（7 语种含 403 重试）、**IndexTTS-2.5**、**Qwen3-TTS**、**Kokoro**、**CosyVoice 2/3**、**MOSS-TTS-Nano**、**InfiniteTalk**、**MMAudio** | 内置免 Key、本地 ¥0 GPU/CPU、fal.ai 与 Atlas Cloud |
 
+**lxmone.xyz** 是可选的第三方图片和视频平台，默认关闭。启用时需自备密钥（BYOK）。密钥只会发往 `https://lxmone.xyz/v1`。生成可能收费，请先向平台核实模型权限、价格和数据处理条款。ClipForge 未独立验证付费生成效果或服务可用性。
+
 > **技术栈**：Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest（1,500+ 用例）· Electron + Docker CI。
 
 ---

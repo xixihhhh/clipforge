@@ -34,6 +34,12 @@ describe("settings i18n 厂商名/错误无中文泄漏（审计修复）", () =
   });
 
   it("lxmone.xyz 文案在 zh/en 均存在且英文不含中文、无未验证承诺", () => {
+    expect(zh.providerLxmoneDesc).toMatch(/可选.*第三方.*默认关闭/);
+    expect(en.providerLxmoneDesc).toMatch(/optional third-party.*disabled by default/);
+    for (const language of [zh, en]) {
+      expect(language.providerLxmoneTip).toContain("BYOK");
+      expect(language.providerLxmoneTip).toContain("https://lxmone.xyz/v1");
+    }
     for (const k of ["providerLxmoneDesc", "providerLxmoneTip"]) {
       expect(zh[k]).toContain("lxmone.xyz");
       expect(en[k]).toContain("lxmone.xyz");

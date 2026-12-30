@@ -153,6 +153,8 @@ The ZIP pairs SRT, WebVTT and a Jianying draft with `revision-diff.json` and `re
 | **Product-Faithful Image** | **GPT Image 2.6 Flare**, **GPT Image 2** (+edit), **ImagineArt 2.0** (+edit), Seedream 5.0 Lite, Nano Banana 2, FLUX.2 Pro | Atlas Cloud, fal.ai, ImagineArt, [lxmone.xyz](https://lxmone.xyz), OpenAI, Volcengine, SiliconFlow |
 | **TTS, Lip-Sync & Foley** | **Edge TTS** (`zh/en/ja/ko/es/fr/de`, 403 retry), **IndexTTS-2.5**, **Qwen3-TTS**, **Kokoro**, **CosyVoice 2/3**, **MOSS-TTS-Nano**, **InfiniteTalk**, **MMAudio** | Built-in keyless, local $0 GPU/CPU, fal.ai & Atlas Cloud |
 
+**lxmone.xyz** is an optional third-party image and video provider, disabled by default. Bring your own key (BYOK) to enable it. Keys go only to `https://lxmone.xyz/v1`. Generation may incur charges. Check model access, rates and data terms with the provider. ClipForge has not independently verified paid generation or service availability.
+
 > **Stack**: Next.js 16 · React 19 · TypeScript 5 (strict) · Tailwind CSS 4 · SQLite + Drizzle ORM · FFmpeg · `sharp >= 0.35.6` · Vitest (1,500+ tests) · Electron + Docker CI.
 
 ---

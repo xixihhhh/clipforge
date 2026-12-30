@@ -4,6 +4,7 @@ import { assertPublicUrl } from "@/lib/ssrf-guard";
 import { probeVideoRelayEndpoint } from "@/lib/providers/relay-probe";
 import { errText } from "@/lib/api-error";
 import { normalizeChatBase } from "@/lib/llm-models";
+import { LXMONE_BASE_URL } from "@/lib/lxmone-models";
 import { OPENROUTER_BASE_URL, openRouterHeaders } from "@/lib/openrouter-headers";
 import { assertLocalVideoHostAllowed, inferLocalVideoBackend } from "@/lib/providers/local-video";
 
@@ -25,7 +26,7 @@ const DEFAULT_BASE: Record<string, string> = {
   siliconflow: "https://api.siliconflow.cn/v1",
   openai: "https://api.openai.com/v1",
   imagineart: "https://api.imagine.art/v1",
-  lxmone: "https://lxmone.xyz/v1",
+  lxmone: LXMONE_BASE_URL,
 };
 
 type Probe = { url: string; headers: Record<string, string>; authFirst?: boolean; method?: "GET" | "POST"; body?: string };
@@ -215,12 +216,13 @@ export async function POST(req: NextRequest) {
     }
   }
   const probe = buildProbe(name, apiKey, baseUrl);
+  const strictProbe = name === "openrouter" || name === "lxmone";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const r = await fetch(probe.url, { method: probe.method ?? "GET", headers: probe.headers, body: probe.body, signal: controller.signal,
-      ...((name === "openrouter" || name === "lxmone") && { redirect: "error" as const, cache: "no-store" as const }) });
-    if (name === "openrouter" && (r.status === 401 || r.status === 403)) {
+      ...(strictProbe && { redirect: "error" as const, cache: "no-store" as const }) });
+    if (strictProbe && (r.status === 401 || r.status === 403)) {
       return NextResponse.json({ status: "invalid", message: errText(req, "密钥无效或无权限", "Key rejected or missing permissions") }, { status: r.status });
     }
     if (name === "volcengine") {

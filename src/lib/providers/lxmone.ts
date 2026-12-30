@@ -35,16 +35,13 @@ import type {
   MediaType,
 } from './types'
 
-export const LXMONE_ORIGIN = 'https://lxmone.xyz'
-export const LXMONE_BASE_URL = `${LXMONE_ORIGIN}/v1`
+import { LXMONE_BASE_URL, LXMONE_ORIGIN, LXMONE_VIDEO_SPECS, getLxmoneVideoSpec, isLxmoneVideoModel } from '../lxmone-models'
+export { LXMONE_BASE_URL, LXMONE_ORIGIN, LXMONE_VIDEO_SPECS, getLxmoneVideoSpec, isLxmoneVideoModel, type LxmoneVideoSpec } from '../lxmone-models'
 
 const TASK_ID_RE = /^[a-zA-Z0-9._:-]{1,256}$/
 const DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i
 const BASE64_RE = /^[A-Za-z0-9+/=]+$/
 const MAX_URL_LENGTH = 2048
-
-import { LXMONE_VIDEO_SPECS, getLxmoneVideoSpec, isLxmoneVideoModel } from '../lxmone-models'
-export { LXMONE_VIDEO_SPECS, getLxmoneVideoSpec, isLxmoneVideoModel, type LxmoneVideoSpec } from '../lxmone-models'
 
 interface LxmoneImageSpec {
   id: string

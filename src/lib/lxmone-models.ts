@@ -1,4 +1,7 @@
 // Browser-safe model capabilities shared by planning, UI and the server adapter.
+export const LXMONE_ORIGIN = 'https://lxmone.xyz'
+export const LXMONE_BASE_URL = `${LXMONE_ORIGIN}/v1`
+
 export interface LxmoneVideoSpec {
   id: string
   name: string
