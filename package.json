@@ -39,7 +39,7 @@
     "fluent-ffmpeg": "^2.1.3",
     "geist": "^1.10.0",
     "lucide-react": "^1.96.0",
-    "motion": "^12.38.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
     "openai": "^7.82.1",
     "qrcode": "^1.5.4",
