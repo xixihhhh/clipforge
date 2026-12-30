@@ -117,9 +117,10 @@ export function buildVideoControlPlan(input: {
   ];
   const warnings: VideoControlWarning[] = omitEndFrame ? ["reference-pack-unsupported"] : [];
   const isImagineArt = input.provider === "imagineart";
+  const isLxmone = input.provider === "lxmone";
   const imageRefsOnly = isImagineArt || input.provider === "openrouter";
-  // A motion (reference-video) item alone is not a visual pack on ImagineArt,
-  // whose Seedance 2.5 catalog has no reference-video input.
+  // A motion (reference-video) item alone is not a visual pack on providers
+  // whose catalog has no reference-video input.
   const hasVisualPack = optional.some(
     (item) => item.mediaType !== "audio" && !(imageRefsOnly && item.mediaType === "video")
   );
@@ -129,26 +130,25 @@ export function buildVideoControlPlan(input: {
   // Identity/product fidelity wins over a hard end-frame on Atlas: reference mode can still
   // carry that end frame as a target anchor, while plain continuity-only requests retain the
   // provider's stronger native start/end-frame contract.
-  // Atlas and ImagineArt both split frames vs references into separate request
-  // shapes: identity/product refs (or, on ImagineArt, a reference-audio track)
+  // Atlas, ImagineArt, OpenRouter, and lxmone.xyz split frames vs references into separate request
+  // shapes: identity/product refs (or, on ImagineArt/lxmone.xyz, a reference-audio track)
   // must ride in reference mode with the first frame as a keyframe reference,
   // never alongside frame fields the provider would reject as a mixed submit.
-  const audioForcesReferenceMode = isImagineArt && Boolean(input.audioReferenceUrl) && canUseAudioReference;
+  const audioForcesReferenceMode = (isImagineArt || isLxmone) && Boolean(input.audioReferenceUrl) && canUseAudioReference;
   const isAtlasReferenceMode =
-    (input.provider === "atlas-cloud" || imageRefsOnly) &&
+    (input.provider === "atlas-cloud" || imageRefsOnly || isLxmone) &&
     canUseVisualPack &&
     (hasVisualPack || audioForcesReferenceMode) &&
     (!input.lastFrameUrl || hasIdentityPack || audioForcesReferenceMode);
   const canAttachAlongsideFrames = input.provider === "volcengine" && hasVisualPack && canUseVisualPack;
 
   if (hasVisualPack && !canUseVisualPack) warnings.push("reference-pack-unsupported");
-  if (hasVisualPack && (input.provider === "atlas-cloud" || imageRefsOnly) && canUseVisualPack && input.lastFrameUrl && !isAtlasReferenceMode) {
+  if (hasVisualPack && (input.provider === "atlas-cloud" || imageRefsOnly || isLxmone) && canUseVisualPack && input.lastFrameUrl && !isAtlasReferenceMode) {
     warnings.push("reference-pack-deferred-for-end-frame");
   }
   if (input.audioReferenceUrl && !canUseAudioReference) warnings.push("reference-audio-unsupported");
-  // ImagineArt Seedance 2.5 has no reference-video input; a motion reference
-  // would be rejected provider-side, so drop it here with a warning instead.
-  const motionUnsupported = imageRefsOnly && optional.some((item) => item.mediaType === "video");
+  // Drop motion reference with a warning when the provider/model has no reference-video input.
+  const motionUnsupported = (imageRefsOnly || (isLxmone && capabilities.referenceVideo === false)) && optional.some((item) => item.mediaType === "video");
   if (motionUnsupported) warnings.push("reference-pack-unsupported");
 
   let referenceInputs: VideoReferenceInput[] = [];

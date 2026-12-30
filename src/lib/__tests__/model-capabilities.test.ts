@@ -120,4 +120,31 @@ describe("video model capabilities", () => {
       "reference-audio-unavailable",
     ]));
   });
+
+  it("exposes curated lxmone.xyz video model capabilities accurately", () => {
+    const seedance = getVideoModelCapabilities("seedance-2.6", undefined, "lxmone");
+    expect(seedance).toMatchObject({
+      confidence: "known",
+      textToVideo: true,
+      imageToVideo: true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      lastFrame: true,
+      nativeAudio: true,
+      maxReferenceImages: 30,
+      resolutionValues: ["720p", "1080p", "4K"],
+    });
+    const kling = getVideoModelCapabilities("kling-4.5-preview", undefined, "lxmone");
+    expect(kling).toMatchObject({
+      confidence: "known",
+      referenceImages: false,
+      referenceVideo: false,
+      referenceAudio: false,
+      lastFrame: true,
+      nativeAudio: false,
+      maxReferenceImages: 2,
+      resolutionValues: ["480p", "1080p"],
+    });
+  });
 });

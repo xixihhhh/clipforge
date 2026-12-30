@@ -32,4 +32,14 @@ describe("settings i18n 厂商名/错误无中文泄漏（审计修复）", () =
     expect(zh.providerAlibabaName).toBe("阿里百炼");
     expect(zh.providerSiliconflowName).toBe("硅基流动");
   });
+
+  it("lxmone.xyz 文案在 zh/en 均存在且英文不含中文、无未验证承诺", () => {
+    for (const k of ["providerLxmoneDesc", "providerLxmoneTip"]) {
+      expect(zh[k]).toContain("lxmone.xyz");
+      expect(en[k]).toContain("lxmone.xyz");
+      expect(/[一-鿿]/.test(en[k])).toBe(false);
+      expect(zh[k]).not.toMatch(/100\+|已退回|refund|utm_source/i);
+      expect(en[k]).not.toMatch(/100\+|已退回|refund|utm_source/i);
+    }
+  });
 });

@@ -25,6 +25,7 @@ const DEFAULT_BASE: Record<string, string> = {
   siliconflow: "https://api.siliconflow.cn/v1",
   openai: "https://api.openai.com/v1",
   imagineart: "https://api.imagine.art/v1",
+  lxmone: "https://lxmone.xyz/v1",
 };
 
 type Probe = { url: string; headers: Record<string, string>; authFirst?: boolean; method?: "GET" | "POST"; body?: string };
@@ -35,9 +36,9 @@ function buildProbe(name: string, apiKey: string, baseUrl?: string): Probe {
     url: OPENROUTER_BASE_URL + "/key",
     headers: { ...openRouterHeaders(OPENROUTER_BASE_URL), Authorization: "Bearer " + apiKey },
   };
-  // ImagineArt keys only ever go to api.imagine.art; ignore any custom baseUrl.
-  // Its GET /models answers 401 for an invalid key, so the default probe below works.
-  const rawBase = (name === "imagineart" ? DEFAULT_BASE[name] : baseUrl || DEFAULT_BASE[name] || "").replace(/\/+$/, "");
+  // ImagineArt and lxmone.xyz keys only ever go to their fixed official hosts; ignore any custom baseUrl.
+  // Their GET /models endpoints return 401 for an invalid key, so the default probe below works.
+  const rawBase = (name === "imagineart" || name === "lxmone" ? DEFAULT_BASE[name] : baseUrl || DEFAULT_BASE[name] || "").replace(/\/+$/, "");
   const base = name === "openai" ? rawBase.replace(/\/(video\/generations|videos)$/, "") : rawBase;
   if (name === "fal-ai") {
     // fal 先校验鉴权再解析 request id：到达 404/422 即说明 Key 有效
@@ -218,7 +219,7 @@ export async function POST(req: NextRequest) {
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const r = await fetch(probe.url, { method: probe.method ?? "GET", headers: probe.headers, body: probe.body, signal: controller.signal,
-      ...(name === "openrouter" && { redirect: "error" as const, cache: "no-store" as const }) });
+      ...((name === "openrouter" || name === "lxmone") && { redirect: "error" as const, cache: "no-store" as const }) });
     if (name === "openrouter" && (r.status === 401 || r.status === 403)) {
       return NextResponse.json({ status: "invalid", message: errText(req, "密钥无效或无权限", "Key rejected or missing permissions") }, { status: r.status });
     }

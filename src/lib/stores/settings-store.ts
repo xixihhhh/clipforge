@@ -196,6 +196,9 @@ export function migrateSettings(state: SettingsState): SettingsState {
   if (state?.providers && !state.providers.openrouter) {
     state.providers.openrouter = { enabled: false, apiKey: "" };
   }
+  if (state?.providers && !state.providers.lxmone) {
+    state.providers.lxmone = { enabled: false, apiKey: "" };
+  }
   return state;
 }
 
@@ -213,6 +216,7 @@ export const useSettingsStore = create<SettingsState>()(
         openrouter: { enabled: false, apiKey: "" },
         muxgate: { enabled: false, apiKey: "", baseUrl: "" },
         imagineart: { enabled: false, apiKey: "" },
+        lxmone: { enabled: false, apiKey: "" },
         "local-video": { enabled: false, apiKey: "", baseUrl: "" },
       },
       llm: {
@@ -323,7 +327,9 @@ export const useSettingsStore = create<SettingsState>()(
       // 迁到 OpenAI 兼容的聊天网关 /v1。
       // v6：新增 ImagineArt 平台（默认关闭）；旧设置补齐该平台条目（见 migrateSettings）。
       // v7: existing settings receive the disabled MuxGate entry.
-      version: 8,
+      // v8: existing settings receive the disabled OpenRouter entry.
+      // v9: existing settings receive the disabled lxmone.xyz entry.
+      version: 9,
       migrate: (persisted) => migrateSettings(persisted as SettingsState),
     }
   )

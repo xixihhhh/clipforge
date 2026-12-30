@@ -316,6 +316,30 @@ describe("一键整片：模型解析与时长适配", () => {
     expect(resolveFilmModel("seedance-2.5", { allowCustomPassthrough: true })).toEqual({ model: "seedance-2.5" });
   });
 
+  it("resolveFilmModel / duration / quota: lxmone.xyz curated models preserve reference-capable ids and enforce bounds", async () => {
+    const { referenceQuotaCheck } = await import("@/lib/storyboard-film");
+    expect(resolveFilmModel("seedance-2.6")).toEqual({ model: "seedance-2.6" });
+    expect(resolveFilmModel("seedance-2.6-flash")).toEqual({ model: "seedance-2.6-flash" });
+    expect(resolveFilmModel("wan3.0-fixed")).toEqual({ model: "wan3.0-fixed" });
+    expect(resolveFilmModel("minimax-h3-15s")).toEqual({ model: "minimax-h3-15s" });
+    // kling-4.5-preview only supports 2 frame images (not multi-shot storyboard film)
+    expect(resolveFilmModel("kling-4.5-preview")).toEqual({
+      model: FILM_FALLBACK_MODEL,
+      swappedFrom: "kling-4.5-preview",
+    });
+    expect(modelMaxSeconds("minimax-h3-15s")).toBe(15);
+    expect(modelMaxSeconds("seedance-2.6")).toBe(30);
+    expect(filmDurationFit([mkShot({ shotId: 1, duration: 20 })], "minimax-h3-15s")).toEqual({
+      seconds: 15,
+      scriptSeconds: 20,
+      cap: 15,
+      overflow: true,
+    });
+    expect(referenceQuotaCheck(7, "minimax-h3-15s")).toEqual({ ok: true, count: 7, limit: 7 });
+    expect(referenceQuotaCheck(8, "minimax-h3-15s")).toEqual({ ok: false, count: 8, limit: 7 });
+    expect(referenceQuotaCheck(10, "wan3.0-fixed")).toEqual({ ok: true, count: 10, limit: 10 });
+  });
+
   it("modelMaxSeconds：读模型自己的时长上限，未知模型返回 undefined", () => {
     expect(modelMaxSeconds("bytedance/seedance-2.5/reference-to-video")).toBe(30);
     expect(modelMaxSeconds("minimax/h3/reference-to-video")).toBe(15);

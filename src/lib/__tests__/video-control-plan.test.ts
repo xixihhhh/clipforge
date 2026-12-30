@@ -143,6 +143,55 @@ describe("video control plan", () => {
     expect(plan.referenceInputs.map((item) => item.mediaType)).not.toContain("video");
   });
 
+  it("routes lxmone.xyz seedance-2.6 frames + multimodal references into reference-pack without mixing frames", () => {
+    const plan = buildVideoControlPlan({
+      provider: "lxmone",
+      modelId: "seedance-2.6",
+      supportsAudio: true,
+      firstFrameUrl: "https://e.com/key.png",
+      characterReferenceUrl: "https://e.com/person.png",
+      motionReferenceUrl: "https://e.com/motion.mp4",
+      audioReferenceUrl: "https://e.com/voice.mp3",
+      locale: "en",
+    });
+    expect(plan).toMatchObject({
+      strategy: "reference-pack",
+      mode: "video-to-video",
+      audioMode: "native",
+      warnings: [],
+    });
+    expect(plan.firstFrameUrl).toBeUndefined();
+    expect(plan.referenceInputs.map((item) => item.role)).toEqual([
+      "keyframe",
+      "character",
+      "motion",
+      "audio",
+    ]);
+  });
+
+  it("keeps lxmone.xyz kling-4.5-preview in keyframe mode and warns on unsupported reference pack / audio", () => {
+    const plan = buildVideoControlPlan({
+      provider: "lxmone",
+      modelId: "kling-4.5-preview",
+      firstFrameUrl: "https://e.com/key.png",
+      lastFrameUrl: "https://e.com/end.png",
+      characterReferenceUrl: "https://e.com/person.png",
+      motionReferenceUrl: "https://e.com/motion.mp4",
+      audioReferenceUrl: "https://e.com/voice.mp3",
+      locale: "en",
+    });
+    expect(plan).toMatchObject({
+      strategy: "keyframe",
+      mode: "image-to-video",
+      firstFrameUrl: "https://e.com/key.png",
+      lastFrameUrl: "https://e.com/end.png",
+    });
+    expect(plan.referenceInputs).toEqual([]);
+    expect(plan.warnings).toEqual(
+      expect.arrayContaining(["reference-pack-unsupported", "reference-audio-unsupported"])
+    );
+  });
+
   it("sanitizes persisted summaries and drops unknown fields", () => {
     expect(sanitizeVideoControlSummary({
       version: 1,

@@ -14,6 +14,7 @@ import { MuxGateProvider } from './muxgate'
 import { OpenAIProvider } from './openai'
 import { OpenRouterProvider } from './openrouter'
 import { ImagineArtProvider } from './imagineart'
+import { LxmoneProvider } from './lxmone'
 import { LocalVideoProvider, inferLocalVideoBackend } from './local-video'
 
 // ==================== Provider 注册表 ====================
@@ -98,6 +99,13 @@ registerProvider({
   displayName: 'ImagineArt',
   description: 'ImagineArt 平台，支持 ImagineArt 2.0 生图/编辑与 Seedance 2.5 视频生成',
   factory: (config) => new ImagineArtProvider(config),
+})
+
+registerProvider({
+  name: 'lxmone',
+  displayName: 'lxmone.xyz',
+  description: 'lxmone.xyz 图像与视频 API，支持 Seedream 5.5、Nano Banana 3 与 Seedance 2.6 / Wan 3.0 / Kling 4.5 / MiniMax H3',
+  factory: (config) => new LxmoneProvider(config),
 })
 
 registerProvider({
@@ -201,6 +209,7 @@ export { SiliconFlowProvider } from './siliconflow'
 export { OpenAIProvider } from './openai'
 export { OpenRouterProvider } from './openrouter'
 export { ImagineArtProvider } from './imagineart'
+export { LxmoneProvider } from './lxmone'
 export {
   LocalVideoProvider,
   assertLocalVideoHostAllowed,

@@ -195,6 +195,21 @@ const AI_PROVIDERS = [
     iconBg: "from-fuchsia-500 to-violet-600",
   },
   {
+    key: "lxmone",
+    name: "lxmone.xyz",
+    // API key is pinned to https://lxmone.xyz/v1; custom Base URL overrides are ignored
+    fixedHost: true,
+    descKey: "providerLxmoneDesc",
+    tipKey: "providerLxmoneTip",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="23 7 16 12 23 17 23 7" />
+        <rect x="1" y="5" width="15" height="14" rx="2" />
+      </svg>
+    ),
+    iconBg: "from-cyan-500 to-blue-600",
+  },
+  {
     key: "local-video",
     name: "Local Video (ComfyUI / LTX-2.5)",
     descKey: "providerLocalVideoDesc",
