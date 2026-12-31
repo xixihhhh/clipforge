@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.5.1%20(44%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.5.1" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.5.2%20(44%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.5.2" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -34,7 +34,7 @@
 **Docker** は FFmpeg 同梱。GHCR イメージは `linux/amd64` のみ、圧縮時約 **308 MB**。Apple Silicon ではエミュレーションが必要です。初回の所要時間は回線と環境により変わります。
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.19.0
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.19.1
 # http://localhost:3000/examples/showcase
 ```
 
@@ -52,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 または FFmpeg と SQLite を同梱したインストーラーを [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) から直接ダウンロードできます（Node.js 不要）。初めてセルフホストされる方は画面付き手順の [初心者チュートリアル](TUTORIAL.en.md) をご覧ください。
 
-**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.5.1` — 全 44 ツール）＆ Skills：**
+**3. クローン不要の AI エージェント MCP（`clipforge-mcp v0.5.2` — 全 44 ツール）＆ Skills：**
 
 ```bash
 # リポジトリのクローン不要で Claude Code / Codex / Cursor / OpenClaw に即接続（検証済み GitHub Release tarball）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.19.0/clipforge-mcp-0.5.1.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.19.1/clipforge-mcp-0.5.2.tgz clipforge-mcp
 
 # 70 以上のエージェントホストへスキル（clipforge-video + script-judges）を一括導入
 npx skills add xixihhhh/clipforge
@@ -106,14 +106,14 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.19.0` の新機能とコアハイライト
+## ✨ `v0.19.1` の新機能とコアハイライト
 
-- **2026 年末最新モデル一斉刷新 ＆ ライフサイクル管理**：**Sand.ai MAGI-2.5**（1080p 25fps・最大 70 マルチモーダル参照：画像 50 + 動画 10 + 音声 10・動画編集/延長対応）、**MAGI-2**（最大 20 混合参照）、**Seedance 2.6**（画像 30 + 動画 10 + 音声 10）、**Meta Muse Video 2**（720p 24fps `$0.08/s`・4〜30 秒・最大 20 参照）、**Wan 3.0**、**Veo 3.1**、**Vidu Q3**、**Kling 4.0**、**LTX-2** を 6 大プロバイダーへ全面反映し、`active` / `legacy` / `deprecated` ライフサイクルメタデータを導入しました。
+- **Alibaba HappyWan（最長 45 秒 / 70 参照）＆ 2026 年末最新モデル一斉刷新**：**Alibaba HappyWan / Prime**（最長 45 秒・480p/720p/1080p 24fps・30 言語以上ネイティブ音声・最大 70 参照：画像 50 + 動画 10 + 音声 10・編集/延長対応）をはじめ、**Sand.ai MAGI-2.5**（最大 70 参照）、**MAGI-2**（20 参照）、**Seedance 2.6**（画像 30 + 動画 10 + 音声 10）、**Meta Muse Video 2**（720p 24fps `$0.08/s`）、**Wan 3.0**、**Veo 3.1**、**Vidu Q3**、**Kling 4.0**、**LTX-2** と `active` / `legacy` / `deprecated` ライフサイクル管理を全面反映しました。
 - **OpenAI Sora 終了ガード（`MODEL_DEPRECATED`, 410）**：2026-09-24 に提供終了した `sora-2` / `sora-2-pro` をデフォルト一覧から除外し、旧プロジェクトからの明示呼び出しも外部通信ゼロでローカル遮断します。
-- **オフラインサンドボックス ＆ `clipforge-mcp v0.5.1`**：設定の「オフライン事前検査」で最新モデルとライフサイクルバッジ、Sora 遮断・Muse Video 2（720p/30s）・MAGI-2（20 参照）・MAGI-2.5（70 参照）を通信ゼロ・$0 で検証可能。ESLint 0 errors / 0 warnings と 44 MCP ツールを維持しています。
+- **オフラインサンドボックス ＆ `clipforge-mcp v0.5.2`**：設定の「オフライン事前検査」で最新モデルとライフサイクルバッジ、Sora 遮断・Muse Video 2（720p/30s）・MAGI-2（20 参照）・MAGI-2.5（70 参照）を通信ゼロ・$0 で検証可能。ESLint 0 errors / 0 warnings と 44 MCP ツールを維持しています。
 
 > 全機能一覧・35 以上の厳選モデル / 200 以上の動的モデル・CLI リファレンス：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.19.0` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.19.0 リリースノート](docs/releases/v0.19.0.md)**
+> `v0.8.90–v0.19.1` 更新履歴：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.19.1 リリースノート](docs/releases/v0.19.1.md)**
 
 | 機能 | 選ばれる理由 |
 |---|---|
@@ -207,7 +207,7 @@ flowchart LR
 
 ## 🗺️ ロードマップ ＆ コントリビューション
 
-**実装済み（`v0.19.0`）**：5 審査員台本パネル · 10 クラウド（OpenRouter、**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.5.1`（44 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
+**実装済み（`v0.19.1`）**：5 審査員台本パネル · 10 クラウド（OpenRouter、**ImagineArt 2.0 ＆ Seedance 2.5** 含む、`#67`）＋カスタムリレー診断＋WanGP / 4 ComfyUI パック · 15〜30 秒ヒーローショット · ローカル TTS 5 種＋読み辞書 · クラウド／ローカル口パク · Foley 効果音 · 10 種モーションカード＋3 層深度マット · ビート同期 · `VIDEO.md` 解析 · VLM 検品 · オフライン `review.html` · N×M バリアントマトリクス · CapCut / 剪映 / OTIO / EDL · 標準 `shot-manifest.json` v1.0 · `clipforge-mcp v0.5.2`（44 ツール）· 各種エージェントプラグイン＋`install.md` · 0 Critical / 0 High セキュリティ＋週次監査 · 5 言語 README ＋ Homebrew / Scoop · 1,550+ Vitest テスト · Desktop / Docker / Node 24・Windows CI。
 
 **今後の予定**：
 - [ ] アプリ内マルチトラック・ビジュアルタイムラインエディタ（セリフ / BGM / 効果音 / カード / 字幕）

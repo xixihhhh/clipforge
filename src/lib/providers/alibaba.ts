@@ -137,14 +137,31 @@ export class AlibabaProvider extends BaseProvider {
       prompt = `${options.prompt}. 旁白: "${options.voiceover}"`
     }
 
-    const isWan3Or27 = /^wan(?:3\.0|2\.7)/i.test(options.modelId)
+    const isHappyWan = /^happywan(?:$|-)/i.test(options.modelId)
+    const isModernWan = isHappyWan || /^wan(?:3\.0|2\.7)/i.test(options.modelId)
+    if (isHappyWan) {
+      if (options.duration !== undefined && (!Number.isInteger(options.duration) || options.duration < 4 || options.duration > 45)) {
+        throw new ProviderError('HappyWan 时长须为 4–45 秒整数', 'BAD_PARAMETER', this.name)
+      }
+      const refImages = options.referenceImageUrls ?? []
+      const refVideos = options.referenceVideoUrls ?? []
+      const refAudios = options.referenceAudioUrls ?? []
+      const totalRefs = refImages.length + refVideos.length + refAudios.length
+      if (refImages.length > 50 || refVideos.length > 10 || refAudios.length > 10 || totalRefs > 70) {
+        throw new ProviderError(
+          `HappyWan 最多支持 50 图 + 10 视频 + 10 音频（共 70 个参考），收到 ${refImages.length} 图 / ${refVideos.length} 视频 / ${refAudios.length} 音频`,
+          'REF_LIMIT_EXCEEDED',
+          this.name
+        )
+      }
+    }
     const input: Record<string, unknown> = {
       prompt,
       ...(options.negativePrompt && { negative_prompt: options.negativePrompt }),
       ...(options.firstFrameUrl && {
         img_url: options.firstFrameUrl,
       }),
-      ...(options.lastFrameUrl && isWan3Or27 && {
+      ...(options.lastFrameUrl && isModernWan && {
         last_frame_url: options.lastFrameUrl,
       }),
       ...(options.referenceVideoUrl && {
@@ -166,12 +183,12 @@ export class AlibabaProvider extends BaseProvider {
         ? { size: `${options.width}*${options.height}` }
         : {}),
       ...(options.duration !== undefined && { duration: options.duration }),
-      ...(options.fps !== undefined && { fps: options.fps }),
+      ...(options.fps !== undefined ? { fps: options.fps } : isHappyWan ? { fps: 24 } : {}),
       ...(options.motionStrength !== undefined && { motion_strength: options.motionStrength }),
       ...(options.guidanceScale !== undefined && { guidance_scale: options.guidanceScale }),
       ...(options.seed !== undefined && { seed: options.seed }),
-      // pass through audio parameters (Wan 3.0 / 2.7 accept explicit boolean `audio`; keep `enable_audio` for legacy models)
-      ...(isWan3Or27 && options.audioEnabled !== undefined && {
+      // pass through audio parameters (HappyWan / Wan 3.0 / 2.7 accept explicit boolean `audio`; keep `enable_audio` for legacy models)
+      ...(isModernWan && options.audioEnabled !== undefined && {
         audio: options.audioEnabled,
       }),
       ...(options.audioEnabled && {
@@ -286,8 +303,31 @@ export class AlibabaProvider extends BaseProvider {
     // model list verified against Alibaba Bailian official catalog (2026-12-31)
     // docs: https://help.aliyun.com/zh/model-studio/
     const models: Model[] = [
-      // ==================== Video generation (Wan series) ====================
-      // --- wan3.0 series (2026-12 flagship) ---
+      // ==================== Video generation (HappyWan & Wan series) ====================
+      // --- HappyWan (Wan 4.0-tier flagship: 45s continuous shots, 70 multimodal refs, 30+ languages native audio) ---
+      {
+        id: 'happywan',
+        name: 'HappyWan (旗舰 · 45秒 / 70参考)',
+        description: '阿里通义万相 + HappyHorse 新一代旗舰，最长 45 秒 1080p 24fps、30+ 语种原生音画、最高 70 参考（50 图+10 视频+10 音频）、支持视频编辑/续拍与 25,000 字 Prompt（DashScope 需配工作区专属 Base URL：{WorkspaceId}.{region}.maas.aliyuncs.com）',
+        modes: ['text-to-video', 'image-to-video', 'video-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
+      {
+        id: 'happywan-prime',
+        name: 'HappyWan Prime (加速版 · 45秒 / 70参考)',
+        description: 'HappyWan 加速旗舰版，最长 45 秒 1080p 24fps、30+ 语种原生音画、最高 70 多模态参考（DashScope 需配工作区专属 Base URL：{WorkspaceId}.{region}.maas.aliyuncs.com）',
+        modes: ['text-to-video', 'image-to-video', 'video-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
+      // --- wan3.0 series ---
       {
         id: 'wan3.0-video',
         name: '万相 3.0 (全模态视频)',

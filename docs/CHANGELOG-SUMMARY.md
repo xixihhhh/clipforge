@@ -1,4 +1,9 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.19.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.19.1`)
+
+## [v0.19.1](releases/v0.19.1.md) — Alibaba HappyWan (45s / 70-Reference Flagship) Support
+
+- Add **Alibaba HappyWan** (Wan 4.0-tier flagship: up to **45s** continuous shots, `480p/720p/1080p` at `24fps`, 30+ language native audio, up to **70 multimodal refs**: 50 images + 10 videos + 10 audios, `videoEdit` & `videoExtend`, 25,000-char prompt limit) across **Alibaba Bailian DashScope** (`happywan` / `happywan-prime` with workspace Base URL `{WorkspaceId}.{region}.maas.aliyuncs.com` guidance), **fal.ai** (`alibaba/happy-wan/text-to-video`, `alibaba/happy-wan/image-to-video`), and **OpenRouter** (`alibaba/happywan`, `alibaba/happywan-prime`).
+- Wire full HappyWan capability detection (`model-capabilities.ts`) and 45s / 70-reference zero-spend offline preflight checks (`provider-sandbox.ts`), and ship **`clipforge-mcp v0.5.2`** (44 MCP tools).
 
 ## [v0.19.0](releases/v0.19.0.md) — 2026-12 Frontline Model Refresh, Sora Retirement Guard & Model Lifecycle Metadata
 

@@ -58,11 +58,12 @@ function falAspectRatio(width?: number, height?: number): string | undefined {
   return width > height ? '16:9' : '9:16'
 }
 
-function falResolution(width?: number, height?: number, allow4k = false): string | undefined {
+function falResolution(width?: number, height?: number, allow4k = false, allow480p = false): string | undefined {
   if (!width || !height) return undefined
   const minSide = Math.min(width, height)
   if (allow4k && minSide >= 2160) return '4k'
   if (minSide >= 1080) return '1080p'
+  if (allow480p && minSide <= 480) return '480p'
   return '720p'
 }
 
@@ -74,7 +75,13 @@ function resolveFalVideoEndpoint(options: VideoOptions): string {
     options.referenceAudioUrls?.length ||
     options.mode === 'video-to-video'
   )
-  // Support shorthand aliases for Sand.ai MAGI-2.5 and MAGI-2
+  // Support shorthand aliases for Alibaba HappyWan, Sand.ai MAGI-2.5, and MAGI-2
+  if (id === 'happywan' || id === 'happy-wan' || id === 'alibaba/happy-wan') {
+    if (hasMultiRef || options.firstFrameUrl || options.mode === 'image-to-video') {
+      return 'alibaba/happy-wan/image-to-video'
+    }
+    return 'alibaba/happy-wan/text-to-video'
+  }
   if (id === 'magi-2.5' || id === 'sand-ai/magi-2.5') {
     if (hasMultiRef) return 'sand-ai/magi-2.5/reference-to-video'
     if (options.firstFrameUrl || options.mode === 'image-to-video') return 'sand-ai/magi-2.5/image-to-video'
@@ -249,6 +256,40 @@ export class FalAIProvider extends BaseProvider {
     const refImages = options.referenceImageUrls ?? []
     const refVideos = options.referenceVideoUrls ?? []
     const refAudios = options.referenceAudioUrls ?? []
+
+    // 0) Alibaba HappyWan (Wan 4.0-tier flagship: 4-45s, 480p/720p/1080p 24fps, 50 img + 10 vid + 10 aud = 70 refs, video-edit/extend)
+    if (/^alibaba\/happy-wan(?:\/|$)/.test(modelId)) {
+      if (options.duration !== undefined && (!Number.isInteger(options.duration) || options.duration < 4 || options.duration > 45)) {
+        throw new ProviderError('HappyWan 时长须为 4–45 秒整数', 'BAD_PARAMETER', this.name)
+      }
+      const totalRefs = refImages.length + refVideos.length + refAudios.length
+      if (refImages.length > 50 || refVideos.length > 10 || refAudios.length > 10 || totalRefs > 70) {
+        throw new ProviderError(
+          `HappyWan 最多支持 50 图 + 10 视频 + 10 音频（共 70 个参考），收到 ${refImages.length} 图 / ${refVideos.length} 视频 / ${refAudios.length} 音频`,
+          'REF_LIMIT_EXCEEDED',
+          this.name
+        )
+      }
+      const res = falResolution(options.width, options.height, false, true)
+      return {
+        prompt,
+        ...(options.negativePrompt && { negative_prompt: options.negativePrompt }),
+        ...(options.duration !== undefined && { duration: options.duration }),
+        ...(res && { resolution: res }),
+        fps: options.fps ?? 24,
+        ...(aspectRatio && { aspect_ratio: aspectRatio }),
+        ...(options.firstFrameUrl && { image_url: options.firstFrameUrl }),
+        ...(options.lastFrameUrl && { end_image_url: options.lastFrameUrl }),
+        ...(options.referenceVideoUrl && { video_url: options.referenceVideoUrl }),
+        ...(refImages.length > 0 && { reference_image_urls: refImages }),
+        ...(refVideos.length > 0 && { reference_video_urls: refVideos }),
+        ...(refAudios.length > 0 && { reference_audio_urls: refAudios }),
+        generate_audio: options.audioEnabled ?? true,
+        ...(options.audioPrompt && { audio_prompt: options.audioPrompt }),
+        ...(options.seed !== undefined && { seed: options.seed }),
+        ...options.extra,
+      }
+    }
 
     // 1) Sand.ai MAGI-2.5 (flagship: 4-30s, 1080p 25fps, up to 50 img + 10 vid + 10 aud = 70 refs, video-edit/extend)
     if (/^sand-ai\/magi-2\.5(?:\/|$)/.test(modelId)) {
@@ -616,6 +657,29 @@ export class FalAIProvider extends BaseProvider {
       },
 
       // ==================== video generation (2026-12 frontline) ====================
+      // --- Alibaba HappyWan (Wan 4.0-tier flagship: 4-45s, 480p/720p/1080p 24fps, 70 multimodal refs, 30+ languages native audio) ---
+      {
+        id: 'alibaba/happy-wan/text-to-video',
+        name: 'HappyWan (文生视频 · 45秒旗舰)',
+        description: '阿里 HappyWan 旗舰，最长 45 秒连续长镜头、480p/720p/1080p 24fps、30+ 语种原生音画、25,000 字 Prompt 上限',
+        modes: ['text-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
+      {
+        id: 'alibaba/happy-wan/image-to-video',
+        name: 'HappyWan (图生/参考视频 · 45秒旗舰)',
+        description: '阿里 HappyWan，最长 45 秒、最高 70 参考（50 图+10 视频+10 音频）、支持首尾帧、视频编辑与续拍',
+        modes: ['image-to-video', 'video-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
       // --- Sand.ai MAGI-2.5 (hosted flagship: 4-30s, 1080p 25fps, 50 img + 10 vid + 10 aud = 70 refs, video-edit/extend) ---
       {
         id: 'sand-ai/magi-2.5/text-to-video',

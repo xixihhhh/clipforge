@@ -253,5 +253,41 @@ describe("video model capabilities", () => {
       textToVideo: true,
       nativeAudio: true,
     });
+
+    // Alibaba HappyWan (45s continuous shots, 480p/720p/1080p 24fps, 50 img + 10 vid + 10 aud = 70 refs, videoEdit + videoExtend)
+    for (const hwId of ["happywan", "happywan-prime", "alibaba/happy-wan/image-to-video"]) {
+      const hw = getVideoModelCapabilities(hwId);
+      expect(hw).toMatchObject({
+        confidence: "known",
+        nativeAudio: true,
+        lastFrame: true,
+        referenceImages: true,
+        referenceVideo: true,
+        referenceAudio: true,
+        videoEdit: true,
+        videoExtend: true,
+        resolutionValues: ["480p", "720p", "1080p"],
+        fps: 24,
+        maxReferenceImages: 50,
+        maxReferenceVideos: 10,
+        maxReferenceAudios: 10,
+        maxReferenceTotal: 70,
+      });
+      expect(hw.durationValues?.[0]).toBe(4);
+      expect(hw.durationValues?.at(-1)).toBe(45);
+    }
+
+    const hwOr = getVideoModelCapabilities("openrouter:alibaba/happywan", undefined, "openrouter");
+    expect(hwOr).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      lastFrame: true,
+      referenceImages: true,
+      videoEdit: true,
+      videoExtend: true,
+      maxReferenceImages: 50,
+      fps: 24,
+    });
+    expect(hwOr.durationValues?.at(-1)).toBe(45);
   });
 });

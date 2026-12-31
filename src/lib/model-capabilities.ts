@@ -60,6 +60,34 @@ function resolveCurated2026Capabilities(
   const explicitI2v = inferred.imageToVideo === true;
   const explicitRef = inferred.referenceVideo === true;
 
+  // 0) Alibaba HappyWan (Wan 4.0-tier flagship: 4-45s, 480p/720p/1080p 24fps, 30+ languages native audio, 50 img + 10 vid + 10 aud = 70 refs, video-edit + video-extend)
+  if (/(?:^|\/)happy-?wan(?:\/|$|-)/.test(id)) {
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || explicitRef ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: true,
+      videoExtend: true,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: true,
+      durationValues: intRange(4, 45),
+      resolutionValues: ["480p", "720p", "1080p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "adaptive"],
+      fps: 24,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceTotal: 70,
+    };
+  }
+
   // 1) Sand.ai MAGI-2.5 (flagship: 4-30s, 1080p 25fps, 50 img + 10 vid + 10 aud = 70 refs, video-edit + video-extend)
   if (/(?:^|\/)magi-2\.5(?:\/|$|-)/.test(id)) {
     return {
@@ -362,9 +390,17 @@ export function getVideoModelCapabilities(modelId: string, supportsAudio?: boole
     return {
       confidence: spec.maxSeconds ? "known" : "unknown", textToVideo: true, imageToVideo: true,
       lastFrame: spec.lastFrame, referenceImages: spec.maxReferenceImages > 0, referenceAudio: false, referenceVideo: false,
-      nativeAudio: supportsAudio ?? !!spec.maxSeconds, videoEdit: false, temporalRetake: false,
+      nativeAudio: supportsAudio ?? !!spec.maxSeconds, videoEdit: spec.happywan, temporalRetake: false,
       regionMask: false, multiKeyframes: false, performanceReference: false, maxReferenceImages: spec.maxReferenceImages,
       ...(durationValues ? { durationValues } : {}),
+      ...(spec.happywan
+        ? {
+            resolutionValues: ["480p", "720p", "1080p"],
+            aspectRatioValues: ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "adaptive"],
+            fps: 24,
+            videoExtend: true,
+          }
+        : {}),
       ...(spec.muse ? { resolutionValues: ["720p"], fps: 24, videoExtend: true } : {}),
     };
   }

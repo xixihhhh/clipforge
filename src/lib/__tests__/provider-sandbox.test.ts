@@ -269,6 +269,59 @@ describe("provider-sandbox zero-spend offline preflight", () => {
       expect(magi25Overflow.ok).toBe(false);
       expect(magi25Overflow.errorCode).toBe("REF_LIMIT_EXCEEDED");
 
+      // 5) Alibaba HappyWan (45s / 70 multimodal refs: 50 img + 10 vid + 10 aud, 24fps, 480p/720p/1080p)
+      expect(allModels.some((m) => m.id === "happywan" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "happywan-prime" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "alibaba/happy-wan/image-to-video" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "alibaba/happywan" && m.lifecycle === "active")).toBe(true);
+
+      const hwOk = runProviderSandboxCheck({
+        providerId: "alibaba",
+        mediaType: "video",
+        modelId: "happywan",
+        mode: "video-to-video",
+        prompt: "45-second continuous brand film with multilingual dialogue and music",
+        durationSec: 45,
+        width: 1080,
+        height: 1920,
+        audioEnabled: true,
+        referenceImageUrls: Array.from({ length: 50 }, (_, i) => `https://cdn.example.com/hw-i-${i}.png`),
+        referenceVideoUrls: Array.from({ length: 10 }, (_, i) => `https://cdn.example.com/hw-v-${i}.mp4`),
+        referenceAudioUrls: Array.from({ length: 10 }, (_, i) => `https://cdn.example.com/hw-a-${i}.mp3`),
+      });
+      expect(hwOk.ok).toBe(true);
+      expect(hwOk.networkCalls).toBe(0);
+      expect(hwOk.compiledPayload).toMatchObject({
+        model: "happywan",
+        duration: 45,
+        resolution: "1080p",
+        fps: 24,
+        generate_audio: true,
+      });
+
+      const hwOverDuration = runProviderSandboxCheck({
+        providerId: "alibaba",
+        mediaType: "video",
+        modelId: "happywan",
+        mode: "text-to-video",
+        prompt: "Too long",
+        durationSec: 46,
+      });
+      expect(hwOverDuration.ok).toBe(false);
+      expect(hwOverDuration.errorCode).toBe("DURATION_OUT_OF_RANGE");
+
+      const hwOverRefs = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "alibaba/happy-wan/image-to-video",
+        mode: "video-to-video",
+        prompt: "Too many refs",
+        durationSec: 45,
+        referenceImageUrls: Array.from({ length: 51 }, (_, i) => `https://cdn.example.com/hw-i-${i}.png`),
+      });
+      expect(hwOverRefs.ok).toBe(false);
+      expect(hwOverRefs.errorCode).toBe("REF_LIMIT_EXCEEDED");
+
       expect(fetchSpy).not.toHaveBeenCalled();
     } finally {
       fetchSpy.mockRestore();

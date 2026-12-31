@@ -140,8 +140,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       "MuxGate accepts one starting frame. Generate individual shots on the Assets page.", 400);
     const useHeroShot = heroShotMode === true || (Boolean(omnimodalHero) && typeof omnimodalHero === "object");
     if (providerName === "openrouter" && (useHeroShot || !model || openRouterVideoSpec(model).maxReferenceImages <= 0)) {
-      return apiError(req, "OpenRouter 整片需要支持多张参考图的 Seedance 2.6/2.5/2.0、Muse Video 2 或 Wan 3.0，其他模型请逐镜生成。",
-        "Choose OpenRouter Seedance 2.6/2.5/2.0, Muse Video 2, or Wan 3.0 for multi-image films. Use individual shots for other models.");
+      return apiError(req, "OpenRouter 整片需要支持多张参考图的 HappyWan、Seedance 2.6/2.5/2.0、Muse Video 2 或 Wan 3.0，其他模型请逐镜生成。",
+        "Choose OpenRouter HappyWan, Seedance 2.6/2.5/2.0, Muse Video 2, or Wan 3.0 for multi-image films. Use individual shots for other models.");
     }
     if (providerName === "lxmone") {
       const spec = getLxmoneVideoSpec(model);

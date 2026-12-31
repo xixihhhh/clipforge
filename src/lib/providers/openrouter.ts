@@ -36,6 +36,20 @@ const fallback: Record<MediaType, CatalogItem[]> = {
   ],
   video: [
     {
+      id: "alibaba/happywan", name: "Alibaba HappyWan",
+      description: "4–45 秒连续长镜头、480p/720p/1080p 24fps、30+ 语种原生音画，支持首尾帧与最多 50 张参考图",
+      generate_audio: true, supported_frame_images: ["first_frame", "last_frame"],
+      supported_resolutions: ["480p", "720p", "1080p"], supported_parameters: { input_references: { max: 50 } },
+      asOf: "2026-12-31", lifecycle: "active",
+    },
+    {
+      id: "alibaba/happywan-prime", name: "Alibaba HappyWan Prime",
+      description: "HappyWan 加速旗舰版，4–45 秒、480p/720p/1080p 24fps 原生音画，支持最多 50 张参考图",
+      generate_audio: true, supported_frame_images: ["first_frame", "last_frame"],
+      supported_resolutions: ["480p", "720p", "1080p"], supported_parameters: { input_references: { max: 50 } },
+      asOf: "2026-12-31", lifecycle: "active",
+    },
+    {
       id: "meta/muse-video-2", name: "Meta Muse Video 2",
       description: "720p 24fps，$0.08/s，4–30 秒原生音频，支持首尾帧与最多 20 张参考图",
       generate_audio: true, supported_frame_images: ["first_frame", "last_frame"],
@@ -139,7 +153,8 @@ function videoRequest(options: VideoOptions) {
     ...(firstFrameUrl ? [{ ...imageRef(firstFrameUrl), frame_type: "first_frame" }] : []),
     ...(lastFrameUrl ? [{ ...imageRef(lastFrameUrl), frame_type: "last_frame" }] : []),
   ];
-  const resolution = Math.min(options.width ?? 720, options.height ?? 1280) >= 1080 ? "1080p" : "720p";
+  const shortSide = Math.min(options.width ?? 720, options.height ?? 1280);
+  const resolution = shortSide >= 1080 ? "1080p" : spec.happywan && shortSide <= 480 ? "480p" : "720p";
   if (spec.resolutionOnly720p && resolution !== "720p") invalid("此模型请选择 720p");
   return {
     model, prompt: options.prompt, duration, resolution, aspect_ratio: ratio(options),

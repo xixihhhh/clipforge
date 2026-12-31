@@ -263,6 +263,8 @@ describe("fal 2026-12 frontline video catalog (MAGI-2.5, MAGI-2, Muse Video 2, V
     const videos = await provider().listModels("video");
     const ids = videos.map((m) => m.id);
     for (const required of [
+      "alibaba/happy-wan/text-to-video",
+      "alibaba/happy-wan/image-to-video",
       "sand-ai/magi-2.5/text-to-video",
       "sand-ai/magi-2.5/image-to-video",
       "sand-ai/magi-2.5/reference-to-video",
@@ -380,5 +382,43 @@ describe("fal 2026-12 frontline video catalog (MAGI-2.5, MAGI-2, Muse Video 2, V
       aspect_ratio: "9:16",
       generate_audio: true,
     });
+
+    // HappyWan on fal: 45s / 24fps / 70 multimodal refs (50 img + 10 vid + 10 aud) & pre-billing guard
+    const hwEndpoint = "alibaba/happy-wan/image-to-video";
+    const hwMock = mockQueue("alibaba/happy-wan", { video: { url: videoUrl } }, { endpointId: hwEndpoint });
+    const hwImgs = Array.from({ length: 50 }, (_, i) => `https://assets.example.invalid/hw-i-${i}.png`);
+    const hwVids = Array.from({ length: 10 }, (_, i) => `https://assets.example.invalid/hw-v-${i}.mp4`);
+    const hwAuds = Array.from({ length: 10 }, (_, i) => `https://assets.example.invalid/hw-a-${i}.mp3`);
+    await provider().generateVideo({
+      modelId: "happywan",
+      mode: "video-to-video",
+      prompt: "45s multilingual brand story",
+      duration: 45,
+      width: 1080,
+      height: 1920,
+      audioEnabled: true,
+      referenceImageUrls: hwImgs,
+      referenceVideoUrls: hwVids,
+      referenceAudioUrls: hwAuds,
+    });
+    const hwPost = hwMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(hwPost?.[0]).toBe(`${baseUrl}/${hwEndpoint}`);
+    expect(JSON.parse(String(hwPost?.[1]?.body))).toMatchObject({
+      duration: 45,
+      resolution: "1080p",
+      fps: 24,
+      aspect_ratio: "9:16",
+      generate_audio: true,
+    });
+
+    const hwReject = vi.fn();
+    vi.stubGlobal("fetch", hwReject);
+    await expect(provider().generateVideo({
+      modelId: hwEndpoint,
+      mode: "video-to-video",
+      prompt: "over duration",
+      duration: 46,
+    })).rejects.toMatchObject({ code: "BAD_PARAMETER" });
+    expect(hwReject).not.toHaveBeenCalled();
   });
 });

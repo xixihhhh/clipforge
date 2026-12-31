@@ -103,6 +103,8 @@ describe("opt-in, discovery and authentication (#65)", () => {
     for (const id of [
       "openai/gpt-image-2",
       "google/gemini-nano-banana-3",
+      "alibaba/happywan",
+      "alibaba/happywan-prime",
       "meta/muse-video-2",
       "bytedance/seedance-2.6",
       "bytedance/seedance-2.6-flash",
@@ -114,6 +116,15 @@ describe("opt-in, discovery and authentication (#65)", () => {
       expect(all.find((m) => m.id === id)).toMatchObject({ lifecycle: "active", asOf: "2026-12-31" });
     }
     expect(all.find((m) => m.id === "bytedance/seedance-2.0")).toMatchObject({ lifecycle: "legacy" });
+
+    // HappyWan allows 45s & 50 ref images, blocks 46s & 51 refs pre-billing
+    await expect(p.submitVideoTask({
+      modelId: "openrouter:alibaba/happywan", mode: "text-to-video", prompt: "demo", duration: 46,
+    })).rejects.toThrow("时长");
+    await expect(p.submitVideoTask({
+      modelId: "openrouter:alibaba/happywan-prime", mode: "video-to-video", prompt: "demo", duration: 45,
+      referenceImageUrls: Array.from({ length: 51 }, (_, i) => `https://cdn.example/h-${i}.png`),
+    })).rejects.toThrow("参考图");
 
     // Muse Video 2 enforces 720p, allows 30s and up to 20 refs
     await expect(p.submitVideoTask({
