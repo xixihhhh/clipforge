@@ -45,10 +45,29 @@ interface ArkTaskQueryResponse {
   error?: { code?: string; message?: string }
 }
 
-/** Ark content-role caps (Content Generation API schema; verified against a production integration) */
+/** Ark content-role caps (Content Generation API schema; verified against production integrations) */
 const ARK_MAX_REFERENCE_IMAGES = 9
 const ARK_MAX_REFERENCE_VIDEOS = 3
 const ARK_MAX_REFERENCE_AUDIOS = 3
+/** Seedance 2.6 (2026-12) expanded multimodal reference quotas */
+const ARK_SEEDANCE_26_MAX_REFERENCE_IMAGES = 30
+const ARK_SEEDANCE_26_MAX_REFERENCE_VIDEOS = 10
+const ARK_SEEDANCE_26_MAX_REFERENCE_AUDIOS = 10
+
+function arkReferenceLimits(modelId: string): { images: number; videos: number; audios: number } {
+  if (/seedance-2[-.]6/i.test(modelId)) {
+    return {
+      images: ARK_SEEDANCE_26_MAX_REFERENCE_IMAGES,
+      videos: ARK_SEEDANCE_26_MAX_REFERENCE_VIDEOS,
+      audios: ARK_SEEDANCE_26_MAX_REFERENCE_AUDIOS,
+    }
+  }
+  return {
+    images: ARK_MAX_REFERENCE_IMAGES,
+    videos: ARK_MAX_REFERENCE_VIDEOS,
+    audios: ARK_MAX_REFERENCE_AUDIOS,
+  }
+}
 
 /** Map width/height to an Ark video ratio */
 function toRatio(width?: number, height?: number): string {
@@ -172,11 +191,12 @@ export class VolcEngineProvider extends BaseProvider {
 
   /**
    * Build the content array per the Ark Content Generation API role protocol:
-   * image_url entries carry role first_frame / last_frame / reference_image (≤9),
-   * video_url entries role reference_video (≤3), audio_url entries role
-   * reference_audio (≤3). Overflow is truncated client-side — the API hard-rejects it.
+   * image_url entries carry role first_frame / last_frame / reference_image (≤30 on Seedance 2.6, ≤9 on 2.5/2.0),
+   * video_url entries role reference_video (≤10 on Seedance 2.6, ≤3 on 2.5/2.0), audio_url entries role
+   * reference_audio (≤10 on Seedance 2.6, ≤3 on 2.5/2.0). Overflow is truncated client-side — the API hard-rejects it.
    */
   private buildVideoContent(options: VideoOptions): Array<Record<string, unknown>> {
+    const limits = arkReferenceLimits(options.modelId)
     let text = options.prompt
     if (options.audioEnabled && options.audioPrompt && !text.includes(options.audioPrompt)) {
       text = `${text}。${options.audioPrompt}`
@@ -190,13 +210,13 @@ export class VolcEngineProvider extends BaseProvider {
     if (options.lastFrameUrl) {
       content.push({ type: 'image_url', image_url: { url: options.lastFrameUrl }, role: 'last_frame' })
     }
-    for (const url of (options.referenceImageUrls ?? []).slice(0, ARK_MAX_REFERENCE_IMAGES)) {
+    for (const url of (options.referenceImageUrls ?? []).slice(0, limits.images)) {
       content.push({ type: 'image_url', image_url: { url }, role: 'reference_image' })
     }
-    for (const url of (options.referenceVideoUrls ?? []).slice(0, ARK_MAX_REFERENCE_VIDEOS)) {
+    for (const url of (options.referenceVideoUrls ?? []).slice(0, limits.videos)) {
       content.push({ type: 'video_url', video_url: { url }, role: 'reference_video' })
     }
-    for (const url of (options.referenceAudioUrls ?? []).slice(0, ARK_MAX_REFERENCE_AUDIOS)) {
+    for (const url of (options.referenceAudioUrls ?? []).slice(0, limits.audios)) {
       content.push({ type: 'audio_url', audio_url: { url }, role: 'reference_audio' })
     }
     return content
@@ -303,34 +323,74 @@ export class VolcEngineProvider extends BaseProvider {
     const models: Model[] = [
       // ==================== Video generation (Seedance) ====================
       {
-        // Announced 2026-07-31; Ark API access is rolling out gradually — accounts
-        // without access yet should stay on 2.0 (id verified against Ark pricing mirrors)
+        id: 'doubao-seedance-2-6-261215',
+        name: 'Seedance 2.6',
+        description: '字节豆包视频生成 2.6 旗舰，4–30 秒、720p/1080p/4K、原生音频、最高 30 图+10 视频+10 音频参考',
+        modes: ['text-to-video', 'image-to-video', 'video-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
+      {
+        id: 'doubao-seedance-2-6-flash-261215',
+        name: 'Seedance 2.6 Flash',
+        description: '字节豆包视频生成 2.6 Flash 快速版，4–30 秒、原生音频、高性价比多模态参考',
+        modes: ['text-to-video', 'image-to-video', 'video-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
+      {
         id: 'doubao-seedance-2-5-260628',
         name: 'Seedance 2.5',
-        description: '字节豆包视频生成 2.5，4-30 秒原生音频/人声（方舟陆续开放中，未开通可先用 2.0）',
+        description: '字节豆包视频生成 2.5，4–30 秒原生音频/人声',
         modes: ['text-to-video', 'image-to-video'],
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
       },
       {
         id: 'doubao-seedance-2-0-260128',
         name: 'Seedance 2.0',
-        description: '字节豆包视频生成 2.0，电影级画质，支持原生音频',
+        description: '字节豆包视频生成 2.0（上代），电影级画质，支持原生音频',
         modes: ['text-to-video', 'image-to-video'],
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
+        asOf: '2026-12-31',
+        lifecycle: 'legacy',
+        replacementModelId: 'doubao-seedance-2-6-261215',
+        deprecationNote: '已有新一代 Seedance 2.6（最高 30 图+10 视频+10 音频参考），旧项目仍兼容调用',
       },
       {
         id: 'doubao-seedance-1-0-pro-250528',
         name: 'Seedance 1.0 Pro',
-        description: '豆包视频 1.0 Pro，文/图生视频',
+        description: '豆包视频 1.0 Pro（旧代），文/图生视频',
         modes: ['text-to-video', 'image-to-video'],
         mediaType: 'video',
         provider: this.name,
+        asOf: '2026-12-31',
+        lifecycle: 'legacy',
+        replacementModelId: 'doubao-seedance-2-6-261215',
+        deprecationNote: '初代版本，建议迁移至 Seedance 2.6',
       },
       // ==================== Image generation (Seedream) ====================
+      {
+        id: 'doubao-seedream-5-5-261028',
+        name: 'Seedream 5.5',
+        description: '豆包图像 5.5 旗舰，中文理解、文字排版与多图商品保真编辑全面升级',
+        modes: ['text-to-image', 'image-to-image'],
+        mediaType: 'image',
+        provider: this.name,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
+      },
       {
         id: 'doubao-seedream-5-0-260128',
         name: 'Seedream 5.0',
@@ -338,14 +398,20 @@ export class VolcEngineProvider extends BaseProvider {
         modes: ['text-to-image', 'image-to-image'],
         mediaType: 'image',
         provider: this.name,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
       },
       {
         id: 'doubao-seedream-4-0-250828',
         name: 'Seedream 4.0',
-        description: '豆包图像 4.0，多图参考输入，商品保真编辑',
+        description: '豆包图像 4.0（上代），多图参考输入，商品保真编辑',
         modes: ['text-to-image', 'image-to-image'],
         mediaType: 'image',
         provider: this.name,
+        asOf: '2026-12-31',
+        lifecycle: 'legacy',
+        replacementModelId: 'doubao-seedream-5-5-261028',
+        deprecationNote: '已有新一代 Seedream 5.5，建议新项目切换至 doubao-seedream-5-5-261028',
       },
     ]
 

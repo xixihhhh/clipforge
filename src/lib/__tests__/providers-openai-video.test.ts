@@ -31,13 +31,25 @@ describe("OpenAI-compatible video (#38)", () => {
     expect(await p.getTaskStatus("video-1")).toEqual({ taskId: "video-1", status: "processing" });
     expect(fetchMock.mock.calls[1][0]).toBe("https://video.example/v1/videos/video-1");
   });
-  it("uploads image references as files with the explicitly selected Sora duration", async () => {
+  it("uploads image references as files for OpenAI-compatible video models with explicit size", async () => {
     fetchMock.mockResolvedValue(json({ id: "video-1" }));
-    await provider().submitVideoTask({ ...options, modelId: "sora-2", duration: 8, mode: "image-to-video", firstFrameUrl: "data:image/png;base64,YWJj" });
+    await provider().submitVideoTask({ ...options, modelId: "local-video", duration: 8, openaiSize: "720x1280", mode: "image-to-video", firstFrameUrl: "data:image/png;base64,YWJj" });
     const form = fetchMock.mock.calls[0][1].body as FormData;
     expect(form.get("input_reference")).toBeInstanceOf(Blob);
     expect(form.get("seconds")).toBe("8");
     expect(form.get("size")).toBe("720x1280");
+  });
+  it.each(["sora", "sora-2", "sora-2-pro", "openai/sora-2"])("blocks retired Sora model %s locally with MODEL_DEPRECATED (410) and 0 outbound requests", async (retiredId) => {
+    await expect(provider().submitVideoTask({ ...options, modelId: retiredId, duration: 8 })).rejects.toMatchObject({
+      code: "MODEL_DEPRECATED",
+      statusCode: 410,
+      message: expect.stringMatching(/2026-09-24.*Seedance 2\.6.*Muse Video 2.*MAGI-2.*Veo 3\.1/),
+    });
+    await expect(provider().generateVideo({ ...options, modelId: retiredId, duration: 8 })).rejects.toMatchObject({
+      code: "MODEL_DEPRECATED",
+      statusCode: 410,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
   it("downloads completed videos with authentication and returns only local paths", async () => {
     fetchMock.mockResolvedValue(json({ status: "completed", model: "local-video", seconds: "5" }));
@@ -60,14 +72,17 @@ describe("OpenAI-compatible video (#38)", () => {
   });
   it("rejects unsupported inputs and missing task IDs", async () => {
     await expect(provider().submitVideoTask({ ...options, mode: "image-to-video" })).rejects.toThrow("缺少首帧");
-    await expect(provider().submitVideoTask({ ...options, modelId: "sora-2" })).rejects.toThrow("4、8 或 12");
+    await expect(provider().submitVideoTask({ ...options, duration: -2 })).rejects.toThrow("正数");
     expect(fetchMock).not.toHaveBeenCalled();
     fetchMock.mockResolvedValue(json({}));
     await expect(provider().submitVideoTask(options)).rejects.toThrow("任务 ID");
   });
-  it("exposes video models separately from image models", async () => {
-    expect((await provider().listModels("video")).map((m) => m.id)).toEqual(["sora-2", "sora-2-pro"]);
-    expect((await provider().listModels("image")).every((m) => m.mediaType === "image")).toBe(true);
+  it("removes retired Sora models from default listModels and tags image lifecycle metadata", async () => {
+    expect(await provider().listModels("video")).toEqual([]);
+    const images = await provider().listModels("image");
+    expect(images.every((m) => m.mediaType === "image")).toBe(true);
+    expect(images.find((m) => m.id === "gpt-image-2")).toMatchObject({ lifecycle: "active", asOf: "2026-12-31" });
+    expect(images.find((m) => m.id === "gpt-image-1.5")).toMatchObject({ lifecycle: "legacy", replacementModelId: "gpt-image-2" });
   });
 });
 
@@ -75,7 +90,7 @@ it("normalizes a legacy submission URL without treating a model list as verified
   const { NextRequest } = await import("next/server");
   const { POST } = await import("@/app/api/ai/test-provider/route");
   fetchMock.mockImplementation(async (_url: string, init: RequestInit) =>
-    init.method === "OPTIONS" ? new Response(null, { status: 204 }) : json({ data: [{ id: "sora-2" }] }));
+    init.method === "OPTIONS" ? new Response(null, { status: 204 }) : json({ data: [{ id: "local-video" }] }));
   const response = await POST(new NextRequest("http://localhost/api/ai/test-provider", {
     method: "POST", body: JSON.stringify({ name: "openai", apiKey: "secret", baseUrl: "https://video.example/v1/video/generations" }),
   }));

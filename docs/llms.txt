@@ -10,7 +10,8 @@ Part of the **Open AI Video Suite**:
 
 ## For AI Agents
 - Agent Installation & MCP Wiring Guide: https://github.com/xixihhhh/clipforge/blob/main/install.md
-- Zero-Clone MCP Server (`clipforge-mcp v0.5.0`, 44 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.18.0/clipforge-mcp-0.5.0.tgz clipforge-mcp`
+- Zero-Clone MCP Server (`clipforge-mcp v0.5.1`, 44 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.19.0/clipforge-mcp-0.5.1.tgz clipforge-mcp`
+- 2026-12 Frontline Model Lineup & Sora Retirement Guard: Supports Sand.ai MAGI-2.5 (up to 70 multimodal refs, 1080p 25fps), MAGI-2 (20 mixed refs), Seedance 2.6 (30 img + 10 vid + 10 aud), Meta Muse Video 2 (720p 24fps, 4-30s, up to 20 refs), Wan 3.0, Veo 3.1, Vidu Q3, and LTX-2 with `active`/`legacy`/`deprecated` lifecycle metadata; retired OpenAI Sora (shut down 2026-09-24) is removed from default lists and blocked locally (`MODEL_DEPRECATED`, 410).
 - Deterministic Video QC Gate: `clipforge_run_video_qc` (`POST /api/project/[id]/video-qc`) scans black frames, AI tail freezes, dead silence, audio clipping, and platform safe-zone subtitle collisions locally at $0 cost, with optional deterministic fixes (`trim_tail_freeze`, `normalize_loudness`).
 - Standard NLE Export: `clipforge_export_nle_package` (`POST /api/project/[id]/export-nle`) exports frame-exact `.otio` (OTIO 0.18), `.fcpxml` (1.10), and `.xml` (Premiere xmeml v4) with portable relative-path relink bundles verified by `relink-verify`.
 - Local caption revisions: `clipforge_revise_subtitles` takes projectId, compositionId and per-shot edits. Preview with dryRun. No model or video job is needed. Media is optional. Listen to flagged shots. After extraction, run relink-verify to check file hashes against relink-manifest.json and confirm the audio review status before relinking. Speech and burned-in text stay unchanged. Listen and check the visuals, correct any mismatch, then render and review a new MP4.
@@ -29,7 +30,7 @@ Part of the **Open AI Video Suite**:
 - User Guide (ZH): https://xixihhhh.github.io/clipforge/guide.html
 - Full Features & Model Matrix: https://github.com/xixihhhh/clipforge/blob/main/docs/FEATURES.md
 - Changelog Summary: https://github.com/xixihhhh/clipforge/blob/main/docs/CHANGELOG-SUMMARY.md
-- v0.18.0 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.18.0.md
+- v0.19.0 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.19.0.md
 
 ## Contracts, Privacy & Security
 - Cross-Repo `shot-manifest.json` v1.0: https://github.com/xixihhhh/clipforge/blob/main/src/lib/shot-manifest.ts

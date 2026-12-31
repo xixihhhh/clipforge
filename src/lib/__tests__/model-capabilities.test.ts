@@ -147,4 +147,111 @@ describe("video model capabilities", () => {
       resolutionValues: ["480p", "1080p"],
     });
   });
+
+  it("recognizes 2026-12 frontline video models including MAGI-2.5, MAGI-2, Muse Video 2, Seedance 2.6, Wan 3.0, Veo 3.1, Vidu Q3, and LTX-2", () => {
+    const seedance26 = getVideoModelCapabilities("doubao-seedance-2-6-261215", undefined, "volcengine");
+    expect(seedance26).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      lastFrame: true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      maxReferenceImages: 30,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+    });
+    expect(seedance26.durationValues?.[0]).toBe(4);
+    expect(seedance26.durationValues?.at(-1)).toBe(30);
+
+    const muse = getVideoModelCapabilities("meta/muse-video-2");
+    expect(muse).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      lastFrame: true,
+      referenceImages: true,
+      maxReferenceImages: 20,
+      resolutionValues: ["720p"],
+      fps: 24,
+    });
+    expect(muse.durationValues?.[0]).toBe(4);
+    expect(muse.durationValues?.at(-1)).toBe(30);
+
+    const museOr = getVideoModelCapabilities("openrouter:meta/muse-video-2", undefined, "openrouter");
+    expect(museOr).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      lastFrame: true,
+      referenceImages: true,
+      maxReferenceImages: 20,
+      resolutionValues: ["720p"],
+      fps: 24,
+    });
+
+    const magi25 = getVideoModelCapabilities("sand-ai/magi-2.5/reference-to-video");
+    expect(magi25).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      lastFrame: true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      videoEdit: true,
+      videoExtend: true,
+      resolutionValues: ["1080p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1", "21:9"],
+      fps: 25,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceTotal: 70,
+    });
+    expect(getVideoModelCapabilities("magi-2.5")).toMatchObject({
+      confidence: "known",
+      maxReferenceTotal: 70,
+      videoEdit: true,
+    });
+
+    const magi2 = getVideoModelCapabilities("sand-ai/magi-2/reference-to-video");
+    expect(magi2).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      resolutionValues: ["1080p"],
+      fps: 25,
+      videoEdit: false,
+      maxReferenceTotal: 20,
+    });
+
+    const wan3 = getVideoModelCapabilities("wan3.0-video", undefined, "alibaba");
+    expect(wan3).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      lastFrame: true,
+      referenceImages: true,
+    });
+    expect(wan3.durationValues?.at(-1)).toBe(30);
+
+    expect(getVideoModelCapabilities("alibaba/wan-3.0/text-to-video")).toMatchObject({
+      confidence: "known",
+      textToVideo: true,
+      imageToVideo: false,
+      nativeAudio: true,
+    });
+    expect(getVideoModelCapabilities("fal-ai/veo3.1/fast")).toMatchObject({
+      confidence: "known",
+      nativeAudio: true,
+      durationValues: [4, 6, 8],
+    });
+    expect(getVideoModelCapabilities("fal-ai/vidu/q3/image-to-video")).toMatchObject({
+      confidence: "known",
+      imageToVideo: true,
+      nativeAudio: true,
+      lastFrame: true,
+    });
+    expect(getVideoModelCapabilities("fal-ai/ltx-2/text-to-video/fast")).toMatchObject({
+      confidence: "known",
+      textToVideo: true,
+      nativeAudio: true,
+    });
+  });
 });

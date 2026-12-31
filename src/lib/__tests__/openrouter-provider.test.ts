@@ -94,6 +94,40 @@ describe("opt-in, discovery and authentication (#65)", () => {
     expect(await p.listModels("video")).toMatchObject([{ id: "vendor/new", modes: ["text-to-video", "image-to-video"], supportsAudio: true }]);
     expect(p.catalogMetadata?.source).toBe("live");
   });
+
+  it("refreshes 2026-12 static fallback catalog and validates Meta Muse Video 2 (720p, 4-30s, <=20 refs), Seedance 2.6, and Wan 3.0", async () => {
+    fetchMock.mockRejectedValue(new Error("offline"));
+    const p = provider();
+    const all = await p.listModels();
+    const ids = all.map((m) => m.id);
+    for (const id of [
+      "openai/gpt-image-2",
+      "google/gemini-nano-banana-3",
+      "meta/muse-video-2",
+      "bytedance/seedance-2.6",
+      "bytedance/seedance-2.6-flash",
+      "alibaba/wan-3.0",
+      "google/veo-3.1",
+      "google/veo-3.1-fast",
+    ]) {
+      expect(ids).toContain(id);
+      expect(all.find((m) => m.id === id)).toMatchObject({ lifecycle: "active", asOf: "2026-12-31" });
+    }
+    expect(all.find((m) => m.id === "bytedance/seedance-2.0")).toMatchObject({ lifecycle: "legacy" });
+
+    // Muse Video 2 enforces 720p, allows 30s and up to 20 refs
+    await expect(p.submitVideoTask({
+      modelId: "openrouter:meta/muse-video-2", mode: "text-to-video", prompt: "demo", duration: 30, width: 1080, height: 1920,
+    })).rejects.toThrow("720p");
+    await expect(p.submitVideoTask({
+      modelId: "openrouter:meta/muse-video-2", mode: "video-to-video", prompt: "demo", duration: 30, width: 720, height: 1280,
+      referenceImageUrls: Array.from({ length: 21 }, (_, i) => `https://cdn.example/r-${i}.png`),
+    })).rejects.toThrow("参考图");
+    // Wan 3.0 enforces min 5s
+    await expect(p.submitVideoTask({
+      modelId: "openrouter:alibaba/wan-3.0", mode: "text-to-video", prompt: "demo", duration: 4,
+    })).rejects.toThrow("时长");
+  });
 });
 
 describe("billable media and persistent recovery", () => {

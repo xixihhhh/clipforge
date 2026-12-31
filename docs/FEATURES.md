@@ -1,4 +1,4 @@
-# ClipForge Full Features, Models & Architecture Reference (`v0.18.0`)
+# ClipForge Full Features, Models & Architecture Reference (`v0.19.0`)
 
 > Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
 > Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
@@ -50,7 +50,7 @@
 - **10 deterministic kinetic e-commerce overlay cards + 3-layer foreground depth matte**: `price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`, `price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe` ([Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)).
 - **Deterministic Video QC Gate (`v0.18.0`)**: Pure local FFmpeg/ffprobe gate catching black frames, AI tail freeze frames (incl. EOF), dead silence, clipping (`astats`/`ebur128`), stream/FPS issues, and Douyin/Xiaohongshu/Shorts/Reels safe-zone subtitle collisions with $0 one-click fixes (`POST /api/project/[id]/video-qc`, `clipforge_run_video_qc`).
 - **Standard NLE Export (`v0.18.0`)**: Frame-exact OpenTimelineIO 0.18 (`.otio`), Final Cut Pro XML 1.10 (`.fcpxml`), and Premiere/FCP7 xmeml v4 (`.xml`) with portable relative-path relink packages verified offline by `relink-verify.mjs` (`POST /api/project/[id]/export-nle`, `clipforge_export_nle_package`).
-- **Zero-Spend Provider Sandbox (`v0.18.0`)**: Offline security & capability matrix in Settings verifying fixed-host domain locks, redirect auth-stripping, idempotency guards, and `MediaInputs` parameter bounds with 0 network calls.
+- **Zero-Spend Provider Sandbox & Model Lifecycle Metadata (`v0.19.0`)**: Offline security & capability matrix in Settings verifying fixed-host domain locks, redirect auth-stripping, idempotency guards, `active` / `legacy` / `deprecated` lifecycle badges (incl. local `MODEL_DEPRECATED` interception for retired OpenAI Sora), and 2026-12 frontline bounds (`MAGI-2.5` 70 refs, `MAGI-2` 20 refs, `Muse Video 2` 720p/30s, `Seedance 2.6`, `Wan 3.0`, `Veo 3.1`, `LTX-2`) with 0 network calls.
 - **Zero-cost BGM Beat-Synced Auto-Cutting** (`clipforge_beat_sync_plan`), **Cut Continuity & Local Mastering** (EBU R128 loudness + opt-in deflicker), **Post-Compose VLM Visual Critic** ($0 layout auto-reposition vs bounded repair), and **Offline 9:16 Phone-Frame `review.html`**.
 - **N×M Variant Matrix** (`Hook × Voice × Language × CTA × CaptionPreset`) with dry-run preview & hard `budgetCapUsd` cap.
 - **Long-form local Whisper text editing** (up to 2 hours, cancel/resume), [clip workbench](transcript-clips.md), [ASR benchmark](asr-quality.md), [platform framing](platform-framing.md), **Jianying Pro / CapCut Desktop editable drafts**, **OTIO / EDL / CSV** timelines with rhythm markers & WAV audio stems, draft-by-default **Postiz / `social-auto-upload`** bridge, and **`shot-manifest.json` v1.0**.
@@ -63,9 +63,11 @@
 
 | Model | Platform | Audio | Modes | Notes |
 |---|---|---|---|---|
+| **MAGI-2.5 / MAGI-2** ⭐ | fal.ai | Native | T2V / I2V / ref / video-edit | Sand.ai flagship: 4–30s, 1080p 25fps, synced dialogue/Foley/score; MAGI-2.5 up to 70 refs (50 img + 10 vid + 10 aud), MAGI-2 up to 20 mixed refs |
+| **Seedance 2.6 / 2.6 Flash** ⭐ | Volcengine Ark / OpenRouter / lxmone | Native | T2V / I2V / ref / first-last | 4–30s, 720p/1080p/4K, up to 30 img + 10 vid + 10 aud refs |
+| **Meta Muse Video 2** ⭐ | OpenRouter / fal.ai | Native | T2V / I2V / ref / continue | 4–30s, 720p 24fps (`$0.08/s` on OpenRouter), up to 20 ref images & first/last frame |
 | **Seedance 2.5 / Flash** ⭐ | Atlas Cloud / ImagineArt | Native | T2V / I2V / ref / first-last | Default for **15–30s Hero Shot** (4–30s, ~$0.134/s on Atlas; opt-in BYOK on ImagineArt `#67`) |
-| **Wan 3.0** | Atlas Cloud | Native | T2V / I2V / ref | Cost-saver for **Hero Shot** (~$0.04/s, 2–30s, 1080p) |
-| **Wan 3.0 Prime** | Atlas Cloud | Native | T2V / I2V / ref | Higher-fidelity Wan 3.0 tier (~$0.061/s, 2–30s) |
+| **Wan 3.0 / Wan 3.0 Prime** | Alibaba Bailian / Atlas / OpenRouter / fal.ai | Native | T2V / I2V / ref | Up to 30s 1080p native audio (~$0.04–$0.061/s on Atlas) |
 | **MiniMax H3** ⭐ | Atlas Cloud | Native stereo | T2V / I2V / ref / first-last | Omni-modal 2K, 4–15s, mixed image/video/audio refs (~$0.038/s) |
 | **MiniMax H3 Max** | Atlas Cloud | — | T2V / I2V | Economical per-shot motion (~$0.048/s, 5–15s, up to 768p) |
 | **Local ComfyUI / WanGP / LTX-2.5** | Local GPU | Optional | T2V / I2V / VACE / Lip-Sync | $0 cloud API fees; WanGP GPU-poor mode (6–12 GB VRAM) + 4 workflows in `workflows/comfyui/` |
@@ -126,7 +128,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 - **Frontend**: Next.js 16 + React 19 + TypeScript 6 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
-- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.5.0` (44 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.5.1` (44 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
 
 ```text
 clipforge/
@@ -136,7 +138,7 @@ clipforge/
 ├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
 ├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
 ├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
-├── mcp/                     # clipforge-mcp v0.5.0 zero-clone stdio MCP server (44 tools)
+├── mcp/                     # clipforge-mcp v0.5.1 zero-clone stdio MCP server (44 tools)
 ├── skills/                  # clipforge-video + script-judges agent skills
 ├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
 └── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt

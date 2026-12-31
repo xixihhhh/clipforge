@@ -36,8 +36,9 @@ describe("fillAtlasModelDefaults", () => {
 });
 
 describe("Atlas 一键接入预设常量", () => {
-  it("baseUrl 与各档模型 id 均已配置", () => {
+  it("baseUrl 与各档模型 id 均已配置，视频默认指向 2026-12 稳定推荐 Seedance 2.5", () => {
     expect(ATLAS_BASE_URL).toMatch(/^https:\/\/api\.atlascloud\.ai/);
+    expect(ATLAS_ONEKEY_MODELS.video).toBe("bytedance/seedance-2.5/text-to-video");
     for (const id of Object.values(ATLAS_ONEKEY_MODELS)) {
       expect(id.length).toBeGreaterThan(0);
     }

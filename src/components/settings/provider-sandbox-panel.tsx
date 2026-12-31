@@ -21,7 +21,33 @@ import {
   runProviderSandboxCheck,
   type ProviderSandboxCheckResult,
 } from "@/lib/provider-sandbox";
-import type { GenerationMode } from "@/lib/providers/types";
+import type { GenerationMode, ModelLifecycle } from "@/lib/providers/types";
+
+function lifecycleMeta(lifecycle: ModelLifecycle | undefined, isZh: boolean): {
+  label: string;
+  className: string;
+  key: ModelLifecycle;
+} {
+  if (lifecycle === "deprecated") {
+    return {
+      key: "deprecated",
+      label: isZh ? "已停服" : "deprecated",
+      className: "border-destructive/50 bg-destructive/15 text-destructive",
+    };
+  }
+  if (lifecycle === "legacy") {
+    return {
+      key: "legacy",
+      label: isZh ? "旧版" : "legacy",
+      className: "border-amber-500/40 bg-amber-500/15 text-amber-500",
+    };
+  }
+  return {
+    key: "active",
+    label: isZh ? "一线" : "active",
+    className: "border-emerald-500/40 bg-emerald-500/15 text-emerald-500",
+  };
+}
 
 export function ProviderSandboxPanel() {
   const locale = useLocale();
@@ -167,17 +193,28 @@ export function ProviderSandboxPanel() {
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {p.models.map((m) => (
-                    <span
-                      key={m.id}
-                      className="rounded-md border border-border/50 bg-background/60 px-2 py-0.5 text-[11px] font-mono text-muted-foreground"
-                    >
-                      {m.id}
-                      {m.minSeconds !== undefined && m.maxSeconds !== undefined
-                        ? ` (${m.minSeconds}-${m.maxSeconds}s · ${m.resolutions.join("/")})`
-                        : ` (${m.maxRefImages > 0 ? `≤${m.maxRefImages} ref` : "t2i"})`}
-                    </span>
-                  ))}
+                  {p.models.map((m) => {
+                    const lc = lifecycleMeta(m.lifecycle, isZh);
+                    return (
+                      <span
+                        key={m.id}
+                        data-lifecycle={lc.key}
+                        className="inline-flex flex-wrap items-center gap-1 rounded-md border border-border/50 bg-background/60 px-2 py-0.5 text-[11px] font-mono text-muted-foreground max-w-full break-all"
+                      >
+                        <span
+                          className={`rounded px-1 py-0 text-[9px] font-sans font-medium border ${lc.className}`}
+                        >
+                          {lc.label}
+                        </span>
+                        <span>
+                          {m.id}
+                          {m.minSeconds !== undefined && m.maxSeconds !== undefined
+                            ? ` (${m.minSeconds}-${m.maxSeconds}s · ${m.resolutions.join("/")}${m.fps ? ` · ${m.fps}fps` : ""})`
+                            : ` (${m.maxRefImages > 0 ? `≤${m.maxRefImages} ref` : "t2i"})`}
+                        </span>
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -253,11 +290,30 @@ export function ProviderSandboxPanel() {
 
           {activeModel && (
             <div className="rounded-lg border border-border/40 bg-muted/10 px-3 py-2 text-[11px] text-muted-foreground space-y-1">
-              <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {(() => {
+                  const lc = lifecycleMeta(activeModel.lifecycle, isZh);
+                  return (
+                    <Badge
+                      variant="outline"
+                      data-testid="sandbox-active-model-lifecycle"
+                      data-lifecycle={lc.key}
+                      className={`text-[10px] ${lc.className}`}
+                    >
+                      {lc.label}
+                      {activeModel.asOf ? ` · asOf ${activeModel.asOf}` : ""}
+                    </Badge>
+                  );
+                })()}
                 <span>
                   {isZh ? "分辨率：" : "Resolutions: "}
                   <strong className="text-foreground">{activeModel.resolutions.join(", ")}</strong>
                 </span>
+                {activeModel.fps && (
+                  <span>
+                    FPS: <strong className="text-foreground">{activeModel.fps}</strong>
+                  </span>
+                )}
                 <span>
                   {isZh ? "画幅：" : "Ratios: "}
                   <strong className="text-foreground">{activeModel.aspectRatios.join(", ")}</strong>
@@ -271,8 +327,12 @@ export function ProviderSandboxPanel() {
                   </span>
                 )}
                 <span>
-                  {isZh ? "参考图上限：" : "Max ref images: "}
-                  <strong className="text-foreground">{activeModel.maxRefImages}</strong>
+                  {isZh ? "参考上限：" : "Max refs: "}
+                  <strong className="text-foreground">
+                    {activeModel.maxRefVideos > 0 || activeModel.maxRefAudios > 0
+                      ? `${activeModel.maxRefImages} img / ${activeModel.maxRefVideos} vid / ${activeModel.maxRefAudios} aud (≤${activeModel.maxRefTotal})`
+                      : `${activeModel.maxRefImages} img`}
+                  </strong>
                 </span>
                 <span>
                   Base64: <strong className="text-foreground">{activeModel.allowsBase64Images ? "Yes" : "HTTPS only"}</strong>
@@ -282,7 +342,18 @@ export function ProviderSandboxPanel() {
                   <strong className="text-foreground">{activeModel.audioMode}</strong>
                 </span>
               </div>
-              <p>{isZh ? activeModel.notes.zh : activeModel.notes.en}</p>
+              <p className="break-words">{isZh ? activeModel.notes.zh : activeModel.notes.en}</p>
+              {activeModel.deprecationNote && (
+                <p className="text-destructive break-words">
+                  {isZh ? activeModel.deprecationNote.zh : activeModel.deprecationNote.en}
+                </p>
+              )}
+              {activeModel.replacementModelId && (
+                <p className="font-mono text-[10px] text-foreground/80 break-all">
+                  {isZh ? "推荐替代模型：" : "Recommended replacement: "}
+                  {activeModel.replacementModelId}
+                </p>
+              )}
             </div>
           )}
 

@@ -23,6 +23,8 @@ export interface VideoModelCapabilities {
   nativeAudio: boolean | null;
   /** Accepts an existing video as an editing/conditioning source. */
   videoEdit: boolean | null;
+  /** Supports provider-native forward/backward video continuation/extension. */
+  videoExtend?: boolean | null;
   /** Accepts an explicit time window for provider-native partial regeneration. */
   temporalRetake: boolean | null;
   /** Accepts a spatial mask/region for provider-native inpainting. */
@@ -34,7 +36,235 @@ export interface VideoModelCapabilities {
   durationValues?: number[];
   resolutionValues?: string[];
   aspectRatioValues?: string[];
+  fps?: number;
   maxReferenceImages?: number;
+  maxReferenceVideos?: number;
+  maxReferenceAudios?: number;
+  maxReferenceTotal?: number;
+}
+
+function intRange(min: number, max: number): number[] {
+  const out: number[] = [];
+  for (let s = min; s <= max; s++) out.push(s);
+  return out;
+}
+
+function resolveCurated2026Capabilities(
+  modelId: string,
+  supportsAudio?: boolean,
+): VideoModelCapabilities | undefined {
+  const id = modelId.trim().toLowerCase();
+  if (!id) return undefined;
+  const inferred = inferredModes(modelId);
+  const explicitT2v = inferred.textToVideo === true;
+  const explicitI2v = inferred.imageToVideo === true;
+  const explicitRef = inferred.referenceVideo === true;
+
+  // 1) Sand.ai MAGI-2.5 (flagship: 4-30s, 1080p 25fps, 50 img + 10 vid + 10 aud = 70 refs, video-edit + video-extend)
+  if (/(?:^|\/)magi-2\.5(?:\/|$|-)/.test(id)) {
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || explicitRef ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: true,
+      videoExtend: true,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: true,
+      durationValues: intRange(4, 30),
+      resolutionValues: ["1080p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1", "21:9"],
+      fps: 25,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceTotal: 70,
+    };
+  }
+
+  // 2) Sand.ai MAGI-2 (4-30s, 1080p 25fps, 44.1kHz native audio, up to 20 mixed refs)
+  if (/(?:^|\/)magi-2(?:\/|$|-)/.test(id)) {
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || explicitRef ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      videoExtend: true,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: true,
+      durationValues: intRange(4, 30),
+      resolutionValues: ["1080p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1"],
+      fps: 25,
+      maxReferenceImages: 20,
+      maxReferenceVideos: 20,
+      maxReferenceAudios: 20,
+      maxReferenceTotal: 20,
+    };
+  }
+
+  // 3) ByteDance Seedance 2.6 (4-30s, native audio, up to 30 img + 10 vid + 10 aud refs)
+  if (/(?:^|\/|-)seedance-2[-.]6(?:\/|$|-)/.test(id)) {
+    const isFlash = /flash/.test(id);
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || explicitRef ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: true,
+      referenceVideo: true,
+      referenceAudio: true,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: true,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: true,
+      durationValues: intRange(4, 30),
+      resolutionValues: isFlash ? ["480p", "720p", "1080p"] : ["720p", "1080p", "4K"],
+      aspectRatioValues: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+      maxReferenceImages: 30,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceTotal: 50,
+    };
+  }
+
+  // 4) Meta Muse Video 2 (4-30s, 720p 24fps, native audio, up to 20 refs + first/last frame)
+  if (/(?:^|\/)muse-video-2(?:\/|$|-)/.test(id)) {
+    const isContinue = /continue-video/.test(id);
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || isContinue ? false : true,
+      imageToVideo: explicitT2v || isContinue ? false : true,
+      referenceImages: true,
+      referenceVideo: isContinue,
+      referenceAudio: false,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      videoExtend: true,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: isContinue,
+      durationValues: intRange(4, 30),
+      resolutionValues: ["720p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1"],
+      fps: 24,
+      maxReferenceImages: 20,
+      maxReferenceVideos: isContinue ? 1 : 0,
+      maxReferenceAudios: 0,
+      maxReferenceTotal: 20,
+    };
+  }
+
+  // 5) Alibaba Wan 3.0 (wan3.0-video*, alibaba/wan-3.0*, wan-video/wan-3.0*) — up to 30s native audio
+  if (/^wan3\.0-video(?:$|[-/])|^(?:alibaba|wan-video)\/wan-3\.0(?:$|[-/])/.test(id)) {
+    const multiRef = /^wan3\.0-video|reference-to-video|r2v/.test(id);
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || explicitRef ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: multiRef || !explicitT2v,
+      referenceVideo: multiRef,
+      referenceAudio: multiRef,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: multiRef,
+      durationValues: intRange(5, 30),
+      resolutionValues: ["720p", "1080p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1", "4:3", "3:4"],
+      maxReferenceImages: 10,
+      ...(multiRef ? { maxReferenceVideos: 5, maxReferenceAudios: 5, maxReferenceTotal: 20 } : {}),
+    };
+  }
+
+  // 6) fal-ai/veo3.1*
+  if (/^fal-ai\/veo3\.1(?:\/|$|-)/.test(id)) {
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: false,
+      referenceVideo: false,
+      referenceAudio: false,
+      lastFrame: true,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: false,
+      durationValues: [4, 6, 8],
+      resolutionValues: ["720p", "1080p", "4k"],
+      aspectRatioValues: ["16:9", "9:16"],
+      maxReferenceImages: 2,
+    };
+  }
+
+  // 7) fal-ai/vidu/q3*
+  if (/^fal-ai\/vidu\/q3(?:\/|$|-)/.test(id)) {
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v || explicitRef ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: explicitRef,
+      referenceVideo: false,
+      referenceAudio: false,
+      lastFrame: !explicitT2v,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: false,
+      durationValues: intRange(4, 16),
+      resolutionValues: ["720p", "1080p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1"],
+    };
+  }
+
+  // 8) fal-ai/ltx-2*
+  if (/^fal-ai\/ltx-2(?:\/|$|-)/.test(id)) {
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: false,
+      referenceVideo: false,
+      referenceAudio: false,
+      lastFrame: false,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: false,
+      performanceReference: false,
+      durationValues: [6, 8, 10, 12, 16, 20],
+      resolutionValues: ["720p", "1080p", "4k"],
+      aspectRatioValues: ["16:9", "9:16", "1:1"],
+    };
+  }
+
+  return undefined;
 }
 
 function advancedCapabilities(
@@ -123,11 +353,19 @@ function inferredModes(modelId: string): Pick<VideoModelCapabilities, "textToVid
 export function getVideoModelCapabilities(modelId: string, supportsAudio?: boolean, provider?: string): VideoModelCapabilities {
   if (provider === "openrouter") {
     const spec = openRouterVideoSpec(modelId);
+    const durationValues =
+      spec.veo
+        ? [4, 6, 8]
+        : spec.minSeconds != null && spec.maxSeconds != null
+          ? intRange(spec.minSeconds, spec.maxSeconds)
+          : undefined;
     return {
       confidence: spec.maxSeconds ? "known" : "unknown", textToVideo: true, imageToVideo: true,
-      lastFrame: spec.lastFrame, referenceImages: spec.seedance, referenceAudio: false, referenceVideo: false,
+      lastFrame: spec.lastFrame, referenceImages: spec.maxReferenceImages > 0, referenceAudio: false, referenceVideo: false,
       nativeAudio: supportsAudio ?? !!spec.maxSeconds, videoEdit: false, temporalRetake: false,
       regionMask: false, multiKeyframes: false, performanceReference: false, maxReferenceImages: spec.maxReferenceImages,
+      ...(durationValues ? { durationValues } : {}),
+      ...(spec.muse ? { resolutionValues: ["720p"], fps: 24, videoExtend: true } : {}),
     };
   }
   if (provider === "muxgate") return {
@@ -179,10 +417,17 @@ export function getVideoModelCapabilities(modelId: string, supportsAudio?: boole
         resolutionValues: [...spec.resolutions],
         aspectRatioValues: [...spec.aspectRatios],
         maxReferenceImages: spec.maxRefImages,
+        maxReferenceVideos: spec.maxRefVideos,
+        maxReferenceAudios: spec.maxRefAudios,
+        maxReferenceTotal: spec.maxRefTotal,
       };
     }
   }
   const spec = getVideoParamSpec(modelId);
+  if (!spec) {
+    const curated2026 = resolveCurated2026Capabilities(modelId, supportsAudio);
+    if (curated2026) return curated2026;
+  }
   const modes = inferredModes(modelId);
   const references = referenceCapabilities(modelId, provider);
   if (!spec) {

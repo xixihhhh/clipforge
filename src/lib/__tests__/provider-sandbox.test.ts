@@ -128,4 +128,150 @@ describe("provider-sandbox zero-spend offline preflight", () => {
       fetchSpy.mockRestore();
     }
   });
+
+  it("exposes 2026-12 frontline models with lifecycle badges and validates Sora retirement, Muse Video 2 720p/30s, MAGI-2 (20 refs), and MAGI-2.5 (70 refs) offline", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    try {
+      const profiles = listProviderSandboxProfiles();
+      const allModels = profiles.flatMap((p) => p.models);
+      expect(allModels.some((m) => m.id === "sand-ai/magi-2.5/reference-to-video" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "sand-ai/magi-2/reference-to-video" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "meta/muse-video-2" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "doubao-seedance-2-6-261215" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "wan3.0-video" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "fal-ai/veo3.1" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.id === "fal-ai/ltx-2/text-to-video/fast" && m.lifecycle === "active")).toBe(true);
+      expect(allModels.some((m) => m.lifecycle === "legacy")).toBe(true);
+      expect(allModels.some((m) => m.id === "sora-2" && m.lifecycle === "deprecated")).toBe(true);
+
+      // 1) Offline retirement guard blocks sora-2 / sora-2-pro with 0 network calls
+      for (const soraId of ["sora-2", "sora-2-pro"]) {
+        const soraCheck = runProviderSandboxCheck({
+          providerId: "openai",
+          mediaType: "video",
+          modelId: soraId,
+          mode: "text-to-video",
+          prompt: "Coffee pour",
+          durationSec: 8,
+        });
+        expect(soraCheck.ok).toBe(false);
+        expect(soraCheck.networkCalls).toBe(0);
+        expect(soraCheck.estimatedSpendUsd).toBe(0);
+        expect(soraCheck.errorCode).toBe("MODEL_DEPRECATED");
+        expect(soraCheck.errorMessage?.zh).toContain("2026-09-24");
+      }
+
+      // 2) Meta Muse Video 2 (OpenRouter): 720p / 30s / 20 refs passes; 1080p is blocked
+      const museOk = runProviderSandboxCheck({
+        providerId: "openrouter",
+        mediaType: "video",
+        modelId: "meta/muse-video-2",
+        mode: "video-to-video",
+        prompt: "Editorial product showcase",
+        durationSec: 30,
+        width: 720,
+        height: 1280,
+        audioEnabled: true,
+        referenceImageUrls: Array.from({ length: 20 }, (_, i) => `https://cdn.example.com/m-${i}.png`),
+      });
+      expect(museOk.ok).toBe(true);
+      expect(museOk.networkCalls).toBe(0);
+      expect(museOk.compiledPayload).toMatchObject({
+        model: "meta/muse-video-2",
+        duration: 30,
+        resolution: "720p",
+        fps: 24,
+      });
+
+      const muse1080 = runProviderSandboxCheck({
+        providerId: "openrouter",
+        mediaType: "video",
+        modelId: "meta/muse-video-2",
+        mode: "text-to-video",
+        prompt: "Editorial product showcase",
+        durationSec: 10,
+        width: 1080,
+        height: 1920,
+      });
+      expect(muse1080.ok).toBe(false);
+      expect(muse1080.errorCode).toBe("RESOLUTION_UNSUPPORTED");
+
+      // 3) Sand.ai MAGI-2 (fal-ai): 20 mixed refs passes; 21 mixed refs is blocked
+      const magi2Ok = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "sand-ai/magi-2/reference-to-video",
+        mode: "video-to-video",
+        prompt: "Cinematic studio shot with ambient sound",
+        durationSec: 20,
+        width: 1080,
+        height: 1920,
+        audioEnabled: true,
+        referenceImageUrls: Array.from({ length: 12 }, (_, i) => `https://cdn.example.com/img-${i}.png`),
+        referenceVideoUrls: Array.from({ length: 4 }, (_, i) => `https://cdn.example.com/vid-${i}.mp4`),
+        referenceAudioUrls: Array.from({ length: 4 }, (_, i) => `https://cdn.example.com/aud-${i}.mp3`),
+      });
+      expect(magi2Ok.ok).toBe(true);
+      expect(magi2Ok.compiledPayload).toMatchObject({
+        model: "sand-ai/magi-2/reference-to-video",
+        resolution: "1080p",
+        fps: 25,
+        duration: 20,
+      });
+
+      const magi2Overflow = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "sand-ai/magi-2/reference-to-video",
+        mode: "video-to-video",
+        prompt: "Too many mixed refs",
+        durationSec: 10,
+        referenceImageUrls: Array.from({ length: 15 }, (_, i) => `https://cdn.example.com/img-${i}.png`),
+        referenceVideoUrls: Array.from({ length: 6 }, (_, i) => `https://cdn.example.com/vid-${i}.mp4`),
+      });
+      expect(magi2Overflow.ok).toBe(false);
+      expect(magi2Overflow.errorCode).toBe("REF_LIMIT_EXCEEDED");
+
+      // 4) Sand.ai MAGI-2.5 (fal-ai): 50 img + 10 vid + 10 aud = 70 refs, 1080p 25fps, 21:9 passes; 51 img blocked
+      const magi25Ok = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "sand-ai/magi-2.5/reference-to-video",
+        mode: "video-to-video",
+        prompt: "Full hero commercial with synced dialogue, Foley, and score",
+        durationSec: 30,
+        width: 2560,
+        height: 1080,
+        audioEnabled: true,
+        referenceImageUrls: Array.from({ length: 50 }, (_, i) => `https://cdn.example.com/p-${i}.png`),
+        referenceVideoUrls: Array.from({ length: 10 }, (_, i) => `https://cdn.example.com/v-${i}.mp4`),
+        referenceAudioUrls: Array.from({ length: 10 }, (_, i) => `https://cdn.example.com/a-${i}.mp3`),
+      });
+      expect(magi25Ok.ok).toBe(true);
+      expect(magi25Ok.networkCalls).toBe(0);
+      expect(magi25Ok.compiledPayload).toMatchObject({
+        model: "sand-ai/magi-2.5/reference-to-video",
+        resolution: "1080p",
+        fps: 25,
+        aspect_ratio: "21:9",
+        duration: 30,
+      });
+
+      const magi25Overflow = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "sand-ai/magi-2.5/reference-to-video",
+        mode: "video-to-video",
+        prompt: "Over image cap",
+        durationSec: 15,
+        referenceImageUrls: Array.from({ length: 51 }, (_, i) => `https://cdn.example.com/p-${i}.png`),
+      });
+      expect(magi25Overflow.ok).toBe(false);
+      expect(magi25Overflow.errorCode).toBe("REF_LIMIT_EXCEEDED");
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
 });

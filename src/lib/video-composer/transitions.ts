@@ -104,9 +104,9 @@ export function getTransitionList(): TransitionConfig[] {
  */
 export function modelSupportsLastFrame(modelId: string): boolean {
   if (!modelId) return false;
-  if (/^openrouter:google\/veo-3\.1(-fast)?$/.test(modelId)) return true;
+  if (/^openrouter:(?:google\/veo-3\.1(?:-fast)?|meta\/muse-video-2|alibaba\/wan-3\.0(?:-prime)?)$/.test(modelId)) return true;
   if (TRANSITIONS.ai_start_end.supportedModels.includes(modelId)) return true;
-  return /seedance-2\.[05]/.test(modelId);
+  return /seedance-2\.[056]|doubao-seedance-2-[056]|muse-video-2|magi-2(?:\.5)?|wan-?3\.0/.test(modelId);
 }
 
 // recommend the best transition mode based on the user's configured providers

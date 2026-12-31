@@ -13,9 +13,12 @@ import { LXMONE_BASE_URL, LXMONE_IMAGE_SPECS, LXMONE_VIDEO_SPECS } from "@/lib/l
 import { OPENROUTER_BASE_URL, openRouterVideoSpec } from "@/lib/openrouter-models-bridge";
 import { ProviderError } from "@/lib/providers/base";
 import { cleanHttps, MediaInputs, type OpenAIMediaDefinition } from "@/lib/providers/openai-media-input";
-import type { GenerationMode, ImageOptions, MediaType, VideoOptions } from "@/lib/providers/types";
+import type { GenerationMode, ImageOptions, MediaType, ModelLifecycle, VideoOptions } from "@/lib/providers/types";
 
 export type HostPolicyKind = "fixed-host" | "https-customizable" | "explicit-gateway" | "local-loopback";
+
+const CATALOG_AS_OF = "2026-12-31";
+const SORA_RETIRED_RE = /^(?:openai\/)?sora(?:[-_.:]|$)/i;
 
 export interface SandboxModelSpec {
   id: string;
@@ -27,12 +30,19 @@ export interface SandboxModelSpec {
   defaultSeconds?: number;
   resolutions: string[];
   aspectRatios: string[];
+  fps?: number;
   maxRefImages: number;
   maxRefVideos: number;
   maxRefAudios: number;
   maxRefTotal: number;
   allowsBase64Images: boolean;
   audioMode: "toggle" | "always" | "none";
+  videoEdit?: boolean;
+  videoExtend?: boolean;
+  asOf?: string;
+  lifecycle?: ModelLifecycle;
+  replacementModelId?: string;
+  deprecationNote?: { zh: string; en: string };
   notes: { zh: string; en: string };
 }
 
@@ -139,6 +149,8 @@ function lxmoneModels(): SandboxModelSpec[] {
     maxRefTotal: spec.maxRefImages,
     allowsBase64Images: spec.allowsBase64Images,
     audioMode: "none",
+    asOf: CATALOG_AS_OF,
+    lifecycle: "active",
     notes: { zh: spec.description, en: spec.description },
   }));
   const videos: SandboxModelSpec[] = Object.values(LXMONE_VIDEO_SPECS).map((spec) => ({
@@ -159,6 +171,8 @@ function lxmoneModels(): SandboxModelSpec[] {
     maxRefTotal: spec.maxRefTotal,
     allowsBase64Images: spec.allowsBase64Images,
     audioMode: spec.audioMode,
+    asOf: CATALOG_AS_OF,
+    lifecycle: "active",
     notes: { zh: spec.description, en: spec.description },
   }));
   return [...images, ...videos];
@@ -233,25 +247,131 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 16,
         allowsBase64Images: true,
         audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
         notes: { zh: "支持文生图与最多 16 张参考图编辑", en: "Text-to-image and editing with up to 16 reference images" },
       },
       {
-        id: "bytedance/seedance-2.0",
-        name: "Seedance 2.0 (OpenRouter)",
+        id: "google/gemini-nano-banana-3",
+        name: "Nano Banana 3 (OpenRouter)",
+        mediaType: "image",
+        modes: ["text-to-image", "image-to-image"],
+        resolutions: ["1024x1024", "1080x1920", "1920x1080"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 14,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 14,
+        allowsBase64Images: true,
+        audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "Google 2026-12 新一代生图模型，最多 14 张参考图", en: "Google next-gen image model with up to 14 reference images" },
+      },
+      {
+        id: "meta/muse-video-2",
+        name: "Meta Muse Video 2 (OpenRouter)",
         mediaType: "video",
         modes: ["text-to-video", "image-to-video", "video-to-video"],
         minSeconds: 4,
-        maxSeconds: 15,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        fps: 24,
+        maxRefImages: 20,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 20,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        videoExtend: true,
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: {
+          zh: "720p 24fps、$0.08/s、4–30 秒原生音频，支持首尾帧或最多 20 张参考图（强制 720p）",
+          en: "720p 24fps ($0.08/s), 4-30s native audio, first/last frames or up to 20 reference images (720p only)",
+        },
+      },
+      {
+        id: "bytedance/seedance-2.6",
+        name: "Seedance 2.6 (OpenRouter)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
         defaultSeconds: 5,
         resolutions: ["720p", "1080p"],
         aspectRatios: ["9:16", "16:9", "1:1"],
-        maxRefImages: 9,
+        maxRefImages: 30,
         maxRefVideos: 0,
         maxRefAudios: 0,
-        maxRefTotal: 9,
+        maxRefTotal: 30,
         allowsBase64Images: true,
         audioMode: "toggle",
-        notes: { zh: "支持首尾帧或最多 9 张参考图（二者不可混用），4–15 秒", en: "Supports first/last frames or up to 9 references (not mixed), 4-15s" },
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "4–30 秒原生音频，支持首尾帧或最多 30 张参考图", en: "4-30s native audio, first/last frames or up to 30 reference images" },
+      },
+      {
+        id: "bytedance/seedance-2.6-flash",
+        name: "Seedance 2.6 Flash (OpenRouter)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 10,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 10,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "Seedance 2.6 快速版，4–30 秒，最多 10 张参考图", en: "Fast Seedance 2.6 variant, 4-30s, up to 10 reference images" },
+      },
+      {
+        id: "alibaba/wan-3.0",
+        name: "Wan 3.0 (OpenRouter)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 5,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 10,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 10,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "万相 3.0，5–30 秒原生音频，支持首尾帧或最多 10 张参考图", en: "Wan 3.0, 5-30s native audio, first/last frames or up to 10 references" },
+      },
+      {
+        id: "google/veo-3.1",
+        name: "Veo 3.1 (OpenRouter)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 8,
+        defaultSeconds: 4,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 2,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 2,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "仅支持 4 / 6 / 8 秒离散时长，支持首尾帧与原生音频", en: "Discrete 4 / 6 / 8 second durations with first/last frame and audio" },
       },
       {
         id: "google/veo-3.1-fast",
@@ -269,7 +389,30 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 2,
         allowsBase64Images: true,
         audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
         notes: { zh: "仅支持 4 / 6 / 8 秒离散时长，支持首尾帧", en: "Discrete 4 / 6 / 8 second durations with first/last frame support" },
+      },
+      {
+        id: "bytedance/seedance-2.0",
+        name: "Seedance 2.0 (OpenRouter)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 15,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 9,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 9,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "bytedance/seedance-2.6",
+        notes: { zh: "上代 Seedance 2.0（4–15 秒、最多 9 参考图），建议升级 Seedance 2.6", en: "Legacy Seedance 2.0 (4-15s, up to 9 refs); prefer Seedance 2.6" },
       },
       {
         id: "x-ai/grok-imagine-video",
@@ -287,7 +430,486 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 1,
         allowsBase64Images: true,
         audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "meta/muse-video-2",
         notes: { zh: "固定 720p，仅支持单首帧（不支持尾帧）", en: "720p only, single first-frame reference (no last frame)" },
+      },
+    ],
+  },
+  {
+    id: "fal-ai",
+    displayName: "fal.ai",
+    adapterFamily: "standard-rest",
+    hostPolicy: "https-customizable",
+    fixedHostLock: false,
+    pinnedBaseUrl: "https://queue.fal.run",
+    redirectPolicy: {
+      dispatch: "error",
+      contentDownload: "error",
+      stripsBearerOnCrossOrigin: true,
+      summary: {
+        zh: "队列提交与状态查询走 HTTPS 公网校验；Key 仅发往 queue.fal.run，不跟随跨站重定向",
+        en: "Queue dispatch and status polling enforce public HTTPS and reject cross-origin redirects",
+      },
+    },
+    idempotency: {
+      idempotencyKeyHeader: false,
+      autoRetryOnPost: false,
+      durableTaskRecovery: true,
+      keyRedactionInErrors: true,
+      summary: {
+        zh: "提交前本地拦截参考数与时长超限，POST 零自动重试，request_id 持久化防重复扣费",
+        en: "Pre-validates reference quotas and durations offline, zero POST retries, durable request_id recovery",
+      },
+    },
+    models: [
+      {
+        id: "sand-ai/magi-2.5/reference-to-video",
+        name: "MAGI-2.5 Reference / Edit (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 8,
+        resolutions: ["1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1", "21:9"],
+        fps: 25,
+        maxRefImages: 50,
+        maxRefVideos: 10,
+        maxRefAudios: 10,
+        maxRefTotal: 70,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        videoEdit: true,
+        videoExtend: true,
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: {
+          zh: "Sand.ai MAGI-2.5 托管旗舰：4–30s、原生 1080p 25fps、单 pass 同步对白/Foley/环境音/配乐、最高 70 参考（50 图+10 视频+10 音频），支持视频编辑与前后向续拍",
+          en: "Sand.ai MAGI-2.5 flagship: 4-30s, native 1080p 25fps, single-pass dialogue/Foley/ambient/score audio, up to 70 refs (50 img + 10 vid + 10 aud), video-edit & video-extend",
+        },
+      },
+      {
+        id: "sand-ai/magi-2.5/text-to-video",
+        name: "MAGI-2.5 Text-to-Video (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 8,
+        resolutions: ["1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1", "21:9"],
+        fps: 25,
+        maxRefImages: 0,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 0,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        videoEdit: true,
+        videoExtend: true,
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "MAGI-2.5 文生视频，4–30s 原生 1080p 25fps 与同步音频", en: "MAGI-2.5 text-to-video, 4-30s native 1080p 25fps with synced audio" },
+      },
+      {
+        id: "sand-ai/magi-2/reference-to-video",
+        name: "MAGI-2 Reference (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 8,
+        resolutions: ["1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        fps: 25,
+        maxRefImages: 20,
+        maxRefVideos: 20,
+        maxRefAudios: 20,
+        maxRefTotal: 20,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        videoExtend: true,
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: {
+          zh: "Sand.ai MAGI-2：4–30s、1080p 25fps、44.1kHz 原生音频，最多 20 个混合参考",
+          en: "Sand.ai MAGI-2: 4-30s, 1080p 25fps, 44.1kHz native audio, up to 20 mixed references",
+        },
+      },
+      {
+        id: "meta/muse-video-2/image-to-video",
+        name: "Meta Muse Video 2 (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        fps: 24,
+        maxRefImages: 20,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 20,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        videoExtend: true,
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "720p 24fps 原生音频，4–30 秒，最多 20 参考图/首尾帧", en: "720p 24fps native audio, 4-30s, up to 20 reference images or first/last frame" },
+      },
+      {
+        id: "fal-ai/veo3.1",
+        name: "Veo 3.1 (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 8,
+        defaultSeconds: 4,
+        resolutions: ["720p", "1080p", "4k"],
+        aspectRatios: ["16:9", "9:16"],
+        maxRefImages: 2,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 2,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "Google Veo 3.1，4/6/8 秒原生对话与音效，最高 4K", en: "Google Veo 3.1, 4/6/8s native dialogue and audio, up to 4K" },
+      },
+      {
+        id: "alibaba/wan-3.0/text-to-video",
+        name: "Wan 3.0 (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 5,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1", "4:3", "3:4"],
+        maxRefImages: 10,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 10,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "阿里万相 3.0，5–30 秒原生 1080p 音画同步", en: "Alibaba Wan 3.0, 5-30s native 1080p audio-video" },
+      },
+      {
+        id: "fal-ai/ltx-2/text-to-video/fast",
+        name: "LTX-2 Fast (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video"],
+        minSeconds: 6,
+        maxSeconds: 20,
+        defaultSeconds: 6,
+        resolutions: ["720p", "1080p", "4k"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        maxRefImages: 0,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 0,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "Lightricks LTX-2 Fast，6–20 秒极速原生音频视频", en: "Lightricks LTX-2 Fast, 6-20s fast native audio-video" },
+      },
+      {
+        id: "fal-ai/veo3",
+        name: "Veo 3 (fal.ai)",
+        mediaType: "video",
+        modes: ["text-to-video"],
+        minSeconds: 4,
+        maxSeconds: 8,
+        defaultSeconds: 4,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16"],
+        maxRefImages: 0,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 0,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "fal-ai/veo3.1",
+        notes: { zh: "上代 Veo 3，建议切换至 fal-ai/veo3.1", en: "Legacy Veo 3; upgrade to fal-ai/veo3.1" },
+      },
+    ],
+  },
+  {
+    id: "volcengine",
+    displayName: "火山引擎 (Ark)",
+    adapterFamily: "standard-rest",
+    hostPolicy: "https-customizable",
+    fixedHostLock: false,
+    pinnedBaseUrl: "https://ark.cn-beijing.volces.com/api/v3",
+    redirectPolicy: {
+      dispatch: "error",
+      contentDownload: "error",
+      stripsBearerOnCrossOrigin: true,
+      summary: {
+        zh: "方舟 Ark API 仅走 HTTPS 公网校验；不跨站转发 Bearer Key",
+        en: "Ark API enforces public HTTPS and never forwards Bearer credentials across origins",
+      },
+    },
+    idempotency: {
+      idempotencyKeyHeader: false,
+      autoRetryOnPost: false,
+      durableTaskRecovery: true,
+      keyRedactionInErrors: true,
+      summary: {
+        zh: "两阶段 submitVideoTask 先落库任务 ID 再轮询，POST 零自动重试",
+        en: "Two-phase submitVideoTask persists task ID before polling with zero POST retries",
+      },
+    },
+    models: [
+      {
+        id: "doubao-seedance-2-6-261215",
+        name: "Seedance 2.6 (Volcengine Ark)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p", "4K"],
+        aspectRatios: ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+        maxRefImages: 30,
+        maxRefVideos: 10,
+        maxRefAudios: 10,
+        maxRefTotal: 50,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        videoEdit: true,
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "字节旗舰 2.6：4–30s、720p/1080p/4K、原生音频、最高 30 图+10 视频+10 音频参考", en: "Seedance 2.6 flagship: 4-30s, 720p/1080p/4K, native audio, up to 30 img + 10 vid + 10 aud refs" },
+      },
+      {
+        id: "doubao-seedream-5-5-261028",
+        name: "Seedream 5.5 (Volcengine Ark)",
+        mediaType: "image",
+        modes: ["text-to-image", "image-to-image"],
+        resolutions: ["2K", "2560x1440", "4096x4096"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 9,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 9,
+        allowsBase64Images: true,
+        audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "豆包图像 5.5 旗舰，中文排版与多图商品编辑", en: "Seedream 5.5 flagship image generation & multi-ref editing" },
+      },
+      {
+        id: "doubao-seedance-2-0-260128",
+        name: "Seedance 2.0 (Volcengine Ark)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 15,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        maxRefImages: 9,
+        maxRefVideos: 3,
+        maxRefAudios: 3,
+        maxRefTotal: 15,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "doubao-seedance-2-6-261215",
+        notes: { zh: "上代 Seedance 2.0（最多 9 图+3 视频+3 音频），建议升级 2.6", en: "Legacy Seedance 2.0 (9 img + 3 vid + 3 aud); prefer Seedance 2.6" },
+      },
+    ],
+  },
+  {
+    id: "alibaba",
+    displayName: "阿里百炼 (DashScope)",
+    adapterFamily: "standard-rest",
+    hostPolicy: "https-customizable",
+    fixedHostLock: false,
+    pinnedBaseUrl: "https://dashscope.aliyuncs.com/api/v1",
+    redirectPolicy: {
+      dispatch: "error",
+      contentDownload: "error",
+      stripsBearerOnCrossOrigin: true,
+      summary: {
+        zh: "百炼异步任务提交与轮询强制公网 HTTPS，拒绝跳向私网/元数据地址",
+        en: "DashScope async submission and polling enforce public HTTPS and block SSRF targets",
+      },
+    },
+    idempotency: {
+      idempotencyKeyHeader: false,
+      autoRetryOnPost: false,
+      durableTaskRecovery: true,
+      keyRedactionInErrors: true,
+      summary: {
+        zh: "两阶段 submitVideoTask 持久化 task_id，POST 零自动重试",
+        en: "Two-phase submitVideoTask persists task_id with zero automatic POST retries",
+      },
+    },
+    models: [
+      {
+        id: "wan3.0-video",
+        name: "万相 3.0 (DashScope)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 5,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1", "4:3", "3:4"],
+        maxRefImages: 10,
+        maxRefVideos: 5,
+        maxRefAudios: 5,
+        maxRefTotal: 20,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "万相 3.0 旗舰：最高 30 秒 1080p 原生音画，支持文/图/参考生视频", en: "Wan 3.0 flagship: up to 30s 1080p native audio across t2v/i2v/r2v" },
+      },
+      {
+        id: "wan3.0-video-prime",
+        name: "万相 3.0 Prime (DashScope)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 5,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1", "4:3", "3:4"],
+        maxRefImages: 10,
+        maxRefVideos: 5,
+        maxRefAudios: 5,
+        maxRefTotal: 20,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "万相 3.0 Prime 极速版，最高 30 秒 1080p 原生音画", en: "Wan 3.0 Prime fast tier, up to 30s 1080p native audio" },
+      },
+      {
+        id: "wan2.6-i2v",
+        name: "万相 2.6 (DashScope)",
+        mediaType: "video",
+        modes: ["image-to-video"],
+        minSeconds: 5,
+        maxSeconds: 10,
+        defaultSeconds: 5,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        maxRefImages: 1,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 1,
+        allowsBase64Images: true,
+        audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "wan3.0-video",
+        notes: { zh: "上代图生视频模型，建议切换至 wan3.0-video", en: "Legacy i2v model; upgrade to wan3.0-video" },
+      },
+    ],
+  },
+  {
+    id: "openai",
+    displayName: "OpenAI (Image / Retired Sora Guard)",
+    adapterFamily: "standard-rest",
+    hostPolicy: "https-customizable",
+    fixedHostLock: false,
+    pinnedBaseUrl: "https://api.openai.com/v1",
+    redirectPolicy: {
+      dispatch: "error",
+      contentDownload: "error",
+      stripsBearerOnCrossOrigin: true,
+      summary: {
+        zh: "仅向配置端点发送 Bearer Key；已停服的 Sora 请求在本地直接拦截，不发外网",
+        en: "Bearer auth stays on configured endpoint; retired Sora requests are blocked locally with 0 outbound calls",
+      },
+    },
+    idempotency: {
+      idempotencyKeyHeader: false,
+      autoRetryOnPost: false,
+      durableTaskRecovery: true,
+      keyRedactionInErrors: true,
+      summary: {
+        zh: "内置 Sora 2026-09-24 停服熔断拦截（MODEL_DEPRECATED），避免旧项目发出必败请求",
+        en: "Built-in Sora 2026-09-24 retirement guard (MODEL_DEPRECATED) blocks stale projects locally before any spend",
+      },
+    },
+    models: [
+      {
+        id: "gpt-image-2",
+        name: "GPT Image 2 (OpenAI)",
+        mediaType: "image",
+        modes: ["text-to-image", "image-to-image"],
+        resolutions: ["1024x1024", "1088x1536", "1536x1088"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 16,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 16,
+        allowsBase64Images: true,
+        audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "OpenAI 2026 旗舰生图与多图商品编辑", en: "OpenAI flagship image generation and multi-image editing" },
+      },
+      {
+        id: "gpt-image-1.5",
+        name: "GPT Image 1.5 (OpenAI)",
+        mediaType: "image",
+        modes: ["text-to-image", "image-to-image"],
+        resolutions: ["1024x1024", "1024x1536", "1536x1024"],
+        aspectRatios: ["9:16", "16:9", "1:1"],
+        maxRefImages: 4,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 4,
+        allowsBase64Images: true,
+        audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "gpt-image-2",
+        notes: { zh: "上代 GPT Image 模型，建议升级 gpt-image-2", en: "Legacy GPT Image model; prefer gpt-image-2" },
+      },
+      {
+        id: "sora-2",
+        name: "Sora 2 (已停服 · Retired 2026-09-24)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 12,
+        defaultSeconds: 8,
+        resolutions: ["720p"],
+        aspectRatios: ["9:16", "16:9"],
+        maxRefImages: 1,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 1,
+        allowsBase64Images: true,
+        audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "deprecated",
+        replacementModelId: "bytedance/seedance-2.6",
+        deprecationNote: {
+          zh: "OpenAI Sora API 已于 2026-09-24 正式停服，调用将立即被本地拦截（MODEL_DEPRECATED）。请迁移至 Seedance 2.6、Muse Video 2、MAGI-2.5 / MAGI-2 或 Veo 3.1。",
+          en: "OpenAI Sora API was officially shut down on 2026-09-24. Calls are blocked locally (MODEL_DEPRECATED). Migrate to Seedance 2.6, Muse Video 2, MAGI-2.5 / MAGI-2, or Veo 3.1.",
+        },
+        notes: {
+          zh: "仅保留于离线沙箱用于演示停服熔断拦截；真实默认目录已彻底下架",
+          en: "Listed in the offline sandbox only to verify retirement interception; removed from live default catalogs",
+        },
       },
     ],
   },
@@ -331,6 +953,8 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 0,
         allowsBase64Images: false,
         audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
         notes: { zh: "文生图，提示词上限 2000 字符", en: "Text-to-image, 2000-char prompt cap" },
       },
       {
@@ -349,6 +973,8 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 12,
         allowsBase64Images: false,
         audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
         notes: { zh: "支持首尾帧与参考媒体，本地图先走资产上传再以公网 URL 引用", en: "Frames & reference media via public HTTPS upload URLs" },
       },
     ],
@@ -396,6 +1022,8 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 1,
         allowsBase64Images: true,
         audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
         notes: { zh: "仅支持纯文本或单张首帧（不支持尾帧/多图/音视频参考）", en: "Text or single first frame only (no last frame or multi-ref)" },
       },
     ],
@@ -428,6 +1056,46 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
     },
     models: [
       {
+        id: "bytedance/seedance-2.5/reference-to-video",
+        name: "Seedance 2.5 Reference (Atlas Cloud)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video", "video-to-video"],
+        minSeconds: 4,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["480p", "720p", "1080p"],
+        aspectRatios: ["9:16", "16:9", "1:1", "4:3", "3:4", "21:9"],
+        maxRefImages: 9,
+        maxRefVideos: 3,
+        maxRefAudios: 3,
+        maxRefTotal: 15,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "一键接入默认推荐家族，4–30 秒原生音频，遵循全局单次花费上限", en: "Atlas flagship 4-30s native audio, honors global spendCapUsd" },
+      },
+      {
+        id: "alibaba/wan-3.0/reference-to-video",
+        name: "Wan 3.0 Reference (Atlas Cloud)",
+        mediaType: "video",
+        modes: ["image-to-video", "video-to-video"],
+        minSeconds: 2,
+        maxSeconds: 30,
+        defaultSeconds: 5,
+        resolutions: ["480p", "720p", "1080p"],
+        aspectRatios: ["9:16", "16:9", "1:1", "4:3", "3:4"],
+        maxRefImages: 9,
+        maxRefVideos: 3,
+        maxRefAudios: 3,
+        maxRefTotal: 15,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: { zh: "万相 3.0 高性价比参考生视频，2–30 秒原生 1080p", en: "Wan 3.0 cost-effective reference-to-video, 2-30s native 1080p" },
+      },
+      {
         id: "bytedance/seedance-2.0",
         name: "Seedance 2.0 (Atlas Cloud)",
         mediaType: "video",
@@ -443,7 +1111,10 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 2,
         allowsBase64Images: true,
         audioMode: "toggle",
-        notes: { zh: "默认 720p 省费档位，遵循全局单次花费上限", en: "Defaults to 720p and honors global spendCapUsd" },
+        asOf: CATALOG_AS_OF,
+        lifecycle: "legacy",
+        replacementModelId: "bytedance/seedance-2.5/reference-to-video",
+        notes: { zh: "默认 720p 省费档位（上代），建议切换至 Seedance 2.5", en: "Legacy 720p tier; upgrade to Seedance 2.5" },
       },
     ],
   },
@@ -490,6 +1161,8 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         maxRefTotal: 1,
         allowsBase64Images: true,
         audioMode: "none",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
         notes: { zh: "零云端费用本地显卡生成", en: "Zero-cloud-cost local GPU rendering" },
       },
     ],
@@ -740,10 +1413,27 @@ function compileAndValidatePayload(
   }
 
   // 2. Non-OpenAIMediaProvider offline model validation
+  // Immediate local retirement guard (e.g. OpenAI Sora shut down 2026-09-24)
+  if (SORA_RETIRED_RE.test(input.modelId.trim())) {
+    return {
+      ok: false,
+      code: "MODEL_DEPRECATED",
+      zh: `模型 "${input.modelId}" 已停服：OpenAI Sora API 已于 2026-09-24 正式停服，已在本地拦截（0 网络请求）。请迁移至 Seedance 2.6、Muse Video 2、MAGI-2.5 / MAGI-2 或 Veo 3.1。`,
+      en: `Model "${input.modelId}" is retired: OpenAI Sora API shut down on 2026-09-24 and is blocked locally (0 network calls). Migrate to Seedance 2.6, Muse Video 2, MAGI-2.5 / MAGI-2, or Veo 3.1.`,
+    };
+  }
+  const spec = profile.models.find((m) => m.id === input.modelId && m.mediaType === input.mediaType);
+  if (spec?.lifecycle === "deprecated") {
+    return {
+      ok: false,
+      code: "MODEL_DEPRECATED",
+      zh: spec.deprecationNote?.zh ?? `${spec.id} 已停服下架，请切换替代模型`,
+      en: spec.deprecationNote?.en ?? `${spec.id} is deprecated; switch to a replacement model`,
+    };
+  }
   if (!prompt) {
     return { ok: false, code: "EMPTY_PROMPT", zh: "提示词不能为空", en: "Prompt cannot be empty" };
   }
-  const spec = profile.models.find((m) => m.id === input.modelId && m.mediaType === input.mediaType);
   if (!spec) {
     return {
       ok: false,
@@ -768,6 +1458,7 @@ function compileAndValidatePayload(
   ];
   const refVideos = input.referenceVideoUrls ?? [];
   const refAudios = input.referenceAudioUrls ?? [];
+  const refTotal = refImages.length + refVideos.length + refAudios.length;
 
   if (input.lastFrameUrl && !input.firstFrameUrl) {
     return { ok: false, code: "BAD_REFERENCE", zh: "尾帧必须同时提供首帧", en: "Last frame requires a first frame" };
@@ -798,8 +1489,16 @@ function compileAndValidatePayload(
     return {
       ok: false,
       code: "REF_LIMIT_EXCEEDED",
-      zh: `${spec.id} 超出参考视频/音频数量上限`,
-      en: `${spec.id} reference video/audio limit exceeded`,
+      zh: `${spec.id} 超出参考视频/音频数量上限（视频≤${spec.maxRefVideos}、音频≤${spec.maxRefAudios}）`,
+      en: `${spec.id} exceeded reference video/audio limits (videos <= ${spec.maxRefVideos}, audios <= ${spec.maxRefAudios})`,
+    };
+  }
+  if (refTotal > spec.maxRefTotal) {
+    return {
+      ok: false,
+      code: "REF_LIMIT_EXCEEDED",
+      zh: `${spec.id} 混合参考总数上限为 ${spec.maxRefTotal}，收到 ${refTotal} 个`,
+      en: `${spec.id} allows at most ${spec.maxRefTotal} total mixed references, got ${refTotal}`,
     };
   }
   for (const ref of refImages) {
@@ -814,6 +1513,16 @@ function compileAndValidatePayload(
         en: spec.allowsBase64Images
           ? `${spec.id} only accepts public HTTPS or PNG/JPEG/WebP Base64 images`
           : `${spec.id} requires public HTTPS images (Base64 is rejected)`,
+      };
+    }
+  }
+  for (const ref of [...refVideos, ...refAudios]) {
+    if (!cleanHttps(ref)) {
+      return {
+        ok: false,
+        code: "BAD_REFERENCE",
+        zh: `${spec.id} 的参考视频与参考音频必须为公网 HTTPS 地址`,
+        en: `${spec.id} requires public HTTPS URLs for reference videos and audios`,
       };
     }
   }
@@ -832,6 +1541,7 @@ function compileAndValidatePayload(
         en: `${spec.id} supports integer duration ${spec.minSeconds ?? 1}-${spec.maxSeconds ?? 30}s (got ${dur}s)`,
       };
     }
+    const shortSide = Math.min(input.width ?? 720, input.height ?? 1280);
     if (profile.id === "openrouter") {
       const orSpec = openRouterVideoSpec(input.modelId);
       if (orSpec.veo && ![4, 6, 8].includes(dur)) {
@@ -842,13 +1552,30 @@ function compileAndValidatePayload(
           en: "Veo 3.1 only accepts 4, 6, or 8 second durations",
         };
       }
-      const short = Math.min(input.width ?? 720, input.height ?? 1280);
-      if (orSpec.grok && short >= 1080) {
+      if (orSpec.resolutionOnly720p && shortSide >= 1080) {
         return {
           ok: false,
           code: "RESOLUTION_UNSUPPORTED",
-          zh: "Grok Imagine Video 仅支持 720p 分辨率",
-          en: "Grok Imagine Video only supports 720p resolution",
+          zh: `${spec.name} 仅支持 720p 分辨率`,
+          en: `${spec.name} only supports 720p resolution`,
+        };
+      }
+    }
+    if (profile.id === "fal-ai") {
+      if (/^fal-ai\/veo3\.1(?:\/|$)/.test(spec.id) && ![4, 6, 8].includes(dur)) {
+        return {
+          ok: false,
+          code: "DURATION_OUT_OF_RANGE",
+          zh: "Veo 3.1 仅支持 4、6 或 8 秒时长",
+          en: "Veo 3.1 only accepts 4, 6, or 8 second durations",
+        };
+      }
+      if (spec.resolutions.length === 1 && spec.resolutions[0] === "720p" && shortSide >= 1080) {
+        return {
+          ok: false,
+          code: "RESOLUTION_UNSUPPORTED",
+          zh: `${spec.name} 仅支持 720p 分辨率`,
+          en: `${spec.name} only supports 720p resolution`,
         };
       }
     }
@@ -859,10 +1586,15 @@ function compileAndValidatePayload(
       return { ok: false, code: "AUDIO_REQUIRED", zh: `${spec.id} 为原生音画同出，不支持关闭音频`, en: `${spec.id} always generates audio and cannot disable it` };
     }
 
-    const w = input.width ?? 720;
-    const h = input.height ?? 1280;
-    const ratio = w === h ? "1:1" : w > h ? "16:9" : "9:16";
-    const resolution = Math.min(w, h) >= 1080 && spec.resolutions.includes("1080p") ? "1080p" : spec.resolutions[0] ?? "720p";
+    const w = input.width ?? (spec.resolutions[0] === "1080p" ? 1080 : 720);
+    const h = input.height ?? (spec.resolutions[0] === "1080p" ? 1920 : 1280);
+    const ratio = w === h ? "1:1" : w / h >= 2.0 && spec.aspectRatios.includes("21:9") ? "21:9" : w > h ? "16:9" : "9:16";
+    const resolution =
+      Math.min(w, h) >= 2160 && (spec.resolutions.includes("4K") || spec.resolutions.includes("4k"))
+        ? (spec.resolutions.find((r) => r.toLowerCase() === "4k") ?? "4K")
+        : Math.min(w, h) >= 1080 && spec.resolutions.includes("1080p")
+          ? "1080p"
+          : spec.resolutions[0] ?? "720p";
 
     return {
       ok: true,
@@ -872,8 +1604,11 @@ function compileAndValidatePayload(
         prompt,
         duration: dur,
         resolution,
+        ...(spec.fps ? { fps: input.fps ?? spec.fps } : {}),
         aspect_ratio: ratio,
         ...(refImages.length ? { reference_images: refImages } : {}),
+        ...(refVideos.length ? { reference_videos: refVideos } : {}),
+        ...(refAudios.length ? { reference_audios: refAudios } : {}),
         ...(input.audioEnabled !== undefined ? { generate_audio: input.audioEnabled } : {}),
       },
     };

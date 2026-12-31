@@ -4,7 +4,7 @@
  * Landing-page "try first, configure later" flow: when a beginner has configured no keys at all,
  * pasting a single Atlas key unlocks script generation (LLM) + product-image analysis (Vision)
  * + image gen + video gen + voiceover (TTS) all at once, with models pre-selected automatically.
- * Model IDs are taken from the Atlas official on-sale catalog (verified via official MCP, 2026-06).
+ * Model IDs are taken from the Atlas official on-sale catalog (verified 2026-12-31).
  */
 
 /**
@@ -45,8 +45,11 @@ export const ATLAS_ONEKEY_MODELS = {
   vision: "qwen/qwen3-vl-30b-a3b-instruct",
   /** Image generation: GPT Image 2 — excellent product-image quality */
   image: "openai/gpt-image-2/text-to-image",
-  /** Video generation: Seedance 2.0 text-to-video (native audio, safe for both text and image workflows) */
-  video: "bytedance/seedance-2.0/text-to-video",
+  /**
+   * Video generation: Seedance 2.5 text-to-video (verified 2026-12-31 stable flagship on Atlas:
+   * 4–30s, native audio/speech, auto-remaps to image-to-video / reference-to-video siblings).
+   */
+  video: "bytedance/seedance-2.5/text-to-video",
 } as const;
 
 /** Default image/video gen models: keep user's existing choice; fall back to Atlas defaults only when nothing is configured (never overwrite user settings). */

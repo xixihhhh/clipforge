@@ -33,4 +33,29 @@ describe("ReplicateProvider modelId 回填（审计修复）", () => {
     expect(r.modelId).toBe("owner/video-model");
     expect(r.videoUrls).toEqual(["https://example.com/v.mp4"]);
   });
+
+  it("listModels 刷新至 2026-12 主流阵容并对旧模型标记 legacy", async () => {
+    const p = new ReplicateProvider({ name: "replicate", apiKey: "test-token", baseUrl: "https://api.replicate.com/v1" });
+    const models = await p.listModels();
+    for (const activeId of [
+      "black-forest-labs/flux-2-pro",
+      "bytedance/seedream-5",
+      "google/veo-3.1",
+      "wan-video/wan-3.0-t2v",
+      "kwaivgi/kling-v3",
+      "minimax/hailuo-2.3",
+    ]) {
+      expect(models.find((m) => m.id === activeId)).toMatchObject({ lifecycle: "active", asOf: "2026-12-31" });
+    }
+    for (const legacyId of [
+      "black-forest-labs/flux-1.1-pro",
+      "bytedance/seedream-4",
+      "kwaivgi/kling-v2.1",
+      "bytedance/seedance-1-pro",
+      "minimax/hailuo-02",
+      "google/veo-3-fast",
+    ]) {
+      expect(models.find((m) => m.id === legacyId)).toMatchObject({ lifecycle: "legacy" });
+    }
+  });
 });

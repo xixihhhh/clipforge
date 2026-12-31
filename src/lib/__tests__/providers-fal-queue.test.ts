@@ -257,3 +257,128 @@ describe("fal GPT Image 2.6 Flare", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("fal 2026-12 frontline video catalog (MAGI-2.5, MAGI-2, Muse Video 2, Veo 3.1, Wan 3.0, Vidu Q3, LTX-2, Kling V4)", () => {
+  it("lists all 2026-12 frontline models with active/legacy lifecycle metadata", async () => {
+    const videos = await provider().listModels("video");
+    const ids = videos.map((m) => m.id);
+    for (const required of [
+      "sand-ai/magi-2.5/text-to-video",
+      "sand-ai/magi-2.5/image-to-video",
+      "sand-ai/magi-2.5/reference-to-video",
+      "sand-ai/magi-2/text-to-video",
+      "sand-ai/magi-2/image-to-video",
+      "sand-ai/magi-2/reference-to-video",
+      "meta/muse-video-2/text-to-video",
+      "meta/muse-video-2/image-to-video",
+      "meta/muse-video-2/continue-video",
+      "fal-ai/veo3.1",
+      "fal-ai/veo3.1/fast",
+      "alibaba/wan-3.0/text-to-video",
+      "alibaba/wan-3.0/image-to-video",
+      "fal-ai/vidu/q3/text-to-video",
+      "fal-ai/vidu/q3/image-to-video",
+      "fal-ai/ltx-2/text-to-video/fast",
+      "fal-ai/kling/v4/pro/image-to-video",
+    ]) {
+      expect(ids, `missing ${required}`).toContain(required);
+      expect(videos.find((m) => m.id === required)).toMatchObject({ lifecycle: "active", asOf: "2026-12-31" });
+    }
+    expect(videos.find((m) => m.id === "fal-ai/veo3")).toMatchObject({ lifecycle: "legacy", replacementModelId: "fal-ai/veo3.1" });
+  });
+
+  it("maps MAGI-2.5 (up to 50 img + 10 vid + 10 aud = 70 refs, 1080p 25fps) and shorthand alias accurately", async () => {
+    const endpoint = "sand-ai/magi-2.5/reference-to-video";
+    const fetchMock = mockQueue("sand-ai/magi-2.5", { video: { url: videoUrl } }, { endpointId: endpoint });
+    const imgs = Array.from({ length: 50 }, (_, i) => `https://assets.example.invalid/i-${i}.png`);
+    const vids = Array.from({ length: 10 }, (_, i) => `https://assets.example.invalid/v-${i}.mp4`);
+    const auds = Array.from({ length: 10 }, (_, i) => `https://assets.example.invalid/a-${i}.mp3`);
+
+    const result = await provider().generateVideo({
+      modelId: "magi-2.5",
+      mode: "video-to-video",
+      prompt: "Commercial spot with dialogue and foley",
+      duration: 30,
+      width: 2560,
+      height: 1080,
+      audioEnabled: true,
+      referenceImageUrls: imgs,
+      referenceVideoUrls: vids,
+      referenceAudioUrls: auds,
+    });
+    expect(result).toMatchObject({ modelId: endpoint, videoUrls: [videoUrl] });
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(post?.[0]).toBe(`${baseUrl}/${endpoint}`);
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      resolution: "1080p",
+      fps: 25,
+      aspect_ratio: "21:9",
+      duration: 30,
+      generate_audio: true,
+    });
+
+    // Rejects 51 reference images before making any billable call
+    const rejectMock = vi.fn();
+    vi.stubGlobal("fetch", rejectMock);
+    await expect(provider().generateVideo({
+      modelId: endpoint,
+      mode: "video-to-video",
+      prompt: "too many refs",
+      duration: 10,
+      referenceImageUrls: [...imgs, "https://assets.example.invalid/extra.png"],
+    })).rejects.toMatchObject({ code: "REF_LIMIT_EXCEEDED" });
+    expect(rejectMock).not.toHaveBeenCalled();
+  });
+
+  it("validates MAGI-2 (20 mixed refs) and Muse Video 2 (720p 24fps, 20 refs) + Veo 3.1 / LTX-2 / Kling V4 routes", async () => {
+    // MAGI-2 rejects 21 mixed refs pre-billing
+    const rejectMock = vi.fn();
+    vi.stubGlobal("fetch", rejectMock);
+    await expect(provider().generateVideo({
+      modelId: "sand-ai/magi-2/reference-to-video",
+      mode: "video-to-video",
+      prompt: "over limit",
+      duration: 10,
+      referenceImageUrls: Array.from({ length: 15 }, (_, i) => `https://assets.example.invalid/i-${i}.png`),
+      referenceVideoUrls: Array.from({ length: 6 }, (_, i) => `https://assets.example.invalid/v-${i}.mp4`),
+    })).rejects.toMatchObject({ code: "REF_LIMIT_EXCEEDED" });
+    expect(rejectMock).not.toHaveBeenCalled();
+
+    // Muse Video 2 continue-video submits 720p 24fps
+    const museEndpoint = "meta/muse-video-2/continue-video";
+    const museMock = mockQueue("meta/muse-video-2", { video: { url: videoUrl } }, { endpointId: museEndpoint });
+    await provider().generateVideo({
+      modelId: museEndpoint,
+      mode: "video-to-video",
+      prompt: "Continue smoothly",
+      duration: 30,
+      referenceVideoUrl: "https://assets.example.invalid/prev.mp4",
+    });
+    const musePost = museMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(JSON.parse(String(musePost?.[1]?.body))).toMatchObject({
+      resolution: "720p",
+      fps: 24,
+      duration: 30,
+      video_url: "https://assets.example.invalid/prev.mp4",
+    });
+
+    // Veo 3.1 formats duration with 's' suffix and maps queue appId = fal-ai/veo3.1
+    const veoEndpoint = "fal-ai/veo3.1/fast";
+    const veoMock = mockQueue("fal-ai/veo3.1", { video: { url: videoUrl } }, { endpointId: veoEndpoint });
+    await provider().generateVideo({
+      modelId: veoEndpoint,
+      mode: "text-to-video",
+      prompt: "Product showcase",
+      duration: 8,
+      width: 1080,
+      height: 1920,
+    });
+    const veoPost = veoMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(JSON.parse(String(veoPost?.[1]?.body))).toMatchObject({
+      duration: "8s",
+      resolution: "1080p",
+      aspect_ratio: "9:16",
+      generate_audio: true,
+    });
+  });
+});

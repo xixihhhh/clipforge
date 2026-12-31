@@ -44,6 +44,9 @@ export interface ProviderConfig {
 
 // ==================== model types ====================
 
+/** Lifecycle stage used to surface fresh vs. legacy vs. retired models */
+export type ModelLifecycle = 'active' | 'legacy' | 'deprecated'
+
 /** Model information */
 export interface Model {
   /** Model ID */
@@ -60,6 +63,14 @@ export interface Model {
   provider: string
   /** Whether the model supports generating video with an audio track (voiceover/sound effects) */
   supportsAudio?: boolean
+  /** ISO date ("YYYY-MM-DD") when this catalog entry was last verified */
+  asOf?: string
+  /** Lifecycle status for staleness and deprecation protection */
+  lifecycle?: ModelLifecycle
+  /** Recommended replacement model ID when lifecycle is 'legacy' or 'deprecated' */
+  replacementModelId?: string
+  /** Human-readable migration / retirement explanation */
+  deprecationNote?: string
   /** Additional model metadata */
   extra?: Record<string, unknown>
 }

@@ -55,3 +55,60 @@ it("构造图片参数时清洗旧版本持久化的空数字", () => {
   expect(options).not.toHaveProperty("guidanceScale");
   expect(options).not.toHaveProperty("seed");
 });
+
+it("Seedance 2.6 支持 30 图 + 10 视频 + 10 音频参考，旧 2.0 保持 9/3/3 兼容上限并标 legacy", async () => {
+  const bodies: Array<Record<string, unknown>> = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(JSON.stringify({ id: `task-${bodies.length}` }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
+  );
+
+  const provider = new VolcEngineProvider({ name: "volcengine", apiKey: "test-key", baseUrl: "http://ark.test/v3" });
+  const imgs = Array.from({ length: 35 }, (_, i) => `https://cdn.example.com/i-${i}.png`);
+  const vids = Array.from({ length: 12 }, (_, i) => `https://cdn.example.com/v-${i}.mp4`);
+  const auds = Array.from({ length: 12 }, (_, i) => `https://cdn.example.com/a-${i}.mp3`);
+
+  await provider.submitVideoTask({
+    modelId: "doubao-seedance-2-6-261215",
+    mode: "video-to-video",
+    prompt: "multi-ref hero",
+    duration: 30,
+    audioEnabled: true,
+    referenceImageUrls: imgs,
+    referenceVideoUrls: vids,
+    referenceAudioUrls: auds,
+  });
+
+  await provider.submitVideoTask({
+    modelId: "doubao-seedance-2-0-260128",
+    mode: "video-to-video",
+    prompt: "legacy multi-ref",
+    duration: 10,
+    referenceImageUrls: imgs,
+    referenceVideoUrls: vids,
+    referenceAudioUrls: auds,
+  });
+
+  const c26 = bodies[0].content as Array<{ role?: string }>;
+  expect(c26.filter((c) => c.role === "reference_image")).toHaveLength(30);
+  expect(c26.filter((c) => c.role === "reference_video")).toHaveLength(10);
+  expect(c26.filter((c) => c.role === "reference_audio")).toHaveLength(10);
+
+  const c20 = bodies[1].content as Array<{ role?: string }>;
+  expect(c20.filter((c) => c.role === "reference_image")).toHaveLength(9);
+  expect(c20.filter((c) => c.role === "reference_video")).toHaveLength(3);
+  expect(c20.filter((c) => c.role === "reference_audio")).toHaveLength(3);
+
+  const models = await provider.listModels();
+  expect(models.find((m) => m.id === "doubao-seedance-2-6-261215")).toMatchObject({ lifecycle: "active", asOf: "2026-12-31", supportsAudio: true });
+  expect(models.find((m) => m.id === "doubao-seedance-2-6-flash-261215")).toMatchObject({ lifecycle: "active" });
+  expect(models.find((m) => m.id === "doubao-seedream-5-5-261028")).toMatchObject({ lifecycle: "active", mediaType: "image" });
+  expect(models.find((m) => m.id === "doubao-seedance-2-0-260128")).toMatchObject({ lifecycle: "legacy", replacementModelId: "doubao-seedance-2-6-261215" });
+  expect(models.find((m) => m.id === "doubao-seedance-1-0-pro-250528")).toMatchObject({ lifecycle: "legacy" });
+});

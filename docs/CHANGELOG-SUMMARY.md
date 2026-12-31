@@ -1,4 +1,10 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.18.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.19.0`)
+
+## [v0.19.0](releases/v0.19.0.md) — 2026-12 Frontline Model Refresh, Sora Retirement Guard & Model Lifecycle Metadata
+
+- Add staleness-prevention lifecycle metadata (`asOf`, `lifecycle: "active" | "legacy" | "deprecated"`, `replacementModelId`, `deprecationNote`) across `Model`, `model-capabilities.ts`, and `provider-sandbox.ts`, with full capability recognition for **Sand.ai MAGI-2.5** (1080p 25fps, up to 70 multimodal refs: 50 img + 10 vid + 10 aud, `videoEdit` & `videoExtend`), **MAGI-2** (20 mixed refs), **Seedance 2.6** (30 img + 10 vid + 10 aud), **Meta Muse Video 2** (720p 24fps, 4–30s, up to 20 refs), **Wan 3.0**, **Veo 3.1**, **Vidu Q3**, and **LTX-2**.
+- Remove retired OpenAI Sora (`sora-2` / `sora-2-pro`, shut down 2026-09-24) from default `listModels()` and intercept explicit calls locally with `ProviderError("MODEL_DEPRECATED", 410)` and zero outbound network traffic.
+- Refresh 6 provider catalogs (`volcengine.ts`, `alibaba.ts`, `openrouter.ts`, `fal-ai.ts`, `replicate.ts`, `atlas-onekey.ts`) to 2026-12-31 frontline rosters while preserving legacy route compatibility, upgrade the Settings Offline Sandbox with lifecycle badges and preflight checks, and ship **`clipforge-mcp v0.5.1`** (44 MCP tools).
 
 ## [v0.18.0](releases/v0.18.0.md) — Deterministic Video QC Gate, Standard NLE Export & Zero-Spend Provider Sandbox
 

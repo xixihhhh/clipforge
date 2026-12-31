@@ -139,9 +139,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (providerName === "muxgate") return apiError(req, "MuxGate 每次只能使用一张首帧，请在素材页逐镜生成。",
       "MuxGate accepts one starting frame. Generate individual shots on the Assets page.", 400);
     const useHeroShot = heroShotMode === true || (Boolean(omnimodalHero) && typeof omnimodalHero === "object");
-    if (providerName === "openrouter" && (useHeroShot || !model || !openRouterVideoSpec(model).seedance)) {
-      return apiError(req, "OpenRouter 整片需要支持多张参考图的 Seedance 2.0 或 2.5，其他模型请逐镜生成。",
-        "Choose OpenRouter Seedance 2.0 or 2.5 for multi-image films. Use individual shots for other models.");
+    if (providerName === "openrouter" && (useHeroShot || !model || openRouterVideoSpec(model).maxReferenceImages <= 0)) {
+      return apiError(req, "OpenRouter 整片需要支持多张参考图的 Seedance 2.6/2.5/2.0、Muse Video 2 或 Wan 3.0，其他模型请逐镜生成。",
+        "Choose OpenRouter Seedance 2.6/2.5/2.0, Muse Video 2, or Wan 3.0 for multi-image films. Use individual shots for other models.");
     }
     if (providerName === "lxmone") {
       const spec = getLxmoneVideoSpec(model);

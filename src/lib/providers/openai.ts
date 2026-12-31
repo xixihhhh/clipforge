@@ -11,7 +11,8 @@
  *   DALL·E 2/3 支持 response_format=url。本实现统一把 base64 包成 data URI 返回，
  *   下游落库（persistSource）已支持 data: 协议。
  * - gpt-image-2 支持任意分辨率（宽高被 16 整除、比例 1:3~3:1），竖屏带货可直接出 9:16。
- * - 视频任务支持 /videos 和兼容服务的 /video/generations，成片带鉴权下载到本地。
+ * - 视频任务支持 OpenAI 兼容自建服务的 /videos 和 /video/generations，成片带鉴权下载到本地。
+ * - OpenAI Sora API 已于 2026-09-24 正式停服：默认目录已下架 sora-2 / sora-2-pro，显式调用立即拦截抛 MODEL_DEPRECATED (410)。
  */
 
 import { BaseProvider, ProviderError } from './base'
@@ -26,6 +27,14 @@ import type {
   Model,
   MediaType,
 } from './types'
+
+export const OPENAI_SORA_RETIRED_DATE = '2026-09-24'
+export const OPENAI_SORA_DEPRECATION_NOTE =
+  'OpenAI Sora API 已于 2026-09-24 正式停服，不会再发起外部请求。请迁移至 Seedance 2.6、Muse Video 2、MAGI-2.5 / MAGI-2 或 Veo 3.1。'
+
+export function isRetiredSoraModel(modelId: string): boolean {
+  return /^(?:openai\/)?sora(?:[-_.:]|$)/i.test(modelId.trim())
+}
 
 // ==================== OpenAI API 响应类型 ====================
 
@@ -71,25 +80,26 @@ export class OpenAIProvider extends BaseProvider {
   }
 
   async submitVideoTask(options: VideoOptions): Promise<{ taskId: string; modelId: string }> {
+    if (isRetiredSoraModel(options.modelId)) {
+      throw new ProviderError(
+        `模型 "${options.modelId}" 已停服：OpenAI Sora API 已于 ${OPENAI_SORA_RETIRED_DATE} 正式停服，不会发起外部请求。请迁移至 Seedance 2.6、Muse Video 2、MAGI-2.5 / MAGI-2 或 Veo 3.1。`,
+        'MODEL_DEPRECATED',
+        this.name,
+        410
+      )
+    }
     if (options.mode === 'video-to-video' || options.lastFrameUrl || options.referenceVideoUrls?.length || options.referenceAudioUrls?.length) {
       throw new ProviderError('此视频接口不支持尾帧、参考视频或参考音频', 'NOT_SUPPORTED', this.name)
     }
     if (options.mode === 'image-to-video' && !options.firstFrameUrl) {
       throw new ProviderError('图生视频缺少首帧图片', 'BAD_REFERENCE', this.name)
     }
-    const sora = /^sora(?:-|$)/.test(options.modelId)
     const duration = options.duration
     if (duration !== undefined && (!Number.isFinite(duration) || duration <= 0)) {
       throw new ProviderError('视频时长必须为正数', 'BAD_PARAMETER', this.name)
     }
-    if (sora && duration !== undefined && ![4, 8, 12].includes(duration)) {
-      throw new ProviderError('Sora 视频时长须为 4、8 或 12 秒，请在生成参数中调整', 'BAD_PARAMETER', this.name)
-    }
     const seconds = duration === undefined ? undefined : String(duration)
-    const size = options.openaiSize?.trim() || (sora ? `${options.width ?? 720}x${options.height ?? 1280}` : undefined)
-    if (sora && size && !['720x1280', '1280x720', '1024x1792', '1792x1024'].includes(size)) {
-      throw new ProviderError('Sora 不支持此尺寸，请选择 720p 横屏/竖屏或填写该模型支持的尺寸', 'BAD_PARAMETER', this.name)
-    }
+    const size = options.openaiSize?.trim() || undefined
     let response: { id?: string }
     if (this.videoEndpoint === '/video/generations') {
       response = await this.request(this.videoEndpoint, {
@@ -144,7 +154,8 @@ export class OpenAIProvider extends BaseProvider {
   }
 
   /**
-   * 获取可用模型列表（2026 当前 GPT Image 系列，均支持文生图 + 图生图编辑）
+   * 获取可用模型列表（2026-12 当前 GPT Image 系列，均支持文生图 + 图生图编辑）
+   * 注：OpenAI Sora API 已于 2026-09-24 停服，默认目录已移除 sora-2 / sora-2-pro。
    */
   async listModels(mediaType?: MediaType): Promise<Model[]> {
     const models: Model[] = [
@@ -155,20 +166,23 @@ export class OpenAIProvider extends BaseProvider {
         modes: ['text-to-image', 'image-to-image'],
         mediaType: 'image',
         provider: this.name,
+        asOf: '2026-12-31',
+        lifecycle: 'active',
       },
       {
         id: 'gpt-image-1.5',
         name: 'GPT Image 1.5',
-        description: '更快更省的 GPT Image 模型，支持图生图编辑',
+        description: '更快更省的 GPT Image 上代模型，支持图生图编辑',
         modes: ['text-to-image', 'image-to-image'],
         mediaType: 'image',
         provider: this.name,
+        asOf: '2026-12-31',
+        lifecycle: 'legacy',
+        replacementModelId: 'gpt-image-2',
+        deprecationNote: '已有新一代 GPT Image 2，建议新项目切换至 gpt-image-2',
       },
     ]
 
-    models.push(...['sora-2', 'sora-2-pro'].map((id): Model => ({
-      id, name: id, provider: this.name, mediaType: 'video', modes: ['text-to-video', 'image-to-video'],
-    })))
     return mediaType ? models.filter((model) => model.mediaType === mediaType) : models
   }
 
