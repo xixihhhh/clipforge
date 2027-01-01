@@ -11,7 +11,7 @@ import { validateOrDelete } from "@/lib/media-validate";
 import { getDataDir } from "@/lib/paths";
 import { MAX_DOWNLOAD_BYTES } from "@/lib/providers/stock-types";
 import { resolveUploadFilePath } from "@/lib/remote-image";
-import { isBlockedIp } from "@/lib/ssrf-guard";
+import { isBlockedIp, parseIpv6Groups, unwrapIpv4MappedIp } from "@/lib/ssrf-guard";
 import { sanitizeGenerationControlSummary, type GenerationControlSummary } from "@/lib/video-repair-plan";
 import { extractLastFrame, LAST_FRAME_SUFFIX } from "@/lib/video-composer/frame-extract";
 
@@ -37,11 +37,22 @@ function isLoopbackHost(host: string): boolean {
   if (normalized === "localhost" || normalized === "localhost.localdomain" || normalized.endsWith(".localhost")) {
     return true;
   }
-  if (normalized === "::1" || normalized === "::ffff:127.0.0.1") return true;
-  if (net.isIPv4(normalized)) {
-    return normalized.split(".")[0] === "127";
+  const ipv4 = unwrapIpv4MappedIp(normalized) ?? normalized;
+  if (net.isIPv4(ipv4)) {
+    return ipv4.split(".")[0] === "127";
   }
-  return false;
+  const groups = parseIpv6Groups(normalized);
+  return Boolean(
+    groups &&
+      groups[0] === 0 &&
+      groups[1] === 0 &&
+      groups[2] === 0 &&
+      groups[3] === 0 &&
+      groups[4] === 0 &&
+      groups[5] === 0 &&
+      groups[6] === 0 &&
+      groups[7] === 1,
+  );
 }
 
 function isBlockedHostname(host: string): boolean {

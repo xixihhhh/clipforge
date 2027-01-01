@@ -19,10 +19,31 @@ describe("isBlockedIp", () => {
 
   it("IPv6：回环/链路本地/ULA/映射内网 拦截，公网放行", () => {
     expect(isBlockedIp("::1")).toBe(true);
+    expect(isBlockedIp("0:0:0:0:0:0:0:1")).toBe(true);
+    expect(isBlockedIp("0:0:0:0:0:0:0:0")).toBe(true);
     expect(isBlockedIp("fe80::1")).toBe(true);
+    expect(isBlockedIp("fe81::1")).toBe(true);
+    expect(isBlockedIp("febf::1")).toBe(true);
+    expect(isBlockedIp("fe81::1%eth0")).toBe(true);
     expect(isBlockedIp("fc00::1")).toBe(true);
     expect(isBlockedIp("fd12::1")).toBe(true);
+    expect(isBlockedIp("ff02::1")).toBe(true);
     expect(isBlockedIp("::ffff:127.0.0.1")).toBe(true);
+    expect(isBlockedIp("::ffff:7f00:1")).toBe(true);
+    expect(isBlockedIp("::ffff:a9fe:a9fe")).toBe(true);
+    expect(isBlockedIp("::ffff:a00:1")).toBe(true);
+    expect(isBlockedIp("::ffff:ac10:1")).toBe(true);
+    expect(isBlockedIp("::ffff:c0a8:101")).toBe(true);
+    expect(isBlockedIp("::ffff:6440:1")).toBe(true);
+    expect(isBlockedIp("0:0:0:0:0:ffff:127.0.0.1")).toBe(true);
+    expect(isBlockedIp("::7f00:1")).toBe(true);
+    expect(isBlockedIp("::ffff:0:127.0.0.1")).toBe(true);
+    expect(isBlockedIp("64:ff9b::a9fe:a9fe")).toBe(true);
+    expect(isBlockedIp("64:ff9b:1::1")).toBe(true);
+    expect(isBlockedIp("2002:7f00:0001::")).toBe(true);
+    expect(isBlockedIp("::ffff:0808:0808")).toBe(false);
+    expect(isBlockedIp("64:ff9b::0808:0808")).toBe(false);
+    expect(isBlockedIp("2002:0808:0808::")).toBe(false);
     expect(isBlockedIp("2606:4700:4700::1111")).toBe(false);
   });
 
@@ -38,6 +59,18 @@ describe("assertPublicUrl（IP 字面量，无需 DNS）", () => {
     await expect(assertPublicUrl("http://169.254.169.254/latest/meta-data/")).rejects.toThrow();
     await expect(assertPublicUrl("http://10.0.0.5:6379/")).rejects.toThrow();
     await expect(assertPublicUrl("http://[::1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[::ffff:127.0.0.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("https://[::ffff:169.254.169.254]/latest/meta-data/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[::ffff:10.0.0.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[::ffff:172.16.0.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[::ffff:192.168.1.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[::ffff:100.64.0.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[::127.0.0.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[0:0:0:0:0:ffff:127.0.0.1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[64:ff9b::169.254.169.254]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[2002:7f00:0001::]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[fe81::1]/")).rejects.toThrow();
+    await expect(assertPublicUrl("http://[ff02::1]/")).rejects.toThrow();
   });
 
   it("非 http/https 协议抛错", async () => {
@@ -48,5 +81,6 @@ describe("assertPublicUrl（IP 字面量，无需 DNS）", () => {
 
   it("公网 IP 字面量通过", async () => {
     await expect(assertPublicUrl("http://8.8.8.8/")).resolves.toBeUndefined();
+    await expect(assertPublicUrl("http://[::ffff:8.8.8.8]/")).resolves.toBeUndefined();
   });
 });

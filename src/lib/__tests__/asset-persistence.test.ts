@@ -38,6 +38,12 @@ describe("assertSafeAssetUrl", () => {
       "https://127.0.0.1/a.png",
       "https://localhost/a.png",
       "https://[::1]/a.png",
+      "https://[::ffff:127.0.0.1]/a.png",
+      "https://[::ffff:169.254.169.254]/latest/meta-data/",
+      "https://[::ffff:10.0.0.8]/secret.png",
+      "https://[::127.0.0.1]/secret.png",
+      "https://[64:ff9b::169.254.169.254]/latest/meta-data/",
+      "https://[2002:7f00:0001::]/secret.png",
       "https://169.254.169.254/latest/meta-data/",
       "https://10.0.0.8/secret.png",
       "https://172.16.0.1/secret.png",
@@ -77,6 +83,11 @@ describe("assertSafeAssetUrl", () => {
       allowLoopback: true,
     });
     expect(allowed.href).toBe("http://127.0.0.1:8188/view?filename=a.png");
+
+    const allowedMapped = await assertSafeAssetUrl("http://[::ffff:127.0.0.1]:8188/view?filename=a.png", {
+      allowLoopback: true,
+    });
+    expect(allowedMapped.href).toBe("http://[::ffff:7f00:1]:8188/view?filename=a.png");
 
     // Production still rejects loopback even when allowLoopback is passed
     vi.stubEnv("NODE_ENV", "production");

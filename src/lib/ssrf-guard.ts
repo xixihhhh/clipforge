@@ -8,6 +8,46 @@
 import { lookup } from "dns/promises";
 import net from "net";
 
+/** Parse an IPv6 literal (without brackets or zone ID) into eight 16-bit hextets. */
+export function parseIpv6Groups(ip: string): number[] | null {
+  if (!net.isIPv6(ip) || ip.includes("%")) return null;
+  let addr = ip.toLowerCase();
+  const lastColon = addr.lastIndexOf(":");
+  const tail = addr.slice(lastColon + 1);
+  if (tail.includes(".")) {
+    if (!net.isIPv4(tail)) return null;
+    const octets = tail.split(".").map(Number);
+    const high = ((octets[0] << 8) | octets[1]).toString(16);
+    const low = ((octets[2] << 8) | octets[3]).toString(16);
+    addr = `${addr.slice(0, lastColon + 1)}${high}:${low}`;
+  }
+  const halves = addr.split("::");
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - left.length - right.length;
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return null;
+  const full = halves.length === 2 ? [...left, ...Array(missing).fill("0"), ...right] : left;
+  if (full.length !== 8) return null;
+  const groups = full.map((part) => parseInt(part, 16));
+  if (groups.some((n) => Number.isNaN(n) || n < 0 || n > 0xffff)) return null;
+  return groups;
+}
+
+function ipv4FromGroups(high: number, low: number): string {
+  return `${(high >> 8) & 0xff}.${high & 0xff}.${(low >> 8) & 0xff}.${low & 0xff}`;
+}
+
+/** Return the embedded dotted-quad IPv4 string for IPv4-mapped IPv6 addresses (::ffff:0:0/96), or null. */
+export function unwrapIpv4MappedIp(ip: string): string | null {
+  const g = parseIpv6Groups(ip);
+  if (!g) return null;
+  if (g[0] === 0 && g[1] === 0 && g[2] === 0 && g[3] === 0 && g[4] === 0 && g[5] === 0xffff) {
+    return ipv4FromGroups(g[6], g[7]);
+  }
+  return null;
+}
+
 /** Returns true if an IP falls within a blocked private/loopback/link-local/reserved range (IPv4 + IPv6). Pure function, unit-testable. */
 export function isBlockedIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
@@ -26,12 +66,24 @@ export function isBlockedIp(ip: string): boolean {
     return false;
   }
   if (net.isIPv6(ip)) {
-    const low = ip.toLowerCase();
-    if (low === "::1" || low === "::") return true; // loopback / unspecified
-    if (low.startsWith("fe80")) return true; // link-local
-    if (low.startsWith("fc") || low.startsWith("fd")) return true; // fc00::/7 ULA
-    const mapped = low.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); // IPv4-mapped
-    if (mapped) return isBlockedIp(mapped[1]);
+    const g = parseIpv6Groups(ip);
+    if (!g) return true; // scoped zone ID (e.g. %eth0) or unparseable IPv6 — block unconditionally
+    const allZeroExceptLast = g[0] === 0 && g[1] === 0 && g[2] === 0 && g[3] === 0 && g[4] === 0 && g[5] === 0 && g[6] === 0;
+    if (allZeroExceptLast && (g[7] === 0 || g[7] === 1)) return true; // :: (unspecified) / ::1 (loopback)
+    if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 — link-local
+    if ((g[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 — ULA
+    if ((g[0] & 0xff00) === 0xff00) return true; // ff00::/8 — multicast
+    if (g[0] === 0 && g[1] === 0 && g[2] === 0 && g[3] === 0 && g[4] === 0 && (g[5] === 0xffff || g[5] === 0)) {
+      return isBlockedIp(ipv4FromGroups(g[6], g[7])); // ::ffff:0:0/96 (IPv4-mapped) & ::/96 (IPv4-compatible)
+    }
+    if (g[0] === 0 && g[1] === 0 && g[2] === 0 && g[3] === 0 && g[4] === 0xffff && g[5] === 0) {
+      return isBlockedIp(ipv4FromGroups(g[6], g[7])); // ::ffff:0:0:0/96 — IPv4-translated
+    }
+    if (g[0] === 0x0064 && g[1] === 0xff9b && g[2] === 0 && g[3] === 0 && g[4] === 0 && g[5] === 0) {
+      return isBlockedIp(ipv4FromGroups(g[6], g[7])); // 64:ff9b::/96 — NAT64 well-known prefix
+    }
+    if (g[0] === 0x0064 && g[1] === 0xff9b && g[2] === 0x0001) return true; // 64:ff9b:1::/48 — NAT64 local-use
+    if (g[0] === 0x2002) return isBlockedIp(ipv4FromGroups(g[1], g[2])); // 2002::/16 — 6to4
     return false;
   }
   return true; // invalid IP — block unconditionally
