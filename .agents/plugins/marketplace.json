@@ -19,8 +19,8 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Media",
-      "description": "AI short-video & e-commerce production suite (clipforge-video + script-judges skills and clipforge-mcp v0.5.2 with 44 tools).",
-      "version": "0.19.1",
+      "description": "AI short-video & e-commerce production suite (clipforge-video + script-judges skills and clipforge-mcp v0.6.0 with 46 tools).",
+      "version": "0.20.0",
       "skills": [
         "./skills/clipforge-video",
         "./skills/script-judges"
@@ -31,7 +31,7 @@
           "args": [
             "-y",
             "--package",
-            "https://github.com/xixihhhh/clipforge/releases/download/v0.19.1/clipforge-mcp-0.5.2.tgz",
+            "https://github.com/xixihhhh/clipforge/releases/download/v0.20.0/clipforge-mcp-0.6.0.tgz",
             "clipforge-mcp"
           ]
         }

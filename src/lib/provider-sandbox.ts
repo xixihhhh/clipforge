@@ -17,7 +17,7 @@ import type { GenerationMode, ImageOptions, MediaType, ModelLifecycle, VideoOpti
 
 export type HostPolicyKind = "fixed-host" | "https-customizable" | "explicit-gateway" | "local-loopback";
 
-const CATALOG_AS_OF = "2026-12-31";
+const CATALOG_AS_OF = "2027-01-02";
 const SORA_RETIRED_RE = /^(?:openai\/)?sora(?:[-_.:]|$)/i;
 
 export interface SandboxModelSpec {
@@ -703,6 +703,52 @@ export const PROVIDER_SANDBOX_PROFILES: readonly ProviderSandboxProfile[] = [
         asOf: CATALOG_AS_OF,
         lifecycle: "active",
         notes: { zh: "阿里万相 3.0，5–30 秒原生 1080p 音画同步", en: "Alibaba Wan 3.0, 5-30s native 1080p audio-video" },
+      },
+      {
+        id: "fal-ai/ltx-2.5/text-to-video/fast",
+        name: "LTX-2.5 Fast (fal.ai · 20s / 1440p / 多镜头)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 20,
+        defaultSeconds: 6,
+        resolutions: ["720p", "1080p", "1440p"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        maxRefImages: 1,
+        maxRefVideos: 0,
+        maxRefAudios: 1,
+        maxRefTotal: 2,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: {
+          zh: "Lightricks LTX-2.5 Fast（ltx-2.5-fast）：最高 20 秒、最高 1440p、原生多镜头叙事与 Audio-to-Video 音频驱动",
+          en: "Lightricks LTX-2.5 Fast (ltx-2.5-fast): up to 20s, up to 1440p, native multi-shot storytelling & Audio-to-Video",
+        },
+      },
+      {
+        id: "fal-ai/ltx-2.5/text-to-video/pro",
+        name: "LTX-2.5 Pro (fal.ai · 10s / DFR 精细细节)",
+        mediaType: "video",
+        modes: ["text-to-video", "image-to-video"],
+        minSeconds: 4,
+        maxSeconds: 10,
+        defaultSeconds: 6,
+        resolutions: ["720p", "1080p"],
+        aspectRatios: ["16:9", "9:16", "1:1"],
+        maxRefImages: 1,
+        maxRefVideos: 0,
+        maxRefAudios: 0,
+        maxRefTotal: 1,
+        allowsBase64Images: true,
+        audioMode: "toggle",
+        asOf: CATALOG_AS_OF,
+        lifecycle: "active",
+        notes: {
+          zh: "Lightricks LTX-2.5 Pro（ltx-2.5-pro）：最高 10 秒、720p/1080p、DFR 精细细节与高保真画面文字",
+          en: "Lightricks LTX-2.5 Pro (ltx-2.5-pro): up to 10s, 720p/1080p, DFR fine detail & legible on-screen text",
+        },
       },
       {
         id: "fal-ai/ltx-2/text-to-video/fast",
@@ -1578,7 +1624,15 @@ function compileAndValidatePayload(
       en: `Model "${input.modelId}" is retired: OpenAI Sora API shut down on 2026-09-24 and is blocked locally (0 network calls). Migrate to Seedance 2.6, Muse Video 2, MAGI-2.5 / MAGI-2, or Veo 3.1.`,
     };
   }
-  const spec = profile.models.find((m) => m.id === input.modelId && m.mediaType === input.mediaType);
+  const normalizedModelId =
+    profile.id === "fal-ai"
+      ? input.modelId === "ltx-2.5-fast" || input.modelId === "fal-ai/ltx-2.5/fast"
+        ? "fal-ai/ltx-2.5/text-to-video/fast"
+        : input.modelId === "ltx-2.5-pro" || input.modelId === "fal-ai/ltx-2.5/pro"
+          ? "fal-ai/ltx-2.5/text-to-video/pro"
+          : input.modelId
+      : input.modelId;
+  const spec = profile.models.find((m) => m.id === normalizedModelId && m.mediaType === input.mediaType);
   if (spec?.lifecycle === "deprecated") {
     return {
       ok: false,
@@ -1734,6 +1788,14 @@ function compileAndValidatePayload(
           en: `${spec.name} only supports 720p resolution`,
         };
       }
+      if (spec.id === "fal-ai/ltx-2.5/text-to-video/pro" && shortSide >= 1440) {
+        return {
+          ok: false,
+          code: "RESOLUTION_UNSUPPORTED",
+          zh: `${spec.name} 仅支持 720p / 1080p 分辨率（1440p 请切换 ltx-2.5-fast）`,
+          en: `${spec.name} only supports 720p / 1080p (use ltx-2.5-fast for 1440p)`,
+        };
+      }
     }
     if (spec.audioMode === "none" && input.audioEnabled === true) {
       return { ok: false, code: "AUDIO_UNSUPPORTED", zh: `${spec.id} 不支持生成音频`, en: `${spec.id} does not support generated audio` };
@@ -1748,13 +1810,15 @@ function compileAndValidatePayload(
     const resolution =
       Math.min(w, h) >= 2160 && (spec.resolutions.includes("4K") || spec.resolutions.includes("4k"))
         ? (spec.resolutions.find((r) => r.toLowerCase() === "4k") ?? "4K")
-        : Math.min(w, h) >= 1080 && spec.resolutions.includes("1080p")
-          ? "1080p"
-          : Math.min(w, h) <= 480 && spec.resolutions.includes("480p")
-            ? "480p"
-            : spec.resolutions.includes("720p")
-              ? "720p"
-              : spec.resolutions[0] ?? "720p";
+        : Math.min(w, h) >= 1440 && spec.resolutions.includes("1440p")
+          ? "1440p"
+          : Math.min(w, h) >= 1080 && spec.resolutions.includes("1080p")
+            ? "1080p"
+            : Math.min(w, h) <= 480 && spec.resolutions.includes("480p")
+              ? "480p"
+              : spec.resolutions.includes("720p")
+                ? "720p"
+                : spec.resolutions[0] ?? "720p";
 
     return {
       ok: true,

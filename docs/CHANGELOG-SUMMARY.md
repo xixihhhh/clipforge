@@ -1,4 +1,12 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.19.1`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.20.0`)
+
+## [v0.20.0](releases/v0.20.0.md) — LTX-2.5, Agentic Timeline Patch, Shot-Level C2PA Provenance Audit & IPv6 SSRF Hardening
+
+- Merge community security PR `#85` (`@KartikSgh`) canonicalizing IPv6 and embedded IPv4 literals in `ssrf-guard.ts` and `asset-persistence.ts`, and upgrade `minimatch@11.0.33` + `tar@8.2.4` via targeted `pnpm.overrides` to clear all 4 `minimatch`/`tar` Dependabot alerts while preserving Electron 42 / `better-sqlite3` ABI 146.
+- Add Lightricks **LTX-2.5** (`fal-ai/ltx-2.5/text-to-video/fast` — up to 20s / 1440p / native multi-shot / Audio-to-Video; `fal-ai/ltx-2.5/text-to-video/pro` — up to 10s / 720p·1080p / DFR fine detail & on-screen text) with `asOf: "2027-01-02"` across `fal-ai.ts`, `model-capabilities.ts`, and `provider-sandbox.ts`.
+- Add non-destructive **Agentic Timeline Patch & Undo Engine** (`src/lib/timeline-patch.ts`, `GET/POST /api/project/[id]/timeline-patch`, Export-page card, `clipforge_apply_timeline_patch`) interoperable with CutBridge `v0.9.0`, supporting `ripple_delete`, `split_at`, `replace_shot`, `attach_dub_track`, and `apply_qc_fix` with lossless `inversePatch` undo.
+- Add **Shot-Level C2PA / Commercial Provenance Compliance Audit Bundle** (`src/lib/provenance-audit.ts`, `GET/POST /api/project/[id]/provenance`, Export-page card, `clipforge_export_provenance`) emitting `clipforge.provenance.v1` with 5 commercial license tiers, source/output SHA-256 digests, Douyin/TikTok/YouTube disclosure guidance, `green`/`amber`/`red` risk grades, and deterministic `verifyProvenanceBundle()` tamper & license interception.
+- Ship **`clipforge-mcp v0.6.0`** (**46 MCP tools**) with 0 ESLint warnings across the repository.
 
 ## [v0.19.1](releases/v0.19.1.md) — Alibaba HappyWan (45s / 70-Reference Flagship) Support
 

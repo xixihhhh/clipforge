@@ -270,7 +270,31 @@ function resolveCurated2026Capabilities(
     };
   }
 
-  // 8) fal-ai/ltx-2*
+  // 8a) Lightricks LTX-2.5 (Fast: up to 20s / 1440p / multi-shot / Audio-to-Video; Pro: up to 10s / 720p-1080p / DFR fine detail & on-screen text)
+  if (/(?:^|\/)ltx-2\.5(?:\/|$|-)/.test(id)) {
+    const isPro = /(?:\/|-)pro(?:\/|$|-)/.test(id);
+    return {
+      confidence: "known",
+      textToVideo: explicitI2v ? false : true,
+      imageToVideo: explicitT2v ? false : true,
+      referenceImages: false,
+      referenceVideo: false,
+      referenceAudio: !isPro,
+      lastFrame: false,
+      nativeAudio: supportsAudio ?? true,
+      videoEdit: false,
+      temporalRetake: false,
+      regionMask: false,
+      multiKeyframes: !isPro,
+      performanceReference: false,
+      durationValues: isPro ? intRange(4, 10) : intRange(4, 20),
+      resolutionValues: isPro ? ["720p", "1080p"] : ["720p", "1080p", "1440p"],
+      aspectRatioValues: ["16:9", "9:16", "1:1"],
+      ...(!isPro ? { maxReferenceAudios: 1, maxReferenceTotal: 1 } : {}),
+    };
+  }
+
+  // 8b) fal-ai/ltx-2*
   if (/^fal-ai\/ltx-2(?:\/|$|-)/.test(id)) {
     return {
       confidence: "known",

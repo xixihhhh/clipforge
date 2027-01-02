@@ -280,11 +280,13 @@ describe("fal 2026-12 frontline video catalog (MAGI-2.5, MAGI-2, Muse Video 2, V
       "alibaba/wan-3.0/image-to-video",
       "fal-ai/vidu/q3/text-to-video",
       "fal-ai/vidu/q3/image-to-video",
+      "fal-ai/ltx-2.5/text-to-video/fast",
+      "fal-ai/ltx-2.5/text-to-video/pro",
       "fal-ai/ltx-2/text-to-video/fast",
       "fal-ai/kling/v4/pro/image-to-video",
     ]) {
       expect(ids, `missing ${required}`).toContain(required);
-      expect(videos.find((m) => m.id === required)).toMatchObject({ lifecycle: "active", asOf: "2026-12-31" });
+      expect(videos.find((m) => m.id === required)).toMatchObject({ lifecycle: "active", asOf: "2027-01-02" });
     }
     expect(videos.find((m) => m.id === "fal-ai/veo3")).toMatchObject({ lifecycle: "legacy", replacementModelId: "fal-ai/veo3.1" });
   });
@@ -420,5 +422,74 @@ describe("fal 2026-12 frontline video catalog (MAGI-2.5, MAGI-2, Muse Video 2, V
       duration: 46,
     })).rejects.toMatchObject({ code: "BAD_PARAMETER" });
     expect(hwReject).not.toHaveBeenCalled();
+
+    // Lightricks LTX-2.5 Fast (up to 20s / 1440p / multi-shot / Audio-to-Video) & shorthand alias
+    const ltxFastEndpoint = "fal-ai/ltx-2.5/text-to-video/fast";
+    const ltxFastMock = mockQueue("fal-ai/ltx-2.5", { video: { url: videoUrl } }, { endpointId: ltxFastEndpoint });
+    const ltxFastRes = await provider().generateVideo({
+      modelId: "ltx-2.5-fast",
+      mode: "text-to-video",
+      prompt: "Multi-shot fashion commercial synced to audio stem",
+      duration: 20,
+      width: 2560,
+      height: 1440,
+      audioEnabled: true,
+      referenceAudioUrls: ["https://assets.example.invalid/voice-stem.wav"],
+    });
+    expect(ltxFastRes).toMatchObject({ modelId: ltxFastEndpoint, videoUrls: [videoUrl] });
+    const ltxFastPost = ltxFastMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(ltxFastPost?.[0]).toBe(`${baseUrl}/${ltxFastEndpoint}`);
+    expect(JSON.parse(String(ltxFastPost?.[1]?.body))).toMatchObject({
+      duration: 20,
+      resolution: "1440p",
+      aspect_ratio: "16:9",
+      audio_url: "https://assets.example.invalid/voice-stem.wav",
+      generate_audio: true,
+    });
+
+    // Lightricks LTX-2.5 Pro (up to 10s / 720p-1080p / DFR fine detail & on-screen text)
+    const ltxProEndpoint = "fal-ai/ltx-2.5/text-to-video/pro";
+    const ltxProMock = mockQueue("fal-ai/ltx-2.5", { video: { url: videoUrl } }, { endpointId: ltxProEndpoint });
+    const ltxProRes = await provider().generateVideo({
+      modelId: "ltx-2.5-pro",
+      mode: "text-to-video",
+      prompt: "Crisp bottle label typography in studio light",
+      duration: 10,
+      width: 1080,
+      height: 1920,
+    });
+    expect(ltxProRes).toMatchObject({ modelId: ltxProEndpoint, videoUrls: [videoUrl] });
+    const ltxProPost = ltxProMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(JSON.parse(String(ltxProPost?.[1]?.body))).toMatchObject({
+      duration: 10,
+      resolution: "1080p",
+      aspect_ratio: "9:16",
+      generate_audio: true,
+    });
+
+    // LTX-2.5 Pro pre-billing guards: rejects >10s, >=1440p, or audio-to-video refs
+    const ltxReject = vi.fn();
+    vi.stubGlobal("fetch", ltxReject);
+    await expect(provider().generateVideo({
+      modelId: ltxProEndpoint,
+      mode: "text-to-video",
+      prompt: "too long for pro",
+      duration: 12,
+    })).rejects.toMatchObject({ code: "BAD_PARAMETER" });
+    await expect(provider().generateVideo({
+      modelId: ltxProEndpoint,
+      mode: "text-to-video",
+      prompt: "1440p not supported on pro",
+      duration: 8,
+      width: 2560,
+      height: 1440,
+    })).rejects.toMatchObject({ code: "BAD_PARAMETER" });
+    await expect(provider().generateVideo({
+      modelId: ltxFastEndpoint,
+      mode: "text-to-video",
+      prompt: "too long for fast",
+      duration: 21,
+    })).rejects.toMatchObject({ code: "BAD_PARAMETER" });
+    expect(ltxReject).not.toHaveBeenCalled();
   });
 });

@@ -58,10 +58,17 @@ function falAspectRatio(width?: number, height?: number): string | undefined {
   return width > height ? '16:9' : '9:16'
 }
 
-function falResolution(width?: number, height?: number, allow4k = false, allow480p = false): string | undefined {
+function falResolution(
+  width?: number,
+  height?: number,
+  allow4k = false,
+  allow480p = false,
+  allow1440p = false,
+): string | undefined {
   if (!width || !height) return undefined
   const minSide = Math.min(width, height)
   if (allow4k && minSide >= 2160) return '4k'
+  if (allow1440p && minSide >= 1440) return '1440p'
   if (minSide >= 1080) return '1080p'
   if (allow480p && minSide <= 480) return '480p'
   return '720p'
@@ -75,7 +82,13 @@ function resolveFalVideoEndpoint(options: VideoOptions): string {
     options.referenceAudioUrls?.length ||
     options.mode === 'video-to-video'
   )
-  // Support shorthand aliases for Alibaba HappyWan, Sand.ai MAGI-2.5, and MAGI-2
+  // Support shorthand aliases for Lightricks LTX-2.5, Alibaba HappyWan, Sand.ai MAGI-2.5, and MAGI-2
+  if (id === 'ltx-2.5-fast' || id === 'fal-ai/ltx-2.5/fast' || id === 'ltx-2.5' || id === 'fal-ai/ltx-2.5') {
+    return 'fal-ai/ltx-2.5/text-to-video/fast'
+  }
+  if (id === 'ltx-2.5-pro' || id === 'fal-ai/ltx-2.5/pro') {
+    return 'fal-ai/ltx-2.5/text-to-video/pro'
+  }
   if (id === 'happywan' || id === 'happy-wan' || id === 'alibaba/happy-wan') {
     if (hasMultiRef || options.firstFrameUrl || options.mode === 'image-to-video') {
       return 'alibaba/happy-wan/image-to-video'
@@ -431,7 +444,55 @@ export class FalAIProvider extends BaseProvider {
       }
     }
 
-    // 7) LTX-2 on fal (6-20s, native audio)
+    // 7a) Lightricks LTX-2.5 on fal (Fast: up to 20s / 1440p / multi-shot / Audio-to-Video; Pro: up to 10s / 720p-1080p / DFR fine detail & on-screen text)
+    if (/^fal-ai\/ltx-2\.5(?:\/|$)/.test(modelId)) {
+      const isPro = /\/pro(?:\/|$)/.test(modelId)
+      const maxDuration = isPro ? 10 : 20
+      if (options.duration !== undefined && (!Number.isInteger(options.duration) || options.duration < 4 || options.duration > maxDuration)) {
+        throw new ProviderError(
+          isPro ? 'LTX-2.5 Pro 时长须为 4–10 秒整数' : 'LTX-2.5 Fast 时长须为 4–20 秒整数',
+          'BAD_PARAMETER',
+          this.name
+        )
+      }
+      if (isPro && options.width && options.height && Math.min(options.width, options.height) >= 1440) {
+        throw new ProviderError(
+          'LTX-2.5 Pro 仅支持 720p / 1080p 分辨率（1440p 请切换 ltx-2.5-fast）',
+          'BAD_PARAMETER',
+          this.name
+        )
+      }
+      if (!isPro && refAudios.length > 1) {
+        throw new ProviderError(
+          `LTX-2.5 Fast Audio-to-Video 最多支持 1 段参考音频，收到 ${refAudios.length} 段`,
+          'REF_LIMIT_EXCEEDED',
+          this.name
+        )
+      }
+      if (isPro && refAudios.length > 0) {
+        throw new ProviderError(
+          'LTX-2.5 Pro 不支持 Audio-to-Video 参考音频（请切换 ltx-2.5-fast）',
+          'REF_LIMIT_EXCEEDED',
+          this.name
+        )
+      }
+      const res = falResolution(options.width, options.height, false, false, !isPro)
+      return {
+        prompt,
+        ...(options.negativePrompt && { negative_prompt: options.negativePrompt }),
+        ...(options.duration !== undefined && { duration: options.duration }),
+        ...(res && { resolution: res }),
+        ...(aspectRatio && { aspect_ratio: aspectRatio === '21:9' ? '16:9' : aspectRatio }),
+        ...(options.fps !== undefined && { fps: options.fps }),
+        ...(options.firstFrameUrl && { image_url: options.firstFrameUrl }),
+        ...(!isPro && refAudios.length === 1 && { audio_url: refAudios[0] }),
+        generate_audio: options.audioEnabled ?? true,
+        ...(options.seed !== undefined && { seed: options.seed }),
+        ...options.extra,
+      }
+    }
+
+    // 7b) LTX-2 on fal (6-20s, native audio)
     if (/^fal-ai\/ltx-2(?:\/|$)/.test(modelId)) {
       const res = falResolution(options.width, options.height, true)
       return {
@@ -546,7 +607,7 @@ export class FalAIProvider extends BaseProvider {
    * fal.ai models are dynamic; this returns the commonly used ones
    */
   async listModels(mediaType?: MediaType): Promise<Model[]> {
-    // model list verified against the fal.ai platform (2026-12-31)
+    // model list verified against the fal.ai platform (2027-01-02)
     const models: Model[] = [
       // ==================== image generation ====================
       // OpenAI GPT Image 2 (fal endpoint: openai/gpt-image-2; strong prompt adherence, great product quality)
@@ -557,7 +618,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -567,7 +628,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -577,7 +638,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image', 'image-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -587,7 +648,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -597,7 +658,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -607,7 +668,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // kept for backward compatibility with previous-generation image models
@@ -618,7 +679,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'openai/gpt-image-2',
       },
@@ -629,7 +690,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/flux-2-pro',
       },
@@ -640,7 +701,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/flux-2-pro',
       },
@@ -651,7 +712,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-image'],
         mediaType: 'image',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/flux-2-pro',
       },
@@ -666,7 +727,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -677,7 +738,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Sand.ai MAGI-2.5 (hosted flagship: 4-30s, 1080p 25fps, 50 img + 10 vid + 10 aud = 70 refs, video-edit/extend) ---
@@ -689,7 +750,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -700,7 +761,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -711,7 +772,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Sand.ai MAGI-2 (retained alongside MAGI-2.5: 4-30s, 1080p 25fps, 44.1kHz native audio, up to 20 mixed refs) ---
@@ -723,7 +784,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -734,7 +795,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -745,7 +806,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Meta Muse Video 2 (4-30s, 720p 24fps, native audio, up to 20 ref images & continue-video) ---
@@ -757,7 +818,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -768,7 +829,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -779,7 +840,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Google Veo 3.1 ---
@@ -791,7 +852,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -802,7 +863,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Alibaba Wan 3.0 ---
@@ -814,7 +875,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -825,7 +886,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Vidu Q3 ---
@@ -837,7 +898,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -848,7 +909,30 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
+        lifecycle: 'active',
+      },
+      // --- Lightricks LTX-2.5 (2027-01-02 frontline) ---
+      {
+        id: 'fal-ai/ltx-2.5/text-to-video/fast',
+        name: 'LTX-2.5 Fast (文生视频 · 20s / 1440p / 多镜头)',
+        description: 'Lightricks LTX-2.5 Fast（ltx-2.5-fast），最高 20 秒、最高 1440p、原生多镜头叙事与 Audio-to-Video 音频驱动',
+        modes: ['text-to-video', 'image-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2027-01-02',
+        lifecycle: 'active',
+      },
+      {
+        id: 'fal-ai/ltx-2.5/text-to-video/pro',
+        name: 'LTX-2.5 Pro (文生视频 · DFR 精细文字)',
+        description: 'Lightricks LTX-2.5 Pro（ltx-2.5-pro），最高 10 秒、720p/1080p、DFR 精细细节与高保真画面文字',
+        modes: ['text-to-video', 'image-to-video'],
+        mediaType: 'video',
+        provider: this.name,
+        supportsAudio: true,
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- LTX-2 ---
@@ -860,7 +944,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Kling V4 Pro ---
@@ -872,7 +956,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- ByteDance Seedance 2.5 ---
@@ -884,7 +968,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -895,7 +979,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Kling 3.0 series ---
@@ -907,7 +991,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -918,7 +1002,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- MiniMax Hailuo 2.3 series ---
@@ -929,7 +1013,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -939,7 +1023,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       {
@@ -949,7 +1033,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'active',
       },
       // --- Legacy routes (retained for existing project compatibility) ---
@@ -961,7 +1045,7 @@ export class FalAIProvider extends BaseProvider {
         mediaType: 'video',
         provider: this.name,
         supportsAudio: true,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/veo3.1',
       },
@@ -972,7 +1056,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/minimax/hailuo-2.3/standard/text-to-video',
       },
@@ -983,7 +1067,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/minimax/hailuo-2.3/standard/image-to-video',
       },
@@ -994,7 +1078,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/vidu/q3/image-to-video',
       },
@@ -1005,7 +1089,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/vidu/q3/image-to-video',
       },
@@ -1016,7 +1100,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'sand-ai/magi-2.5/reference-to-video',
       },
@@ -1027,7 +1111,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['text-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/veo3.1',
       },
@@ -1038,7 +1122,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'fal-ai/veo3.1',
       },
@@ -1049,7 +1133,7 @@ export class FalAIProvider extends BaseProvider {
         modes: ['image-to-video'],
         mediaType: 'video',
         provider: this.name,
-        asOf: '2026-12-31',
+        asOf: '2027-01-02',
         lifecycle: 'legacy',
         replacementModelId: 'alibaba/wan-3.0/image-to-video',
       },

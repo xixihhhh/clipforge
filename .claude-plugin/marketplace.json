@@ -8,8 +8,8 @@
     {
       "name": "clipforge",
       "source": "./skills",
-      "description": "AI short-video & e-commerce production: turn a topic or product link into finished vertical videos, 10 kinetic code-rendered overlay cards (+ 3-layer depth matte), deterministic FFmpeg Video QC Gate, OTIO/FCPXML 1.10/Premiere xmeml NLE export with portable relink packages, next-gen local TTS & digital-human lip-sync, offline phone-frame review.html, N×M A/B variant matrices, shot-manifest.json v1.0, and editable Jianying/CapCut drafts — keyless by default. Installs clipforge-video + script-judges skills and clipforge-mcp v0.5.2 (44 tools incl. run_video_qc, export_nle_package, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, compile_variant_matrix, export_jianying_draft, probe_video_relay, list_ecommerce_overlay_presets, export_shot_manifest, import_shot_manifest). 一句话/商品链接直接出带货短视频、确定性硬质检、OTIO/FCPXML/Premiere 工程直出、离线审片页与剪映草稿。",
-      "version": "0.19.1",
+      "description": "AI short-video & e-commerce production: turn a topic or product link into finished vertical videos, 10 kinetic code-rendered overlay cards (+ 3-layer depth matte), deterministic FFmpeg Video QC Gate, OTIO/FCPXML 1.10/Premiere xmeml NLE export with portable relink packages, non-destructive Agentic Timeline Patch (CutBridge v0.9.0), shot-level C2PA commercial provenance audit bundles, next-gen local TTS & digital-human lip-sync, offline phone-frame review.html, N×M A/B variant matrices, shot-manifest.json v1.0, and editable Jianying/CapCut drafts — keyless by default. Installs clipforge-video + script-judges skills and clipforge-mcp v0.6.0 (46 tools incl. apply_timeline_patch, export_provenance, run_video_qc, export_nle_package, export_review_page, render_viral_dna, beat_sync_plan, visual_critic_prompt, compile_variant_matrix, export_jianying_draft, probe_video_relay, list_ecommerce_overlay_presets, export_shot_manifest, import_shot_manifest). 一句话/商品链接直接出带货短视频、确定性硬质检、OTIO/FCPXML/Premiere 工程直出、时间线非破坏补丁、镜头级 C2PA 血统审计与剪映草稿。",
+      "version": "0.20.0",
       "author": { "name": "xixihhhh" },
       "homepage": "https://github.com/xixihhhh/clipforge",
       "license": "AGPL-3.0-only",
@@ -20,7 +20,7 @@
       "mcpServers": {
         "clipforge": {
           "command": "npx",
-          "args": ["-y", "--package", "https://github.com/xixihhhh/clipforge/releases/download/v0.19.1/clipforge-mcp-0.5.2.tgz", "clipforge-mcp"]
+          "args": ["-y", "--package", "https://github.com/xixihhhh/clipforge/releases/download/v0.20.0/clipforge-mcp-0.6.0.tgz", "clipforge-mcp"]
         }
       }
     }

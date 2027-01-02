@@ -1199,6 +1199,53 @@ const TOOLS = [
       required: ["projectId"],
     },
   },
+  {
+    name: "clipforge_apply_timeline_patch",
+    description:
+      "Agentic 时间线非破坏补丁与应用/撤销引擎（CutBridge v0.9.0 互通）：支持 ripple_delete、split_at、replace_shot、attach_dub_track、apply_qc_fix 五种原子操作，自动返回可无损还原的 inversePatch 与前后哈希；支持 dryRun 预演与 undo=true 撤销。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "可选指定成片 ID" },
+        ops: {
+          type: "array",
+          description: "原子操作数组（每项含 op: ripple_delete | split_at | replace_shot | attach_dub_track | apply_qc_fix）",
+          items: { type: "object" },
+        },
+        patch: {
+          type: "object",
+          description: "可选完整 TimelinePatch 对象（兼容 clipforge.timeline-patch.v1 与 cutbridge.timeline-patch.v1）",
+        },
+        undo: { type: "boolean", description: "true = 撤销最近一次或指定 patchId 的补丁，无损还原时间线" },
+        patchId: { type: "string", description: "可选补丁 ID（或撤销目标 patchId）" },
+        baseRevision: { type: "integer", minimum: 0, description: "可选乐观锁版本号（冲突时返回 409）" },
+        dryRun: { type: "boolean", description: "true = 仅预演变更并返回 inversePatch 与哈希，不持久化；默认 false" },
+        includeOtio: { type: "boolean", description: "是否在返回结果中附带更新后的 OTIO 0.18 文档，默认 false" },
+        fps: { type: "number", minimum: 1, maximum: 240, description: "可选时间线帧率，默认 30" },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_export_provenance",
+    description:
+      "镜头级 C2PA / 商用血统合规审计包（clipforge.provenance.v1）：逐镜记录镜头 ID、模型 ID/版本、提供方、许可等级（commercial-api / open-weights-apache2 / open-weights-community / local-original / unknown）、源素材与产物 SHA-256、合成音画/配音标识、抖音/TikTok/YouTube AI 披露建议与整体合规风险分级（green/amber/red），并附带确定性 SHA-256 封印核验（可传入 verifyBundle 离线拦截篡改哈希或缺失商用许可）。不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "可选指定成片 ID" },
+        strictCommercial: { type: "boolean", description: "严格商用模式：将 open-weights-community 同样视为需阻塞复核项，默认 false" },
+        persist: { type: "boolean", description: "是否将 provenance.c2pa.json 落盘到项目输出目录，默认 false" },
+        verifyBundle: {
+          type: "object",
+          description: "可选：传入待复验的 clipforge.provenance.v1 审计包，执行确定性哈希篡改与商用许可核验",
+        },
+      },
+      required: ["projectId"],
+    },
+  },
 ];
 
 // ---- Tool handlers ----
@@ -2003,7 +2050,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.5.2",
+    version: "0.6.0",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -2530,6 +2577,99 @@ async function handleExportNlePackage(args) {
   });
 }
 
+// Agentic Non-Destructive Timeline Patch (CutBridge v0.9.0 compatible)
+async function handleApplyTimelinePatch(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+  const body = {
+    ...(typeof args.compositionId === "string" && args.compositionId.trim() ? { compositionId: args.compositionId.trim() } : {}),
+    ...(Array.isArray(args.ops) ? { ops: args.ops } : {}),
+    ...(args.patch && typeof args.patch === "object" ? { patch: args.patch } : {}),
+    ...(args.undo === true ? { undo: true } : {}),
+    ...(typeof args.patchId === "string" && args.patchId.trim() ? { patchId: args.patchId.trim() } : {}),
+    ...(Number.isInteger(args.baseRevision) ? { baseRevision: args.baseRevision } : {}),
+    ...(args.dryRun === true ? { dryRun: true } : {}),
+    ...(args.includeOtio === true ? { includeOtio: true } : {}),
+    ...(Number.isFinite(args.fps) && Number(args.fps) > 0 ? { fps: Number(args.fps) } : {}),
+    actor: "mcp",
+  };
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/timeline-patch`, { method: "POST", body });
+  return ok({
+    ok: res.ok !== false,
+    schema: res.schema,
+    projectId,
+    dryRun: res.dryRun,
+    undo: res.undo,
+    revision: res.revision,
+    patchId: res.patchId,
+    beforeHash: res.beforeHash,
+    afterHash: res.afterHash,
+    summary: res.summary,
+    inversePatch: res.inversePatch,
+    ...(res.otio ? { otio: res.otio } : {}),
+    next: res.undo
+      ? `已无损撤销时间线补丁，当前 rev ${res.revision}。`
+      : res.dryRun
+        ? "时间线补丁预演通过（未落盘）；确认后去掉 dryRun=true 即可正式应用，或保留 inversePatch 随时撤销。"
+        : `时间线补丁已应用（rev ${res.revision}），已生成可无损还原的 inversePatch；随时可传 undo=true 撤销。`,
+  });
+}
+
+// Shot-Level C2PA / Commercial Provenance Compliance Audit Bundle
+async function handleExportProvenance(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+
+  if (args.verifyBundle && typeof args.verifyBundle === "object") {
+    const res = await api(`/api/project/${encodeURIComponent(projectId)}/provenance`, {
+      method: "POST",
+      body: {
+        action: "verify",
+        bundle: args.verifyBundle,
+        strictCommercial: args.strictCommercial === true,
+      },
+    });
+    return ok({
+      ok: res.ok !== false,
+      projectId,
+      verification: res.verification,
+    });
+  }
+
+  if (args.persist === true) {
+    const res = await api(`/api/project/${encodeURIComponent(projectId)}/provenance`, {
+      method: "POST",
+      body: {
+        ...(typeof args.compositionId === "string" && args.compositionId.trim() ? { compositionId: args.compositionId.trim() } : {}),
+        strictCommercial: args.strictCommercial === true,
+        persist: true,
+      },
+    });
+    return ok({
+      ok: res.ok !== false,
+      projectId,
+      bundle: res.bundle,
+      verification: res.verification,
+      downloadUrl: res.downloadUrl ? absUrl(res.downloadUrl) : undefined,
+      persistedFileUrl: res.persistedFileUrl ? absUrl(res.persistedFileUrl) : undefined,
+    });
+  }
+
+  const query = new URLSearchParams();
+  if (typeof args.compositionId === "string" && args.compositionId.trim()) query.set("compositionId", args.compositionId.trim());
+  if (args.strictCommercial === true) query.set("strictCommercial", "1");
+  const qs = query.toString();
+  const res = await api(`/api/project/${encodeURIComponent(projectId)}/provenance${qs ? `?${qs}` : ""}`);
+  return ok({
+    ok: res.ok !== false,
+    projectId,
+    bundle: res.bundle,
+    verification: res.verification,
+    downloadUrl: res.downloadUrl ? absUrl(res.downloadUrl) : undefined,
+    next: `已导出 clipforge.provenance.v1 血统合规审计包（整体风险：${res.bundle?.riskLevel ?? "unknown"}），附带 SHA-256 封印与抖音/TikTok/YouTube AI 披露建议。`,
+  });
+}
+
 const HANDLERS = {
   clipforge_create_video: handleCreateVideo,
   clipforge_ingest_product: handleIngestProduct,
@@ -2578,6 +2718,8 @@ const HANDLERS = {
   clipforge_visual_critic_prompt: handleVisualCriticPrompt,
   clipforge_run_video_qc: handleRunVideoQc,
   clipforge_export_nle_package: handleExportNlePackage,
+  clipforge_apply_timeline_patch: handleApplyTimelinePatch,
+  clipforge_export_provenance: handleExportProvenance,
 };
 
 // Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or clipforge_-prefixed names work seamlessly
@@ -2595,11 +2737,13 @@ const TOOL_ALIASES = {
   visual_critic_prompt: "clipforge_visual_critic_prompt",
   run_video_qc: "clipforge_run_video_qc",
   export_nle_package: "clipforge_export_nle_package",
+  apply_timeline_patch: "clipforge_apply_timeline_patch",
+  export_provenance: "clipforge_export_provenance",
 };
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.5.2" },
+  { name: "clipforge", version: "0.6.0" },
   { capabilities: { tools: {} } },
 );
 

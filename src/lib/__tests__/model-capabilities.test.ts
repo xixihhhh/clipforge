@@ -254,6 +254,35 @@ describe("video model capabilities", () => {
       nativeAudio: true,
     });
 
+    // Lightricks LTX-2.5 Fast (20s / 1440p / native multi-shot / Audio-to-Video) & Pro (10s / 720p-1080p / DFR)
+    for (const fastId of ["fal-ai/ltx-2.5/text-to-video/fast", "ltx-2.5-fast"]) {
+      const ltxFast = getVideoModelCapabilities(fastId);
+      expect(ltxFast).toMatchObject({
+        confidence: "known",
+        textToVideo: true,
+        nativeAudio: true,
+        referenceAudio: true,
+        multiKeyframes: true,
+        resolutionValues: ["720p", "1080p", "1440p"],
+        maxReferenceAudios: 1,
+      });
+      expect(ltxFast.durationValues?.[0]).toBe(4);
+      expect(ltxFast.durationValues?.at(-1)).toBe(20);
+    }
+    for (const proId of ["fal-ai/ltx-2.5/text-to-video/pro", "ltx-2.5-pro"]) {
+      const ltxPro = getVideoModelCapabilities(proId);
+      expect(ltxPro).toMatchObject({
+        confidence: "known",
+        textToVideo: true,
+        nativeAudio: true,
+        referenceAudio: false,
+        multiKeyframes: false,
+        resolutionValues: ["720p", "1080p"],
+      });
+      expect(ltxPro.durationValues?.[0]).toBe(4);
+      expect(ltxPro.durationValues?.at(-1)).toBe(10);
+    }
+
     // Alibaba HappyWan (45s continuous shots, 480p/720p/1080p 24fps, 50 img + 10 vid + 10 aud = 70 refs, videoEdit + videoExtend)
     for (const hwId of ["happywan", "happywan-prime", "alibaba/happy-wan/image-to-video"]) {
       const hw = getVideoModelCapabilities(hwId);

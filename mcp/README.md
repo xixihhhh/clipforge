@@ -1,4 +1,4 @@
-# ClipForge MCP Server (`clipforge-mcp v0.5.2`)
+# ClipForge MCP Server (`clipforge-mcp v0.6.0`)
 
 Drive ClipForge's keyless AI short-video & e-commerce pipeline from **Claude Code, Codex, Cursor, Claude Desktop, OpenClaw**, or any MCP client — one sentence or a product URL in, finished vertical videos, 10 kinetic overlay cards, offline phone-frame `review.html`, N×M A/B variants, or Jianying/CapCut editable drafts out.
 
@@ -27,10 +27,10 @@ claude mcp add clipforge \
   -e CLIPFORGE_LLM_BASE_URL=https://api.atlascloud.ai/v1 \
   -e CLIPFORGE_LLM_API_KEY=sk-... \
   -e CLIPFORGE_LLM_MODEL=deepseek-ai/deepseek-v4-pro \
-  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.19.1/clipforge-mcp-0.5.2.tgz clipforge-mcp
+  -- npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.0/clipforge-mcp-0.6.0.tgz clipforge-mcp
 ```
 
-Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.5.2` together):
+Or install the **Universal / Claude Code Plugin** (`.claude-plugin/marketplace.json` & `.agents/plugins/marketplace.json` — bundles `clipforge-video` + `script-judges` skills and `clipforge-mcp v0.6.0` together):
 
 ```text
 /plugin marketplace add xixihhhh/clipforge
@@ -47,7 +47,7 @@ command = "npx"
 args = [
   "-y",
   "--package",
-  "https://github.com/xixihhhh/clipforge/releases/download/v0.19.1/clipforge-mcp-0.5.2.tgz",
+  "https://github.com/xixihhhh/clipforge/releases/download/v0.20.0/clipforge-mcp-0.6.0.tgz",
   "clipforge-mcp",
 ]
 
@@ -70,7 +70,7 @@ Add to `~/.cursor/mcp.json` (Cursor) or `claude_desktop_config.json` (Claude Des
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.19.1/clipforge-mcp-0.5.2.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.20.0/clipforge-mcp-0.6.0.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -101,9 +101,18 @@ pnpm mcp            # = node mcp/clipforge-mcp.mjs (stdio)
 
 ---
 
-## Tools (`v0.5.2` — 44 MCP Tools)
+## Tools (`v0.6.0` — 46 MCP Tools)
 
-### Added in `v0.5.2` (`ClipForge v0.19.1`)
+### Added in `v0.6.0` (`ClipForge v0.20.0`)
+
+| Tool | Description | Needs LLM Key |
+|------|-------------|:---:|
+| `clipforge_apply_timeline_patch` | Non-destructive Agentic Timeline Patch & Undo engine (`POST /api/project/:id/timeline-patch`, interoperable with **CutBridge v0.9.0**): applies `ripple_delete`, `split_at`, `replace_shot`, `attach_dub_track`, and `apply_qc_fix` with lossless `inversePatch` undo, `dryRun` preview, and zero host-path leakage | — |
+| `clipforge_export_provenance` | Shot-level **C2PA / Commercial Provenance Compliance Audit Bundle** (`GET/POST /api/project/:id/provenance`): emits `clipforge.provenance.v1` with per-shot model/version, provider, 5 commercial license tiers (`commercial-api` / `open-weights-apache2` / `open-weights-community` / `local-original` / `unknown`), source/output SHA-256 digests, Douyin/TikTok/YouTube AI disclosure advice, `green`/`amber`/`red` risk grades, and deterministic `verifyProvenanceBundle()` tamper & license verification | — |
+
+> Unprefixed aliases `apply_timeline_patch` and `export_provenance` are also accepted at call time.
+
+### Added in `v0.5.0–v0.5.2` (`ClipForge v0.18.0–v0.19.1`)
 
 | Tool | Description | Needs LLM Key |
 |------|-------------|:---:|
@@ -206,7 +215,7 @@ Source media is excluded by default. Verify the original files against `relink-m
 
 ## Publishing to npm & Official MCP Registry (Maintainers)
 
-`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.5.2`:
+`mcp/package.json` includes ownership verification (`"mcpName": "io.github.xixihhhh/clipforge"`) and `mcp/server.json` targets `clipforge-mcp@0.6.0`:
 
 ```bash
 # 1) Publish npm package

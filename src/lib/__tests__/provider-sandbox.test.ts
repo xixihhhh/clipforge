@@ -322,6 +322,74 @@ describe("provider-sandbox zero-spend offline preflight", () => {
       expect(hwOverRefs.ok).toBe(false);
       expect(hwOverRefs.errorCode).toBe("REF_LIMIT_EXCEEDED");
 
+      // 6) Lightricks LTX-2.5 Fast (20s / 1440p / Audio-to-Video) & Pro (10s / 720p-1080p / DFR) with asOf 2027-01-02
+      expect(allModels.some((m) => m.id === "fal-ai/ltx-2.5/text-to-video/fast" && m.lifecycle === "active" && m.asOf === "2027-01-02")).toBe(true);
+      expect(allModels.some((m) => m.id === "fal-ai/ltx-2.5/text-to-video/pro" && m.lifecycle === "active" && m.asOf === "2027-01-02")).toBe(true);
+
+      const ltxFastOk = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "ltx-2.5-fast",
+        mode: "text-to-video",
+        prompt: "Multi-shot product launch synced to voice track",
+        durationSec: 20,
+        width: 2560,
+        height: 1440,
+        audioEnabled: true,
+        referenceAudioUrls: ["https://cdn.example.com/a2v.wav"],
+      });
+      expect(ltxFastOk.ok).toBe(true);
+      expect(ltxFastOk.networkCalls).toBe(0);
+      expect(ltxFastOk.compiledPayload).toMatchObject({
+        model: "fal-ai/ltx-2.5/text-to-video/fast",
+        duration: 20,
+        resolution: "1440p",
+        aspect_ratio: "16:9",
+      });
+
+      const ltxProOk = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "ltx-2.5-pro",
+        mode: "text-to-video",
+        prompt: "Macro skincare label with sharp on-screen text",
+        durationSec: 10,
+        width: 1080,
+        height: 1920,
+        audioEnabled: true,
+      });
+      expect(ltxProOk.ok).toBe(true);
+      expect(ltxProOk.compiledPayload).toMatchObject({
+        model: "fal-ai/ltx-2.5/text-to-video/pro",
+        duration: 10,
+        resolution: "1080p",
+        aspect_ratio: "9:16",
+      });
+
+      const ltxProOverDur = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "fal-ai/ltx-2.5/text-to-video/pro",
+        mode: "text-to-video",
+        prompt: "Over 10s",
+        durationSec: 12,
+      });
+      expect(ltxProOverDur.ok).toBe(false);
+      expect(ltxProOverDur.errorCode).toBe("DURATION_OUT_OF_RANGE");
+
+      const ltxPro1440 = runProviderSandboxCheck({
+        providerId: "fal-ai",
+        mediaType: "video",
+        modelId: "fal-ai/ltx-2.5/text-to-video/pro",
+        mode: "text-to-video",
+        prompt: "1440p rejected on pro",
+        durationSec: 8,
+        width: 2560,
+        height: 1440,
+      });
+      expect(ltxPro1440.ok).toBe(false);
+      expect(ltxPro1440.errorCode).toBe("RESOLUTION_UNSUPPORTED");
+
       expect(fetchSpy).not.toHaveBeenCalled();
     } finally {
       fetchSpy.mockRestore();

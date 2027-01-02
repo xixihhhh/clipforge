@@ -204,7 +204,9 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     expect(toolNames).toContain("clipforge_visual_critic_prompt");
     expect(toolNames).toContain("clipforge_run_video_qc");
     expect(toolNames).toContain("clipforge_export_nle_package");
-    expect(toolNames).toHaveLength(44);
+    expect(toolNames).toContain("clipforge_apply_timeline_patch");
+    expect(toolNames).toContain("clipforge_export_provenance");
+    expect(toolNames).toHaveLength(46);
 
     // 2) Overlay presets metadata includes all 10 presets
     const presetsPayload = JSON.parse(((byId.get(3)?.result as { content: Array<{ text: string }> }).content[0]).text);

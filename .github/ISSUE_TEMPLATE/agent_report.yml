@@ -14,8 +14,8 @@ body:
       value: |
         agent:
           client: ""
-          clipforge_version: "0.19.1"
-          clipforge_mcp_version: "0.5.2"
+          clipforge_version: "0.20.0"
+          clipforge_mcp_version: "0.6.0"
           install_mode: "docker | source-pnpm | mcp-tarball"
           os: ""
           node_version: ""
