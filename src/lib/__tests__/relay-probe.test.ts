@@ -348,3 +348,19 @@ describe("POST /api/project/[id]/storyboard-film custom relay passthrough (issue
     expect(disabled.data.swappedFrom).toBe("my-custom-seedance-alias");
   });
 });
+
+it("keeps the explicitly selected safe route in a probe recommendation without transmitting the fragment", async () => {
+  const fakeFetch = vi.fn<typeof fetch>(async (input, init) => {
+    if (String(input).endsWith("/models")) return Response.json({ data: [{ id: "wan3-video" }] });
+    if (init?.method === "OPTIONS" && String(input).endsWith("/video/generations")) return new Response(null, { status: 405, headers: { Allow: "POST" } });
+    return new Response(null, { status: 404 });
+  });
+  const result = await probeVideoRelayEndpoint({
+    baseUrl: "https://proxy.example.net/v1/video/generations#video-status=/video/generations/{id}&video-content=/videos/{id}/content",
+    apiKey: "key", fetchImpl: fakeFetch,
+  });
+  expect(result.protocol).toBe("openai-video-generations");
+  expect(result.recommendation?.baseUrl).toBe("https://proxy.example.net/v1/video/generations#video-status=%2Fvideo%2Fgenerations%2F%7Bid%7D&video-content=%2Fvideos%2F%7Bid%7D%2Fcontent");
+  expect(fakeFetch.mock.calls.every(([url, init]) => !String(url).includes("#") && ["GET", "OPTIONS"].includes(init?.method ?? "GET"))).toBe(true);
+  expect(result.capabilities.videoStatus).toBe("unverified");
+});

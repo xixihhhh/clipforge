@@ -743,6 +743,7 @@ export default function SettingsPage() {
                                 placeholder={t("providerBaseUrlPlaceholder")}
                                 className="font-mono text-xs"
                               />
+                              {platform.key === "openai" && <p className="mt-1 text-xs text-muted-foreground">{t("openaiRelayVideoPathHint")}</p>}
                             </div>
                           </details>
                           )}

@@ -17,6 +17,9 @@
 
 import { BaseProvider, ProviderError } from './base'
 import { downloadProviderVideo } from './video-download'
+import { assertPublicUrl } from '@/lib/ssrf-guard'
+import { isExplicitlyAllowedRelayHost } from './relay-host'
+import { openAIRelayPaths } from './openai-relay-paths'
 import type {
   ProviderConfig,
   ImageOptions,
@@ -55,14 +58,19 @@ export class OpenAIProvider extends BaseProvider {
   readonly displayName = 'OpenAI'
 
   private readonly videoEndpoint: '/videos' | '/video/generations'
+  private readonly videoStatusPath: string
+  private readonly videoContentPath: string
 
   constructor(config: ProviderConfig) {
-    const base = (config.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '')
+    const routes = openAIRelayPaths(config.baseUrl || 'https://api.openai.com/v1')
+    const base = routes.endpoint.replace(/\/+$/, '')
     // A full submission URL selects the legacy compatible contract without probing or
     // retrying a billable POST against a second endpoint.
     const legacy = base.endsWith('/video/generations')
     super({ ...config, baseUrl: base.replace(/\/(video\/generations|videos)$/, '') })
     this.videoEndpoint = legacy ? '/video/generations' : '/videos'
+    this.videoStatusPath = routes.status
+    this.videoContentPath = routes.content
   }
 
   /**
@@ -102,11 +110,9 @@ export class OpenAIProvider extends BaseProvider {
     const size = options.openaiSize?.trim() || undefined
     let response: { id?: string }
     if (this.videoEndpoint === '/video/generations') {
-      response = await this.request(this.videoEndpoint, {
-        method: 'POST',
-        body: { model: options.modelId, prompt: options.prompt, ...(seconds && { seconds }), ...(size && { size }),
-          ...(options.firstFrameUrl && { input_reference: options.firstFrameUrl }) },
-        timeout: 120000,
+      response = await this.videoRequest(this.videoEndpoint, {
+        model: options.modelId, prompt: options.prompt, ...(seconds && { seconds }), ...(size && { size }),
+        ...(options.firstFrameUrl && { input_reference: options.firstFrameUrl }),
       })
     } else {
       const form = new FormData()
@@ -118,9 +124,9 @@ export class OpenAIProvider extends BaseProvider {
         const { blob, filename } = await this.fetchReferenceImage(options.firstFrameUrl)
         form.append('input_reference', blob, filename)
       }
-      response = await this.postMultipart(this.videoEndpoint, form)
+      response = await this.videoRequest(this.videoEndpoint, form)
     }
-    if (!response.id || typeof response.id !== 'string') throw new ProviderError('视频接口未返回任务 ID，请检查服务端记录，勿直接重复提交', 'NO_TASK_ID', this.name)
+    if (!this.validVideoTaskId(response.id)) throw new ProviderError('视频接口未返回任务 ID，请检查服务端记录，勿直接重复提交', 'NO_TASK_ID', this.name)
     return { taskId: response.id, modelId: options.modelId }
   }
 
@@ -130,24 +136,105 @@ export class OpenAIProvider extends BaseProvider {
     return this.requireResult(status.result) as VideoResult
   }
 
+  private validVideoTaskId(value: unknown): value is string {
+    return typeof value === 'string' && !!value && value.length <= 256 && value !== '.' && value !== '..' &&
+      [...value].every(char => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127) && !this.containsVideoKey(value)
+  }
+
+  private containsVideoKey(value: string): boolean {
+    const key = this.config.apiKey
+    return !!key && (value.includes(key) || value.includes(encodeURIComponent(key)))
+  }
+
+  /** Relay hosts are configured by the user; never take a polling destination from an API reply. */
+  private async videoRelayUrl(path: string): Promise<string> {
+    let url: URL
+    try { url = new URL(this.config.baseUrl + path) }
+    catch { throw new ProviderError('无效的视频中转地址 / Invalid video relay endpoint', 'BAD_ENDPOINT', this.name) }
+    if (url.username || url.password || url.hash || url.search ||
+      (!isExplicitlyAllowedRelayHost(url.hostname) && url.protocol !== 'https:') ||
+      (url.protocol !== 'http:' && url.protocol !== 'https:')) {
+      throw new ProviderError('无效的视频中转地址 / Invalid video relay endpoint', 'BAD_ENDPOINT', this.name)
+    }
+    if (!isExplicitlyAllowedRelayHost(url.hostname)) await assertPublicUrl(url.href)
+    return url.href
+  }
+
+  /** One fetch per call, including 429/timeouts. GET-only polling may recover separately. */
+  private async videoRequest<T>(path: string, body?: Record<string, unknown> | FormData): Promise<T> {
+    const url = await this.videoRelayUrl(path)
+    const post = body !== undefined
+    const uncertain = '；服务端可能已受理，请先核查任务，勿重复提交'
+    const multipart = body instanceof FormData
+    let response: Response
+    try {
+      response = await fetch(url, {
+        method: post ? 'POST' : 'GET',
+        headers: { ...(!multipart && { 'Content-Type': 'application/json' }), ...this.getAuthHeaders(),
+          ...(!multipart && this.config.headers) },
+        ...(post && { body: multipart ? body : JSON.stringify(body) }),
+        redirect: 'error',
+        signal: AbortSignal.timeout(this.config.timeout ?? (post ? 120000 : 30000)),
+      })
+    } catch (error) {
+      const timedOut = error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name)
+      throw new ProviderError((timedOut ? '视频请求超时' : '视频网络请求异常') + (post ? uncertain : ''),
+        timedOut ? 'TIMEOUT' : 'NETWORK_ERROR', this.name)
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {})
+      throw new ProviderError(`视频请求失败 (HTTP ${response.status})` + (post ? uncertain : ''),
+        'API_ERROR', this.name, response.status)
+    }
+    const data = await response.json().catch(() => undefined)
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new ProviderError('视频响应无效' + (post ? uncertain : ''), 'INVALID_RESPONSE', this.name)
+    }
+    return data as T
+  }
+
   async getTaskStatus(taskId: string): Promise<TaskStatus> {
-    const response = await this.request<{
+    if (!this.validVideoTaskId(taskId)) throw new ProviderError('任务编号无效', 'BAD_TASK_ID', this.name)
+    const path = this.videoStatusPath.replace('{id}', encodeURIComponent(taskId))
+    const response = await this.videoRequest<{
       id?: string; status?: string; progress?: number | null; model?: string;
       error?: { message?: string; code?: string }; seconds?: string;
-    }>(`/videos/${encodeURIComponent(taskId)}`)
+      video_url?: unknown; output_url?: unknown; url?: unknown; metadata?: { direct_url?: unknown };
+    }>(path)
     const statuses: Record<string, TaskStatus['status']> = {
       queued: 'pending', pending: 'pending', in_progress: 'processing', processing: 'processing',
       completed: 'completed', failed: 'failed', cancelled: 'cancelled', canceled: 'cancelled',
     }
-    const status = response.status && statuses[response.status]
-    if (!status) throw new ProviderError(`未知视频任务状态: ${response.status}`, 'UNKNOWN_STATUS', this.name)
+    const status = response.status && Object.hasOwn(statuses, response.status) && statuses[response.status]
+    if (!status) throw new ProviderError('未知视频任务状态', 'UNKNOWN_STATUS', this.name)
+    const redact = (value?: string) => typeof value !== 'string' ? undefined : this.containsVideoKey(value) ? '[REDACTED]' : value
     const result: TaskStatus = { taskId, status,
       ...(typeof response.progress === 'number' && { progress: response.progress }),
-      ...(response.error && { error: response.error.message, errorCode: response.error.code }),
+      ...(response.error && { error: redact(response.error.message), errorCode: redact(response.error.code) }),
     }
     if (status === 'completed') {
-      const videoUrl = await downloadProviderVideo(`${this.config.baseUrl}/videos/${encodeURIComponent(taskId)}/content`, this.getAuthHeaders())
-      result.result = { taskId, modelId: response.model ?? '', videoUrls: [videoUrl],
+      const direct = [response.video_url, response.output_url, response.url, response.metadata?.direct_url]
+        .find(value => value !== undefined && value !== null && value !== '')
+      const contentPath = this.videoContentPath.replace('{id}', encodeURIComponent(taskId))
+      let videoUrl: string
+      if (direct === undefined) {
+        const content = await this.videoRelayUrl(contentPath)
+        videoUrl = await downloadProviderVideo(content, this.getAuthHeaders())
+      } else {
+        let target: URL
+        try {
+          if (typeof direct !== 'string' || this.containsVideoKey(direct)) throw new Error()
+          target = new URL(direct)
+          if (target.protocol !== 'https:' || target.username || target.password || target.hash) throw new Error()
+          await assertPublicUrl(target.href)
+        } catch {
+          throw new ProviderError('视频结果地址不安全，请使用原任务编号重新查询', 'BAD_RESULT_URL', this.name)
+        }
+        const base = new URL(this.config.baseUrl)
+        const authenticated = target.origin === base.origin && target.pathname.startsWith(base.pathname.replace(/\/+$/, '') + '/')
+        videoUrl = await downloadProviderVideo(target.href, authenticated ? this.getAuthHeaders() : {})
+      }
+      result.result = { taskId, modelId: redact(response.model) ?? '', videoUrls: [videoUrl],
         ...(response.seconds && { duration: Number(response.seconds) }) }
     }
     return result

@@ -12,6 +12,8 @@
  *   from all diagnostics, error strings, and discovered entries.
  */
 
+import { openAIRelayPaths } from "./openai-relay-paths";
+
 export type RelayCapability = "models_listed" | "verified" | "unverified" | "unsupported";
 
 export type RelayProtocolKind =
@@ -117,8 +119,9 @@ export function isLikelyVideoModel(modelId: string, mediaType?: string): boolean
 }
 
 /** Normalize user-supplied relay URL, stripping embedded credentials, query strings, and trailing slashes. */
-function normalizeRelayUrl(raw: string): { normalized: string; origin: string; rootPrefix: string; explicitShape?: RelayProtocolKind } {
-  const trimmed = raw.trim();
+function normalizeRelayUrl(raw: string): { normalized: string; origin: string; rootPrefix: string; explicitShape?: RelayProtocolKind; routeFragment: string } {
+  const routes = openAIRelayPaths(raw.trim());
+  const trimmed = routes.endpoint;
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
@@ -171,6 +174,7 @@ function normalizeRelayUrl(raw: string): { normalized: string; origin: string; r
     origin: parsed.origin,
     rootPrefix: `${parsed.origin}${rootPath.replace(/\/+$/, "")}`,
     explicitShape,
+    routeFragment: routes.fragment,
   };
 }
 
@@ -281,7 +285,7 @@ export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<R
   const fetchImpl = input.fetchImpl ?? fetch;
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const apiKey = input.apiKey?.trim() || "";
-  const { normalized, rootPrefix, explicitShape } = normalizeRelayUrl(input.baseUrl);
+  const { normalized, rootPrefix, explicitShape, routeFragment } = normalizeRelayUrl(input.baseUrl);
 
   const headers: Record<string, string> = {};
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
@@ -394,7 +398,8 @@ export async function probeVideoRelayEndpoint(input: RelayProbeInput): Promise<R
   const recommendation = protocol === "unknown" || authStatus === "invalid" ? null : {
     provider: protocol === "muxgate" || protocol === "atlas-cloud" ? protocol : "openai" as const,
     baseUrl: rootPrefix + (protocol === "muxgate" ? (explicitShape === "openai-videos" ? "/v1/videos" : "/v1/media/jobs")
-      : protocol === "atlas-cloud" ? "/api/v1" : protocol === "openai-video-generations" ? "/v1/video/generations" : "/v1"),
+      : protocol === "atlas-cloud" ? "/api/v1" : protocol === "openai-video-generations" ? "/v1/video/generations" : "/v1") +
+      (protocol === "openai-videos" || protocol === "openai-video-generations" ? routeFragment : ""),
     allowCustomModel: protocol !== "atlas-cloud" || !suggestedModel?.includes("/reference-to-video"),
     ...(suggestedModel && { suggestedModel }),
   };
