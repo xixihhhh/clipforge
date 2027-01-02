@@ -4,7 +4,7 @@ import { DUB_LANGUAGES } from "@/lib/tts-voices";
 import { formatVersion } from "@/lib/script-version-label";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
-import { LuCheck, LuCircleCheck, LuFilm, LuDownload, LuLink2, LuFileText, LuPlus, LuHouse, LuShuffle, LuLoaderCircle, LuSparkles, LuImage, LuLayoutGrid, LuQrCode, LuScanLine, LuLanguages, LuShieldCheck, LuTriangleAlert, LuCircleX, LuClipboardCheck } from "react-icons/lu";
+import { LuCheck, LuCircleCheck, LuClapperboard, LuFilm, LuDownload, LuLink2, LuFileText, LuPlus, LuHouse, LuShuffle, LuLoaderCircle, LuSparkles, LuImage, LuLayoutGrid, LuQrCode, LuScanLine, LuLanguages, LuShieldCheck, LuTriangleAlert, LuCircleX, LuClipboardCheck } from "react-icons/lu";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { PerformanceFeedback } from "@/components/performance-feedback";
 import { PlatformExportPanel } from "@/components/platform-export-panel";
 import { VideoQcPanel } from "@/components/video-qc-panel";
 import { NleExportPanel } from "@/components/nle-export-panel";
+import { CutStudioExportPanel } from "@/components/cutstudio-export-panel";
 import { TimelinePatchPanel } from "@/components/timeline-patch-panel";
 import { ProvenanceAuditPanel } from "@/components/provenance-audit-panel";
 
@@ -542,6 +543,16 @@ export default function ExportPage() {
             <LuLink2 className="w-4 h-4 mr-2" />
             {t("copyShareLink")}
           </Button>
+          <a
+            href={`/api/project/${encodeURIComponent(id)}/export-cutstudio?download=1${composition?.id ? `&compositionId=${encodeURIComponent(composition.id)}` : ""}`}
+            download
+            data-testid="export-cutstudio-quick-btn"
+          >
+            <Button variant="outline" className="h-11 px-5 text-sm w-full">
+              <LuClapperboard className="w-4 h-4 mr-2 text-primary" />
+              {locale === "en" ? "Export to CutStudio" : "导出 CutStudio 工程"}
+            </Button>
+          </a>
         </div>
 
         {composition.scriptId && <CaptionRevision key={"captions-" + composition.id} projectId={id} compositionId={composition.id}
@@ -689,6 +700,8 @@ export default function ExportPage() {
         <VideoQcPanel key={"vqc-" + (composition?.id ?? id)} projectId={id} compositionId={composition?.id} disabled={!composition?.url} />
 
         <NleExportPanel key={"nle-" + (composition?.id ?? id)} projectId={id} compositionId={composition?.id} />
+
+        <CutStudioExportPanel key={"cutstudio-" + (composition?.id ?? id)} projectId={id} compositionId={composition?.id} disabled={!composition?.url} />
 
         <TimelinePatchPanel key={"tpatch-" + (composition?.id ?? id)} projectId={id} compositionId={composition?.id} />
 

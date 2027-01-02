@@ -560,7 +560,7 @@ export function buildProvenanceBundle(input: {
   generatedAt?: string;
   shots: ShotProvenanceInput[];
 }): ProvenanceBundle {
-  const version = input.generatorVersion?.trim() || "0.20.1";
+  const version = input.generatorVersion?.trim() || "0.20.2";
   const softwareAgent = `ClipForge/${version}`;
 
   const shots: ShotProvenanceRecord[] = [...input.shots]

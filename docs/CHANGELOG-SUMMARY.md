@@ -1,4 +1,10 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.20.1`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.20.2`)
+
+## [v0.20.2](releases/v0.20.2.md) — One-Click CutStudio Production Bundle Export & `clipforge-mcp v0.6.2` (47 Tools)
+
+- Add deterministic **CutStudio Production Project Exporter** (`src/lib/cutstudio-export.ts`, `GET/POST /api/project/[id]/export-cutstudio`) packaging ClipForge storyboard clips, `video-qc` findings, C2PA 2.1 `clipforge.provenance.v1` provenance manifests, and optional CutBridge-compatible `TimelinePatch` edits into portable, zero-host-path `cutstudio.project.v1.json` bundles ready for CutStudio multi-track director editing and NLE delivery.
+- Add direct **Export to CutStudio** quick button and dedicated `CutStudioExportPanel` on `/project/[id]/export` with FPS selection, Timeline Patch toggle, optional live Video QC, one-click `.cutstudio.project.v1.json` download, and copyable `cutstudio run` command.
+- Ship **`clipforge-mcp v0.6.2`** (**47 annotated MCP tools**) adding `clipforge_export_cutstudio_bundle` (alias `export_cutstudio_bundle`, `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`) while preserving ESLint `0/0`, Electron 42 / SQLite ABI 146, and 0-warning `claude plugin validate --strict --profile directory .`.
 
 ## [v0.20.1](releases/v0.20.1.md) — Official Directory Readiness: 100% MCP `annotations`, 512×512 Brand Icon & Zero-Upload Suite Navigation
 

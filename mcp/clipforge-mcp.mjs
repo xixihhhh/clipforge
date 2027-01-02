@@ -22,6 +22,11 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 const BASE_URL = (process.env.CLIPFORGE_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
+
+function absUrl(path) {
+  if (!path || typeof path !== "string") return undefined;
+  return /^https?:\/\//i.test(path) ? path : `${BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}
 const LLM = {
   baseUrl: process.env.CLIPFORGE_LLM_BASE_URL || "",
   apiKey: process.env.CLIPFORGE_LLM_API_KEY || "",
@@ -1241,6 +1246,44 @@ const TOOLS = [
         verifyBundle: {
           type: "object",
           description: "可选：传入待复验的 clipforge.provenance.v1 审计包，执行确定性哈希篡改与商用许可核验",
+        },
+      },
+      required: ["projectId"],
+    },
+  },
+  {
+    name: "clipforge_export_cutstudio_bundle",
+    description:
+      "一键导出标准 CutStudio 制片工程包（cutstudio.project.v1.json）：将 ClipForge 项目的分镜片段、已生成的 video-qc 质检结果、C2PA 2.1 clipforge.provenance.v1 血统清单以及可选 Timeline Patch 统一打包为便携零本机绝对路径 JSON，支持一键导入 CutStudio 继续多轨导演剪辑与导出 NLE。纯只读导出，不需要 LLM。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: PROJECT_ID_PROP,
+        compositionId: { type: "string", description: "可选指定成片 ID" },
+        fps: { type: "number", minimum: 1, maximum: 240, description: "可选时间线帧率（默认 30，支持 24/23.976/25/29.97/30/60）" },
+        includePatches: { type: "boolean", description: "是否自动合并项目已保存的 Timeline Patch 变更（默认 true）" },
+        runVideoQc: { type: "boolean", description: "是否在导出前对成片运行实时确定性 FFmpeg Video QC 质检（默认 false）" },
+        platform: {
+          type: "string",
+          enum: ["douyin", "xiaohongshu", "shorts", "reels", "tiktok"],
+          description: "可选目标平台（runVideoQc=true 时用于安全区检查，默认 douyin）",
+        },
+        timelinePatch: {
+          type: "object",
+          description: "可选：在导出前非破坏性应用并嵌入一份 CutBridge 兼容的 TimelinePatch（clipforge.timeline-patch.v1）",
+        },
+        ops: {
+          type: "array",
+          description: "可选：直接传入原子时间线操作数组（ripple_delete / split_at / replace_shot / attach_dub_track / apply_qc_fix）",
+          items: { type: "object" },
+        },
+        videoQc: {
+          type: "object",
+          description: "可选：直接注入已生成的 video-qc scorecard 对象",
+        },
+        provenance: {
+          type: "object",
+          description: "可选：直接注入已生成的 clipforge.provenance.v1 血统审计包",
         },
       },
       required: ["projectId"],
@@ -2670,6 +2713,57 @@ async function handleExportProvenance(args) {
   });
 }
 
+// One-Click CutStudio Production Bundle Export (cutstudio.project.v1.json, read-only & zero host paths)
+async function handleExportCutstudioBundle(args) {
+  const projectId = String(args.projectId || "").trim();
+  if (!projectId) throw new Error("projectId 不能为空");
+
+  const hasPostOverrides =
+    Boolean(args.timelinePatch && typeof args.timelinePatch === "object") ||
+    (Array.isArray(args.ops) && args.ops.length > 0) ||
+    Boolean(args.videoQc && typeof args.videoQc === "object") ||
+    Boolean(args.provenance && typeof args.provenance === "object") ||
+    args.runVideoQc === true;
+
+  let res;
+  if (hasPostOverrides) {
+    res = await api(`/api/project/${encodeURIComponent(projectId)}/export-cutstudio`, {
+      method: "POST",
+      body: {
+        ...(typeof args.compositionId === "string" && args.compositionId.trim() ? { compositionId: args.compositionId.trim() } : {}),
+        ...(Number.isFinite(args.fps) && Number(args.fps) > 0 ? { fps: Number(args.fps) } : {}),
+        includePatches: args.includePatches !== false,
+        runVideoQc: args.runVideoQc === true,
+        ...(typeof args.platform === "string" && args.platform.trim() ? { platform: args.platform.trim() } : {}),
+        ...(args.timelinePatch && typeof args.timelinePatch === "object" ? { timelinePatch: args.timelinePatch } : {}),
+        ...(Array.isArray(args.ops) && args.ops.length > 0 ? { ops: args.ops } : {}),
+        ...(args.videoQc && typeof args.videoQc === "object" ? { videoQc: args.videoQc } : {}),
+        ...(args.provenance && typeof args.provenance === "object" ? { provenance: args.provenance } : {}),
+        persist: false,
+      },
+    });
+  } else {
+    const query = new URLSearchParams();
+    if (typeof args.compositionId === "string" && args.compositionId.trim()) query.set("compositionId", args.compositionId.trim());
+    if (Number.isFinite(args.fps) && Number(args.fps) > 0) query.set("fps", String(Number(args.fps)));
+    if (args.includePatches === false) query.set("includePatches", "0");
+    const qs = query.toString();
+    res = await api(`/api/project/${encodeURIComponent(projectId)}/export-cutstudio${qs ? `?${qs}` : ""}`);
+  }
+
+  return ok({
+    ok: res.ok !== false,
+    schema: res.schema || "cutstudio.project.v1",
+    projectId,
+    fileName: res.fileName,
+    portableVerified: res.portableVerified === true,
+    downloadUrl: res.downloadUrl ? absUrl(res.downloadUrl) : undefined,
+    summary: res.summary,
+    project: res.project,
+    next: `已导出零本机路径的 CutStudio 工程包 ${res.fileName || "cutstudio.project.v1.json"}（${res.summary?.clipsCount ?? 0} 镜 · C2PA 2.1 血统 ${res.summary?.provenanceCount ?? 0} 条 · QC ${res.summary?.qcFindingsCount ?? 0} 项），可直接运行 \`cutstudio run ./${res.fileName || "cutstudio.project.v1.json"}\` 或在 CutStudio 浏览器总台继续导演剪辑与 NLE 导出。`,
+  });
+}
+
 const HANDLERS = {
   clipforge_create_video: handleCreateVideo,
   clipforge_ingest_product: handleIngestProduct,
@@ -2720,6 +2814,7 @@ const HANDLERS = {
   clipforge_export_nle_package: handleExportNlePackage,
   clipforge_apply_timeline_patch: handleApplyTimelinePatch,
   clipforge_export_provenance: handleExportProvenance,
+  clipforge_export_cutstudio_bundle: handleExportCutstudioBundle,
 };
 
 // Unprefixed aliases for the v0.12.0+ tools so callers referencing either short or clipforge_-prefixed names work seamlessly
@@ -2739,9 +2834,10 @@ const TOOL_ALIASES = {
   export_nle_package: "clipforge_export_nle_package",
   apply_timeline_patch: "clipforge_apply_timeline_patch",
   export_provenance: "clipforge_export_provenance",
+  export_cutstudio_bundle: "clipforge_export_cutstudio_bundle",
 };
 
-// Standard MCP ToolAnnotations for all 46 tools (Claude / Codex official directory compliance)
+// Standard MCP ToolAnnotations for all 47 tools (Claude / Codex official directory compliance)
 const TOOL_ANNOTATIONS = {
   clipforge_create_video: {
     title: "Create Video End-to-End",
@@ -3065,6 +3161,13 @@ const TOOL_ANNOTATIONS = {
     idempotentHint: true,
     openWorldHint: false,
   },
+  clipforge_export_cutstudio_bundle: {
+    title: "Export CutStudio Project Bundle",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 };
 
 const ANNOTATED_TOOLS = TOOLS.map((tool) => {
@@ -3077,7 +3180,7 @@ const ANNOTATED_TOOLS = TOOLS.map((tool) => {
 
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.6.1" },
+  { name: "clipforge", version: "0.6.2" },
   { capabilities: { tools: {} } },
 );
 

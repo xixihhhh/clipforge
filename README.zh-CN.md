@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-视频合成-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B精选%20%2F%20200%2B动态模型-FF6F00?style=flat-square" alt="AI 多模型聚合" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.6.1%20(46工具)-7C3AED?style=flat-square" alt="clipforge-mcp v0.6.1" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.6.2%20(47工具)-7C3AED?style=flat-square" alt="clipforge-mcp v0.6.2" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill 安装量" /></a>
 </p>
 
@@ -47,7 +47,7 @@
 **Docker 自托管**内置 FFmpeg 和中文字体。GHCR 镜像压缩后约 **308 MB**，仅提供 `linux/amd64`。Apple Silicon 需模拟运行，首次启动耗时取决于网速、缓存和设备。
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.20.1
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.20.2
 # http://localhost:3000/examples/showcase
 ```
 
@@ -65,11 +65,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 或前往 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) 下载对应安装包，内置 FFmpeg 与 SQLite，免装 Node.js。非技术用户请直接看逐步图解 [**小白使用教程 TUTORIAL.md**](TUTORIAL.md)。
 
-**方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.6.1`，46 个工具）与 Skills：**
+**方式 3 — AI Agent 零克隆直连 MCP（`clipforge-mcp v0.6.2`，47 个工具）与 Skills：**
 
 ```bash
 # Claude Code / Codex / Cursor / OpenClaw 零克隆直连（GitHub Release 归档包，开箱即用）
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.1/clipforge-mcp-0.6.1.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.2/clipforge-mcp-0.6.2.tgz clipforge-mcp
 
 # 跨 70+ Agent 宿主一键安装 clipforge-video + script-judges 技能
 npx skills add xixihhhh/clipforge
@@ -121,8 +121,9 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.20.1` 核心亮点与独家能力
+## ✨ `v0.20.2` 核心亮点与独家能力
 
+- **一键导出 CutStudio 制片工程包（`v0.20.2` / `clipforge-mcp v0.6.2` · 47 工具）**：新增 `src/lib/cutstudio-export.ts`、`GET/POST /api/project/[id]/export-cutstudio`、导出页直连按钮与面板以及第 47 个标准注解 MCP 工具 `clipforge_export_cutstudio_bundle`（别名 `export_cutstudio_bundle`，`readOnlyHint: true` / `destructiveHint: false` / `idempotentHint: true` / `openWorldHint: false`），直接把分镜片段、`video-qc` 质检结果、C2PA 2.1 `clipforge.provenance.v1` 血统清单与可选 `Timeline Patch` 统一打包为标准 `cutstudio.project.v1.json`（零本机绝对路径泄漏），一键导入 [CutStudio](https://github.com/xixihhhh/cutstudio) 继续多轨导演剪辑与 NLE 交付。
 - **官方插件目录就绪：MCP 全量标准 `annotations` 与 512×512 PNG 品牌图标（`v0.20.1` / `clipforge-mcp v0.6.1`）**：为全部 **46** 个 `clipforge-mcp` 工具补齐标准 MCP `annotations`（唯一 `title` + `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`）并配套实启 stdio 自动化单测；新增极简几何 512×512 PNG 图标 `.claude-plugin/icon.png` 并同步声明到全部 4 份插件清单，实跑 `claude plugin validate --strict .` 零警告通过且消除 `ICON_MISSING`；首屏新增零上传在线试玩与统一制片生态互导。
 - **Lightricks LTX-2.5（`asOf: "2027-01-02"`）、Agentic 时间线补丁与镜头级 C2PA 商用血统审计（`v0.20.0`）**：接入 `fal-ai/ltx-2.5/text-to-video/fast`（`ltx-2.5-fast`：最高 20s / 1440p / 原生多镜头 / Audio-to-Video）与 `fal-ai/ltx-2.5/text-to-video/pro`（`ltx-2.5-pro`：最高 10s / 720p·1080p / DFR 精细细节与画面文字）；新增与 CutBridge `v0.9.0` 互通的非破坏**时间线补丁与撤销引擎**（`clipforge_apply_timeline_patch`）及**镜头级 C2PA 商用血统合规审计包**（`clipforge.provenance.v1` / `clipforge_export_provenance`，含 `verifyProvenanceBundle()` 篡改与商用许可拦截）；合入社区 IPv6 SSRF 加固（`#85` 致谢 `@KartikSgh`）、清零 4 条 `minimatch`/`tar` Dependabot 告警，同步发布 **`clipforge-mcp v0.6.0`（46 个 MCP 工具）**。
 - **阿里 HappyWan（45 秒 / 70 参考旗舰）与全一线阵容刷新**：全面接入 **阿里 HappyWan / HappyWan Prime**（最长 **45 秒**连续长镜头、`480p/720p/1080p` 24fps、30+ 语种原生音画、最高 **70 参考**：50 图+10 视频+10 音频、支持视频编辑/续拍与 25,000 字 Prompt，覆盖阿里百炼、fal.ai 与 OpenRouter），同步覆盖 **Sand.ai MAGI-2.5**（70 参考、1080p 25fps）、**MAGI-2**（20 参考）、**Seedance 2.6**（30 图+10 视频+10 音频）、**Meta Muse Video 2**（720p 24fps `$0.08/s`）、**万相 3.0**、**Veo 3.1**、**Vidu Q3**、**Kling 4.0** 与 **LTX-2**，并引入 `asOf` / `lifecycle`（`active` / `legacy` / `deprecated`）/ `replacementModelId` 生命周期防过时元数据。
@@ -131,7 +132,7 @@ corepack enable && pnpm install && pnpm dev
 - **确定性出片硬质检、标准 NLE 工程直出与 `clipforge-mcp v0.6.0`**：内置 FFmpeg 硬质检网关（`clipforge_run_video_qc`）、OTIO 0.18 / FCPXML 1.10 / Premiere xmeml v4 零帧漂移直出（`clipforge_export_nle_package`），保持 **0 errors / 0 warnings** 与 **46 个 MCP 工具**。
 
 > 完整功能细表、35+ 精选 / 200+ 动态模型价格表、免费素材源与 CLI 命令大全：**[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.20.1` 完整版本演进：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.20.1 发布说明](docs/releases/v0.20.1.md)**
+> `v0.8.90–v0.20.2` 完整版本演进：**[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.20.2 发布说明](docs/releases/v0.20.2.md)**
 
 | 独家能力 | 一句话说清 |
 |---|---|
@@ -231,7 +232,7 @@ flowchart LR
 
 ## 🗺️ Roadmap 与参与贡献
 
-**已交付（`v0.20.1`）**：五位判官脚本引擎 · 10 平台（含 OpenRouter、**ImagineArt 2.0 与 Seedance 2.5**，`#67`）+ 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.6.1`（46 注解工具）· 全生态 Agent 插件清单 + 512×512 品牌图标 + `install.md` · 0 Critical / 0 High 依赖安全 + 每周审计 · 5 语 README + Homebrew/Scoop · 1,789 单测与桌面/Docker/Node 24/Windows CI。
+**已交付（`v0.20.2`）**：五位判官脚本引擎 · 10 平台（含 OpenRouter、**ImagineArt 2.0 与 Seedance 2.5**，`#67`）+ 自定义中转探活 + WanGP/4 套 ComfyUI 工作流 · 15–30s 一键整片 · 5 款本地 TTS + 发音词典 · 云端/本地数字人口型 · Foley 拟音 · 10 款动效贴片卡 + 三层景深遮罩 · BGM 踩点剪辑 · 法医级 `VIDEO.md` · VLM 视觉质检 · 离线 `review.html` · N×M 变体矩阵 · 剪映/CapCut/OTIO/EDL + **CutStudio `cutstudio.project.v1.json`** 导出 · 规范化 `shot-manifest.json` v1.0 · `clipforge-mcp v0.6.2`（47 注解工具）· 全生态 Agent 插件清单 + 512×512 品牌图标 + `install.md` · 0 Critical / 0 High 依赖安全 + 每周审计 · 5 语 README + Homebrew/Scoop · 桌面/Docker/Node 24/Windows CI。
 
 **下一步规划**：
 - [ ] 应用内多轨可视化时间线编辑器（对白 / BGM / 音效 / 贴片 / 字幕分轨）

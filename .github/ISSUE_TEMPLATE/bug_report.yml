@@ -21,7 +21,7 @@ body:
     id: version
     attributes:
       label: ClipForge Version & OS
-      placeholder: "e.g. v0.20.1 on macOS 15 (Apple Silicon), Node 24.x"
+      placeholder: "e.g. v0.20.2 on macOS 15 (Apple Silicon), Node 24.x"
     validations:
       required: true
   - type: textarea

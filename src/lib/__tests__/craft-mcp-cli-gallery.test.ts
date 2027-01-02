@@ -193,7 +193,7 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
 
     const byId = new Map(responses.map((r) => [r.id, r]));
 
-    // 1) tools/list exposes all 46 tools with complete standard MCP annotations
+    // 1) tools/list exposes all 47 tools with complete standard MCP annotations
     const listResult = byId.get(2)?.result as {
       tools: Array<{
         name: string;
@@ -217,7 +217,17 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     expect(toolNames).toContain("clipforge_export_nle_package");
     expect(toolNames).toContain("clipforge_apply_timeline_patch");
     expect(toolNames).toContain("clipforge_export_provenance");
-    expect(toolNames).toHaveLength(46);
+    expect(toolNames).toContain("clipforge_export_cutstudio_bundle");
+    expect(toolNames).toHaveLength(47);
+
+    const cutstudioTool = listResult.tools.find((t) => t.name === "clipforge_export_cutstudio_bundle");
+    expect(cutstudioTool?.annotations).toEqual({
+      title: "Export CutStudio Project Bundle",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    });
 
     const seenTitles = new Set<string>();
     const expectedReadOnly = new Set([
@@ -240,6 +250,7 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
       "clipforge_beat_sync_plan",
       "clipforge_visual_critic_prompt",
       "clipforge_export_shot_manifest",
+      "clipforge_export_cutstudio_bundle",
     ]);
     const expectedOpenWorld = new Set([
       "clipforge_create_video",
@@ -267,7 +278,11 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
       expect(ann?.readOnlyHint, `${tool.name} readOnlyHint mismatch`).toBe(expectedReadOnly.has(tool.name));
       expect(ann?.openWorldHint, `${tool.name} openWorldHint mismatch`).toBe(expectedOpenWorld.has(tool.name));
     }
-    expect(seenTitles.size).toBe(46);
+    expect(seenTitles.size).toBe(47);
+
+    // Alias check: export_cutstudio_bundle resolves through TOOL_ALIASES
+    const mcpSrc = readFileSync(join(process.cwd(), "mcp", "clipforge-mcp.mjs"), "utf8");
+    expect(mcpSrc).toContain('export_cutstudio_bundle: "clipforge_export_cutstudio_bundle"');
 
     // 2) Overlay presets metadata includes all 10 presets
     const presetsPayload = JSON.parse(((byId.get(3)?.result as { content: Array<{ text: string }> }).content[0]).text);

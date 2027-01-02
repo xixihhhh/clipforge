@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.6.1%20(46%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.6.1" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.6.2%20(46%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.6.2" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -34,7 +34,7 @@
 **Docker**에는 FFmpeg가 포함됩니다. GHCR 이미지는 `linux/amd64` 전용이며 압축 크기는 약 **308 MB**입니다. Apple Silicon은 에뮬레이션이 필요합니다. 실행 시간은 네트워크와 장치에 따라 다릅니다.
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.20.1
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.20.2
 # http://localhost:3000/examples/showcase
 ```
 
@@ -52,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 또는 FFmpeg과 SQLite가 내장된 설치 파일을 [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest)에서 바로 내려받으세요(Node.js 불필요). 처음 설치하신다면 단계별 [입문자 튜토리얼](TUTORIAL.en.md)을 참고하세요.
 
-**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.6.1` — 46개 도구) & Skills:**
+**3. 클론 없는 AI 에이전트 MCP (`clipforge-mcp v0.6.2` — 46개 도구) & Skills:**
 
 ```bash
 # 저장소 클론 없이 Claude Code / Codex / Cursor / OpenClaw에 바로 연결 (검증된 GitHub Release tarball)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.1/clipforge-mcp-0.6.1.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.2/clipforge-mcp-0.6.2.tgz clipforge-mcp
 
 # 70개 이상의 에이전트 호스트에 스킬(clipforge-video + script-judges) 일괄 설치
 npx skills add xixihhhh/clipforge
@@ -106,15 +106,15 @@ corepack enable && pnpm install && pnpm dev
 
 ---
 
-## ✨ `v0.20.1` 주요 신기능 및 핵심 역량
+## ✨ `v0.20.2` 주요 신기능 및 핵심 역량
 
-- **Lightricks LTX-2.5(`asOf: "2027-01-02"`), 에이전틱 타임라인 패치 & C2PA 상업용 프로비넌스 감사(`v0.20.1`)**: `fal-ai/ltx-2.5/text-to-video/fast`(최대 20초 / 1440p / 멀티샷 / Audio-to-Video) 및 `pro`(최대 10초 / 720p·1080p / DFR 정밀 텍스트) 지원, CutBridge `v0.9.0` 호환 비파괴 타임라인 패치 및 실행취소(`clipforge_apply_timeline_patch`), 샷별 C2PA 상업용 라이선스 감사 번들(`clipforge.provenance.v1` / `clipforge_export_provenance`), IPv6 SSRF 강화(`#85`) 및 Dependabot 4건 해결과 함께 **`clipforge-mcp v0.6.1`(46개 MCP 도구)** 을 배포했습니다.
+- **Lightricks LTX-2.5(`asOf: "2027-01-02"`), 에이전틱 타임라인 패치 & C2PA 상업용 프로비넌스 감사(`v0.20.2`)**: `fal-ai/ltx-2.5/text-to-video/fast`(최대 20초 / 1440p / 멀티샷 / Audio-to-Video) 및 `pro`(최대 10초 / 720p·1080p / DFR 정밀 텍스트) 지원, CutBridge `v0.9.0` 호환 비파괴 타임라인 패치 및 실행취소(`clipforge_apply_timeline_patch`), 샷별 C2PA 상업용 라이선스 감사 번들(`clipforge.provenance.v1` / `clipforge_export_provenance`), IPv6 SSRF 강화(`#85`) 및 Dependabot 4건 해결과 함께 **`clipforge-mcp v0.6.2`(46개 MCP 도구)** 을 배포했습니다.
 - **Alibaba HappyWan(45초 / 70 참조 플래그십) & 최신 모델 전면 개편**: **Alibaba HappyWan / Prime**(최대 45초 연속 샷, 480p/720p/1080p 24fps, 30+ 언어 네이티브 오디오, 최대 70개 멀티모달 참조: 이미지 50 + 비디오 10 + 오디오 10, 편집/연장 지원)을 비롯해 **Sand.ai MAGI-2.5**(70 참조), **MAGI-2**(20 참조), **Seedance 2.6**, **Meta Muse Video 2**, **Wan 3.0**, **Veo 3.1**, **Vidu Q3**, **Kling 4.0**, **LTX-2**와 `active`/`legacy`/`deprecated` 수명주기 메타데이터를 반영했습니다.
 - **OpenAI Sora 종료 가드(`MODEL_DEPRECATED`, 410)**: 2026-09-24 종료된 `sora-2`/`sora-2-pro`를 기본 목록에서 제거하고, 레거시 호출도 외부 요청 없이 로컬에서 즉시 차단하며 대체 모델을 안내합니다.
-- **오프라인 샌드박스 & `clipforge-mcp v0.6.1`**: 설정의 오프라인 사전 검사에서 수명주기 배지와 `sora-2` 차단, `muse-video-2` 720p/30s, `magi-2` 20 참조, `magi-2.5` 70 참조를 네트워크 0회·$0로 검증합니다. ESLint 0 errors / 0 warnings 및 46개 MCP 도구를 제공합니다.
+- **오프라인 샌드박스 & `clipforge-mcp v0.6.2`**: 설정의 오프라인 사전 검사에서 수명주기 배지와 `sora-2` 차단, `muse-video-2` 720p/30s, `magi-2` 20 참조, `magi-2.5` 70 참조를 네트워크 0회·$0로 검증합니다. ESLint 0 errors / 0 warnings 및 46개 MCP 도구를 제공합니다.
 
 > 전체 기능표, 35+ 엄선 / 200+ 실시간 모델, CLI 레퍼런스: **[docs/FEATURES.md](docs/FEATURES.md)**
-> `v0.8.90–v0.20.1` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.20.1 릴리스 노트](docs/releases/v0.20.1.md)**
+> `v0.8.90–v0.20.2` 변경 이력: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[v0.20.2 릴리스 노트](docs/releases/v0.20.2.md)**
 
 | 핵심 기능 | 왜 중요한가 |
 |---|---|
@@ -208,7 +208,7 @@ flowchart LR
 
 ## 🗺️ 로드맵 & 기여 안내
 
-**출시 완료 (`v0.20.1`)**: 5인 심사위원 패널 · 10개 클라우드(OpenRouter, **ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.6.1` (46개 도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
+**출시 완료 (`v0.20.2`)**: 5인 심사위원 패널 · 10개 클라우드(OpenRouter, **ImagineArt 2.0 & Seedance 2.5** 포함, `#67`) + 커스텀 릴레이 진단 + WanGP / 4 ComfyUI 팩 · 15~30초 히어로 샷 · 로컬 TTS 5종 + 발음 사전 · 클라우드/로컬 립싱크 · Foley 효과음 · 10종 키네틱 카드 + 3레이어 뎁스 매트 · 비트 싱크 · `VIDEO.md` 분석 · VLM 검수 · 오프라인 `review.html` · N×M 변형 매트릭스 · CapCut / 젠잉 / OTIO / EDL · 표준 `shot-manifest.json` v1.0 · `clipforge-mcp v0.6.2` (46개 도구) · 통합 에이전트 플러그인 + `install.md` · 0 Critical / 0 High 보안 + 주간 감사 · 5개 언어 README + Homebrew / Scoop · 1,550+ Vitest 테스트 · Desktop + Docker + Node 24 / Windows CI.
 
 **다음 계획**:
 - [ ] 앱 내 멀티트랙 비주얼 타임라인 에디터 (대사 / BGM / SFX / 오버레이 / 자막)

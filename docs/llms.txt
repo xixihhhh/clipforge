@@ -10,7 +10,7 @@ Part of the **Open AI Video Suite**:
 
 ## For AI Agents
 - Agent Installation & MCP Wiring Guide: https://github.com/xixihhhh/clipforge/blob/main/install.md
-- Zero-Clone MCP Server (`clipforge-mcp v0.6.1`, 46 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.1/clipforge-mcp-0.6.1.tgz clipforge-mcp`
+- Zero-Clone MCP Server (`clipforge-mcp v0.6.2`, 47 tools): `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.2/clipforge-mcp-0.6.2.tgz clipforge-mcp`
 - 2027-01 Frontline Model Lineup & Sora Retirement Guard (`asOf: "2027-01-02"`): Supports Lightricks LTX-2.5 (`ltx-2.5-fast`: up to 20s / 1440p / native multi-shot / Audio-to-Video; `ltx-2.5-pro`: up to 10s / 720p·1080p / DFR fine detail & on-screen text), Alibaba HappyWan (45s continuous shots, 480p/720p/1080p 24fps, 30+ language native audio, up to 70 multimodal refs: 50 img + 10 vid + 10 aud), Sand.ai MAGI-2.5 (up to 70 multimodal refs, 1080p 25fps), MAGI-2 (20 mixed refs), Seedance 2.6 (30 img + 10 vid + 10 aud), Meta Muse Video 2 (720p 24fps, 4-30s, up to 20 refs), Wan 3.0, Veo 3.1, Vidu Q3, and LTX-2 with `active`/`legacy`/`deprecated` lifecycle metadata; retired OpenAI Sora (shut down 2026-09-24) is removed from default lists and blocked locally (`MODEL_DEPRECATED`, 410).
 - Agentic Timeline Patch (CutBridge v0.9.0 Interop): `clipforge_apply_timeline_patch` (`GET/POST /api/project/[id]/timeline-patch`) applies non-destructive `ripple_delete`, `split_at`, `replace_shot`, `attach_dub_track`, and `apply_qc_fix` operations with lossless reversible `inversePatch` undo.
 - Shot-Level C2PA Commercial Provenance Audit: `clipforge_export_provenance` (`GET/POST /api/project/[id]/provenance`) emits `clipforge.provenance.v1` with per-shot model/version, provider, 5 commercial license tiers, source/output SHA-256 digests, Douyin/TikTok/YouTube AI disclosure advice, `green`/`amber`/`red` risk grades, and deterministic `verifyProvenanceBundle()` tamper & clearance checks.
@@ -32,7 +32,7 @@ Part of the **Open AI Video Suite**:
 - User Guide (ZH): https://xixihhhh.github.io/clipforge/guide.html
 - Full Features & Model Matrix: https://github.com/xixihhhh/clipforge/blob/main/docs/FEATURES.md
 - Changelog Summary: https://github.com/xixihhhh/clipforge/blob/main/docs/CHANGELOG-SUMMARY.md
-- v0.20.1 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.20.1.md
+- v0.20.2 Release Notes: https://github.com/xixihhhh/clipforge/blob/main/docs/releases/v0.20.2.md
 
 ## Contracts, Privacy & Security
 - Cross-Repo `shot-manifest.json` v1.0: https://github.com/xixihhhh/clipforge/blob/main/src/lib/shot-manifest.ts
