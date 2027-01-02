@@ -70,7 +70,7 @@
       "picomatch@^2": "^2.3.2",
       "picomatch@^4": "^4.0.4",
       "postcss-selector-parser@^7": "^7.1.8",
-      "adm-zip@^0.5": "^0.6.2",
+      "adm-zip@^0.5": "^0.6.1",
       "protobufjs@^7": "^7.6.6",
       "postcss@^8": "^8.5.23",
       "nanoid@^3": "^3.3.18",
