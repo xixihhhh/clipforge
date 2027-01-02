@@ -193,8 +193,19 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
 
     const byId = new Map(responses.map((r) => [r.id, r]));
 
-    // 1) tools/list exposes all 4 new tools
-    const listResult = byId.get(2)?.result as { tools: Array<{ name: string }> };
+    // 1) tools/list exposes all 46 tools with complete standard MCP annotations
+    const listResult = byId.get(2)?.result as {
+      tools: Array<{
+        name: string;
+        annotations?: {
+          title?: unknown;
+          readOnlyHint?: unknown;
+          destructiveHint?: unknown;
+          idempotentHint?: unknown;
+          openWorldHint?: unknown;
+        };
+      }>;
+    };
     const toolNames = listResult.tools.map((t) => t.name);
     expect(toolNames).toContain("clipforge_export_review_page");
     expect(toolNames).toContain("clipforge_revise_subtitles");
@@ -207,6 +218,56 @@ describe("MCP server, CLI review command, and docs/gallery.html integration", ()
     expect(toolNames).toContain("clipforge_apply_timeline_patch");
     expect(toolNames).toContain("clipforge_export_provenance");
     expect(toolNames).toHaveLength(46);
+
+    const seenTitles = new Set<string>();
+    const expectedReadOnly = new Set([
+      "clipforge_search_stock",
+      "clipforge_list_projects",
+      "clipforge_list_voices",
+      "clipforge_get_video",
+      "clipforge_trends",
+      "clipforge_qc",
+      "clipforge_gate",
+      "clipforge_credits",
+      "clipforge_export_subtitle",
+      "clipforge_relink_verify",
+      "clipforge_find_clips",
+      "clipforge_transcript_inspect",
+      "clipforge_timeline_export",
+      "clipforge_probe_video_relay",
+      "clipforge_list_ecommerce_overlay_presets",
+      "clipforge_render_viral_dna",
+      "clipforge_beat_sync_plan",
+      "clipforge_visual_critic_prompt",
+      "clipforge_export_shot_manifest",
+    ]);
+    const expectedOpenWorld = new Set([
+      "clipforge_create_video",
+      "clipforge_ingest_product",
+      "clipforge_product_script",
+      "clipforge_generate_script",
+      "clipforge_search_stock",
+      "clipforge_compose",
+      "clipforge_trends",
+      "clipforge_dub",
+      "clipforge_compile_variant_matrix",
+      "clipforge_probe_video_relay",
+    ]);
+    for (const tool of listResult.tools) {
+      const ann = tool.annotations;
+      expect(ann, `${tool.name} missing annotations`).toBeDefined();
+      expect(typeof ann?.title, `${tool.name} missing annotations.title`).toBe("string");
+      expect(String(ann?.title).trim().length, `${tool.name} empty annotations.title`).toBeGreaterThan(2);
+      seenTitles.add(String(ann?.title));
+      expect(typeof ann?.readOnlyHint, `${tool.name} missing boolean readOnlyHint`).toBe("boolean");
+      expect(typeof ann?.destructiveHint, `${tool.name} missing boolean destructiveHint`).toBe("boolean");
+      expect(typeof ann?.idempotentHint, `${tool.name} missing boolean idempotentHint`).toBe("boolean");
+      expect(typeof ann?.openWorldHint, `${tool.name} missing boolean openWorldHint`).toBe("boolean");
+      expect(ann?.destructiveHint, `${tool.name} should be non-destructive`).toBe(false);
+      expect(ann?.readOnlyHint, `${tool.name} readOnlyHint mismatch`).toBe(expectedReadOnly.has(tool.name));
+      expect(ann?.openWorldHint, `${tool.name} openWorldHint mismatch`).toBe(expectedOpenWorld.has(tool.name));
+    }
+    expect(seenTitles.size).toBe(46);
 
     // 2) Overlay presets metadata includes all 10 presets
     const presetsPayload = JSON.parse(((byId.get(3)?.result as { content: Array<{ text: string }> }).content[0]).text);

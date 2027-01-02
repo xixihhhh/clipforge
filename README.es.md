@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/FFmpeg-compositing-007808?style=flat-square&logo=ffmpeg" alt="FFmpeg" />
   <img src="https://img.shields.io/badge/AI-35%2B%20curated%20%2F%20200%2B%20live-FF6F00?style=flat-square" alt="AI Multi-Model" />
-  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.6.0%20(46%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.6.0" />
+  <img src="https://img.shields.io/badge/MCP-clipforge--mcp%20v0.6.1%20(46%20tools)-7C3AED?style=flat-square" alt="clipforge-mcp v0.6.1" />
   <a href="https://skills.sh/xixihhhh/clipforge"><img src="https://skills.sh/b/xixihhhh/clipforge" alt="Agent Skill installs" /></a>
 </p>
 
@@ -34,7 +34,7 @@
 **Docker** incluye FFmpeg. La imagen GHCR de `linux/amd64` ocupa unos **308 MB** comprimida. Apple Silicon requiere emulación. El tiempo depende de la conexión y del equipo.
 
 ```bash
-docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.20.0
+docker run -d --platform linux/amd64 -p 127.0.0.1:3000:3000 -v clipforge-data:/data ghcr.io/xixihhhh/clipforge:0.20.1
 # http://localhost:3000/examples/showcase
 ```
 
@@ -52,11 +52,11 @@ scoop bucket add xixihhhh https://github.com/xixihhhh/scoop-bucket && scoop inst
 
 También puedes descargar los instaladores con FFmpeg y SQLite incluidos desde [GitHub Releases](https://github.com/xixihhhh/clipforge/releases/latest) sin instalar Node.js. ¿Primera vez desplegando en local? Sigue paso a paso el [Tutorial para Principiantes](TUTORIAL.en.md).
 
-**3. MCP para Agentes de IA sin Clonar (`clipforge-mcp v0.6.0` — 46 herramientas) y Skills:**
+**3. MCP para Agentes de IA sin Clonar (`clipforge-mcp v0.6.1` — 46 herramientas) y Skills:**
 
 ```bash
 # Conecta Claude Code / Codex / Cursor / OpenClaw sin clonar (tarball verificado en GitHub Releases)
-npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.0/clipforge-mcp-0.6.0.tgz clipforge-mcp
+npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.20.1/clipforge-mcp-0.6.1.tgz clipforge-mcp
 
 # Instala las skills (`clipforge-video` + `script-judges`) en más de 70 hosts de agentes
 npx skills add xixihhhh/clipforge
@@ -106,15 +106,15 @@ Más resultados del mismo flujo (presentadora en chino y UGC en inglés para lic
 
 ---
 
-## ✨ Novedades en `v0.20.0` y Capacidades Clave
+## ✨ Novedades en `v0.20.1` y Capacidades Clave
 
-- **Lightricks LTX-2.5 (`asOf: "2027-01-02"`), Parches de Línea de Tiempo y Auditoría C2PA (`v0.20.0`)**: Incorpora `fal-ai/ltx-2.5/text-to-video/fast` (hasta 20 s / 1440p / multi-toma / Audio-to-Video) y `pro` (hasta 10 s / 720p·1080p / DFR texto nítido), motor no destructivo **Timeline Patch + Undo** compatible con CutBridge `v0.9.0` (`clipforge_apply_timeline_patch`), auditoría comercial **C2PA por toma** (`clipforge.provenance.v1` / `clipforge_export_provenance`), endurecimiento IPv6 SSRF (`#85`), 4 alertas Dependabot resueltas y **`clipforge-mcp v0.6.0` (46 herramientas MCP)**.
+- **Lightricks LTX-2.5 (`asOf: "2027-01-02"`), Parches de Línea de Tiempo y Auditoría C2PA (`v0.20.1`)**: Incorpora `fal-ai/ltx-2.5/text-to-video/fast` (hasta 20 s / 1440p / multi-toma / Audio-to-Video) y `pro` (hasta 10 s / 720p·1080p / DFR texto nítido), motor no destructivo **Timeline Patch + Undo** compatible con CutBridge `v0.9.0` (`clipforge_apply_timeline_patch`), auditoría comercial **C2PA por toma** (`clipforge.provenance.v1` / `clipforge_export_provenance`), endurecimiento IPv6 SSRF (`#85`), 4 alertas Dependabot resueltas y **`clipforge-mcp v0.6.1` (46 herramientas MCP)**.
 - **Alibaba HappyWan (45 s / 70 Referencias) y Renovación de Modelos**: Añade **Alibaba HappyWan / Prime** (tomas continuas de hasta **45 s**, `480p/720p/1080p` 24fps, audio nativo en 30+ idiomas, hasta **70 referencias multimodales**: 50 imágenes + 10 vídeos + 10 audios, `videoEdit` y `videoExtend`) en Alibaba Bailian, fal.ai y OpenRouter, junto a **Sand.ai MAGI-2.5** (70 refs), **MAGI-2** (20 refs), **Seedance 2.6**, **Meta Muse Video 2**, **Wan 3.0**, **Veo 3.1**, **Vidu Q3**, **Kling 4.0** y **LTX-2** con metadatos de ciclo de vida (`active` | `legacy` | `deprecated`).
 - **Protección ante el cierre de OpenAI Sora (`MODEL_DEPRECATED`, 410)**: Elimina `sora-2` / `sora-2-pro` (retirados el 2026-09-24) de los catálogos por defecto y bloquea localmente cualquier llamada heredada sin peticiones externas ni gasto.
-- **Sandbox Offline Actualizado y `clipforge-mcp v0.6.0`**: Muestra insignias `active` / `legacy` / `deprecated` en Ajustes (`?tab=sandbox`) y valida offline con 0 peticiones el bloqueo de `sora-2`, `muse-video-2` (720p/30s), `magi-2` (20 refs) y `magi-2.5` (70 refs), manteniendo 0 errores / 0 advertencias de ESLint y 46 herramientas MCP.
+- **Sandbox Offline Actualizado y `clipforge-mcp v0.6.1`**: Muestra insignias `active` / `legacy` / `deprecated` en Ajustes (`?tab=sandbox`) y valida offline con 0 peticiones el bloqueo de `sora-2`, `muse-video-2` (720p/30s), `magi-2` (20 refs) y `magi-2.5` (70 refs), manteniendo 0 errores / 0 advertencias de ESLint y 46 herramientas MCP.
 
 > Tabla completa de funciones, los 35+ modelos curados / 200+ en vivo y referencia CLI: **[docs/FEATURES.md](docs/FEATURES.md)**
-> Historial completo `v0.8.90–v0.20.0`: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[Notas de versión v0.20.0](docs/releases/v0.20.0.md)**
+> Historial completo `v0.8.90–v0.20.1`: **[docs/CHANGELOG-SUMMARY.md](docs/CHANGELOG-SUMMARY.md)** · **[Notas de versión v0.20.1](docs/releases/v0.20.1.md)**
 
 | Capacidad | Por qué importa |
 |---|---|
@@ -208,7 +208,7 @@ flowchart LR
 
 ## 🗺️ Hoja de Ruta y Contribuciones
 
-**Publicado (`v0.20.0`)**: panel de 5 jueces · 10 nubes (incl. OpenRouter y **ImagineArt 2.0 y Seedance 2.5**, `#67`) + diagnóstico de relay + WanGP / 4 packs ComfyUI · Hero Shot 15–30 s · 5 TTS locales + diccionario SKU · lip-sync nube/local · Foley SFX · 10 tarjetas dinámicas + depth matte 3 capas · beat-sync · `VIDEO.md` forense · crítico VLM · `review.html` offline · matriz N×M · exportación CapCut/Jianying/OTIO/EDL · `shot-manifest.json` v1.0 canónico · `clipforge-mcp v0.6.0` (46 herramientas) · plugins universales + `install.md` · 0 alertas Critical/High + auditoría semanal · READMEs en 5 idiomas + Homebrew/Scoop · 1,550+ pruebas Vitest · Desktop + Docker + CI Node 24 / Windows.
+**Publicado (`v0.20.1`)**: panel de 5 jueces · 10 nubes (incl. OpenRouter y **ImagineArt 2.0 y Seedance 2.5**, `#67`) + diagnóstico de relay + WanGP / 4 packs ComfyUI · Hero Shot 15–30 s · 5 TTS locales + diccionario SKU · lip-sync nube/local · Foley SFX · 10 tarjetas dinámicas + depth matte 3 capas · beat-sync · `VIDEO.md` forense · crítico VLM · `review.html` offline · matriz N×M · exportación CapCut/Jianying/OTIO/EDL · `shot-manifest.json` v1.0 canónico · `clipforge-mcp v0.6.1` (46 herramientas) · plugins universales + `install.md` · 0 alertas Critical/High + auditoría semanal · READMEs en 5 idiomas + Homebrew/Scoop · 1,550+ pruebas Vitest · Desktop + Docker + CI Node 24 / Windows.
 
 **Próximamente**:
 - [ ] Editor visual multipista integrado en la app (diálogo / BGM / SFX / overlays / subtítulos)

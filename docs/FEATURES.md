@@ -1,4 +1,4 @@
-# ClipForge Full Features, Models & Architecture Reference (`v0.20.0`)
+# ClipForge Full Features, Models & Architecture Reference (`v0.20.1`)
 
 > Quick overview & 30-second setup live in [README.md](../README.md) ([简体中文](../README.zh-CN.md)).
 > Beginner step-by-step walkthrough: [TUTORIAL.en.md](../TUTORIAL.en.md) ([中文](../TUTORIAL.md)).
@@ -50,9 +50,9 @@
 - **10 deterministic kinetic e-commerce overlay cards + 3-layer foreground depth matte**: `price-drop`, `spec-bullets`, `before-after`, `countdown-bar`, `cta-pill`, `price-drop-slam`, `live-comment-box`, `ticking-checklist`, `tactile-receipt`, `before-after-wipe` ([Interactive Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)).
 - **Deterministic Video QC Gate (`v0.18.0`)**: Pure local FFmpeg/ffprobe gate catching black frames, AI tail freeze frames (incl. EOF), dead silence, clipping (`astats`/`ebur128`), stream/FPS issues, and Douyin/Xiaohongshu/Shorts/Reels safe-zone subtitle collisions with $0 one-click fixes (`POST /api/project/[id]/video-qc`, `clipforge_run_video_qc`).
 - **Standard NLE Export (`v0.18.0`)**: Frame-exact OpenTimelineIO 0.18 (`.otio`), Final Cut Pro XML 1.10 (`.fcpxml`), and Premiere/FCP7 xmeml v4 (`.xml`) with portable relative-path relink packages verified offline by `relink-verify.mjs` (`POST /api/project/[id]/export-nle`, `clipforge_export_nle_package`).
-- **Agentic Timeline Patch & Undo Engine (`v0.20.0`)**: CutBridge `v0.9.0`-interoperable non-destructive patch engine (`src/lib/timeline-patch.ts`, `GET/POST /api/project/[id]/timeline-patch`, `clipforge_apply_timeline_patch`) supporting `ripple_delete`, `split_at`, `replace_shot`, `attach_dub_track`, and `apply_qc_fix` with lossless `inversePatch` undo and zero host-path leakage.
-- **Shot-Level C2PA / Commercial Provenance Audit (`v0.20.0`)**: Outputs `clipforge.provenance.v1` (`src/lib/provenance-audit.ts`, `GET/POST /api/project/[id]/provenance`, `clipforge_export_provenance`) with per-shot model/version, provider, 5 commercial license tiers, source/output SHA-256 digests, Douyin/TikTok/YouTube disclosure guidance, `green`/`amber`/`red` risk grades, and deterministic `verifyProvenanceBundle()` tamper & license verification.
-- **Zero-Spend Provider Sandbox & Model Lifecycle Metadata (`v0.20.0`, `asOf: "2027-01-02"`)**: Offline security & capability matrix in Settings verifying fixed-host domain locks, redirect auth-stripping, idempotency guards, `active` / `legacy` / `deprecated` lifecycle badges (incl. local `MODEL_DEPRECATED` interception for retired OpenAI Sora), and 2027-01 frontline bounds (**Lightricks LTX-2.5 Fast/Pro**, **HappyWan** 45s / 70 refs, `MAGI-2.5` 70 refs, `MAGI-2` 20 refs, `Muse Video 2` 720p/30s, `Seedance 2.6`, `Wan 3.0`, `Veo 3.1`, `LTX-2`) with 0 network calls.
+- **Agentic Timeline Patch & Undo Engine (`v0.20.1`)**: CutBridge `v0.9.0`-interoperable non-destructive patch engine (`src/lib/timeline-patch.ts`, `GET/POST /api/project/[id]/timeline-patch`, `clipforge_apply_timeline_patch`) supporting `ripple_delete`, `split_at`, `replace_shot`, `attach_dub_track`, and `apply_qc_fix` with lossless `inversePatch` undo and zero host-path leakage.
+- **Shot-Level C2PA / Commercial Provenance Audit (`v0.20.1`)**: Outputs `clipforge.provenance.v1` (`src/lib/provenance-audit.ts`, `GET/POST /api/project/[id]/provenance`, `clipforge_export_provenance`) with per-shot model/version, provider, 5 commercial license tiers, source/output SHA-256 digests, Douyin/TikTok/YouTube disclosure guidance, `green`/`amber`/`red` risk grades, and deterministic `verifyProvenanceBundle()` tamper & license verification.
+- **Zero-Spend Provider Sandbox & Model Lifecycle Metadata (`v0.20.1`, `asOf: "2027-01-02"`)**: Offline security & capability matrix in Settings verifying fixed-host domain locks, redirect auth-stripping, idempotency guards, `active` / `legacy` / `deprecated` lifecycle badges (incl. local `MODEL_DEPRECATED` interception for retired OpenAI Sora), and 2027-01 frontline bounds (**Lightricks LTX-2.5 Fast/Pro**, **HappyWan** 45s / 70 refs, `MAGI-2.5` 70 refs, `MAGI-2` 20 refs, `Muse Video 2` 720p/30s, `Seedance 2.6`, `Wan 3.0`, `Veo 3.1`, `LTX-2`) with 0 network calls.
 - **Zero-cost BGM Beat-Synced Auto-Cutting** (`clipforge_beat_sync_plan`), **Cut Continuity & Local Mastering** (EBU R128 loudness + opt-in deflicker), **Post-Compose VLM Visual Critic** ($0 layout auto-reposition vs bounded repair), and **Offline 9:16 Phone-Frame `review.html`**.
 - **N×M Variant Matrix** (`Hook × Voice × Language × CTA × CaptionPreset`) with dry-run preview & hard `budgetCapUsd` cap.
 - **Long-form local Whisper text editing** (up to 2 hours, cancel/resume), [clip workbench](transcript-clips.md), [ASR benchmark](asr-quality.md), [platform framing](platform-framing.md), **Jianying Pro / CapCut Desktop editable drafts**, **OTIO / EDL / CSV** timelines with rhythm markers & WAV audio stems, draft-by-default **Postiz / `social-auto-upload`** bridge, and **`shot-manifest.json` v1.0**.
@@ -132,7 +132,7 @@ node bin/clipforge.mjs timeline --project <id> --media <mediaId> --plan edit.jso
 - **Frontend**: Next.js 16 + React 19 + TypeScript 6 (strict) + Tailwind CSS 4 + Zustand
 - **Backend & Storage**: Next.js Route Handlers + SQLite + Drizzle ORM (auto-migrates on start)
 - **Media & NLE**: FFmpeg (`execFile` + `-filter_complex_script`), `sharp >= 0.35.6`, Jianying/CapCut/OTIO/EDL/CSV exporters, optional [`remotion/`](../remotion/README.md)
-- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.6.0` (46 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
+- **Distribution**: Electron Desktop (`.dmg` / `.exe` / `.AppImage`, Homebrew Cask & Scoop), GHCR Docker (`ghcr.io/xixihhhh/clipforge`), `clipforge-mcp v0.6.1` (46 tools), Agent Skills (`skills/`), and universal plugin manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`, `.clawhub/`, `skills.sh.json`).
 
 ```text
 clipforge/
@@ -142,7 +142,7 @@ clipforge/
 ├── src/lib/video-composer/  # FFmpeg pipeline, 10 kinetic overlays, beat-sync, QC, mastering, NLE exporters
 ├── src/lib/shot-manifest.ts # Unified cross-repo shot-manifest.json v1.0 contract
 ├── workflows/comfyui/       # 4 turnkey $0 e-commerce ComfyUI workflows
-├── mcp/                     # clipforge-mcp v0.6.0 zero-clone stdio MCP server (46 tools)
+├── mcp/                     # clipforge-mcp v0.6.1 zero-clone stdio MCP server (46 tools)
 ├── skills/                  # clipforge-video + script-judges agent skills
 ├── electron/                # Desktop packaging (.dmg / .exe / .AppImage)
 └── docs/                    # Website, Interactive Visual Gallery, guides, release notes & llms.txt

@@ -56,6 +56,8 @@ describe("Agent plugin, skill, and MCP manifest consistency", () => {
     expect(manifest.$schema).toBe("https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
     expect(manifest.name).toBe("clipforge");
     expect(manifest.version).toBe(appVersion);
+    expect(manifest.icon).toBe("./.claude-plugin/icon.png");
+    assertLocalPathsExist([String(manifest.icon)]);
     expect(manifest.license).toBe("AGPL-3.0-only");
     expect(Array.isArray(manifest.skills)).toBe(true);
     assertLocalPathsExist(manifest.skills as string[]);
@@ -73,6 +75,8 @@ describe("Agent plugin, skill, and MCP manifest consistency", () => {
     expect(plugin.$schema).toBe("https://json.schemastore.org/claude-code-plugin-manifest.json");
     expect(plugin.name).toBe("clipforge");
     expect(plugin.version).toBe(appVersion);
+    expect(plugin.icon).toBe("./.claude-plugin/icon.png");
+    assertLocalPathsExist([String(plugin.icon)]);
     assertLocalPathsExist(plugin.skills as string[]);
     const pluginMcp = (plugin.mcpServers as Record<string, { args: string[] }>).clipforge;
     expect(pluginMcp.args).toContain(expectedTarball);
@@ -105,6 +109,8 @@ describe("Agent plugin, skill, and MCP manifest consistency", () => {
     const codexPlugin = readJson(".codex-plugin/plugin.json");
     expect(codexPlugin.name).toBe("clipforge");
     expect(codexPlugin.version).toBe(appVersion);
+    expect(codexPlugin.icon).toBe("./.claude-plugin/icon.png");
+    assertLocalPathsExist([String(codexPlugin.icon)]);
     expect(codexPlugin.interface).toBeDefined();
     assertLocalPathsExist([String(codexPlugin.skills)]);
     const codexMcp = (codexPlugin.mcpServers as Record<string, { args: string[] }>).clipforge;
@@ -115,6 +121,8 @@ describe("Agent plugin, skill, and MCP manifest consistency", () => {
     const cursorPlugin = readJson(".cursor-plugin/plugin.json");
     expect(cursorPlugin.name).toBe("clipforge");
     expect(cursorPlugin.version).toBe(appVersion);
+    expect(cursorPlugin.icon).toBe("./.claude-plugin/icon.png");
+    assertLocalPathsExist([String(cursorPlugin.icon)]);
     assertLocalPathsExist(cursorPlugin.skills as string[]);
     const cursorMcp = (cursorPlugin.mcpServers as Record<string, { args: string[] }>).clipforge;
     expect(cursorMcp.args).toContain(expectedTarball);

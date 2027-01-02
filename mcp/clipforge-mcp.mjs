@@ -2050,7 +2050,7 @@ async function handleListEcommerceOverlayPresets(args) {
   const includeManifestSpec = args.includeManifestSpec !== false;
   return ok({
     ok: true,
-    version: "0.6.0",
+    version: "0.6.1",
     count: presets.length,
     animations: OVERLAY_ANIMATIONS,
     supportsForegroundDepthMatte: true,
@@ -2741,13 +2741,347 @@ const TOOL_ALIASES = {
   export_provenance: "clipforge_export_provenance",
 };
 
+// Standard MCP ToolAnnotations for all 46 tools (Claude / Codex official directory compliance)
+const TOOL_ANNOTATIONS = {
+  clipforge_create_video: {
+    title: "Create Video End-to-End",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_ingest_product: {
+    title: "Ingest Product Page URL",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_product_script: {
+    title: "Generate Commerce Script from URL",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_generate_script: {
+    title: "Generate Topic Narration Script",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_search_stock: {
+    title: "Search Free Stock Media",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true,
+  },
+  clipforge_list_projects: {
+    title: "List ClipForge Projects",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_compose: {
+    title: "Compose Video with TTS & Captions",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_update_shots: {
+    title: "Update Script Shot Lines",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_list_voices: {
+    title: "List Free TTS Voices",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_get_video: {
+    title: "Get Composed Video Status",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_trends: {
+    title: "Fetch Daily Trending Topics",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_import_script: {
+    title: "Import Written Narration Script",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  clipforge_dub: {
+    title: "Translate & Dub Script",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_cover: {
+    title: "Generate Video Cover Thumbnail",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_shop_qr: {
+    title: "Generate Shop QR Code PNG",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_end_card: {
+    title: "Burn QR End-Card onto Video",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_export_platform: {
+    title: "Export Platform-Spec Video",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_qc: {
+    title: "Run Automated Video QC",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_master: {
+    title: "Analyze or Master Audio & Continuity",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  clipforge_gate: {
+    title: "Run Pre-Publish Release Gate",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_credits: {
+    title: "Export Asset Credits & Licenses",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_native_feel: {
+    title: "Apply Handheld Native-Feel Look",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_preview_gif: {
+    title: "Render Looping Preview GIF",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_contact_sheet: {
+    title: "Render Video Contact Sheet",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_export_subtitle: {
+    title: "Export Project Subtitles (SRT/VTT)",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_revise_subtitles: {
+    title: "Revise Captions & Price Overlays",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  clipforge_relink_verify: {
+    title: "Verify Offline Relink Package",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_find_clips: {
+    title: "Find Short Clips from Transcript",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_transcript_inspect: {
+    title: "Inspect Media Transcript & Plan",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_transcript_edit: {
+    title: "Preview or Apply Transcript Edit",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_timeline_export: {
+    title: "Export Transcript Timeline (OTIO/EDL/CSV)",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_carousel: {
+    title: "Render Image-Card Carousel",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_compile_variant_matrix: {
+    title: "Compile A/B Variant Matrix",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
+  clipforge_export_jianying_draft: {
+    title: "Export Jianying / CapCut Draft",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_probe_video_relay: {
+    title: "Probe Custom Video Relay Gateway",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true,
+  },
+  clipforge_list_ecommerce_overlay_presets: {
+    title: "List E-Commerce Overlay Presets",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_export_review_page: {
+    title: "Export Offline Review Page Bundle",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_render_viral_dna: {
+    title: "Render Viral DNA & Control Plan",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_beat_sync_plan: {
+    title: "Plan BGM Beat-Sync Cuts",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_visual_critic_prompt: {
+    title: "Build or Parse VLM Visual Critic",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_export_shot_manifest: {
+    title: "Export Cross-Repo Shot Manifest",
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_import_shot_manifest: {
+    title: "Import Cross-Repo Shot Manifest",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  clipforge_run_video_qc: {
+    title: "Run Deterministic Video QC Gate",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  clipforge_export_nle_package: {
+    title: "Export Standard NLE Package",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+  clipforge_apply_timeline_patch: {
+    title: "Apply or Undo Timeline Patch",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  clipforge_export_provenance: {
+    title: "Export or Verify C2PA Provenance",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+};
+
+const ANNOTATED_TOOLS = TOOLS.map((tool) => {
+  const annotations = TOOL_ANNOTATIONS[tool.name];
+  if (!annotations) {
+    throw new Error(`Missing MCP annotations for tool: ${tool.name}`);
+  }
+  return { ...tool, annotations };
+});
+
 // ---- Start MCP server ----
 const server = new Server(
-  { name: "clipforge", version: "0.6.0" },
+  { name: "clipforge", version: "0.6.1" },
   { capabilities: { tools: {} } },
 );
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: ANNOTATED_TOOLS }));
 
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const resolvedName = TOOL_ALIASES[req.params.name] || req.params.name;

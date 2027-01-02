@@ -1,4 +1,10 @@
-# ClipForge Changelog Summary (`v0.8.90 – v0.20.0`)
+# ClipForge Changelog Summary (`v0.8.90 – v0.20.1`)
+
+## [v0.20.1](releases/v0.20.1.md) — Official Directory Readiness: 100% MCP `annotations`, 512×512 Brand Icon & Zero-Upload Suite Navigation
+
+- Complete standard MCP `ToolAnnotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) across all **46** `clipforge-mcp` tools in `mcp/clipforge-mcp.mjs`, guarded by live stdio JSON-RPC assertions in `src/lib/__tests__/craft-mcp-cli-gallery.test.ts`, and ship **`clipforge-mcp v0.6.1`**.
+- Add a minimalist geometric 512×512 PNG brand icon at `.claude-plugin/icon.png` declared across `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `.cursor-plugin/plugin.json`, add `.claude-plugin/marketplace.json` description metadata, and remove tracked root `CLAUDE.md` stub so `claude plugin validate --strict .` passes with **0 warnings** and **0 `ICON_MISSING`**.
+- Add a concise **Zero-Upload Playgrounds & Unified Video Suite** showcase right below the hero in `README.md` / `README.zh-CN.md` linking CutStudio, BeatDeck, CutBridge Inspector, MCPTape SkillGate, HotClip Review Challenge, and Dramake Animatic & Continuity Labs while preserving 0 ESLint errors / 0 warnings.
 
 ## [v0.20.0](releases/v0.20.0.md) — LTX-2.5, Agentic Timeline Patch, Shot-Level C2PA Provenance Audit & IPv6 SSRF Hardening
 
