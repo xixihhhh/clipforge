@@ -46,3 +46,29 @@ Write deterministic, fully offline Vitest suites under `src/lib/__tests__/`:
 - Assert request headers, body fields, `redirect: "error"`, timeout signal, and error normalization.
 - Verify spend-cap blocking, duration-overflow blocking, and SSRF rejection for `127.0.0.1`, `169.254.169.254`, `10.0.0.1`, and `file://`.
 - Run `pnpm lint && npx tsc --noEmit && pnpm test && pnpm build` before opening your PR.
+
+## Custom OpenAI-compatible relay video status routes
+
+Existing configurations keep `GET /videos/{id}` and `GET /videos/{id}/content`. A custom
+relay configured for JSON submission at `https://relay.example/v1/video/generations`
+can opt into its matching GET route in Settings → AI platform → Custom endpoint:
+
+- `https://relay.example/v1/video/generations#video-status=/video/generations/{id}`
+- If the relay uses a separate OpenAI-style binary content URL:
+  `https://relay.example/v1/video/generations#video-status=/video/generations/{id}&video-content=/videos/{id}/content`
+
+The fragment is ClipForge configuration only, never transmitted to the relay. Only
+the two documented relative status/content routes are allowed: no host, query,
+traversal or arbitrary path templates. Use the same configured URL to recover a
+saved task ID. The read-only probe does not verify video creation or route behavior.
+
+On completion the relay may include an HTTPS `video_url`, `output_url`, `url` or
+`metadata.direct_url`. ClipForge validates public result URLs, downloads through
+the existing media validator, uses credentials only inside the configured relay's
+origin and API path, and never follows redirects. If the result URL is absent,
+the configured content route is used. An unsafe or failed URL is a recoverable
+download error, not an instruction to submit another billable task.
+
+This is a route option, not a new provider, model preset, or claim that proprietary
+request payloads are compatible. The existing JSON/multipart submission bodies,
+custom-model handling, cost settings and model capabilities remain unchanged.
